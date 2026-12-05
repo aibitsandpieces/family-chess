@@ -1,0 +1,81 @@
+:root {
+  --gap: 8px;
+  --panel: 248px; /* room kept for the panel under the board in portrait */
+  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1d1d1f;
+  background: #f4f1ea;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+
+.layout {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--gap);
+}
+
+.board { width: var(--board); height: var(--board); flex: none; touch-action: none; }
+
+.panel {
+  width: var(--board);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.panel p { margin: 0; }
+.status { font-weight: 600; min-height: 1.3em; }
+.opening { min-height: 1.3em; color: #4a4a4a; }
+
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; font-size: 13px; color: #4a4a4a; margin-bottom: 2px; }
+.setup { display: flex; flex-direction: column; gap: 6px; }
+.setup[hidden], .controls[hidden], .buttons[hidden] { display: none; }
+
+.choices { display: flex; gap: 4px; }
+.choices label {
+  flex: 1;
+  text-align: center;
+  padding: 7px 4px;
+  border: 1px solid #b9b2a3;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.choices input { position: absolute; opacity: 0; pointer-events: none; }
+.choices label:has(input:checked) { background: #2f5d50; color: #fff; border-color: #2f5d50; }
+.choices label:has(input:focus-visible) { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+button {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #b9b2a3;
+  background: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: #2f5d50; color: #fff; border-color: #2f5d50; }
+
+.controls { display: flex; flex-direction: column; gap: 6px; }
+.buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.buttons button { flex: 1; }
+.confirm span { flex-basis: 100%; }
+.meta { font-size: 13px; color: #4a4a4a; display: flex; justify-content: space-between; gap: 8px; }
+.footer { font-size: 13px; }
+.footer a { color: #2f5d50; }
+
+/* Computer screens and landscape: board on the left, panel on the right. */
+@media (min-aspect-ratio: 1/1) {
+  :root { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
+  .layout { flex-direction: row; justify-content: center; align-items: flex-start; }
+  .panel { width: 300px; }
+}
