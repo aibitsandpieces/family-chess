@@ -178,8 +178,12 @@ Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
    piece: its line does not take it, and after it the piece is not left where it can be won.
    Otherwise there is no (a) finding and (b), (c) and (d) are checked. The sentence's taker and
    "for a ..." piece come from the engine's line.
-8. (b) missed a free capture (fix round 2): the capture's own material outcome must also be at
-   least 3 points.
+8. (b) missed a free capture (fix round 2, replacing answer 7's engine check): the capture wins
+   at least 3 points once the exchange on its square plays out (plain code, so the same every run;
+   this is the material named in the sentence), and the engine must rate the capture within 100 cp
+   of its best move and at least 100 cp above the played move. So a capture that only loses less
+   than the played move is never called a win. (Counting the engine line's material, and a 200 cp
+   bar, both changed the lesson from run to run when the CPUs were busy.)
 9. Searches (fix round 2, replacing change 3's settings): a move where plain code sees a pattern
    (a loose piece after it, a free capture before it, or an opening rule to check) gets one 250 ms
    search after clearing the engine's memory, and only that search decides. Other moves get one

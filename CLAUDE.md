@@ -152,9 +152,9 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   piece for a net loss of at least 3 points (counting what the move itself captured and a
   recapture straight after), and a candidate move rated at least 200 cp higher keeps that piece
   (its line does not take it and it is not left where it can be won); the sentence names the piece,
-  square and taker the line shows. (b): the capture itself wins at least 3 points over a few
-  half-moves (the engine line, finished with a small capture search), 3 more than the played move,
-  and is rated at least 200 cp higher. (d): a rule-keeping move is rated at least 30 cp higher. One
+  square and taker the line shows. (b): the capture wins at least 3 points once the exchange on
+  its square plays out (plain code), and the engine rates it within 100 cp of its best move and at
+  least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
   finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
   c, not b). Allowing a mate is not reported. A move where plain code sees a pattern gets one
   250 ms search after clearing the engine's memory, and that search alone decides, so a game gives
