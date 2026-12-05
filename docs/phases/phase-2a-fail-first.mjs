@@ -200,6 +200,14 @@ const MUTATIONS = [
   { id: "G14", what: "The lesson text is drawn in huge letters", edits: [{ file: "public/css/app.css", find: ".lesson { display: flex; flex-direction: column; gap: 5px; font-size: 14px;", replace: ".lesson { display: flex; flex-direction: column; gap: 5px; font-size: 44px;" }],
     run: browser("layout-lesson.spec.mjs", "lesson screen fits"), fails: SIZES.flatMap((s) => [`C15 the lesson screen fits without scrolling at ${s}`, `C15 the lesson screen fits without scrolling with the storage note showing at ${s}`]) },
 
+  // ---- browser: lesson security (security-lesson.spec.mjs) ----
+  { id: "G15", what: "Opening the lesson loads a picture from another site", edits: [{ file: "public/js/review-screen.js", find: '  function openLesson() {\n    if (state !== "ready") return;', replace: '  function openLesson() {\n    if (state !== "ready") return;\n    new Image().src = "https://example.invalid/pixel.png";' }],
+    run: browser("security-lesson.spec.mjs", "asks no other site"), fails: ["security: the lesson asks no other site for anything and breaks no Content Security Policy rule"] },
+  { id: "G16", what: "Saved moments are not checked and their sentences are written as HTML", edits: [
+      { file: "public/js/review.js", find: "  if (!Array.isArray(data.moments) || data.moments.length > 3 || !data.moments.every(validMoment)) return null;", replace: "  if (!Array.isArray(data.moments)) return null;" },
+      { file: "public/js/review-screen.js", find: '      ui.lessonText.textContent = momentSentences(m).join(" ");', replace: '      ui.lessonText.innerHTML = momentSentences(m).join(" ");' }],
+    run: browser("security-lesson.spec.mjs", "tampered"), fails: ["security: tampered saved lesson data is thrown away, never shown as page content"] },
+
   // ---- slow: strength ----
   { id: "S1", slow: true, what: "Beginner never slips, so it is far too strong", edits: [{ file: "public/js/levels.js", find: "slipChance: 0.58", replace: "slipChance: 0" }],
     env: { STRENGTH_LEVELS: "beginner" }, run: [NODE, "--test", "--test-timeout=7200000", "test/engine/strength.test.mjs"],
