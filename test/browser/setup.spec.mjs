@@ -40,9 +40,19 @@ test("C2 random gives the player white or black, and the choice is remembered", 
 test("C2 the board takes no moves until a game is started", async ({ page }) => {
   await openGame(page);
   await choose(page, "level", "beginner");
-  const box = await page.locator("#board rect[data-square=e2]").boundingBox();
-  await page.mouse.click(box.x + 5, box.y + 5);
-  const e4 = await page.locator("#board rect[data-square=e4]").boundingBox();
-  await page.mouse.click(e4.x + 5, e4.y + 5);
-  await expect(page.locator("#board g[data-piece=wp][data-square=e2]")).toHaveCount(1);
+  const e2 = await centre(page, "e2");
+  const e4 = await centre(page, "e4");
+  await page.mouse.click(e2.x, e2.y); // try a tap move
+  await page.mouse.click(e4.x, e4.y);
+  await page.mouse.move(e2.x, e2.y); // and a drag
+  await page.mouse.down();
+  await page.mouse.move(e4.x, e4.y, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(600); // longer than a move animation
+  const pieces = await page.evaluate(() => ({
+    e2: document.querySelectorAll("#board .pieces g[data-square=e2]").length,
+    e4: document.querySelectorAll("#board .pieces g[data-square=e4]").length,
+  }));
+  expect(pieces).toEqual({ e2: 1, e4: 0 });
+  await expect(page.locator("#setup")).toBeVisible();
 });

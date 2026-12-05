@@ -26,8 +26,10 @@ test("C9 undo while the computer is thinking takes back the player's move and th
   await startGame(page, { level: "club" });
   await drag(page, "e2", "e4");
   await expect(page.locator("#board")).toHaveAttribute("data-thinking", "true");
-  await page.locator("#undo").click();
-  expect(await fen(page)).toBe(START_FEN);
+  const state = await page.evaluate(() => ({ thinking: board.dataset.thinking, undoOffered: !document.getElementById("undo").disabled }));
+  expect(state).toEqual({ thinking: "true", undoOffered: true }); // undo is offered while the computer thinks
+  await page.locator("#undo").click({ timeout: 1000 });
+  expect(await page.locator("#board").getAttribute("data-fen")).toBe(START_FEN);
   await page.waitForTimeout(1500);
   expect(await fen(page)).toBe(START_FEN);
   await expect(page.locator("#status")).toHaveText("Your move.");

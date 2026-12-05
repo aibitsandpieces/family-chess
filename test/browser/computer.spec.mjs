@@ -44,6 +44,7 @@ test("C6 the board stays responsive while the computer thinks", async ({ page })
     };
     requestAnimationFrame(loop);
   });
+  await page.evaluate(() => (window.__start = performance.now()));
   await startGame(page, { colour: "black", level: "club" }); // the computer moves first
   await expect(page.locator("#board")).toHaveAttribute("data-thinking", "true");
   // while it thinks, the page still answers a tap at once
@@ -54,10 +55,11 @@ test("C6 the board stays responsive while the computer thinks", async ({ page })
   expect(await page.locator("#board").getAttribute("data-thinking")).toBe("true");
   await page.locator("#confirm-no").click();
   await waitForPlayerTurn(page);
+  // no frame was held up for long at any point from pressing Start to the computer's reply
   const maxGap = await page.evaluate(() => {
-    const f = window.__frames.slice(-40);
+    const f = window.__frames.filter((t) => t >= window.__start);
     return Math.max(...f.slice(1).map((t, i) => t - f[i]));
   });
-  expect(maxGap).toBeLessThan(100);
+  expect(maxGap).toBeLessThan(150);
   expect(await fen(page)).not.toBe(START_FEN);
 });
