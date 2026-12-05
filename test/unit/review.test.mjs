@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { START_FEN } from "../../public/js/game.js";
 import {
-  ANALYSIS, analyseGame, buildReview, chooseLesson, chooseMoments, findAt, judgeTry, lessonWords, momentSentences, positivePoint, validReview, fingerprint,
+  ANALYSIS, analyseGame, buildReview, chooseLesson, chooseMoments, findAt, judgeTry, lessonWords, momentSentences, positivePoint, validReview, fingerprint, wonBack,
 } from "../../public/js/review.js";
 import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, POSITIVE } from "../../public/js/review-text.js";
-import { openingCandidates, uciOf } from "../../public/js/patterns.js";
+import { lineOutcome, openingCandidates, uciOf } from "../../public/js/patterns.js";
 
 // A pretend engine: answers from a table of positions (by the first four FEN fields);
 // any other position gets one dull line (its first legal move, score 0).
@@ -327,4 +327,45 @@ test("C4 review (a): the better move must keep the piece; one that leaves it whe
     [key(after(Q_FEN, "c2c4"))]: [{ move: "e8f8", cp: -300, pv: ["e8f8"] }],
   });
   assert.notEqual((await findAt({ engine: fakeEngine(tables), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});
+
+// ---- fix round 4 ----
+test("C6 review (a): pieces won back are named only when they add up to the net loss", () => {
+  // the queen is lost for nothing; a later knight-for-bishop swap must not be named
+  const swap = "4k3/8/8/3p1n2/8/4B3/2Q5/4K3 w - - 0 1";
+  const line = ["c2e4", "d5e4", "e1d2", "f5e3", "d2e3"];
+  assert.equal(-lineOutcome(swap, line, "w"), 9);
+  assert.deepEqual(wonBack(swap, line, "w", "q", "e4", 9), []);
+  // everything taken back adds up: named
+  const rook = "4k2r/8/8/3p4/8/8/2Q5/4K2R w - - 0 1";
+  assert.deepEqual(wonBack(rook, ["c2e4", "d5e4", "h1h8"], "w", "q", "e4", 4), ["r"]);
+  // the played move's own capture: named
+  const grab = "4k3/8/8/3p4/4n3/8/2Q5/4K3 w - - 0 1";
+  assert.deepEqual(wonBack(grab, ["c2e4", "d5e4"], "w", "q", "e4", 6), ["n"]);
+});
+
+test("C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was", () => {
+  const base = { ...momentA, lostPiece: "r", points: 3, free: false };
+  assert.match(momentSentences({ ...base, forPieces: ["p", "p"] }).join(" "), /You could lose a rook for two pawns\./);
+  assert.match(momentSentences({ ...base, forPieces: ["n", "p", "p"] }).join(" "), /for a knight and two pawns\./);
+  const plain = momentSentences({ ...base, forPieces: [] }).join(" ");
+  assert.match(plain, /That let the pawn on d5 take your rook on e4, so you could lose a rook\./);
+  assert.doesNotMatch(plain, /unprotected|for free/);
+});
+
+test("C4 review (b): no missed capture when the player took that piece another way, or won about as much", async () => {
+  // promoting to a rook while taking the knight on g8: the queen promotion is not a missed capture
+  const promo = "6n1/7P/8/8/8/8/8/K6k w - - 0 1";
+  const pTables = {
+    [key(promo)]: [{ move: "h7g8q", cp: 900, pv: ["h7g8q"] }, { move: "h7g8r", cp: 500, pv: ["h7g8r"] }],
+    [key(after(promo, "h7g8r"))]: [{ move: "h1h2", cp: -500, pv: ["h1h2"] }],
+  };
+  assert.notEqual((await findAt({ engine: fakeEngine(pTables), ...step(promo, "h7g8r") }))?.type, "capture");
+  // taking a free bishop elsewhere instead of the free knight
+  const other = "4k3/8/8/3n4/6b1/8/5N2/3RK3 w - - 0 1";
+  const oTables = {
+    [key(other)]: [{ move: "d1d5", cp: 300, pv: ["d1d5", "g4f3"] }, { move: "f2g4", cp: 0, pv: ["f2g4"] }],
+    [key(after(other, "f2g4"))]: [{ move: "d5c3", cp: 0, pv: ["d5c3"] }],
+  };
+  assert.notEqual((await findAt({ engine: fakeEngine(oTables), ...step(other, "f2g4") }))?.type, "capture");
 });
