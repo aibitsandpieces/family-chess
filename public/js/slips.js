@@ -60,11 +60,11 @@ export function missCapture(chess) {
 }
 
 // 3. Moving a piece to a square where it can be taken: after the move the opponent can win
-// that piece (gain of 1 or more). Kings are left out, and so are moves that give checkmate.
+// that piece (gain of 1 or more). Moves that give checkmate are left out. (A king move is never
+// one of these: the rules never let a king stand where it can be taken.)
 export function hangPiece(chess) {
   const out = [];
   for (const m of chess.moves({ verbose: true })) {
-    if (m.piece === "k") continue;
     chess.move(m);
     const mate = chess.isCheckmate();
     const gain = mate ? 0 : exchangeGain(chess, m.to);
