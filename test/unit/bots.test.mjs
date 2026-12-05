@@ -5,9 +5,9 @@ import { seededRandom } from "../../public/js/random.js";
 import { greedyMove, randomMove } from "../engine/bots.mjs";
 
 test("C8 greedy bot: takes the most valuable undefended piece", () => {
-  // White can take the undefended rook on a4 (Qxa4), or the knight on d4 (cxd4 or Qxd4),
-  // but the rook on a4 defends the knight.
-  const chess = new Chess("6k1/8/8/8/r2n4/2P5/8/3QK3 w - - 0 1");
+  // White can take the undefended rook on a4 (Qxa4), the knight on d4 (defended by the rook
+  // and queen) or the queen on g4 (defended by the pawn on h5). Only the rook is undefended.
+  const chess = new Chess("6k1/8/8/7p/r2n2q1/2P5/8/3QK3 w - - 0 1");
   const random = seededRandom(1);
   for (let i = 0; i < 20; i++) assert.equal(greedyMove(chess, random), "d1a4");
 });
