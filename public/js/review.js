@@ -22,7 +22,7 @@ export const ANALYSIS = {
   closeCp: 100, // (a) and (b): ... or at least this close in centipawns
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
-  tryPointsSlack: 1, // Try again, (a) and (b): at most this many points below the better move
+  tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
   tryCp: 150, // Try again, (a) and (b): within this many centipawns of the better move
   tryOpeningCp: 100, // Try again, (d): within this many centipawns of the better move
 };
@@ -399,7 +399,11 @@ export async function judgeTry({ engine, moment, uci, ctx }) {
   }
   const e = await evaluateMove(engine, moment.fenBefore, uci, [], ANALYSIS.tryMovetimeMs);
   const outcome = lineOutcome(moment.fenBefore, e.pv, c);
-  return outcome >= moment.betterOutcome - ANALYSIS.tryPointsSlack && e.score >= moment.betterScore - ANALYSIS.tryCp;
+  // The better move's material outcome is looked at again with the same search, and the lower of
+  // the two counts: a short search's line can count a pawn or two too many either way.
+  const betterNow = await evaluateMove(engine, moment.fenBefore, moment.better, [], ANALYSIS.tryMovetimeMs);
+  const betterOutcome = Math.min(moment.betterOutcome, lineOutcome(moment.fenBefore, betterNow.pv, c));
+  return outcome >= betterOutcome - ANALYSIS.tryPointsSlack && e.score >= moment.betterScore - ANALYSIS.tryCp;
 }
 
 // ---- Checking saved data ----

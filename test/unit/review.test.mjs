@@ -219,3 +219,16 @@ test("C9 review: a built review passes the saved-data check; changed or foreign 
   assert.equal(bad((r) => ((r.moments = [...r.moments, ...r.moments, ...r.moments, ...r.moments]), r)), null, "more than three");
   assert.equal(bad(() => null), null);
 });
+
+test("C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece", async () => {
+  // the saved moment counted 3 points too many for the better move; a fresh look finds 0
+  const inflated = { ...momentA, betterOutcome: 3 };
+  const table = {
+    [key(after(A_FEN, "c3a2"))]: [{ move: "e8d7", cp: -200, pv: ["e8d7"] }],
+    [key(after(A_FEN, "c3b5"))]: [{ move: "e8d7", cp: -250, pv: ["e8d7"] }],
+    [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", cp: -200, pv: ["d5e4"] }],
+  };
+  assert.equal(await judgeTry({ engine: fakeEngine(table), moment: inflated, uci: "c3a2" }), true, "a safe move, rated close to the best");
+  // the knight walks into the pawn: rated close (as the pretend engine says) but it loses 3 points
+  assert.equal(await judgeTry({ engine: fakeEngine(table), moment: { ...momentA, played: "c3a4" }, uci: "c3e4" }), false);
+});
