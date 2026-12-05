@@ -201,7 +201,7 @@ const MUTATIONS = [
   // ---- browser: layout (layout-lesson.spec.mjs) ----
   { id: "G13", what: "The storage note takes 900 px of height", edits: [{ file: "public/css/app.css", find: ".note { font-size: 13px; color: #8a3b12; }", replace: ".note { font-size: 13px; color: #8a3b12; padding-bottom: 900px; }" }],
     run: browser("layout-lesson.spec.mjs", "game screen fits"), fails: SIZES.map((s) => `C15 the game screen fits without scrolling with the storage note showing at ${s}`) },
-  { id: "G14", what: "The lesson text is drawn in huge letters", edits: [{ file: "public/css/app.css", find: ".lesson { display: flex; flex-direction: column; gap: 5px; font-size: 14px;", replace: ".lesson { display: flex; flex-direction: column; gap: 5px; font-size: 44px;" }],
+  { id: "G14", what: "The lesson text is drawn in huge letters", edits: [{ file: "public/css/app.css", find: ".lesson { display: flex; flex-direction: column; gap: 4px; font-size: 14px;", replace: ".lesson { display: flex; flex-direction: column; gap: 4px; font-size: 44px;" }],
     run: browser("layout-lesson.spec.mjs", "lesson screen fits"), fails: SIZES.flatMap((s) => [`C15 the lesson screen fits without scrolling at ${s}`, `C15 the lesson screen fits without scrolling with the storage note showing at ${s}`]) },
 
   // ---- browser: lesson security (security-lesson.spec.mjs) ----
