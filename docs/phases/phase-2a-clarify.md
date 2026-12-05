@@ -201,3 +201,15 @@ Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
     left a piece unprotected" would not be the real point there, and allowing a mate is not one of
     the four patterns (answer 11). (b), (c) and (d) are still checked. Found because White's move 37
     of the 40-move game (which allows mate) was named a lost bishop in some runs and not others.
+
+## Changes made in fix round 3 (2026-12-05)
+
+13. (a) lost piece: the opponent must take the piece on its first reply, either the cheapest
+    attacker taking it within 150 cp of the opponent's best reply (the "still 150 cp ahead" branch
+    is gone), or the engine's own line taking it on the first reply. Over that whole line (as the
+    material outcome counts it) the player must end at least 3 points down, counting what is won
+    back; the sentence names what is won back ("lose a queen for a rook and a pawn"). The better
+    move gets its own search and must again be at least 200 cp above the played move and keep the
+    piece.
+14. (b) missed capture: as change 8, and the engine's line for the capture must also leave the
+    player at least 3 points up (a bishop taken and then won back is not free).
