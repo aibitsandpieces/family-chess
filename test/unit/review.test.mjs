@@ -248,3 +248,17 @@ test("C1 C4 review (b): a capture the engine does not rate among its best moves 
   assert.equal(g?.type, "capture");
   assert.equal(g.points, 3);
 });
+
+test("C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding", async () => {
+  const quietLine = { [key(after(A_FEN, "c3e4"))]: [{ move: "e8e7", cp: 60, pv: ["e8e7"] }] };
+  const takeIt = key(after(after(A_FEN, "c3e4"), "d5e4"));
+  // taking the knight is fine for black (white is then 250 cp worse off): the knight is lost
+  const yes = { ...confirmA, ...quietLine, [takeIt]: [{ move: "e1d2", cp: -250, pv: ["e1d2", "e8e7"] }] };
+  const f = await findAt({ engine: fakeEngine(yes), ...step(A_FEN, "c3e4") });
+  assert.equal(f?.type, "unprotected");
+  assert.equal(f.lostSquare, "e4");
+  assert.equal(f.attacker, "p");
+  // taking the knight would cost black a lot (white is then 400 cp better off): no finding
+  const no = { ...confirmA, ...quietLine, [takeIt]: [{ move: "e1d2", cp: 400, pv: ["e1d2", "e8e7"] }] };
+  assert.equal(await findAt({ engine: fakeEngine(no), ...step(A_FEN, "c3e4") }), null);
+});

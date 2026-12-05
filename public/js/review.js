@@ -18,6 +18,8 @@ export const ANALYSIS = {
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   confirmCp: 200, // (a): the engine must rate a move that keeps the piece this much higher
+  takeMs: 120, // (a): the search that asks about the opponent taking the loose piece
+  takeCp: 150, // (a): taking the loose piece is a good move for the opponent if it costs it at most this, or leaves it at least this far ahead
   captureCp: 100, // (b): the free capture must be within this of the engine's best, and this much above the played move
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
@@ -159,18 +161,41 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     };
   };
 
+  // Asks the engine about the opponent taking the loose piece straight after the played move:
+  // if that still leaves the opponent well placed, the piece is lost. Returns what
+  // pieceTakenInLine returns for that line, or null.
+  const takenWhenTaken = async (l, startSquare, v) => {
+    const afterPlayed = new Chess(fenBefore);
+    afterPlayed.move(moveOf(played));
+    const take = afterPlayed.moves({ verbose: true }).find((m) => m.from === l.attackerSquare && m.to === l.square);
+    if (!take) return null;
+    afterPlayed.move(take);
+    if (afterPlayed.isGameOver()) return null;
+    const result = await engine.search(afterPlayed.fen(), searchLevel(1, ANALYSIS.takeMs));
+    const line = result.lines.find((x) => x.multipv === 1) ?? result.lines[0];
+    if (!line) return null;
+    const afterTake = lineScore(line); // the player's view, after the opponent has taken
+    if (afterTake > Math.max(v.mine.score + ANALYSIS.takeCp, -ANALYSIS.takeCp)) return null; // taking it would cost the opponent too much
+    return pieceTakenInLine(fenBefore, [played, uciOf(take), ...(line.pv ?? [line.move])], startSquare);
+  };
+
   // (a) Left a piece unprotected, then (b) missed a free capture (not when a mate in one or two
   // is there). Returns { finding } or {}.
   const material = async (v, movetimeMs) => {
     const mateThere = v.best.mate > 0 && v.best.mate <= 2;
     if (loose.length && v.best.move !== played) {
-      // The engine's line after the played move must really take the named piece, for a net
-      // loss of at least minPoints (counting anything the played move took), and a better move
-      // rated at least confirmCp higher must not lose that piece too.
+      // The named piece must really be lost, for a net loss of at least minPoints (counting
+      // anything the played move took). First the engine is asked about the cheapest attacker
+      // taking it straight away: if that leaves the opponent still well placed (no worse than its
+      // best by takeCp, or still ahead by takeCp), the piece is lost to that attacker (the same
+      // taker every run). Failing that, the engine's own line after the played move must take it.
+      // And a better move rated at least confirmCp higher must not lose that piece too.
       for (const l of loose) {
         const startSquare = played.slice(2, 4) === l.square ? played.slice(0, 2) : l.square; // where it stood before the move
-        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);
-        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;
+        const isLost = (x) => x && x.square === l.square && x.net >= ANALYSIS.minPoints;
+        let lost = await takenWhenTaken(l, startSquare, v);
+        if (!isLost(lost)) lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);
+        if (!isLost(lost)) continue;
         const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp
           && savesPiece(fenBefore, line, startSquare, c));
         if (!alt) continue;
