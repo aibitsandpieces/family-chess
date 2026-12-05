@@ -174,11 +174,11 @@
     {
       "type": "unprotected",
       "source": "Lichess puzzle database (CC0)",
-      "id": "01rfX",
-      "url": "https://lichess.org/game/uTUCvT9M/black#50",
-      "themes": "crushing hangingPiece master middlegame short",
-      "fen": "2r3k1/1b1nqpp1/3Qp2p/1Pp5/2N5/4P3/r3BPPP/1RR3K1 b - - 10 25",
-      "played": "e7h4"
+      "id": "02AGl",
+      "url": "https://lichess.org/game/TjLwUaRU/black#58",
+      "themes": "advantage defensiveMove endgame hangingPiece short",
+      "fen": "4Q1k1/pp4p1/4br1p/4N3/1P3q2/P7/6PP/2R4K b - - 1 29",
+      "played": "f6f8"
     },
     {
       "type": "unprotected",
@@ -251,12 +251,12 @@
     {
       "type": "capture",
       "source": "Lichess puzzle database (CC0)",
-      "id": "00MTn",
-      "url": "https://lichess.org/game/VeIaO2t7#43",
-      "themes": "advantage hangingPiece long middlegame",
-      "fen": "2rqk2r/3n4/1p2p3/p3N2R/Q1PP2p1/P2BP3/3K1Pb1/R7 b k - 0 22",
-      "played": "e8e7",
-      "answer": "h8h5"
+      "id": "00InW",
+      "url": "https://lichess.org/game/CZaimWSp/black#92",
+      "themes": "crushing defensiveMove endgame hangingPiece knightEndgame long",
+      "fen": "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 w - - 0 47",
+      "played": "f5e7",
+      "answer": "f2f3"
     },
     {
       "type": "capture",
@@ -495,6 +495,34 @@
     {
       "type": "unprotected",
       "source": "hand-built",
+      "fen": "r3k1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b Kq - 2 21",
+      "played": "a8d8",
+      "why": "Fix round 3 review: the rook on c3 can take the knight on c6, but Rxc6 loses the queen to Rxd2, so the knight is not lost."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "r3k1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b Kq - 2 21",
+      "played": "a8d8",
+      "why": "Fix round 3: Nxe5 looks like a free bishop, but the queen wins the knight back (Qd5 then Qxe5); a long search rates it no better than the move played."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "r3k1n1/p4p2/8/7p/1n3BP1/2R5/PP1QPP1P/4KBNR b Kq - 0 20",
+      "played": "b4c6",
+      "why": "Fix round 3 review: the suggested better move (Na2) allows a forced mate, so no lost-piece lesson with it may be given."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "1r1Bkb2/2pp1pp1/8/n6r/8/3QP3/Pp2BKb1/6R1 b - - 0 1",
+      "played": "b2b1b",
+      "why": "Fix round 3 review: the only 'take' is several moves deep in the engine's line, and Bxh5 loses the queen, so nothing is lost on the first reply."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
       "fen": "3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1",
       "played": "d1d5",
       "why": "A fair queen swap (the queen takes a queen and is taken back); the real lesson is the free rook on d8 (fix round 2 review)."
@@ -686,6 +714,18 @@
       "id": "0071K",
       "url": "https://lichess.org/game/gY0ZkxR4#75",
       "why": "Marginal: under CPU load the short engine line after the king takes the rook sometimes shows the material won back, so it was found in only 2 of 10 loaded runs (fix round 2). Replaced by 00MTn, the next clear puzzle in file order (5 of 5 loaded runs, 11 points)."
+    },
+    {
+      "type": "unprotected",
+      "id": "01rfX",
+      "url": "https://lichess.org/game/uTUCvT9M/black#50",
+      "why": "Fix round 3 rule: over the confirming line the player wins material back (the knight is lost for a net 2 points only), so it is not this lesson. Replaced by 02AGl, the next puzzle in file order that is."
+    },
+    {
+      "type": "capture",
+      "id": "00MTn",
+      "url": "https://lichess.org/game/VeIaO2t7#43",
+      "why": "Fix round 3 rule: the engine's line for the capture wins material back for White (a check and a knight fork), so the player does not stay 3 points up. Replaced by 00InW, the next puzzle in file order (1 point clear of the rule with the node-limited search)."
     }
   ]
 }

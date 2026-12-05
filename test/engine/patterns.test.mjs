@@ -59,3 +59,13 @@ test("C1 patterns: every positive fixture records its source", () => {
   }
   for (const fx of fixtures.negatives) assert.ok(fx.source === "hand-built" && fx.why.length > 10);
 });
+
+test("C6 patterns (a): a queen lost for a rook and a pawn is named that way, not as a queen for a pawn", async () => {
+  // fix round 3 review: after Bxd8 Black takes the h1 rook, having already taken a pawn with h5g4
+  const found = await findingsFor({ fen: "r2qkb1r/1bpp1pp1/8/n3p1Bp/2pP2P1/8/PP2PPP1/RN1QKBNR b KQkq - 1 11", played: "h5g4" });
+  const a = found.find((f) => f.type === "unprotected");
+  assert.ok(a, "the queen is lost");
+  assert.equal(a.lostPiece, "q");
+  assert.deepEqual(a.forPieces, ["r", "p"]);
+  assert.ok(a.points >= 3);
+});

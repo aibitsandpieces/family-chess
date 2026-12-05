@@ -39,15 +39,22 @@ busy, so it was replaced by 00MTn (00InW, 00IpT and 00LI0 come before it in file
 missed once in 5 loaded runs and 00LI0 wins exactly 3 points, so both are marginal; 00IpT was clear
 but 00MTn was clearer).
 
-**Negative positions** were built by hand. Each one says why it must not be reported. Four of
+In fix round 3 the analysis searches became node-limited (the same result every run) and the rules
+became stricter: a lost piece must leave the player 3 points down over the whole confirming line,
+and a free capture must leave the player 3 points up over its own line. 01rfX (a) and 00MTn (b) are
+not those lessons under the new rules and were replaced by 02AGl and 00InW, the next puzzles in file
+order that are (`PER_TYPE=40`). Reasons are in `patterns.json` under `excluded`.
+
+**Negative positions** were built by hand. Each one says why it must not be reported. Four come from the fix round 3 review (a take that is a blunder, a
+better move that allows mate, a take several moves deep, and a capture that is won back). Four of
 them come from the fix round 2 review: a fair queen swap, a fair knight trade, and White's moves 28
 and 35 of `game-40-moves.json`. One positive for (b) is also hand-built from that review (the free
 rook on d8 in the queen swap position).
 
 | Type | Puzzle IDs (lichess.org/training/ID) |
 | --- | --- |
-| (a) | 001u3, 002bK, 0071K, 00aZ3, 00hbV, 00kS9, 00lL3, 00mST, 00pRN, 00tN4, 00xyk, 0139J, 016yu, 01Amq, 01M89, 01YXn, 01eYJ, 01fsb, 01iTa, 01rfX, 01tei, 023oo |
-| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 00MTn, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 (plus one hand-built) |
+| (a) | 001u3, 002bK, 0071K, 00aZ3, 00hbV, 00kS9, 00lL3, 00mST, 00pRN, 00tN4, 00xyk, 0139J, 016yu, 01Amq, 01M89, 01YXn, 01eYJ, 01fsb, 01iTa, 02AGl, 01tei, 023oo |
+| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 00InW, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 (plus one hand-built) |
 | (c) | 0000H, 000Zo, 000hf, 000pA, 000rZ, 001KR, 001Wz, 001cr, 001gi, 001om, 001pC, 001w5, 001wb, 002CP |
 
 Every game URL is in `patterns.json`.
