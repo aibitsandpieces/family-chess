@@ -58,3 +58,18 @@ test("C1 patterns: a line cut short still counts a capture left hanging at its e
   assert.equal(lineOutcome(fen, ["c3b5"], "w"), 0, "nothing hangs");
   assert.equal(lineOutcome("4k3/8/2p5/3p4/8/2N5/8/4K3 w - - 0 1", ["c3d5"], "w"), -2, "knight for pawn, then the pawn recaptures");
 });
+
+test("C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece", async () => {
+  const { pieceTakenInLine } = await import("../../public/js/patterns.js");
+  const fen = "4k3/7p/8/3p4/8/2N5/7P/4K3 w - - 0 1";
+  // the knight walks to e4 and the pawn takes it: lost for nothing
+  assert.deepEqual(pieceTakenInLine(fen, ["c3e4", "d5e4"], "c3"), { piece: "n", square: "e4", capturer: "p", capturerFrom: "d5", net: 3, forPiece: null });
+  // the knight is not taken
+  assert.equal(pieceTakenInLine(fen, ["c3b5", "e8d7"], "c3"), null);
+  // a queen swap: the queen takes a queen and is taken back, so nothing is lost
+  const swap = "3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1";
+  assert.equal(pieceTakenInLine(swap, ["d1d5", "d8d5"], "d1").net, 0);
+  // knight taken by a pawn that is then taken back: a knight for a pawn
+  const back = "4k3/7p/8/3p4/8/2N2P2/7P/4K3 w - - 0 1";
+  assert.deepEqual(pieceTakenInLine(back, ["c3e4", "d5e4", "f3e4"], "c3"), { piece: "n", square: "e4", capturer: "p", capturerFrom: "d5", net: 2, forPiece: "p" });
+});

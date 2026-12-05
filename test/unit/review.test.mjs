@@ -151,7 +151,7 @@ test("C5 review: exactly one lesson, the type found most often, with priority br
 // ---- words ----
 const momentA = {
   type: "unprotected", ply: 0, moveNumber: 1, fenBefore: A_FEN, played: "c3e4", playedPiece: "n", better: "c3b5", betterPiece: "n",
-  betterScore: 250, betterOutcome: 0, points: 3, lostSquare: "e4", lostPiece: "n", attacker: "p", attackerSquare: "d5", free: true,
+  betterScore: 250, betterOutcome: 0, points: 3, lostSquare: "e4", lostPiece: "n", attacker: "p", attackerSquare: "d5", free: true, forPiece: null,
 };
 test("C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates", () => {
   const text = momentSentences(momentA).join(" ");
@@ -231,4 +231,15 @@ test("C7 review: Try again compares material with a fresh look at the better mov
   assert.equal(await judgeTry({ engine: fakeEngine(table), moment: inflated, uci: "c3a2" }), true, "a safe move, rated close to the best");
   // the knight walks into the pawn: rated close (as the pretend engine says) but it loses 3 points
   assert.equal(await judgeTry({ engine: fakeEngine(table), moment: { ...momentA, played: "c3a4" }, uci: "c3e4" }), false);
+});
+
+test("C1 C4 review (b): a capture that itself wins less than 3 points is not reported, even if the played move did worse", async () => {
+  // the rook could take the free knight, but the black rook then takes the h2 pawn: +2 only
+  const fen = "4k3/8/8/3n4/8/8/r6P/3RK3 w - - 0 1";
+  const table = {
+    [key(fen)]: [{ move: "d1d5", cp: 200, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -100, pv: ["e1f1", "a2h2", "f1e1", "d5c3"] }],
+    [key(after(fen, "e1f1"))]: [{ move: "a2h2", cp: 100, pv: ["a2h2", "f1e1", "d5c3"] }],
+  };
+  const f = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
+  assert.notEqual(f?.type, "capture");
 });
