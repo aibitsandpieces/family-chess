@@ -127,7 +127,7 @@ const MUTATIONS = [
     run: unit("review.test.mjs"), fails: ["C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates"] },
   { id: "F45", what: "A lost game gets the same message as a won one", edits: [{ file: "public/js/review.js", find: "  const base = review.lost ? NO_MISTAKES_LOST : NO_MISTAKES;", replace: "  const base = NO_MISTAKES;" }],
     run: unit("review.test.mjs"), fails: ["C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message"] },
-  { id: "F46", what: "Try again accepts any move for (a) and (b)", edits: [{ file: "public/js/review.js", find: "  return outcome >= moment.betterOutcome - ANALYSIS.tryPointsSlack && e.score >= moment.betterScore - ANALYSIS.tryCp;", replace: "  void outcome;\n  return true;" }],
+  { id: "F46", what: "Try again accepts any move for (a) and (b)", edits: [{ file: "public/js/review.js", find: "  return outcome >= betterOutcome - ANALYSIS.tryPointsSlack && e.score >= moment.betterScore - ANALYSIS.tryCp;", replace: "  void outcome;\n  return true;" }],
     run: unit("review.test.mjs"), fails: ["C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move"] },
   { id: "F47", what: "Try again on a mate accepts only the exact better move", edits: [{ file: "public/js/review.js", find: '  if (moment.type === "mate") {', replace: '  if (moment.type === "mate") return false;\n  if (moment.type === "mate") {' }],
     run: unit("review.test.mjs"), fails: ["C7 review: Try again on a missed mate accepts any mate"] },
