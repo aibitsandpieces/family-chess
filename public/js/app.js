@@ -72,7 +72,9 @@ function onBoardInput(event) {
       const { squareFrom: from, squareTo: to } = event;
       if (!game?.isPlayerTurn()) return false;
       if (game.isPromotion(from, to)) {
+        const owner = game;
         board.showPromotionDialog(to, game.colour === "white" ? COLOR.white : COLOR.black, (result) => {
+          if (game !== owner) return; // the game was replaced while the chooser was open
           if (result?.type === PROMOTION_DIALOG_RESULT_TYPE.pieceSelected && game.playerMove(from, to, result.piece[1])) {
             afterPlayerMove();
           } else {
@@ -88,6 +90,11 @@ function onBoardInput(event) {
     default:
       return undefined;
   }
+}
+
+// Closes the promotion chooser if it is open (without making a move).
+function closePromotion() {
+  if (board.isPromotionDialogShown()) board.getExtension(PromotionDialog).setDisplayState("hidden");
 }
 
 function setInput(enabled) {
@@ -135,6 +142,7 @@ function cancelComputer() {
 }
 
 function startGame(colourChoice, levelId) {
+  closePromotion();
   savePrefs(storage, { colour: colourChoice, level: levelId });
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
   cancelComputer();
@@ -148,6 +156,7 @@ function startGame(colourChoice, levelId) {
 }
 
 function showSetup() {
+  closePromotion();
   cancelComputer();
   setInput(false);
   game = null;
@@ -159,6 +168,7 @@ function showSetup() {
 function undo() {
   if (!game?.canUndo()) return;
   if (thinking) cancelComputer();
+  closePromotion();
   game.undo();
   saveGame(storage, game);
   showPosition(true);
@@ -166,6 +176,7 @@ function undo() {
 }
 
 function resign() {
+  closePromotion();
   cancelComputer();
   if (game?.resign()) saveGame(storage, game);
   render();
