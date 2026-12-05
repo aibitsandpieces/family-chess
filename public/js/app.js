@@ -11,6 +11,12 @@ import { clearGame, loadGame, loadPrefs, safeStorage, saveGame, savePrefs } from
 
 const $ = (id) => document.getElementById(id);
 
+// How long the engine may take to load, and how long past its time limit a search may run,
+// before the game says the computer could not start. Not level settings.
+const ENGINE_LOAD_TIMEOUT_MS = 20_000;
+const SEARCH_GRACE_MS = 5_000;
+const ENGINE_FAILED_TEXT = "The computer could not start. Please reload the page.";
+
 const ui = {
   board: $("board"),
   status: $("status"),
@@ -42,16 +48,49 @@ let searchToken = 0; // bumps whenever a pending computer reply must be ignored
 let thinking = false;
 let inputEnabled = false;
 let pendingConfirm = null;
+let engineFailed = false;
 
 // ---- Engine (Stockfish in a Web Worker, so the page stays responsive) ----
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("timed out")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+let rejectEngine = () => {};
+const engineBroken = new Promise((resolve, reject) => {
+  rejectEngine = reject;
+});
+engineBroken.catch(() => {});
+
+function engineFailure() {
+  if (engineFailed) return;
+  engineFailed = true;
+  searchToken++;
+  thinking = false;
+  document.body.dataset.engine = "failed";
+  rejectEngine(new Error("engine failed"));
+  render();
+}
 
 const worker = new Worker(new URL("../vendor/stockfish@19.0.1/stockfish-19-lite-single.js", import.meta.url));
 let lineHandler = () => {};
 worker.onmessage = (event) => lineHandler(event.data);
+worker.onerror = (event) => {
+  event.preventDefault();
+  engineFailure();
+};
+worker.onmessageerror = () => engineFailure();
 const engine = new Engine({ send: (command) => worker.postMessage(command), onLine: (f) => (lineHandler = f) });
-const engineReady = engine.init().then(() => {
-  document.body.dataset.engine = "ready";
-});
+const engineReady = withTimeout(Promise.race([engine.init(), engineBroken]), ENGINE_LOAD_TIMEOUT_MS).then(
+  () => {
+    document.body.dataset.engine = "ready";
+  },
+  () => engineFailure(),
+);
 
 // ---- Board ----
 
@@ -120,14 +159,27 @@ function afterPlayerMove() {
 }
 
 async function computerTurn() {
-  if (!game?.isComputerTurn()) return;
+  if (!game?.isComputerTurn() || engineFailed) return;
   const token = ++searchToken;
   const level = LEVELS[game.level];
   const started = performance.now();
   thinking = true;
   render();
   await engineReady;
-  const { lines, bestMove } = await engine.search(game.fen(), level);
+  if (engineFailed) {
+    thinking = false;
+    render();
+    return;
+  }
+  if (token !== searchToken) return;
+  let found;
+  try {
+    found = await withTimeout(Promise.race([engine.search(game.fen(), level), engineBroken]), level.movetimeMs + SEARCH_GRACE_MS);
+  } catch {
+    engineFailure();
+    return;
+  }
+  const { lines, bestMove } = found;
   if (token !== searchToken) return;
   const { move } = chooseMove({ lines, legalMoves: game.legalMoves(), bestMove, level, random: Math.random });
   const wait = level.minReplyMs - (performance.now() - started);
@@ -197,6 +249,7 @@ function askToConfirm(kind) {
 // ---- Drawing the panel ----
 
 function statusText() {
+  if (engineFailed && !game?.isOver()) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
   if (!game) return { text: "Choose your colour and level, then press Start." };
   const result = game.result();
   if (result) {
@@ -237,7 +290,7 @@ function render() {
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
     ui.undoCount.textContent = String(game.undoCount);
   }
-  setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm);
+  setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed);
 }
 
 // ---- Wiring ----

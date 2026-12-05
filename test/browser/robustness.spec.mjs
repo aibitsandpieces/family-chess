@@ -41,3 +41,24 @@ test("C11 C12 when the device cannot save, the game still plays and says it will
   await expect(page.locator("#undo-count")).toHaveText("1");
   expect(errors).toEqual([]);
 });
+
+test("C6 if the engine's WebAssembly cannot load, the game says so and stops thinking", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.route("**/*.wasm", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.locator("#status")).toHaveText(ENGINE_FAILED_TEXT, { timeout: 30_000 });
+  await expect(page.locator("body")).toHaveAttribute("data-engine", "failed");
+  await startGame(page, { colour: "black" }); // the computer would move first
+  await expect(page.locator("#status")).toHaveText(ENGINE_FAILED_TEXT);
+  await expect(page.locator("#board")).toHaveAttribute("data-thinking", "false");
+});
+
+test("C6 if the engine script cannot load, the game says so at once", async ({ page }) => {
+  await page.route("**/stockfish-19-lite-single.js", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.locator("#status")).toHaveText(ENGINE_FAILED_TEXT, { timeout: 5_000 });
+  await startGame(page);
+  await drag(page, "e2", "e4");
+  await expect(page.locator("#board")).toHaveAttribute("data-thinking", "false");
+  await expect(page.locator("#status")).toHaveText(ENGINE_FAILED_TEXT);
+});
