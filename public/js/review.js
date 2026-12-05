@@ -24,6 +24,7 @@ export const ANALYSIS = {
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
+  nodesPerMs: 600, // node count per millisecond of the settings above (go nodes, pending owner agreement)
   tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
   tryCp: 150, // Try again, (a) and (b): within this many centipawns of the better move
   tryOpeningCp: 100, // Try again, (d): within this many centipawns of the better move
@@ -31,7 +32,12 @@ export const ANALYSIS = {
 
 export const REVIEW_VERSION = 1;
 export const TYPES = ["unprotected", "capture", "mate", "opening"]; // teaching priority
-const searchLevel = (multiPv, movetimeMs) => ({ skillLevel: ANALYSIS.skillLevel, multiPv, movetimeMs, withPv: true });
+// Each analysis search is limited by a node count (about movetimeMs of searching on a computer),
+// so the same position gives the same answer every run. movetimeMs is kept as the time budget the
+// app's timeout is based on. (The computer's own moves always use a time limit: see levels.js.)
+const searchLevel = (multiPv, movetimeMs) => ({
+  skillLevel: ANALYSIS.skillLevel, multiPv, movetimeMs, nodes: Math.round(movetimeMs * ANALYSIS.nodesPerMs), withPv: true,
+});
 
 // A line's score in centipawns from the side to move's point of view.
 export function lineScore(line) {
@@ -58,6 +64,7 @@ async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
   chess.move(moveOf(uci));
   if (chess.isCheckmate()) return { score: ANALYSIS.mateCp - 1, pv: [uci], mateIn: 1 };
   if (chess.isGameOver()) return { score: 0, pv: [uci], mateIn: null };
+  await engine.newGame?.(); // a clean engine memory before every analysis search
   const result = await engine.search(chess.fen(), searchLevel(1, movetimeMs));
   const line = result.lines.find((l) => l.multipv === 1) ?? result.lines[0];
   if (!line) return { score: 0, pv: [uci], mateIn: null };
@@ -158,6 +165,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
 
   // One look at the position with the engine: the candidate lines, and the played move's own line.
   const look = async (movetimeMs, suspect) => {
+    await engine.newGame?.(); // a clean engine memory before every analysis search
     const result = await engine.search(fenBefore, searchLevel(ANALYSIS.multiPv, movetimeMs));
     const lines = result.lines.filter((l) => legalSet.has(l.move)).sort((x, y) => x.multipv - y.multipv);
     if (lines.length === 0) return null;

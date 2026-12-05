@@ -99,7 +99,9 @@ export class Engine {
       return new Promise((resolve) => {
         this.current = { lines: new Map(), resolve, withPv: Boolean(level.withPv) };
         this.send(`position fen ${fen}`);
-        this.send(`go movetime ${level.movetimeMs}`);
+        // The after-game analysis may ask for a node count instead (the same result every run);
+        // the computer's moves always use a time limit.
+        this.send(level.nodes ? `go nodes ${level.nodes}` : `go movetime ${level.movetimeMs}`);
       });
     });
   }

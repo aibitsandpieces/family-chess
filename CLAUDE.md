@@ -84,6 +84,12 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   piece to a square where it can be won. If no kind applies there is no slip; Beginner never
   falls back to a random legal move. One Phase 1 assertion in `test/unit/levels.test.mjs` was
   changed to allow `"human"`.
+  Changed 2026-12-05, PENDING OWNER AGREEMENT (fix round 3; the overseer is asking the owner, and
+  the change sits in its own commits so it can be dropped): the after-game analysis and the
+  lesson's try judging search with a node count (`go nodes`, about 600 nodes per millisecond of
+  the settings in `public/js/review.js`), each after `ucinewgame`, so the same game gives the same
+  lesson on every run and every device speed. The computer's own moves still always use
+  `go movetime`; no level sets a node count, and a test checks that.
   Stockfish's Skill Level is one input, never the only weakening. Each level waits at least
   `minReplyMs` (about 400 ms) before replying, and replies stay under 2 seconds. All of this
   lives in `public/js/levels.js`.
@@ -158,8 +164,12 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
   finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
   c, not b). Allowing a mate is not reported. A move where plain code sees a pattern gets one
-  250 ms search after clearing the engine's memory, and that search alone decides, so a game gives
-  the same lesson each time; other moves get a 60 ms look for a quick mate. These settings live at
+  confirming search (about 250 ms worth) and that search decides; other moves get a short look
+  (about 60 ms worth) for a quick mate. With the node-limited searches (pending, see "Engine and
+  levels") every search starts from a clean engine memory, and the nine messy test games in
+  `test/fixtures/messy-games.json` gave identical findings and moments on 3 back-to-back runs, with
+  the CPUs idle and with both CPUs busy (`docs/phases/phase-2a-fix-3-stability.log`). Without
+  node limits, results can differ between runs on messy games. These settings live at
   the top of `public/js/review.js`, not in `levels.js`. Exact definitions:
   `docs/phases/phase-2a-clarify.md`, including its list of changes made during the build.
 - 2026-12-05: **Lesson screen.** At most three moments, by priority, then material at stake, then
