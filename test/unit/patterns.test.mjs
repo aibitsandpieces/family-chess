@@ -30,6 +30,7 @@ test("C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece
   assert.deepEqual(freeCaptures("4k3/8/2p5/3n4/8/8/8/3RK3 w - - 0 1"), [], "the knight is guarded by a pawn");
   assert.deepEqual(freeCaptures("4k3/8/2p5/3q4/8/8/8/3RK3 w - - 0 1").map((f) => [f.move, f.gain]), [["d1d5", 4]], "rook for queen wins 4");
   assert.deepEqual(freeCaptures("4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1"), [], "a pawn is worth less than 3");
+  assert.deepEqual(freeCaptures("4k3/8/2p5/3r4/8/2N5/8/4K3 w - - 0 1"), [], "knight for a guarded rook wins only 2");
 });
 
 test("C1 patterns (c): mate in one and a forced mate in two are proved by trying every move", () => {
