@@ -52,3 +52,16 @@ test("C2 storage: last colour and level choices are remembered, with safe defaul
   s.setItem(PREFS_KEY, "{bad");
   assert.deepEqual(loadPrefs(s), { colour: "white", level: "beginner" });
 });
+
+test("C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used", () => {
+  for (const level of ["constructor", "__proto__", "toString"]) {
+    const s = memoryStorage();
+    const good = new Game({ colour: "white", level: "beginner" }).toJSON();
+    s.setItem(GAME_KEY, JSON.stringify({ ...good, level }));
+    assert.equal(loadGame(s), null, level);
+    assert.equal(s.getItem(GAME_KEY), null, level);
+    s.setItem(PREFS_KEY, JSON.stringify({ colour: "black", level }));
+    assert.deepEqual(loadPrefs(s), { colour: "white", level: "beginner" }, level);
+  }
+});
+

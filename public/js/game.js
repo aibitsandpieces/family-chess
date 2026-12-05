@@ -28,7 +28,7 @@ function sideOf(turn) {
 export class Game {
   constructor({ startFen = START_FEN, moves = [], colour, level, undoCount = 0, resigned = false } = {}) {
     if (!COLOURS.includes(colour)) throw new Error(`bad colour: ${colour}`);
-    if (!LEVELS[level]) throw new Error(`bad level: ${level}`);
+    if (typeof level !== "string" || !Object.hasOwn(LEVELS, level)) throw new Error(`bad level: ${level}`);
     if (!validateFen(startFen).ok) throw new Error("bad start position");
     if (!Number.isInteger(undoCount) || undoCount < 0) throw new Error("bad undo count");
     this.startFen = startFen;

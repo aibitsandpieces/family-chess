@@ -164,3 +164,11 @@ test("C11 Game: bad saved data is refused", () => {
   ];
   for (const data of bad) assert.throws(() => Game.fromJSON(data), JSON.stringify(data));
 });
+
+test("C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused", () => {
+  for (const level of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.throws(() => new Game({ colour: "white", level }), /bad level/, level);
+    const data = { ...new Game({ colour: "white", level: "beginner" }).toJSON(), level };
+    assert.throws(() => Game.fromJSON(JSON.parse(JSON.stringify(data))), /bad level/, level);
+  }
+});

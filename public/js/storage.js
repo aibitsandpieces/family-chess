@@ -30,7 +30,7 @@ const DEFAULT_PREFS = { colour: "white", level: "beginner" };
 export function loadPrefs(storage) {
   try {
     const p = JSON.parse(storage.getItem(PREFS_KEY));
-    if (["white", "black", "random"].includes(p?.colour) && LEVELS[p?.level]) return { colour: p.colour, level: p.level };
+    if (["white", "black", "random"].includes(p?.colour) && typeof p?.level === "string" && Object.hasOwn(LEVELS, p.level)) return { colour: p.colour, level: p.level };
   } catch {
     // fall through to the defaults
   }
