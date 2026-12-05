@@ -107,7 +107,9 @@ const MUTATIONS = [
     run: unit("review.test.mjs"), fails: ["C4 review (a): the same loose piece is dropped when the engine does not confirm the loss"] },
   { id: "F36", what: "(b) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      if (true) {" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees"] },
-  { id: "F37", what: "(c) is reported whenever plain code finds a mate, whatever the engine says", edits: [{ file: "public/js/review.js", find: "  const mateAvailable = best.mate > 0 && best.mate <= 2;\n  if (mateAvailable) {", replace: "  const mateAvailable = Boolean(mateInOne(new Chess(fenBefore)));\n  if (mateAvailable) {\n    best.mate = 1;" }],
+  { id: "F37", what: "(c) is reported whenever plain code finds a mate, whatever the engine says", edits: [
+      { file: "public/js/review.js", find: "    if (!suspect && !(best.mate > 0 && best.mate <= 2)) return null;", replace: "    if (!suspect && !(best.mate > 0 && best.mate <= 2) && !mateInOne(new Chess(fenBefore))) return null;" },
+      { file: "public/js/review.js", find: "  const mateAvailable = best.mate > 0 && best.mate <= 2;\n  if (mateAvailable) {", replace: "  const mateAvailable = Boolean(mateInOne(new Chess(fenBefore)));\n  if (mateAvailable) {\n    best.mate = 1;" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate"] },
   { id: "F38", what: "(c) trusts the engine's mate without plain-code proof", edits: [
       { file: "public/js/review.js", find: "      mateMove = isMateMove(fenBefore, best.move) ? best.move : mateInOne(new Chess(fenBefore));", replace: "      mateMove = best.move;" },
