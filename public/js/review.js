@@ -17,6 +17,7 @@ export const ANALYSIS = {
   confirmMs: 250, // a position where plain code sees a pattern: one longer search to confirm it
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
+  capturePlies: 4, // (b): half-moves of each line counted before the capture search finishes it
   confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
@@ -187,8 +188,11 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     if (free.length && !mateThere) {
       const cap = free[0];
       const capEval = await evaluateMove(engine, fenBefore, cap.move, v.lines, movetimeMs);
-      const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
-      const points = capOutcome - v.playedOutcome;
+      // Counted over a short stretch (the capture and the next moves, finished by the capture
+      // search), the same for both lines: the far end of a short search's line changes from run to run.
+      const capOutcome = lineOutcome(fenBefore, capEval.pv, c, ANALYSIS.capturePlies, ANALYSIS.capturePlies);
+      const playedShort = lineOutcome(fenBefore, v.mine.pv, c, ANALYSIS.capturePlies, ANALYSIS.capturePlies);
+      const points = capOutcome - playedShort;
       const cp = capEval.score - v.mine.score;
       // The capture must itself win at least minPoints, not only lose less than the played move.
       if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
