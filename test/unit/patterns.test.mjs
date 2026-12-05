@@ -1,0 +1,52 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
+import {
+  exchangeGain, forcesMateInTwo, freeCaptures, lineOutcome, loosePieces, materialBalance, mateInOne,
+} from "../../public/js/patterns.js";
+
+test("C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first", () => {
+  // white to move; black knight on d5 undefended, white rook on d1 can take it
+  assert.equal(exchangeGain(new Chess("4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1"), "d5"), 3);
+  // the same knight guarded by a pawn: rook takes knight, pawn takes rook, so not worth starting
+  assert.equal(exchangeGain(new Chess("4k3/8/2p5/3n4/8/8/8/3RK3 w - - 0 1"), "d5"), 0);
+  // a pinned piece cannot capture: the white bishop on e2 is pinned to the king by the rook on e8
+  assert.equal(exchangeGain(new Chess("4r1k1/8/8/8/8/8/4B3/3nK3 w - - 0 1"), "d1"), 3, "the king may take the knight");
+  assert.equal(exchangeGain(new Chess("4r1k1/8/8/8/8/2n5/4B3/4K3 w - - 0 1"), "c3"), 0, "a pinned bishop may not take");
+});
+
+test("C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not", () => {
+  // white just played a knight to e4, into the d5 pawn; black to move
+  assert.deepEqual(loosePieces("4k3/8/8/3p4/4N3/8/8/4K3 b - - 0 1", "w"), [{ square: "e4", piece: "n", gain: 3, attacker: "p", attackerSquare: "d5" }]);
+  assert.deepEqual(loosePieces("4k3/8/8/3p4/4Q3/5P2/8/4K3 b - - 0 1", "w").map((l) => l.gain), [8], "guarded queen for a pawn still loses 8");
+  assert.deepEqual(loosePieces("4k3/8/8/3p4/4N3/5P2/8/4K3 b - - 0 1", "w"), [], "guarded knight for a pawn loses only 2");
+  assert.deepEqual(loosePieces("4k3/8/8/8/4N3/8/8/4K3 b - - 0 1", "w"), [], "nothing attacks it");
+  assert.deepEqual(loosePieces("4k3/8/8/4r3/4N3/5P2/8/4K3 b - - 0 1", "w"), [], "rook takes a guarded knight: not worth it");
+  assert.deepEqual(loosePieces("4k3/8/8/3p4/4N3/8/8/4K3 w - - 0 1", "w"), [], "only asked once the player has moved");
+});
+
+test("C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not", () => {
+  assert.deepEqual(freeCaptures("4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1").map((f) => [f.move, f.gain]), [["d1d5", 3]]);
+  assert.deepEqual(freeCaptures("4k3/8/2p5/3n4/8/8/8/3RK3 w - - 0 1"), [], "the knight is guarded by a pawn");
+  assert.deepEqual(freeCaptures("4k3/8/2p5/3q4/8/8/8/3RK3 w - - 0 1").map((f) => [f.move, f.gain]), [["d1d5", 4]], "rook for queen wins 4");
+  assert.deepEqual(freeCaptures("4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1"), [], "a pawn is worth less than 3");
+});
+
+test("C1 patterns (c): mate in one and a forced mate in two are proved by trying every move", () => {
+  assert.equal(mateInOne(new Chess("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1")), "d1d8");
+  assert.equal(mateInOne(new Chess("6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1")), null, "the king can escape to h7");
+  // two rooks: Rd7 then Re8 mate
+  assert.equal(forcesMateInTwo("6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1", "d1d8"), false, "already mate in one, not two");
+  assert.equal(forcesMateInTwo("7k/8/8/8/8/8/R7/1R4K1 w - - 0 1", "b1b7"), true, "ladder mate");
+  assert.equal(forcesMateInTwo("7k/8/8/8/8/8/R7/1R4K1 w - - 0 1", "g1f2"), false);
+});
+
+test("C1 patterns: material outcome follows the line and carries on through captures", () => {
+  const fen = "4k3/8/8/3p4/8/2N5/8/4K3 w - - 0 1";
+  assert.equal(lineOutcome(fen, ["c3e4", "d5e4"], "w"), -3);
+  assert.equal(lineOutcome(fen, ["c3d5"], "w"), 1);
+  assert.equal(materialBalance(new Chess(fen), "w"), 2);
+  // stops after 6 half-moves unless the last move was a capture
+  const long = ["c3b5", "e8d7", "b5a7", "d7c7", "e1d2", "c7b7", "a7c6", "b7c6"];
+  assert.equal(lineOutcome(fen, long, "w"), 0, "the knight is lost only on the 8th half-move, after a quiet 6th");
+});
