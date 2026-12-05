@@ -1,0 +1,58 @@
+import { test, expect } from "@playwright/test";
+import { centre, choose, fen, openGame, startGame, waitForPlayerTurn } from "./helpers.mjs";
+
+test("C2 the player chooses white, black or random, and Beginner, Improver or Club", async ({ page }) => {
+  await openGame(page);
+  const values = (name) => page.locator(`#setup input[name=${name}]`).evaluateAll((els) => els.map((e) => e.value));
+  expect(await values("colour")).toEqual(["white", "black", "random"]);
+  expect(await values("level")).toEqual(["beginner", "improver", "club"]);
+  await expect(page.locator("#setup label")).toHaveText([" White", " Black", " Random", " Beginner", " Improver", " Club"]);
+});
+
+test("C2 playing black turns the board round and the computer moves first", async ({ page }) => {
+  await openGame(page);
+  await startGame(page, { colour: "black", level: "improver" });
+  await expect(page.locator("#board")).toHaveAttribute("data-colour", "black");
+  await expect(page.locator("#board")).toHaveAttribute("data-level", "improver");
+  const a1 = await centre(page, "a1");
+  const a8 = await centre(page, "a8");
+  expect(a1.y).toBeLessThan(a8.y); // black at the bottom
+  await waitForPlayerTurn(page);
+  expect((await fen(page)).split(" ")[1]).toBe("b");
+  await expect(page.locator("#game-info")).toHaveText("You play black. Level: Improver.");
+});
+
+test("C2 random gives the player white or black, and the choice is remembered", async ({ page }) => {
+  await openGame(page);
+  await startGame(page, { colour: "random", level: "club" });
+  const colour = await page.locator("#board").getAttribute("data-colour");
+  expect(["white", "black"]).toContain(colour);
+  await page.locator("#new-game").click();
+  await page.locator("#confirm-yes").click();
+  await expect(page.locator("#setup")).toBeVisible();
+  await expect(page.locator("#setup input[value=random]")).toBeChecked();
+  await expect(page.locator("#setup input[value=club]")).toBeChecked();
+  await page.reload();
+  await expect(page.locator("#setup input[value=random]")).toBeChecked();
+  await expect(page.locator("#setup input[value=club]")).toBeChecked();
+});
+
+test("C2 the board takes no moves until a game is started", async ({ page }) => {
+  await openGame(page);
+  await choose(page, "level", "beginner");
+  const e2 = await centre(page, "e2");
+  const e4 = await centre(page, "e4");
+  await page.mouse.click(e2.x, e2.y); // try a tap move
+  await page.mouse.click(e4.x, e4.y);
+  await page.mouse.move(e2.x, e2.y); // and a drag
+  await page.mouse.down();
+  await page.mouse.move(e4.x, e4.y, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(600); // longer than a move animation
+  const pieces = await page.evaluate(() => ({
+    e2: document.querySelectorAll("#board .pieces g[data-square=e2]").length,
+    e4: document.querySelectorAll("#board .pieces g[data-square=e4]").length,
+  }));
+  expect(pieces).toEqual({ e2: 1, e4: 0 });
+  await expect(page.locator("#setup")).toBeVisible();
+});

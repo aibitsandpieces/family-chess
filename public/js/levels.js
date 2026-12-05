@@ -1,0 +1,60 @@
+// All level settings live here. The browser game and the Node tests both read this file.
+//
+// How the computer is weakened, in plain code (see choose-move.js):
+//  1. Stockfish searches for movetimeMs (a time limit, never a fixed depth),
+//     reporting its multiPv best candidate moves, at its own skillLevel (0 to 20).
+//  2. With chance slipChance the computer "slips": it plays a random move from
+//     slipFrom ("legal" = any legal move, "candidates" = any of the multiPv candidates).
+//  3. Otherwise it picks at random among the candidates within windowCp centipawns of the best.
+//  4. The browser waits at least minReplyMs before showing a reply, so the
+//     computer never answers instantly. Reply time stays under REPLY_LIMIT_MS.
+export const LEVELS = {
+  beginner: {
+    label: "Beginner",
+    movetimeMs: 100,
+    multiPv: 6,
+    skillLevel: 0,
+    windowCp: 150,
+    slipChance: 0.58,
+    slipFrom: "legal",
+    minReplyMs: 400,
+  },
+  improver: {
+    label: "Improver",
+    movetimeMs: 250,
+    multiPv: 4,
+    skillLevel: 5,
+    windowCp: 80,
+    slipChance: 0.1,
+    slipFrom: "candidates",
+    minReplyMs: 400,
+  },
+  club: {
+    label: "Club",
+    movetimeMs: 500,
+    multiPv: 2,
+    skillLevel: 12,
+    windowCp: 30,
+    slipChance: 0.02,
+    slipFrom: "candidates",
+    minReplyMs: 400,
+  },
+};
+
+export const LEVEL_IDS = Object.keys(LEVELS);
+
+// The computer must reply within this time (acceptance criterion 6).
+export const REPLY_LIMIT_MS = 2000;
+
+// Strength targets against the scripted greedy bot (acceptance criterion 8).
+// Score = (wins + draws / 2) / games. Changing these is the owner's decision.
+export const STRENGTH_TARGETS = {
+  games: 50,
+  maxPlies: 400, // a game still going at this many half-moves is scored as a draw
+  beginner: { min: 0.3, max: 0.7 },
+  improver: { min: 0.8, max: 1 },
+  club: { min: 0.95, max: 1 },
+};
+
+// Legality check (acceptance criterion 7): complete games per level against a random legal mover.
+export const LEGALITY_GAMES = 20;

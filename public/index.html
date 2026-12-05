@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Family Chess</title>
+  <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/chessboard.css">
+  <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/extensions/markers/markers.css">
+  <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/extensions/promotion-dialog/promotion-dialog.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-engine="loading">
+  <main class="layout">
+    <div id="board" class="board" aria-label="Chess board"></div>
+    <section class="panel" aria-label="Game">
+      <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
+      <p id="opening" class="opening"></p>
+
+      <form id="setup" class="setup" hidden>
+        <fieldset>
+          <legend>Your colour</legend>
+          <div class="choices">
+            <label><input type="radio" name="colour" value="white" checked> White</label>
+            <label><input type="radio" name="colour" value="black"> Black</label>
+            <label><input type="radio" name="colour" value="random"> Random</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Level</legend>
+          <div class="choices" id="level-choices"></div>
+        </fieldset>
+        <button type="submit" id="start" class="primary">Start</button>
+      </form>
+
+      <div id="controls" class="controls" hidden>
+        <div class="buttons" id="game-buttons">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="resign">Resign</button>
+          <button type="button" id="new-game">New game</button>
+        </div>
+        <div class="buttons confirm" id="confirm" hidden>
+          <span id="confirm-text"></span>
+          <button type="button" id="confirm-yes" class="primary"></button>
+          <button type="button" id="confirm-no">Keep playing</button>
+        </div>
+        <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
+      </div>
+
+      <p id="storage-note" class="note" hidden>This game will not be saved on this device.</p>
+      <p class="footer"><a href="licences.html">Licences</a></p>
+    </section>
+  </main>
+</body>
+</html>

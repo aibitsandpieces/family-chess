@@ -1,0 +1,6 @@
+openings.json is generated from lichess-org/chess-openings
+(https://github.com/lichess-org/chess-openings), commit 48a8c0e733facfdc9a3723fe882e51ec28014074.
+
+That data set is in the public domain. Insofar as copyright applies, it is released
+under the CC0 1.0 Universal Public Domain Dedication:
+https://creativecommons.org/publicdomain/zero/1.0/

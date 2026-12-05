@@ -1,0 +1,2372 @@
+Phase 1 fail-first evidence: raw output of phase-1-fail-first.mjs
+Run on 2026-12-05 against commit 29dc1d5 (git archive of HEAD into a throwaway folder per mutation; nothing broken was committed).
+78 mutations: 76 fast (node docs/phases/phase-1-fail-first.mjs) and 2 slow (--slow). Every one of the 100 tests
+(47 unit, 47 browser, 3 legality, 3 strength) is listed as an expected failure of at least one mutation.
+
+History: the first pass found mutations that did not fail. Each was investigated:
+- M30 (TSV edit reached an existing position, so the output did not change): mutation changed to rename a line.
+- M45 (engine given the wrong position): the move-choice legality filter still kept moves legal, so the
+  mutation now breaks both guards.
+- M42, B05, B14, B16: the tests were too weak. They were tightened (commits e67c44f and 29dc1d5) and now fail.
+- B01 (extra page height was empty space hidden by overflow): mutation changed to an oversized board.
+- B23 failed, but the runner's parser missed Playwright's "(1.0m)" duration; parser fixed.
+The output below is the clean rerun of all mutations after those fixes.
+
+######## FAST MUTATIONS
+
+===== M01: Rename the Improver level
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+not ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M02: Club searches for 1.8 seconds, too long to reply within 2 seconds
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+not ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M03: Beginner never slips (weakening left to Skill Level only)
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+not ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M04: Beginner's upper strength target raised to 75 per cent
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+not ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M05: Slower mates scored higher than quicker ones
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+not ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M06: No centipawn window: any candidate may be picked
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+not ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M07: Slips happen at half the set chance
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+not ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M08: Every slip picks from all legal moves
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+not ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M09: Engine lines are trusted without a legality filter
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+not ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M10: Mate scores read as centipawns
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+not ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M11: Search by fixed depth instead of a time limit
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+not ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M12: stop is sent even when no search is running
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+not ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M13: Start position loses castling rights
+command: node --test test/unit/game.test.mjs
+exit code: 1
+not ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M14: Colour is not checked
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+not ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+not ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 12
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M15: The player may move whenever a move is legal, even on the computer's turn
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+not ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+not ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 12
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M16: Castling moves dropped from the legal moves
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+not ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M17: En passant dropped from the legal moves
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+not ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M18: Promotion always makes a queen
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+not ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M19: Checkmate credited to the wrong side
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+not ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M20: Threefold repetition not detected
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+not ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M21: Resignation credited to the player
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+not ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M22: Illegal computer moves are silently ignored
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+not ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M23: Undo is not counted
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+not ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+not ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 12
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M24: Undo allowed with only the computer's move on the board
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+not ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M25: Undo count not saved
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+not ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+not ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 12
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M26: Saved data version not checked
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+not ok 14 - C11 Game: bad saved data is refused
+# tests 14
+# pass 13
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M27: Saving drops the undo count
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+not ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M28: Corrupt saved data is kept
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+not ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M29: Saved colour choice not checked
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+not ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M30: A source TSV file is changed
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+not ok 1 - openings: the source files are the pinned Lichess files
+not ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+ok 4 - C10 openings: names known positions after each move
+ok 5 - C10 openings: transpositions get the same name
+ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== M31: Position key keeps the move counters
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+not ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+not ok 3 - openings: the position key leaves out the move counters
+not ok 4 - C10 openings: names known positions after each move
+not ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+not ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 1
+# fail 6
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== M32: Opening name looked up for the latest position only
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+ok 4 - C10 openings: names known positions after each move
+ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M33: Opening name taken from the earliest match
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+not ok 4 - C10 openings: names known positions after each move
+not ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+not ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 3
+# fail 4
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M34: A dependency uses a version range
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+not ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M35: A vendored chess.js file is edited
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+not ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M36: The Stockfish licence file is changed
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+not ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M37: cm-chessboard's licence file removed
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+not ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+not ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M38: Chessground mentioned in the game code
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+not ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M39: A banned feature name appears on the page
+command: node --test test/unit/names.test.mjs
+exit code: 1
+not ok 1 - names: no shipped file uses Chess.com's name or its feature names
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M40: Cache rule no longer matches the vendor folder
+command: node --test test/unit/serve.test.mjs
+exit code: 1
+not ok 1 - C13 serve: engine files get long-lived immutable caching; the page does not
+ok 2 - serve: serves the game, the wasm type, and nothing outside public/
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M41: Local server no longer stays inside public/
+command: node --test test/unit/serve.test.mjs
+exit code: 1
+ok 1 - C13 serve: engine files get long-lived immutable caching; the page does not
+not ok 2 - serve: serves the game, the wasm type, and nothing outside public/
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M42: Greedy bot treats every capture as undefended
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+not ok 1 - C8 greedy bot: takes the most valuable undefended piece
+not ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+# tests 3
+# pass 1
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M43: Greedy bot always takes a capture when one exists
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+not ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M44: Random mover only ever plays pawn moves
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+not ok 3 - C7 random mover: only legal moves, spread across them
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M45: Both guards broken: the engine is always given the starting position, and its moves are trusted without a legality filter
+command: node --test test/engine/legality.test.mjs
+exit code: 1
+not ok 1 - C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+not ok 2 - C7 legality: improver plays only legal moves over 20 complete games against a random mover
+not ok 3 - C7 legality: club plays only legal moves over 20 complete games against a random mover
+# tests 3
+# pass 0
+# fail 3
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B01: The board is drawn 120 px too big for the screen
+command: npx playwright test test/browser/layout.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 360x640 (436ms)
+  ✘  2 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 390x844 (445ms)
+  ✘  3 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 412x915 (435ms)
+  ✘  4 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 1280x800 (431ms)
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B02: Random colour option renamed
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g chooses white
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:4:1 › C2 the player chooses white, black or random, and Beginner, Improver or Club (5.4s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: Board never turns round for black
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g turns the board
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:12:1 › C2 playing black turns the board round and the computer moves first (606ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The colour choice is not remembered
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g random gives
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:25:1 › C2 random gives the player white or black, and the choice is remembered (5.6s)
+    Error: expect(locator).toBeChecked() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: The board takes moves before a game starts
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g takes no moves
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:40:1 › C2 the board takes no moves until a game is started (1.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: The board never lets a move start
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g legal move by|works by touch
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:6:1 › C3 a legal move by dragging (5.8s)
+  ✘  2 test/browser/moves.spec.mjs:13:1 › C3 a legal move by tapping the piece then the square (5.7s)
+  ✘  3 test/browser/moves.spec.mjs:59:3 › on a touch screen › C3 tapping the piece then the square works by touch (5.7s)
+  ✘  4 test/browser/moves.spec.mjs:69:3 › on a touch screen › C3 dragging works by touch (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B07: Illegal moves are left on the board
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g illegal
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:20:1 › C3 an illegal drag puts the piece back on its square (6.2s)
+  ✘  2 test/browser/moves.spec.mjs:33:1 › C3 an illegal tap move is refused (6.1s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B08: All three guards removed: input always on, for both colours, with no turn check
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g computer's pieces
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:42:1 › C3 the player cannot move the computer's pieces, even while it is thinking (1.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B09: Castling dropped from the legal moves
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g castling
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:4:1 › C4 castling: dragging the king two squares also moves the rook (5.9s)
+  ✘  2 test/browser/special.spec.mjs:11:1 › C4 castling queen's side by tapping (5.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B10: En passant dropped from the legal moves
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g en passant
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:17:1 › C4 en passant removes the captured pawn (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B11: No promotion choice is offered
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g promotion
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:24:1 › C4 promotion lets the player choose the piece (5.9s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B12: The result is never shown
+command: npx playwright test test/browser/endings.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: checkmate (5.9s)
+  ✘  2 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: stalemate (5.8s)
+  ✘  3 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: insufficient (5.8s)
+  ✘  4 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: fifty (5.9s)
+  ✘  5 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: threefold (5.9s)
+  ✘  6 test/browser/endings.spec.mjs:37:1 › C5 a lost game shows that the computer won and why (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  6 failed
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== B13: The computer waits six times the minimum reply time
+command: npx playwright test test/browser/computer.spec.mjs --reporter=list -g replies with a legal move
+exit code: 1
+  ✘  1 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: beginner (3.6s)
+  ✘  2 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: improver (3.7s)
+  ✘  3 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: club (3.6s)
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B14: The page is blocked for 900 ms while the computer thinks
+command: npx playwright test test/browser/computer.spec.mjs --reporter=list -g responsive
+exit code: 1
+  ✘  1 test/browser/computer.spec.mjs:37:1 › C6 the board stays responsive while the computer thinks (2.4s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B15: The Undo button does nothing
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g count is saved
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:4:1 › C9 undo takes back the player's move and the computer's reply, and the count is saved (1.6s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B16: Undo is not possible while the computer is thinking
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g while the computer is thinking
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:24:1 › C9 undo while the computer is thinking takes back the player's move and the reply never arrives (838ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B17: Undo still offered after the game ends
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g not offered
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:41:1 › C9 undo is not offered after the game ends (6.7s)
+    Error: expect(locator).toBeDisabled() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B18: The opening name is never shown
+command: npx playwright test test/browser/openings.spec.mjs --reporter=list -g shows after
+exit code: 1
+  ✘  1 test/browser/openings.spec.mjs:4:1 › C10 the opening name shows after the player's move (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B19: Opening name looked up for the latest position only
+command: npx playwright test test/browser/openings.spec.mjs --reporter=list -g stays once
+exit code: 1
+  ✘  1 test/browser/openings.spec.mjs:12:1 › C10 the last matched name stays once the game leaves known positions (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B20: The saved game is ignored on load
+command: npx playwright test test/browser/restore.spec.mjs --reporter=list -g reloading
+exit code: 1
+  ✘  1 test/browser/restore.spec.mjs:4:1 › C11 reloading mid-game restores the position, colour, level and undo count (8.5s)
+  ✘  2 test/browser/restore.spec.mjs:29:1 › C11 reloading while the computer is thinking: the computer still replies (11.1s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toHaveText(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B21: Broken saved data is kept
+command: npx playwright test test/browser/restore.spec.mjs --reporter=list -g broken saved data
+exit code: 1
+  ✘  1 test/browser/restore.spec.mjs:40:1 › C11 broken saved data is thrown away and a fresh start is shown (698ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B22: Confirming resign does not resign
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g asks to confirm
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:4:1 › C12 resign asks to confirm, then ends the game (6.7s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B23: Resign only works on the player's turn
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g resigning while
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:23:1 › C12 resigning while the computer is thinking stops the game at once (1.0m)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B24: New game only works after the game ends
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g new game can be started
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:34:1 › C12 a new game can be started at any time (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B25: Engine files are sent with no-store
+command: npx playwright test test/browser/cache.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/cache.spec.mjs:5:1 › C13 the second time the game opens, the engine files come from the browser cache (745ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B26: No Content Security Policy, and the page loads an image from another site
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g asks no other site
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:4:1 › security: the game asks no other site for anything (1.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B27: The policy blocks the engine's WebAssembly
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g Content Security Policy
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:15:1 › security: the page is served with a Content Security Policy and nothing breaks it (210ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B28: Bad saved data starts a game anyway
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g tampered
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:33:1 › security: tampered saved data is thrown away, not shown (5.7s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B29: The Stockfish source link is missing
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g licences
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:47:1 › licences: the page lists every third-party part with its licence and the Stockfish source (5.5s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B30: The post-deploy check tries an illegal move
+command: npx playwright test test/browser/post-deploy.spec.mjs --reporter=list -g plays one legal move
+exit code: 1
+  ✘  1 test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (16.0s)
+    Error: Command failed: /opt/node22/bin/node scripts/post-deploy-check.mjs http://127.0.0.1:4173/
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B31: The post-deploy check reports success on any error
+command: npx playwright test test/browser/post-deploy.spec.mjs --reporter=list -g fails when
+exit code: 1
+  ✘  1 test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (375ms)
+      17 |   const failed = await run(process.execPath, ["scripts/post-deploy-check.mjs", "http://127.0.0.1:9/"], { timeout: 60_000 })
+    > 19 |   expect(failed).toBe(true);
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+M01: FAILED AS EXPECTED
+M02: FAILED AS EXPECTED
+M03: FAILED AS EXPECTED
+M04: FAILED AS EXPECTED
+M05: FAILED AS EXPECTED
+M06: FAILED AS EXPECTED
+M07: FAILED AS EXPECTED
+M08: FAILED AS EXPECTED
+M09: FAILED AS EXPECTED
+M10: FAILED AS EXPECTED
+M11: FAILED AS EXPECTED
+M12: FAILED AS EXPECTED
+M13: FAILED AS EXPECTED
+M14: FAILED AS EXPECTED
+M15: FAILED AS EXPECTED
+M16: FAILED AS EXPECTED
+M17: FAILED AS EXPECTED
+M18: FAILED AS EXPECTED
+M19: FAILED AS EXPECTED
+M20: FAILED AS EXPECTED
+M21: FAILED AS EXPECTED
+M22: FAILED AS EXPECTED
+M23: FAILED AS EXPECTED
+M24: FAILED AS EXPECTED
+M25: FAILED AS EXPECTED
+M26: FAILED AS EXPECTED
+M27: FAILED AS EXPECTED
+M28: FAILED AS EXPECTED
+M29: FAILED AS EXPECTED
+M30: FAILED AS EXPECTED
+M31: FAILED AS EXPECTED
+M32: FAILED AS EXPECTED
+M33: FAILED AS EXPECTED
+M34: FAILED AS EXPECTED
+M35: FAILED AS EXPECTED
+M36: FAILED AS EXPECTED
+M37: FAILED AS EXPECTED
+M38: FAILED AS EXPECTED
+M39: FAILED AS EXPECTED
+M40: FAILED AS EXPECTED
+M41: FAILED AS EXPECTED
+M42: FAILED AS EXPECTED
+M43: FAILED AS EXPECTED
+M44: FAILED AS EXPECTED
+M45: FAILED AS EXPECTED
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+B08: FAILED AS EXPECTED
+B09: FAILED AS EXPECTED
+B10: FAILED AS EXPECTED
+B11: FAILED AS EXPECTED
+B12: FAILED AS EXPECTED
+B13: FAILED AS EXPECTED
+B14: FAILED AS EXPECTED
+B15: FAILED AS EXPECTED
+B16: FAILED AS EXPECTED
+B17: FAILED AS EXPECTED
+B18: FAILED AS EXPECTED
+B19: FAILED AS EXPECTED
+B20: FAILED AS EXPECTED
+B21: FAILED AS EXPECTED
+B22: FAILED AS EXPECTED
+B23: FAILED AS EXPECTED
+B24: FAILED AS EXPECTED
+B25: FAILED AS EXPECTED
+B26: FAILED AS EXPECTED
+B27: FAILED AS EXPECTED
+B28: FAILED AS EXPECTED
+B29: FAILED AS EXPECTED
+B30: FAILED AS EXPECTED
+B31: FAILED AS EXPECTED
+all 76 mutations failed as expected
+
+######## SLOW MUTATIONS (strength)
+
+===== S1: Beginner never slips, so it is far too strong
+command: node --test --test-timeout=7200000 test/engine/strength.test.mjs  env {"STRENGTH_LEVELS":"beginner"}
+exit code: 1
+# strength beginner: {"games":50,"wins":49,"draws":1,"losses":0,"score":0.99} {"engine:checkmate":49,"draw:threefold":1} in 119s
+not ok 1 - C8 strength: beginner scores between 30% and 70% over 50 games against the greedy bot
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== S2: Improver and Club play random legal moves (10 ms searches), so they are far too weak
+command: node --test --test-timeout=7200000 test/engine/strength.test.mjs  env {"STRENGTH_LEVELS":"improver,club"}
+exit code: 1
+# strength improver: {"games":50,"wins":0,"draws":35,"losses":15,"score":0.35} {"draw:insufficient":1,"draw:stalemate":26,"bot:checkmate":15,"draw:move cap":7,"draw:threefold":1} in 66s
+# strength club: {"games":50,"wins":0,"draws":35,"losses":15,"score":0.35} {"draw:insufficient":1,"draw:stalemate":26,"bot:checkmate":15,"draw:move cap":7,"draw:threefold":1} in 66s
+not ok 1 - C8 strength: improver scores between 80% and 100% over 50 games against the greedy bot
+not ok 2 - C8 strength: club scores between 95% and 100% over 50 games against the greedy bot
+# tests 2
+# pass 0
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+S1: FAILED AS EXPECTED
+S2: FAILED AS EXPECTED
+all 2 mutations failed as expected
+
+################################################################
+######## FIX ROUND 1 (2026-12-05, code at commit 48db6d0)
+New mutations R01 to R08 cover the new tests. B08 was updated because its target line changed
+(the input guard now also checks engineFailed). The slow strength mutations S1 and S2 were not rerun:
+no engine, level or strength code changed in this round.
+
+######## R01 to R08 (new tests)
+
+===== R01: Greedy bot takes the least valuable undefended piece
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+not ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R02: Game checks the level with a plain property lookup again
+command: node --test test/unit/game.test.mjs test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+not ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+ok 16 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 17 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 18 - C2 storage: last colour and level choices are remembered, with safe defaults
+not ok 19 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 20 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 20
+# pass 18
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== R03: Saved choices check the level with a plain property lookup again
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+not ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R04: Storage errors are no longer caught
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+not ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R05: Storage errors are no longer caught (in the browser)
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g cannot save
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:25:1 › C11 C12 when the device cannot save, the game still plays and says it will not be saved (5.5s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R06: New game leaves the promotion chooser open and its callback unguarded
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g promotion chooser
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:6:1 › C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe (6.1s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R07: No error handler on the engine Worker
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g script cannot load
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:56:1 › C6 if the engine script cannot load, the game says so at once (5.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R08: No load timeout for the engine
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g WebAssembly cannot load
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:45:1 › C6 if the engine's WebAssembly cannot load, the game says so and stops thinking (30.2s)
+    Error: expect(locator).toHaveText(expected) failed
+      50 |   await expect(page.locator("body")).toHaveAttribute("data-engine", "failed");
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+R01: FAILED AS EXPECTED
+R02: FAILED AS EXPECTED
+R03: FAILED AS EXPECTED
+R04: FAILED AS EXPECTED
+R05: FAILED AS EXPECTED
+R06: FAILED AS EXPECTED
+R07: FAILED AS EXPECTED
+R08: FAILED AS EXPECTED
+all 8 mutations failed as expected
+
+######## B08 rerun after updating its find text
+
+===== B08: All three guards removed: input always on, for both colours, with no turn check
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g computer's pieces
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:42:1 › C3 the player cannot move the computer's pieces, even while it is thinking (1.4s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B08: FAILED AS EXPECTED
+all 1 mutations failed as expected
+
+######## --check: every mutation still applies to the fixed code
+all 86 mutations apply
+
+######## Full rerun of all fast mutations on the fixed code
+
+===== M01: Rename the Improver level
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+not ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M02: Club searches for 1.8 seconds, too long to reply within 2 seconds
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+not ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M03: Beginner never slips (weakening left to Skill Level only)
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+not ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M04: Beginner's upper strength target raised to 75 per cent
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+not ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M05: Slower mates scored higher than quicker ones
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+not ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M06: No centipawn window: any candidate may be picked
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+not ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M07: Slips happen at half the set chance
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+not ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M08: Every slip picks from all legal moves
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+not ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M09: Engine lines are trusted without a legality filter
+command: node --test test/unit/choose-move.test.mjs
+exit code: 1
+ok 1 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 2 - chooseMove: without a slip it only picks candidates within the window of the best
+ok 3 - chooseMove: slips happen at the set chance
+ok 4 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+not ok 5 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M10: Mate scores read as centipawns
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+not ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M11: Search by fixed depth instead of a time limit
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+not ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M12: stop is sent even when no search is running
+command: node --test test/unit/engine.test.mjs
+exit code: 1
+ok 1 - parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 2 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+not ok 3 - Engine: searches queue one after another, and stop is sent only during a search
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M13: Start position loses castling rights
+command: node --test test/unit/game.test.mjs
+exit code: 1
+not ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M14: Colour is not checked
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+not ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+not ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M15: The player may move whenever a move is legal, even on the computer's turn
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+not ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+not ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M16: Castling moves dropped from the legal moves
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+not ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M17: En passant dropped from the legal moves
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+not ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M18: Promotion always makes a queen
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+not ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M19: Checkmate credited to the wrong side
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+not ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M20: Threefold repetition not detected
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+not ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M21: Resignation credited to the player
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+not ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M22: Illegal computer moves are silently ignored
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+not ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M23: Undo is not counted
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+not ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+not ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M24: Undo allowed with only the computer's move on the board
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+not ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M25: Undo count not saved
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+not ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+not ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M26: Saved data version not checked
+command: node --test test/unit/game.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+not ok 14 - C11 Game: bad saved data is refused
+ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M27: Saving drops the undo count
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+not ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M28: Corrupt saved data is kept
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+not ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+not ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M29: Saved colour choice not checked
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+not ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M30: A source TSV file is changed
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+not ok 1 - openings: the source files are the pinned Lichess files
+not ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+ok 4 - C10 openings: names known positions after each move
+ok 5 - C10 openings: transpositions get the same name
+ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== M31: Position key keeps the move counters
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+not ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+not ok 3 - openings: the position key leaves out the move counters
+not ok 4 - C10 openings: names known positions after each move
+not ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+not ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 1
+# fail 6
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== M32: Opening name looked up for the latest position only
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+ok 4 - C10 openings: names known positions after each move
+ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M33: Opening name taken from the earliest match
+command: node --test test/unit/openings.test.mjs
+exit code: 1
+ok 1 - openings: the source files are the pinned Lichess files
+ok 2 - openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 3 - openings: the position key leaves out the move counters
+not ok 4 - C10 openings: names known positions after each move
+not ok 5 - C10 openings: transpositions get the same name
+not ok 6 - C10 openings: the last matched name stays once the game leaves known positions
+not ok 7 - C10 openings: after an undo the name is worked out from the moves that remain
+# tests 7
+# pass 3
+# fail 4
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M34: A dependency uses a version range
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+not ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M35: A vendored chess.js file is edited
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+not ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M36: The Stockfish licence file is changed
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+not ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M37: cm-chessboard's licence file removed
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+not ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+not ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M38: Chessground mentioned in the game code
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 4 - vendor: every third-party part keeps its licence file beside it
+not ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M39: A banned feature name appears on the page
+command: node --test test/unit/names.test.mjs
+exit code: 1
+not ok 1 - names: no shipped file uses Chess.com's name or its feature names
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M40: Cache rule no longer matches the vendor folder
+command: node --test test/unit/serve.test.mjs
+exit code: 1
+not ok 1 - C13 serve: engine files get long-lived immutable caching; the page does not
+ok 2 - serve: serves the game, the wasm type, and nothing outside public/
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M41: Local server no longer stays inside public/
+command: node --test test/unit/serve.test.mjs
+exit code: 1
+ok 1 - C13 serve: engine files get long-lived immutable caching; the page does not
+not ok 2 - serve: serves the game, the wasm type, and nothing outside public/
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M42: Greedy bot treats every capture as undefended
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+not ok 1 - C8 greedy bot: takes the most valuable undefended piece
+not ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M43: Greedy bot always takes a capture when one exists
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+not ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M44: Random mover only ever plays pawn moves
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+not ok 3 - C7 random mover: only legal moves, spread across them
+ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M45: Both guards broken: the engine is always given the starting position, and its moves are trusted without a legality filter
+command: node --test test/engine/legality.test.mjs
+exit code: 1
+not ok 1 - C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+not ok 2 - C7 legality: improver plays only legal moves over 20 complete games against a random mover
+not ok 3 - C7 legality: club plays only legal moves over 20 complete games against a random mover
+# tests 3
+# pass 0
+# fail 3
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B01: The board is drawn 120 px too big for the screen
+command: npx playwright test test/browser/layout.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 360x640 (439ms)
+  ✘  2 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 390x844 (458ms)
+  ✘  3 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 412x915 (420ms)
+  ✘  4 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 1280x800 (391ms)
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B02: Random colour option renamed
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g chooses white
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:4:1 › C2 the player chooses white, black or random, and Beginner, Improver or Club (5.4s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: Board never turns round for black
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g turns the board
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:12:1 › C2 playing black turns the board round and the computer moves first (614ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The colour choice is not remembered
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g random gives
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:25:1 › C2 random gives the player white or black, and the choice is remembered (5.7s)
+    Error: expect(locator).toBeChecked() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: The board takes moves before a game starts
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list -g takes no moves
+exit code: 1
+  ✘  1 test/browser/setup.spec.mjs:40:1 › C2 the board takes no moves until a game is started (1.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: The board never lets a move start
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g legal move by|works by touch
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:6:1 › C3 a legal move by dragging (5.8s)
+  ✘  2 test/browser/moves.spec.mjs:13:1 › C3 a legal move by tapping the piece then the square (5.6s)
+  ✘  3 test/browser/moves.spec.mjs:59:3 › on a touch screen › C3 tapping the piece then the square works by touch (5.6s)
+  ✘  4 test/browser/moves.spec.mjs:69:3 › on a touch screen › C3 dragging works by touch (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B07: Illegal moves are left on the board
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g illegal
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:20:1 › C3 an illegal drag puts the piece back on its square (6.2s)
+  ✘  2 test/browser/moves.spec.mjs:33:1 › C3 an illegal tap move is refused (6.1s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B08: All three guards removed: input always on, for both colours, with no turn check
+command: npx playwright test test/browser/moves.spec.mjs --reporter=list -g computer's pieces
+exit code: 1
+  ✘  1 test/browser/moves.spec.mjs:42:1 › C3 the player cannot move the computer's pieces, even while it is thinking (1.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B09: Castling dropped from the legal moves
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g castling
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:4:1 › C4 castling: dragging the king two squares also moves the rook (5.8s)
+  ✘  2 test/browser/special.spec.mjs:11:1 › C4 castling queen's side by tapping (5.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B10: En passant dropped from the legal moves
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g en passant
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:17:1 › C4 en passant removes the captured pawn (5.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B11: No promotion choice is offered
+command: npx playwright test test/browser/special.spec.mjs --reporter=list -g promotion
+exit code: 1
+  ✘  1 test/browser/special.spec.mjs:24:1 › C4 promotion lets the player choose the piece (5.8s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B12: The result is never shown
+command: npx playwright test test/browser/endings.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: checkmate (5.8s)
+  ✘  2 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: stalemate (5.8s)
+  ✘  3 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: insufficient (5.8s)
+  ✘  4 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: fifty (5.8s)
+  ✘  5 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: threefold (5.9s)
+  ✘  6 test/browser/endings.spec.mjs:37:1 › C5 a lost game shows that the computer won and why (5.6s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  6 failed
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== B13: The computer waits six times the minimum reply time
+command: npx playwright test test/browser/computer.spec.mjs --reporter=list -g replies with a legal move
+exit code: 1
+  ✘  1 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: beginner (3.7s)
+  ✘  2 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: improver (3.7s)
+  ✘  3 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: club (3.6s)
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B14: The page is blocked for 900 ms while the computer thinks
+command: npx playwright test test/browser/computer.spec.mjs --reporter=list -g responsive
+exit code: 1
+  ✘  1 test/browser/computer.spec.mjs:37:1 › C6 the board stays responsive while the computer thinks (1.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B15: The Undo button does nothing
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g count is saved
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:4:1 › C9 undo takes back the player's move and the computer's reply, and the count is saved (1.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B16: Undo is not possible while the computer is thinking
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g while the computer is thinking
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:24:1 › C9 undo while the computer is thinking takes back the player's move and the reply never arrives (884ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B17: Undo still offered after the game ends
+command: npx playwright test test/browser/undo.spec.mjs --reporter=list -g not offered
+exit code: 1
+  ✘  1 test/browser/undo.spec.mjs:41:1 › C9 undo is not offered after the game ends (6.6s)
+    Error: expect(locator).toBeDisabled() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B18: The opening name is never shown
+command: npx playwright test test/browser/openings.spec.mjs --reporter=list -g shows after
+exit code: 1
+  ✘  1 test/browser/openings.spec.mjs:4:1 › C10 the opening name shows after the player's move (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B19: Opening name looked up for the latest position only
+command: npx playwright test test/browser/openings.spec.mjs --reporter=list -g stays once
+exit code: 1
+  ✘  1 test/browser/openings.spec.mjs:12:1 › C10 the last matched name stays once the game leaves known positions (5.7s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B20: The saved game is ignored on load
+command: npx playwright test test/browser/restore.spec.mjs --reporter=list -g reloading
+exit code: 1
+  ✘  1 test/browser/restore.spec.mjs:4:1 › C11 reloading mid-game restores the position, colour, level and undo count (8.5s)
+  ✘  2 test/browser/restore.spec.mjs:29:1 › C11 reloading while the computer is thinking: the computer still replies (11.0s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toHaveText(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B21: Broken saved data is kept
+command: npx playwright test test/browser/restore.spec.mjs --reporter=list -g broken saved data
+exit code: 1
+  ✘  1 test/browser/restore.spec.mjs:40:1 › C11 broken saved data is thrown away and a fresh start is shown (752ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B22: Confirming resign does not resign
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g asks to confirm
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:4:1 › C12 resign asks to confirm, then ends the game (6.7s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B23: Resign only works on the player's turn
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g resigning while
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:23:1 › C12 resigning while the computer is thinking stops the game at once (1.0m)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B24: New game only works after the game ends
+command: npx playwright test test/browser/resign-new.spec.mjs --reporter=list -g new game can be started
+exit code: 1
+  ✘  1 test/browser/resign-new.spec.mjs:34:1 › C12 a new game can be started at any time (5.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B25: Engine files are sent with no-store
+command: npx playwright test test/browser/cache.spec.mjs --reporter=list
+exit code: 1
+  ✘  1 test/browser/cache.spec.mjs:5:1 › C13 the second time the game opens, the engine files come from the browser cache (756ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B26: No Content Security Policy, and the page loads an image from another site
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g asks no other site
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:4:1 › security: the game asks no other site for anything (1.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B27: The policy blocks the engine's WebAssembly
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g Content Security Policy
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:15:1 › security: the page is served with a Content Security Policy and nothing breaks it (227ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B28: Bad saved data starts a game anyway
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g tampered
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:33:1 › security: tampered saved data is thrown away, not shown (5.7s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B29: The Stockfish source link is missing
+command: npx playwright test test/browser/security.spec.mjs --reporter=list -g licences
+exit code: 1
+  ✘  1 test/browser/security.spec.mjs:47:1 › licences: the page lists every third-party part with its licence and the Stockfish source (5.5s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B30: The post-deploy check tries an illegal move
+command: npx playwright test test/browser/post-deploy.spec.mjs --reporter=list -g plays one legal move
+exit code: 1
+  ✘  1 test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (16.0s)
+    Error: Command failed: /opt/node22/bin/node scripts/post-deploy-check.mjs http://127.0.0.1:4173/
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B31: The post-deploy check reports success on any error
+command: npx playwright test test/browser/post-deploy.spec.mjs --reporter=list -g fails when
+exit code: 1
+  ✘  1 test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (399ms)
+      17 |   const failed = await run(process.execPath, ["scripts/post-deploy-check.mjs", "http://127.0.0.1:9/"], { timeout: 60_000 })
+    > 19 |   expect(failed).toBe(true);
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R01: Greedy bot takes the least valuable undefended piece
+command: node --test test/unit/bots.test.mjs
+exit code: 1
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 3 - C7 random mover: only legal moves, spread across them
+not ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R02: Game checks the level with a plain property lookup again
+command: node --test test/unit/game.test.mjs test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C1 Game: starts from the standard starting position
+ok 2 - C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 3 - C3 Game: the player may only make legal moves, and only on their turn
+ok 4 - C4 Game: castling on both sides
+ok 5 - C4 Game: en passant, for the player and for the computer
+ok 6 - C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 7 - C5 Game: checkmate ends the game with a winner
+ok 8 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 9 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 10 - C7 Game: an illegal computer move is refused
+ok 11 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 12 - C9 Game: playing black, the computer's first move alone cannot be undone
+ok 13 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 14 - C11 Game: bad saved data is refused
+not ok 15 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+ok 16 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 17 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 18 - C2 storage: last colour and level choices are remembered, with safe defaults
+not ok 19 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 20 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 20
+# pass 18
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== R03: Saved choices check the level with a plain property lookup again
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+not ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R04: Storage errors are no longer caught
+command: node --test test/unit/storage.test.mjs
+exit code: 1
+ok 1 - C11 storage: a saved game loads back with position, colour, level and undo count
+ok 2 - C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 3 - C2 storage: last colour and level choices are remembered, with safe defaults
+ok 4 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+not ok 5 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R05: Storage errors are no longer caught (in the browser)
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g cannot save
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:25:1 › C11 C12 when the device cannot save, the game still plays and says it will not be saved (5.5s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R06: New game leaves the promotion chooser open and its callback unguarded
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g promotion chooser
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:6:1 › C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe (6.1s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R07: No error handler on the engine Worker
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g script cannot load
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:56:1 › C6 if the engine script cannot load, the game says so at once (5.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R08: No load timeout for the engine
+command: npx playwright test test/browser/robustness.spec.mjs --reporter=list -g WebAssembly cannot load
+exit code: 1
+  ✘  1 test/browser/robustness.spec.mjs:45:1 › C6 if the engine's WebAssembly cannot load, the game says so and stops thinking (30.2s)
+    Error: expect(locator).toHaveText(expected) failed
+      50 |   await expect(page.locator("body")).toHaveAttribute("data-engine", "failed");
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+M01: FAILED AS EXPECTED
+M02: FAILED AS EXPECTED
+M03: FAILED AS EXPECTED
+M04: FAILED AS EXPECTED
+M05: FAILED AS EXPECTED
+M06: FAILED AS EXPECTED
+M07: FAILED AS EXPECTED
+M08: FAILED AS EXPECTED
+M09: FAILED AS EXPECTED
+M10: FAILED AS EXPECTED
+M11: FAILED AS EXPECTED
+M12: FAILED AS EXPECTED
+M13: FAILED AS EXPECTED
+M14: FAILED AS EXPECTED
+M15: FAILED AS EXPECTED
+M16: FAILED AS EXPECTED
+M17: FAILED AS EXPECTED
+M18: FAILED AS EXPECTED
+M19: FAILED AS EXPECTED
+M20: FAILED AS EXPECTED
+M21: FAILED AS EXPECTED
+M22: FAILED AS EXPECTED
+M23: FAILED AS EXPECTED
+M24: FAILED AS EXPECTED
+M25: FAILED AS EXPECTED
+M26: FAILED AS EXPECTED
+M27: FAILED AS EXPECTED
+M28: FAILED AS EXPECTED
+M29: FAILED AS EXPECTED
+M30: FAILED AS EXPECTED
+M31: FAILED AS EXPECTED
+M32: FAILED AS EXPECTED
+M33: FAILED AS EXPECTED
+M34: FAILED AS EXPECTED
+M35: FAILED AS EXPECTED
+M36: FAILED AS EXPECTED
+M37: FAILED AS EXPECTED
+M38: FAILED AS EXPECTED
+M39: FAILED AS EXPECTED
+M40: FAILED AS EXPECTED
+M41: FAILED AS EXPECTED
+M42: FAILED AS EXPECTED
+M43: FAILED AS EXPECTED
+M44: FAILED AS EXPECTED
+M45: FAILED AS EXPECTED
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+B08: FAILED AS EXPECTED
+B09: FAILED AS EXPECTED
+B10: FAILED AS EXPECTED
+B11: FAILED AS EXPECTED
+B12: FAILED AS EXPECTED
+B13: FAILED AS EXPECTED
+B14: FAILED AS EXPECTED
+B15: FAILED AS EXPECTED
+B16: FAILED AS EXPECTED
+B17: FAILED AS EXPECTED
+B18: FAILED AS EXPECTED
+B19: FAILED AS EXPECTED
+B20: FAILED AS EXPECTED
+B21: FAILED AS EXPECTED
+B22: FAILED AS EXPECTED
+B23: FAILED AS EXPECTED
+B24: FAILED AS EXPECTED
+B25: FAILED AS EXPECTED
+B26: FAILED AS EXPECTED
+B27: FAILED AS EXPECTED
+B28: FAILED AS EXPECTED
+B29: FAILED AS EXPECTED
+B30: FAILED AS EXPECTED
+B31: FAILED AS EXPECTED
+R01: FAILED AS EXPECTED
+R02: FAILED AS EXPECTED
+R03: FAILED AS EXPECTED
+R04: FAILED AS EXPECTED
+R05: FAILED AS EXPECTED
+R06: FAILED AS EXPECTED
+R07: FAILED AS EXPECTED
+R08: FAILED AS EXPECTED
+all 84 mutations failed as expected
