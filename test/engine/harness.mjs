@@ -21,7 +21,7 @@ export async function playGame({ engine, levelId, engineColour, bot, seed, maxPl
     if (game.isComputerTurn()) {
       const fen = game.fen();
       const { lines, bestMove } = await engine.search(fen, level);
-      uci = chooseMove({ lines, legalMoves: game.legalMoves(), bestMove, level, random }).move;
+      uci = chooseMove({ lines, legalMoves: game.legalMoves(), bestMove, level, random, chess: game.chess }).move;
       try {
         check.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       } catch {
