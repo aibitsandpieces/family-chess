@@ -171,7 +171,7 @@ const MUTATIONS = [
     run: engineTest("patterns.test.mjs"), fails: ["C1 patterns: every positive fixture records its source"] },
 
   // ---- browser: the lesson (review.spec.mjs) ----
-  { id: "G01", what: "Analysis searches for 400 ms a position, too slow for 20 seconds", edits: [{ file: "public/js/review.js", find: "  movetimeMs: 150, // per position", replace: "  movetimeMs: 400, // per position" }],
+  { id: "G01", what: "Analysis searches for 400 ms a position, too slow for 20 seconds", edits: [{ file: "public/js/review.js", find: "  movetimeMs: 120, // per position", replace: "  movetimeMs: 400, // per position" }],
     run: browser("review.spec.mjs", "40-move game"), fails: ["C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes"] },
   { id: "G02", what: "The page is blocked for 300 ms after each move of the analysis", edits: [{ file: "public/js/review.js", find: "    done++;\n    onProgress(done, playerPlies.length);", replace: "    done++;\n    { const until = performance.now() + 300; while (performance.now() < until) {} }\n    onProgress(done, playerPlies.length);" }],
     run: browser("review.spec.mjs", "40-move game"), fails: ["C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes"] },
