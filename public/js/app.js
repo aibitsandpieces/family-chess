@@ -2,18 +2,24 @@
 import { Chessboard, COLOR, FEN, INPUT_EVENT_TYPE, BORDER_TYPE } from "../vendor/cm-chessboard@8.15.8/src/Chessboard.js";
 import { Markers } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
 import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/promotion-dialog/PromotionDialog.js";
+import { Arrows } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
 import { Engine } from "./engine.js";
 import { chooseMove } from "./choose-move.js";
 import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { openingName } from "./openings.js";
 import { clearGame, loadGame, loadPrefs, safeStorage, saveGame, savePrefs } from "./storage.js";
+import { createReviewScreen } from "./review-screen.js";
+import { TEXT } from "./review-text.js";
+import { visibleTimer, withVisibleTimeout } from "./timers.js";
 
 const $ = (id) => document.getElementById(id);
 
 // How long the engine may take to load, and how long past its time limit a search may run,
-// before the game says the computer could not start. Not level settings.
+// before the game says the computer could not start. Not level settings. Both count only
+// while the page is visible, because a phone suspends a hidden tab.
 const ENGINE_LOAD_TIMEOUT_MS = 20_000;
+const STILL_LOADING_MS = 6_000; // visible time before the "still loading" note shows
 const SEARCH_GRACE_MS = 5_000;
 const ENGINE_FAILED_TEXT = "The computer could not start. Please reload the page.";
 
@@ -35,6 +41,22 @@ const ui = {
   gameInfo: $("game-info"),
   undoCount: $("undo-count"),
   storageNote: $("storage-note"),
+  review: $("review"),
+  progress: $("review-progress"),
+  progressText: $("review-progress-text"),
+  progressBar: $("review-bar"),
+  reviewFailed: $("review-failed"),
+  seeLesson: $("see-lesson"),
+  lesson: $("lesson"),
+  lessonHeading: $("lesson-heading"),
+  lessonName: $("lesson-name"),
+  lessonText: $("lesson-text"),
+  tryFeedback: $("try-feedback"),
+  lessonBack: $("lesson-back"),
+  tryAgain: $("try-again"),
+  lessonNext: $("lesson-next"),
+  lessonExit: $("lesson-exit"),
+  lessonNew: $("lesson-new"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -49,16 +71,10 @@ let thinking = false;
 let inputEnabled = false;
 let pendingConfirm = null;
 let engineFailed = false;
+let engineIsReady = false;
+let stillLoading = false;
 
 // ---- Engine (Stockfish in a Web Worker, so the page stays responsive) ----
-
-function withTimeout(promise, ms) {
-  let timer;
-  const timeout = new Promise((resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("timed out")), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
 
 let rejectEngine = () => {};
 const engineBroken = new Promise((resolve, reject) => {
@@ -85,12 +101,18 @@ worker.onerror = (event) => {
 };
 worker.onmessageerror = () => engineFailure();
 const engine = new Engine({ send: (command) => worker.postMessage(command), onLine: (f) => (lineHandler = f) });
-const engineReady = withTimeout(Promise.race([engine.init(), engineBroken]), ENGINE_LOAD_TIMEOUT_MS).then(
+const slowLoad = visibleTimer(STILL_LOADING_MS, () => {
+  stillLoading = true;
+  render();
+});
+const engineReady = withVisibleTimeout(Promise.race([engine.init(), engineBroken]), ENGINE_LOAD_TIMEOUT_MS).then(
   () => {
+    engineIsReady = true;
     document.body.dataset.engine = "ready";
+    render();
   },
   () => engineFailure(),
-);
+).finally(() => slowLoad.cancel());
 
 // ---- Board ----
 
@@ -98,7 +120,7 @@ const board = new Chessboard(ui.board, {
   position: FEN.start,
   assetsUrl: "vendor/cm-chessboard@8.15.8/assets/",
   style: { borderType: BORDER_TYPE.none, animationDuration: 150 },
-  extensions: [{ class: Markers }, { class: PromotionDialog }],
+  extensions: [{ class: Markers }, { class: PromotionDialog }, { class: Arrows }],
 });
 
 function showPosition(animated = false) {
@@ -174,14 +196,14 @@ async function computerTurn() {
   if (token !== searchToken) return;
   let found;
   try {
-    found = await withTimeout(Promise.race([engine.search(game.fen(), level), engineBroken]), level.movetimeMs + SEARCH_GRACE_MS);
+    found = await withVisibleTimeout(Promise.race([engine.search(game.fen(), level), engineBroken]), level.movetimeMs + SEARCH_GRACE_MS);
   } catch {
     engineFailure();
     return;
   }
   const { lines, bestMove } = found;
   if (token !== searchToken) return;
-  const { move } = chooseMove({ lines, legalMoves: game.legalMoves(), bestMove, level, random: Math.random });
+  const { move } = chooseMove({ lines, legalMoves: game.legalMoves(), bestMove, level, random: Math.random, chess: game.chess });
   const wait = level.minReplyMs - (performance.now() - started);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   if (token !== searchToken) return;
@@ -203,6 +225,7 @@ function startGame(colourChoice, levelId) {
   savePrefs(storage, { colour: colourChoice, level: levelId });
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
   cancelComputer();
+  screen.reset();
   game = new Game({ colour, level: levelId });
   saveGame(storage, game);
   engine.newGame();
@@ -216,6 +239,7 @@ function showSetup() {
   closePromotion();
   cancelComputer();
   setInput(false);
+  screen.reset();
   game = null;
   clearGame(storage);
   showPosition();
@@ -250,6 +274,7 @@ function askToConfirm(kind) {
 
 function statusText() {
   if (engineFailed && !game?.isOver()) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
+  if (stillLoading && !engineIsReady && !engineFailed && !game?.isOver()) return { text: TEXT.stillLoading };
   if (!game) return { text: "Choose your colour and level, then press Start." };
   const result = game.result();
   if (result) {
@@ -291,7 +316,25 @@ function render() {
     ui.undoCount.textContent = String(game.undoCount);
   }
   setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed);
+  ui.opening.hidden = screen.isOpen();
+  ui.controls.hidden = !game || screen.isOpen();
+  screen.sync();
 }
+
+// ---- The lesson after a game ----
+
+const screen = createReviewScreen({
+  ui,
+  board,
+  engine,
+  engineReady,
+  engineFailed: () => engineFailed,
+  storage,
+  getGame: () => game,
+  showFinalPosition: () => showPosition(),
+  newGame: () => showSetup(),
+  render: () => render(),
+});
 
 // ---- Wiring ----
 
