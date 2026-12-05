@@ -1,0 +1,398 @@
+// The lesson after a game: runs the engine over the player's moves, keeps only the patterns
+// (patterns.js) that the engine confirms, picks the moments and the lesson, and judges the
+// player's tries. All words come from review-text.js.
+import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
+import {
+  RULES, VALUE, forcesMateInTwo, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
+  materialBalance, mateInOne, minorsAtHome, moveOf, openingCandidates, ruleContext, ruleKeepingMoves, uciOf,
+} from "./patterns.js";
+import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, fill } from "./review-text.js";
+
+// ---- Analysis settings (not level settings, so they live here and not in levels.js) ----
+export const ANALYSIS = {
+  skillLevel: 20, // full strength
+  multiPv: 3, // candidate moves looked at in each position before a player's move
+  movetimeMs: 150, // per position: always a time limit, never a fixed depth
+  tryMovetimeMs: 300, // one search for each of the player's tries
+  minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
+  confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
+  openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
+  mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
+  tryPointsSlack: 1, // Try again, (a) and (b): at most this many points below the better move
+  tryCp: 150, // Try again, (a) and (b): within this many centipawns of the better move
+  tryOpeningCp: 100, // Try again, (d): within this many centipawns of the better move
+};
+
+export const REVIEW_VERSION = 1;
+export const TYPES = ["unprotected", "capture", "mate", "opening"]; // teaching priority
+const searchLevel = (multiPv, movetimeMs) => ({ skillLevel: ANALYSIS.skillLevel, multiPv, movetimeMs, withPv: true });
+
+// A line's score in centipawns from the side to move's point of view.
+export function lineScore(line) {
+  if (line.mate !== undefined && line.mate !== null) {
+    return line.mate > 0 ? ANALYSIS.mateCp - line.mate : -ANALYSIS.mateCp - line.mate;
+  }
+  return line.cp ?? 0;
+}
+
+export function fingerprint(startFen, moves) {
+  return `${startFen}|${moves.join(" ")}`;
+}
+
+const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Evaluates one move from fenBefore: { score, pv (starting with the move), mateIn }.
+// mateIn is the number of the player's moves to mate (counting this one), or null.
+async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
+  const found = lines.find((l) => l.move === uci);
+  if (found) {
+    return { score: lineScore(found), pv: found.pv?.length ? found.pv : [uci], mateIn: found.mate > 0 ? found.mate : null };
+  }
+  const chess = new Chess(fenBefore);
+  chess.move(moveOf(uci));
+  if (chess.isCheckmate()) return { score: ANALYSIS.mateCp - 1, pv: [uci], mateIn: 1 };
+  if (chess.isGameOver()) return { score: 0, pv: [uci], mateIn: null };
+  const result = await engine.search(chess.fen(), searchLevel(1, movetimeMs));
+  const line = result.lines.find((l) => l.multipv === 1) ?? result.lines[0];
+  if (!line) return { score: 0, pv: [uci], mateIn: null };
+  return { score: -lineScore(line), pv: [uci, ...(line.pv ?? [line.move])], mateIn: line.mate < 0 ? 1 - line.mate : null };
+}
+
+function pieceOn(fen, square) {
+  return new Chess(fen).get(square)?.type;
+}
+
+// Looks at every move the player made and returns the confirmed findings, one per move at most.
+// game: { startFen, moves, colour ("white" or "black") }.
+// onProgress(done, total); cancelled() stops early (returns null).
+export async function analyseGame({ engine, game, onProgress = () => {}, cancelled = () => false }) {
+  const c = game.colour[0];
+  const chess = new Chess(game.startFen);
+  const playerPlies = [];
+  {
+    const replay = new Chess(game.startFen);
+    for (let ply = 0; ply < game.moves.length; ply++) {
+      if (replay.turn() === c) playerPlies.push(ply);
+      replay.move(moveOf(game.moves[ply]));
+    }
+  }
+  const openings = openingCandidates(game.startFen, game.moves, c);
+  const confirmedRules = new Set();
+  const findings = [];
+  let moveNumber = 0;
+  let done = 0;
+  onProgress(0, playerPlies.length);
+  for (let ply = 0; ply < game.moves.length; ply++) {
+    const played = game.moves[ply];
+    if (chess.turn() !== c) {
+      chess.move(moveOf(played));
+      continue;
+    }
+    moveNumber++;
+    if (cancelled()) return null;
+    const fenBefore = chess.fen();
+    const legal = chess.moves({ verbose: true });
+    if (legal.length > 1) {
+      const finding = await findAt({ engine, game, c, ply, moveNumber, fenBefore, played, legal, openings, confirmedRules });
+      if (cancelled()) return null;
+      if (finding) findings.push(finding);
+    }
+    chess.move(moveOf(played));
+    done++;
+    onProgress(done, playerPlies.length);
+    await nextTick();
+  }
+  return findings;
+}
+
+// The checks for one player move, in priority order; the first confirmed one is returned.
+export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, played, legal, openings, confirmedRules }) {
+  const legalSet = new Set(legal.map(uciOf));
+  const result = await engine.search(fenBefore, searchLevel(ANALYSIS.multiPv, ANALYSIS.movetimeMs));
+  const lines = result.lines.filter((l) => legalSet.has(l.move)).sort((x, y) => x.multipv - y.multipv);
+  if (lines.length === 0) return null;
+  const best = lines[0];
+  const bestScore = lineScore(best);
+  const bestPv = best.pv?.length ? best.pv : [best.move];
+  const mine = await evaluateMove(engine, fenBefore, played, lines, ANALYSIS.movetimeMs);
+  const after = new Chess(fenBefore);
+  after.move(moveOf(played));
+  const playedOutcome = lineOutcome(fenBefore, mine.pv, c);
+  const bestOutcome = lineOutcome(fenBefore, bestPv, c);
+  const base = {
+    ply, moveNumber, fenBefore, played, playedPiece: pieceOn(fenBefore, played.slice(0, 2)),
+  };
+  const withBetter = (better, score, outcome) => ({
+    ...base, better, betterPiece: pieceOn(fenBefore, better.slice(0, 2)), betterScore: score, betterOutcome: outcome,
+  });
+
+  // (a) Left a piece unprotected
+  if (!after.isGameOver()) {
+    const loose = loosePieces(after.fen(), c, ANALYSIS.minPoints);
+    if (loose.length && best.move !== played
+      && bestOutcome - playedOutcome >= ANALYSIS.minPoints && bestScore - mine.score >= ANALYSIS.confirmCp) {
+      const l = loose[0];
+      return {
+        type: "unprotected", ...withBetter(best.move, bestScore, bestOutcome), points: bestOutcome - playedOutcome,
+        lostSquare: l.square, lostPiece: l.piece, attacker: l.attacker, attackerSquare: l.attackerSquare, free: l.gain >= VALUE[l.piece],
+      };
+    }
+  }
+
+  // (c) Missed a mate in one or two
+  const mateAvailable = best.mate > 0 && best.mate <= 2;
+  if (mateAvailable) {
+    let mateMove = null;
+    if (best.mate === 1) {
+      mateMove = isMateMove(fenBefore, best.move) ? best.move : mateInOne(new Chess(fenBefore));
+    } else if (forcesMateInTwo(fenBefore, best.move)) {
+      mateMove = best.move;
+    }
+    const kept = mine.mateIn !== null && mine.mateIn <= best.mate;
+    if (mateMove && !kept) {
+      return { type: "mate", ...withBetter(mateMove, bestScore, bestOutcome), points: 100, mateIn: best.mate };
+    }
+  }
+
+  // (b) Missed a free capture (not when the better move is a mate in one or two)
+  if (!mateAvailable) {
+    const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints).filter((f) => f.move !== played);
+    if (free.length) {
+      const cap = free[0];
+      const capEval = await evaluateMove(engine, fenBefore, cap.move, lines, ANALYSIS.movetimeMs);
+      const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
+      if (capOutcome - playedOutcome >= ANALYSIS.minPoints && capEval.score - mine.score >= ANALYSIS.confirmCp) {
+        return {
+          type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points: capOutcome - playedOutcome,
+          captured: cap.captured, free: cap.gain >= VALUE[cap.captured],
+        };
+      }
+    }
+  }
+
+  // (d) Broke an opening principle (the first confirmed break of each rule)
+  for (const cand of openings.filter((o) => o.ply === ply && !confirmedRules.has(o.rule))) {
+    const ctx = ruleContext(game.startFen, game.moves, c, ply);
+    let alt = null;
+    for (const l of lines) {
+      if (keepsRule(cand.rule, fenBefore, l.move, ctx)) {
+        alt = { move: l.move, score: lineScore(l), pv: l.pv };
+        break;
+      }
+    }
+    if (!alt) {
+      for (const m of ruleKeepingMoves(cand.rule, fenBefore)) {
+        const e = await evaluateMove(engine, fenBefore, m, [], ANALYSIS.movetimeMs);
+        if (!alt || e.score > alt.score) alt = { move: m, score: e.score, pv: e.pv };
+      }
+    }
+    if (alt && alt.score - mine.score >= ANALYSIS.openingCp) {
+      confirmedRules.add(cand.rule);
+      return { type: "opening", ...withBetter(alt.move, alt.score, lineOutcome(fenBefore, alt.pv ?? [alt.move], c)), points: 0, rule: cand.rule };
+    }
+  }
+  return null;
+}
+
+function isMateMove(fen, uci) {
+  const chess = new Chess(fen);
+  try {
+    chess.move(moveOf(uci));
+  } catch {
+    return false;
+  }
+  return chess.isCheckmate();
+}
+
+// ---- Choosing what to show ----
+
+const typeRank = (t) => TYPES.indexOf(t);
+
+// At most three moments: teaching priority, then material at stake, then the earliest move.
+export function chooseMoments(findings) {
+  return [...findings]
+    .sort((x, y) => typeRank(x.type) - typeRank(y.type) || y.points - x.points || x.ply - y.ply)
+    .slice(0, 3);
+}
+
+// The mistake type found most often in the whole game (priority breaks ties), or null.
+export function chooseLesson(findings) {
+  let bestType = null;
+  let bestCount = 0;
+  for (const type of TYPES) {
+    const count = findings.filter((f) => f.type === type).length;
+    if (count > bestCount) {
+      bestType = type;
+      bestCount = count;
+    }
+  }
+  return bestType;
+}
+
+// One positive point for a game with no mistakes found: the first that is true.
+export function positivePoint(game) {
+  const c = game.colour[0];
+  const chess = new Chess(game.startFen);
+  const startBalance = materialBalance(chess, c);
+  let n = 0;
+  let castled = false;
+  let developedBy10 = false;
+  for (const uci of game.moves) {
+    const mine = chess.turn() === c;
+    const move = chess.move(moveOf(uci));
+    if (mine) {
+      n++;
+      if (n <= 10 && isCastle(move)) castled = true;
+      if (n <= 10 && minorsAtHome(chess, c) === 0) developedBy10 = true;
+    }
+  }
+  if (castled) return "castled";
+  if (developedBy10) return "developed";
+  if (materialBalance(chess, c) > startBalance) return "wonMaterial";
+  return "safe";
+}
+
+// Builds the saved review for a finished game. result: the game's result ({ winner, reason }).
+export function buildReview(game, findings, result) {
+  const playerMoves = countPlayerMoves(game);
+  const moments = chooseMoments(findings);
+  return {
+    version: REVIEW_VERSION,
+    game: fingerprint(game.startFen, game.moves),
+    noMoves: playerMoves === 0,
+    lost: Boolean(result && result.winner && result.winner !== game.colour),
+    lesson: chooseLesson(findings),
+    counts: Object.fromEntries(TYPES.map((t) => [t, findings.filter((f) => f.type === t).length])),
+    positive: findings.length === 0 ? positivePoint(game) : null,
+    moments: moments.map(slimMoment),
+  };
+}
+
+function countPlayerMoves(game) {
+  const chess = new Chess(game.startFen);
+  let n = 0;
+  for (const uci of game.moves) {
+    if (chess.turn() === game.colour[0]) n++;
+    chess.move(moveOf(uci));
+  }
+  return n;
+}
+
+const MOMENT_FIELDS = {
+  common: ["type", "ply", "moveNumber", "fenBefore", "played", "playedPiece", "better", "betterPiece", "betterScore", "betterOutcome", "points"],
+  unprotected: ["lostSquare", "lostPiece", "attacker", "attackerSquare", "free"],
+  capture: ["captured", "free"],
+  mate: ["mateIn"],
+  opening: ["rule"],
+};
+
+function slimMoment(f) {
+  const out = {};
+  for (const key of [...MOMENT_FIELDS.common, ...MOMENT_FIELDS[f.type]]) out[key] = f[key];
+  return out;
+}
+
+// ---- Words (all from review-text.js) ----
+
+const name = (letter) => PIECE_NAME[letter];
+
+// { name, text, positive } for the lesson step.
+export function lessonWords(review) {
+  if (review.lesson) return { name: LESSONS[review.lesson].name, text: LESSONS[review.lesson].text, positive: null };
+  const base = review.lost ? NO_MISTAKES_LOST : NO_MISTAKES;
+  return { name: base.name, text: base.text, positive: POSITIVE[review.positive] };
+}
+
+// The sentences for one moment, filled with its real pieces and squares.
+export function momentSentences(m) {
+  const values = {
+    playedPiece: name(m.playedPiece), playedFrom: m.played.slice(0, 2), playedTo: m.played.slice(2, 4),
+    betterPiece: name(m.betterPiece), betterFrom: m.better.slice(0, 2), betterTo: m.better.slice(2, 4),
+    moveNumber: m.moveNumber,
+  };
+  const out = [fill(MOMENT.played, values)];
+  if (m.type === "unprotected") {
+    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare };
+    out.push(fill(m.free ? MOMENT.unprotectedFree : MOMENT.unprotectedTrade, v), fill(MOMENT.better, values));
+  } else if (m.type === "capture") {
+    out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
+  } else if (m.type === "mate") {
+    out.push(fill(m.mateIn === 1 ? MOMENT.mate1 : MOMENT.mate2, values));
+  } else {
+    out.push(fill(MOMENT[m.rule], values), fill(MOMENT.better, values));
+  }
+  return out;
+}
+
+// ---- Try again ----
+
+// True when the player's try counts as right for this moment (rules agreed at the clarify gate).
+// ctx: the opening-rule context for the moment's move (ruleContext in patterns.js), needed
+// only for opening moments.
+export async function judgeTry({ engine, moment, uci, ctx }) {
+  if (uci === moment.better) return true;
+  const chess = new Chess(moment.fenBefore);
+  const move = chess.moves({ verbose: true }).find((m) => uciOf(m) === uci);
+  if (!move) return false;
+  if (moment.type === "mate") {
+    if (isMateMove(moment.fenBefore, uci)) return true;
+    const e = await evaluateMove(engine, moment.fenBefore, uci, [], ANALYSIS.tryMovetimeMs);
+    return e.mateIn !== null && e.mateIn <= moment.mateIn;
+  }
+  if (uci === moment.played) return false;
+  const c = chess.turn();
+  if (moment.type === "opening") {
+    if (!ctx || !keepsRule(moment.rule, moment.fenBefore, uci, ctx)) return false;
+    const e = await evaluateMove(engine, moment.fenBefore, uci, [], ANALYSIS.tryMovetimeMs);
+    return e.score >= moment.betterScore - ANALYSIS.tryOpeningCp;
+  }
+  const e = await evaluateMove(engine, moment.fenBefore, uci, [], ANALYSIS.tryMovetimeMs);
+  const outcome = lineOutcome(moment.fenBefore, e.pv, c);
+  return outcome >= moment.betterOutcome - ANALYSIS.tryPointsSlack && e.score >= moment.betterScore - ANALYSIS.tryCp;
+}
+
+// ---- Checking saved data ----
+
+const SQUARE = /^[a-h][1-8]$/;
+const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+const PIECE = /^[pnbrqk]$/;
+const isInt = (x) => Number.isInteger(x);
+
+function validMoment(m) {
+  if (!m || typeof m !== "object" || !TYPES.includes(m.type)) return false;
+  const keys = [...MOMENT_FIELDS.common, ...MOMENT_FIELDS[m.type]];
+  if (Object.keys(m).length !== keys.length || !keys.every((k) => Object.hasOwn(m, k))) return false;
+  if (!isInt(m.ply) || m.ply < 0 || !isInt(m.moveNumber) || m.moveNumber < 1) return false;
+  if (!UCI.test(m.played) || !UCI.test(m.better) || !PIECE.test(m.playedPiece) || !PIECE.test(m.betterPiece)) return false;
+  if (!isInt(m.betterScore) || !isInt(m.betterOutcome) || !isInt(m.points)) return false;
+  if (typeof m.fenBefore !== "string") return false;
+  let chess;
+  try {
+    chess = new Chess(m.fenBefore);
+  } catch {
+    return false;
+  }
+  const legal = new Set(chess.moves({ verbose: true }).map(uciOf));
+  if (!legal.has(m.played) || !legal.has(m.better)) return false;
+  if (chess.get(m.played.slice(0, 2))?.type !== m.playedPiece || chess.get(m.better.slice(0, 2))?.type !== m.betterPiece) return false;
+  if (m.type === "unprotected") {
+    return SQUARE.test(m.lostSquare) && SQUARE.test(m.attackerSquare) && PIECE.test(m.lostPiece) && PIECE.test(m.attacker) && typeof m.free === "boolean";
+  }
+  if (m.type === "capture") return PIECE.test(m.captured) && typeof m.free === "boolean";
+  if (m.type === "mate") return m.mateIn === 1 || m.mateIn === 2;
+  return RULES.includes(m.rule);
+}
+
+// Returns the review if it is a well-formed review of exactly this game, otherwise null.
+export function validReview(data, expectedFingerprint) {
+  if (!data || typeof data !== "object" || data.version !== REVIEW_VERSION) return null;
+  if (data.game !== expectedFingerprint) return null;
+  if (typeof data.noMoves !== "boolean" || typeof data.lost !== "boolean") return null;
+  if (data.lesson !== null && !TYPES.includes(data.lesson)) return null;
+  if (data.positive !== null && !Object.hasOwn(POSITIVE, data.positive)) return null;
+  if (data.lesson === null && data.positive === null) return null;
+  if (!data.counts || typeof data.counts !== "object" || !TYPES.every((t) => isInt(data.counts[t]) && data.counts[t] >= 0)) return null;
+  if (!Array.isArray(data.moments) || data.moments.length > 3 || !data.moments.every(validMoment)) return null;
+  if ((data.lesson === null) !== (data.moments.length === 0)) return null;
+  return data;
+}

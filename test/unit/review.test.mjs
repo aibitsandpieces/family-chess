@@ -1,0 +1,219 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
+import { START_FEN } from "../../public/js/game.js";
+import {
+  ANALYSIS, analyseGame, buildReview, chooseLesson, chooseMoments, findAt, judgeTry, lessonWords, momentSentences, positivePoint, validReview, fingerprint,
+} from "../../public/js/review.js";
+import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, POSITIVE } from "../../public/js/review-text.js";
+import { openingCandidates, uciOf } from "../../public/js/patterns.js";
+
+// A pretend engine: answers from a table of positions (by the first four FEN fields);
+// any other position gets one dull line (its first legal move, score 0).
+const key = (fen) => fen.split(" ").slice(0, 4).join(" ");
+function fakeEngine(table = {}) {
+  const searched = [];
+  return {
+    searched,
+    async search(fen, level) {
+      searched.push({ fen, level });
+      assert.equal(level.withPv, true, "the analysis always asks for whole lines");
+      assert.equal(level.depth, undefined, "never a fixed depth");
+      const lines = table[key(fen)];
+      if (lines) return { bestMove: lines[0].move, lines: lines.map((l, i) => ({ multipv: i + 1, pv: [l.move], ...l })) };
+      const first = new Chess(fen).moves({ verbose: true })[0];
+      return { bestMove: uciOf(first), lines: [{ multipv: 1, move: uciOf(first), cp: 0, pv: [uciOf(first)] }] };
+    },
+  };
+}
+
+function step(fen, played, opts = {}) {
+  const chess = new Chess(fen);
+  const legal = chess.moves({ verbose: true });
+  return {
+    game: { startFen: fen, moves: [played], colour: chess.turn() === "w" ? "white" : "black" },
+    c: chess.turn(), ply: 0, moveNumber: 1, fenBefore: fen, played, legal, openings: [], confirmedRules: new Set(), ...opts,
+  };
+}
+function after(fen, uci) {
+  const chess = new Chess(fen);
+  chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return chess.fen();
+}
+
+// (a) the knight on c3 goes to e4, where the d5 pawn takes it
+const A_FEN = "4k3/7p/8/3p4/8/2N5/7P/4K3 w - - 0 1"; // pawns on h2 and h7 keep the material sufficient
+const confirmA = {
+  [key(A_FEN)]: [{ move: "c3b5", cp: 250, pv: ["c3b5", "e8e7"] }, { move: "c3d5", cp: 240, pv: ["c3d5", "e8d7"] }],
+  [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", cp: 60, pv: ["d5e4", "e1d2"] }],
+};
+const refuseA = {
+  [key(A_FEN)]: [{ move: "c3b5", cp: 20, pv: ["c3b5", "e8e7"] }],
+  [key(after(A_FEN, "c3e4"))]: [{ move: "e8e7", cp: 0, pv: ["e8e7"] }],
+};
+
+test("C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material", async () => {
+  const f = await findAt({ engine: fakeEngine(confirmA), ...step(A_FEN, "c3e4") });
+  assert.equal(f.type, "unprotected");
+  assert.equal(f.played, "c3e4");
+  assert.equal(f.better, "c3b5");
+  assert.equal(f.lostSquare, "e4");
+  assert.equal(f.lostPiece, "n");
+  assert.equal(f.attacker, "p");
+  assert.equal(f.points, 3);
+  assert.equal(f.free, true);
+});
+
+test("C4 review (a): the same loose piece is dropped when the engine does not confirm the loss", async () => {
+  assert.equal(await findAt({ engine: fakeEngine(refuseA), ...step(A_FEN, "c3e4") }), null);
+});
+
+// (b) a black knight on d5 is free for the rook on d1; the player moves the king instead
+const B_FEN = "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1";
+test("C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees", async () => {
+  const yes = { [key(B_FEN)]: [{ move: "d1d5", cp: 400, pv: ["d1d5", "e8e7"] }, { move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }] };
+  const f = await findAt({ engine: fakeEngine(yes), ...step(B_FEN, "e1f2") });
+  assert.equal(f.type, "capture");
+  assert.equal(f.better, "d1d5");
+  assert.equal(f.captured, "n");
+  assert.equal(f.points, 3);
+  const no = { [key(B_FEN)]: [{ move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }, { move: "d1d5", cp: -50, pv: ["d1d5", "e8e7"] }] };
+  assert.equal(await findAt({ engine: fakeEngine(no), ...step(B_FEN, "e1f2") }), null);
+});
+
+// (c) Rd8 is mate; the player moves the king instead
+const C_FEN = "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1";
+test("C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate", async () => {
+  const yes = { [key(C_FEN)]: [{ move: "d1d8", mate: 1, pv: ["d1d8"] }, { move: "g1f1", cp: 0, pv: ["g1f1"] }] };
+  const f = await findAt({ engine: fakeEngine(yes), ...step(C_FEN, "g1f1") });
+  assert.equal(f.type, "mate");
+  assert.equal(f.better, "d1d8");
+  assert.equal(f.mateIn, 1);
+  const no = { [key(C_FEN)]: [{ move: "g1f1", cp: 0, pv: ["g1f1"] }, { move: "d1d8", cp: 0, pv: ["d1d8"] }] };
+  assert.equal(await findAt({ engine: fakeEngine(no), ...step(C_FEN, "g1f1") }), null);
+  const played = await findAt({ engine: fakeEngine(yes), ...step(C_FEN, "d1d8") });
+  assert.equal(played, null, "finding the mate is not a mistake");
+});
+
+test("C4 review (c): an engine mate that plain code cannot prove is dropped", async () => {
+  // the engine claims mate in 1 with a move that is not mate
+  const lie = { [key(C_FEN)]: [{ move: "g1f1", mate: 1, pv: ["g1f1"] }] };
+  const f = await findAt({ engine: fakeEngine(lie), ...step(C_FEN, "h2h3") });
+  assert.equal(f?.better, "d1d8", "plain code finds the real mate and shows it");
+  const twoLie = { [key(C_FEN)]: [{ move: "g1f1", mate: 2, pv: ["g1f1"] }] };
+  assert.equal(await findAt({ engine: fakeEngine(twoLie), ...step(C_FEN, "h2h3") }), null);
+});
+
+// (d) the queen comes out on move 2
+test("C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better", async () => {
+  const game = { startFen: START_FEN, moves: ["e2e4", "e7e5", "d1h5"], colour: "white" };
+  const fen2 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+  const yes = fakeEngine({ [key(fen2)]: [{ move: "g1f3", cp: 50, pv: ["g1f3"] }, { move: "d1h5", cp: 0, pv: ["d1h5"] }] });
+  const found = await analyseGame({ engine: yes, game });
+  assert.deepEqual(found.map((f) => [f.type, f.rule, f.better, f.moveNumber]), [["opening", "queenEarly", "g1f3", 2]]);
+  const no = fakeEngine({ [key(fen2)]: [{ move: "d1h5", cp: 40, pv: ["d1h5"] }, { move: "g1f3", cp: 30, pv: ["g1f3"] }] });
+  assert.deepEqual(await analyseGame({ engine: no, game }), []);
+  assert.equal(openingCandidates(START_FEN, game.moves, "w").length, 1, "the plain-code rule did fire");
+});
+
+test("C8 review: analysis reports progress for every player move and stops when cancelled", async () => {
+  const game = { startFen: START_FEN, moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"], colour: "white" };
+  const seen = [];
+  await analyseGame({ engine: fakeEngine(), game, onProgress: (d, t) => seen.push(`${d}/${t}`) });
+  assert.deepEqual(seen, ["0/3", "1/3", "2/3", "3/3"]);
+  let calls = 0;
+  const stopped = await analyseGame({ engine: fakeEngine(), game, cancelled: () => ++calls > 2 });
+  assert.equal(stopped, null);
+  const e = fakeEngine();
+  await analyseGame({ engine: e, game });
+  assert.ok(e.searched.every((s) => s.level.movetimeMs > 0 && s.level.skillLevel === 20));
+});
+
+// ---- choosing moments and the lesson ----
+const f = (type, ply, points) => ({ type, ply, points });
+test("C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move", () => {
+  const findings = [f("opening", 1, 0), f("mate", 9, 100), f("capture", 7, 3), f("unprotected", 12, 3), f("unprotected", 5, 3), f("unprotected", 20, 9)];
+  assert.deepEqual(chooseMoments(findings).map((m) => [m.type, m.ply]), [["unprotected", 20], ["unprotected", 5], ["unprotected", 12]]);
+  assert.deepEqual(chooseMoments([f("opening", 3, 0), f("mate", 9, 100), f("capture", 7, 5), f("capture", 2, 3)]).map((m) => [m.type, m.ply]),
+    [["capture", 7], ["capture", 2], ["mate", 9]]);
+  assert.equal(chooseMoments([]).length, 0);
+});
+
+test("C5 review: exactly one lesson, the type found most often, with priority breaking ties", () => {
+  assert.equal(chooseLesson([f("opening", 1, 0), f("opening", 2, 0), f("unprotected", 9, 3)]), "opening");
+  assert.equal(chooseLesson([f("opening", 1, 0), f("mate", 9, 100), f("capture", 7, 3)]), "capture");
+  assert.equal(chooseLesson([f("mate", 9, 100), f("capture", 7, 3), f("mate", 11, 100), f("capture", 13, 3)]), "capture");
+  assert.equal(chooseLesson([]), null);
+});
+
+// ---- words ----
+const momentA = {
+  type: "unprotected", ply: 0, moveNumber: 1, fenBefore: A_FEN, played: "c3e4", playedPiece: "n", better: "c3b5", betterPiece: "n",
+  betterScore: 250, betterOutcome: 0, points: 3, lostSquare: "e4", lostPiece: "n", attacker: "p", attackerSquare: "d5", free: true,
+};
+test("C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates", () => {
+  const text = momentSentences(momentA).join(" ");
+  assert.equal(text, [
+    "You moved your knight from c3 to e4.",
+    "That left your knight on e4 unprotected. The pawn on d5 could take it for free, so you could lose a knight.",
+    "A better move was your knight from c3 to b5.",
+  ].join(" "));
+  const mate = { ...momentA, type: "mate", fenBefore: C_FEN, played: "g1f1", playedPiece: "k", better: "d1d8", betterPiece: "r", mateIn: 1 };
+  assert.match(momentSentences(mate).join(" "), /^You moved your king from g1 to f1\. Your rook could have moved from d1 to d8 and given checkmate at once\.$/);
+  assert.ok(MOMENT.played.includes("{playedPiece}"));
+});
+
+test("C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message", () => {
+  const game = { startFen: START_FEN, moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "e1g1"], colour: "white" };
+  const won = buildReview(game, [], { winner: "white", reason: "resignation" });
+  assert.equal(won.lesson, null);
+  assert.equal(won.positive, "castled");
+  assert.deepEqual(lessonWords(won), { name: NO_MISTAKES.name, text: NO_MISTAKES.text, positive: POSITIVE.castled });
+  const lost = buildReview(game, [], { winner: "black", reason: "checkmate" });
+  assert.equal(lessonWords(lost).name, NO_MISTAKES_LOST.name);
+  assert.equal(positivePoint({ ...game, moves: ["e2e4", "e7e5"] }), "safe");
+  const withMistake = buildReview(game, [{ ...momentA }], null);
+  assert.equal(lessonWords(withMistake).name, LESSONS.unprotected.name);
+  assert.equal(withMistake.moments.length, 1);
+});
+
+// ---- Try again ----
+test("C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move", async () => {
+  const table = {
+    [key(after(A_FEN, "c3d5"))]: [{ move: "e8d7", cp: -240, pv: ["e8d7"] }],
+    [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", cp: 60, pv: ["d5e4", "e1d2"] }],
+    [key(after(A_FEN, "c3a4"))]: [{ move: "e8d7", cp: -30, pv: ["e8d7"] }],
+  };
+  const engine = fakeEngine(table);
+  assert.equal(await judgeTry({ engine, moment: momentA, uci: "c3b5" }), true, "the better move");
+  assert.equal(await judgeTry({ engine, moment: momentA, uci: "c3d5" }), true, "takes a pawn, rated close to the best");
+  assert.equal(await judgeTry({ engine, moment: momentA, uci: "c3e4" }), false, "the move that was played");
+  assert.equal(await judgeTry({ engine, moment: momentA, uci: "c3a4" }), false, "keeps the knight but rated far worse");
+  assert.equal(await judgeTry({ engine, moment: momentA, uci: "e2e4" }), false, "not a legal move here");
+  assert.ok(engine.searched.every((s) => s.level.movetimeMs === ANALYSIS.tryMovetimeMs));
+});
+
+test("C7 review: Try again on a missed mate accepts any mate", async () => {
+  const fen = "6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1";
+  const moment = { ...momentA, type: "mate", fenBefore: fen, played: "g1f1", playedPiece: "k", better: "d1d8", betterPiece: "r", mateIn: 1 };
+  const engine = fakeEngine();
+  assert.equal(await judgeTry({ engine, moment, uci: "e1e8" }), true, "the other rook also mates");
+  assert.equal(await judgeTry({ engine, moment, uci: "h2h3" }), false);
+});
+
+// ---- saved data ----
+test("C9 review: a built review passes the saved-data check; changed or foreign data does not", () => {
+  const game = { startFen: A_FEN, moves: ["c3e4"], colour: "white" };
+  const review = buildReview(game, [{ ...momentA }], null);
+  const id = fingerprint(game.startFen, game.moves);
+  assert.ok(validReview(JSON.parse(JSON.stringify(review)), id));
+  assert.equal(validReview(review, fingerprint(game.startFen, ["c3b5"])), null, "another game");
+  const bad = (change) => validReview(change(JSON.parse(JSON.stringify(review))), id);
+  assert.equal(bad((r) => ({ ...r, version: 2 })), null);
+  assert.equal(bad((r) => ({ ...r, lesson: "pins" })), null);
+  assert.equal(bad((r) => ((r.moments[0].played = "c3c4"), r)), null, "not a legal move");
+  assert.equal(bad((r) => ((r.moments[0].lostSquare = "<img src=x onerror=alert(1)>"), r)), null);
+  assert.equal(bad((r) => ((r.moments[0].extra = 1), r)), null, "unknown field");
+  assert.equal(bad((r) => ((r.moments = [...r.moments, ...r.moments, ...r.moments, ...r.moments]), r)), null, "more than three");
+  assert.equal(bad(() => null), null);
+});
