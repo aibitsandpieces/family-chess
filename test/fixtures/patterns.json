@@ -525,7 +525,8 @@
       "source": "hand-built",
       "fen": "r3k1n1/p4p2/8/7p/1n3BP1/2R5/PP1QPP1P/4KBNR b Kq - 0 20",
       "played": "b4c6",
-      "why": "Fix round 3 review: the suggested better move (Na2) allows a forced mate, so no lost-piece lesson with it may be given."
+      "why": "Fix round 3 review: Na2 allows a forced mate, so no lost-piece lesson may name it as the better move. (Since fix round 4 the lesson names g8e7, which a 3 s search confirms keeps the knight and is about 340 cp better.)",
+      "notBetter": "b4a2"
     },
     {
       "type": "unprotected",

@@ -42,7 +42,9 @@ for (const type of ["unprotected", "capture", "mate"]) {
     const wrong = [];
     for (const fx of negatives) {
       const found = await findingsFor(fx);
-      if (found.some((f) => f.type === type)) wrong.push(`${fx.fen} ${fx.played}: ${fx.why}`);
+      // a look-alike with notBetter forbids only a finding that names that better move
+      const bad = found.filter((f) => f.type === type && (!fx.notBetter || f.better === fx.notBetter));
+      if (bad.length) wrong.push(`${fx.fen} ${fx.played}: ${fx.why}`);
     }
     assert.deepEqual(wrong, []);
   });
