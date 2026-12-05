@@ -10,6 +10,7 @@ const WIDE_FONT = '* { font-family: "DejaVu Sans", Verdana, sans-serif !importan
 const VERY_WIDE_FONT = '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: 0.12em !important; }';
 
 const SIZES = [
+  { width: 320, height: 568 }, // a small older phone, beyond the four Phase 1 sizes
   { width: 360, height: 640 },
   { width: 390, height: 844 },
   { width: 412, height: 915 },
