@@ -251,12 +251,12 @@
     {
       "type": "capture",
       "source": "Lichess puzzle database (CC0)",
-      "id": "0071K",
-      "url": "https://lichess.org/game/gY0ZkxR4#75",
-      "themes": "crushing defensiveMove endgame hangingPiece short",
-      "fen": "3N1r2/R7/kp6/p2pPp1Q/2pP2P1/2q5/2P5/2K5 b - - 1 38",
-      "played": "a6b5",
-      "answer": "a6a7"
+      "id": "00MTn",
+      "url": "https://lichess.org/game/VeIaO2t7#43",
+      "themes": "advantage hangingPiece long middlegame",
+      "fen": "2rqk2r/3n4/1p2p3/p3N2R/Q1PP2p1/P2BP3/3K1Pb1/R7 b k - 0 22",
+      "played": "e8e7",
+      "answer": "h8h5"
     },
     {
       "type": "capture",
@@ -680,6 +680,12 @@
       "id": "021Ww",
       "url": "https://lichess.org/game/KE8fuUBv#83",
       "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "capture",
+      "id": "0071K",
+      "url": "https://lichess.org/game/gY0ZkxR4#75",
+      "why": "Marginal: under CPU load the short engine line after the king takes the rook sometimes shows the material won back, so it was found in only 2 of 10 loaded runs (fix round 2). Replaced by 00MTn, the next clear puzzle in file order (5 of 5 loaded runs, 11 points)."
     }
   ]
 }

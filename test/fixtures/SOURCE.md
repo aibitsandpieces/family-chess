@@ -34,7 +34,10 @@ the move itself captured) and a move rated at least 200 cp better keeps it. Unde
 move also leaves the piece to be won), so they were replaced by the next clear puzzles in file
 order (01YXn, 01eYJ, 01fsb, 01iTa, 01rfX, 01tei, 023oo). 00aZ3, excluded before as unstable, gave
 the same result in 5 of 5 runs under the new rule and is back in. Every (a) candidate was run 5 times
-and gave the same result each time.
+and gave the same result each time. For (b), 0071K was found in only 2 of 10 runs with both CPUs
+busy, so it was replaced by 00MTn (00InW, 00IpT and 00LI0 come before it in file order: 00InW was
+missed once in 5 loaded runs and 00LI0 wins exactly 3 points, so both are marginal; 00IpT was clear
+but 00MTn was clearer).
 
 **Negative positions** were built by hand. Each one says why it must not be reported. Four of
 them come from the fix round 2 review: a fair queen swap, a fair knight trade, and White's moves 28
@@ -44,7 +47,7 @@ rook on d8 in the queen swap position).
 | Type | Puzzle IDs (lichess.org/training/ID) |
 | --- | --- |
 | (a) | 001u3, 002bK, 0071K, 00aZ3, 00hbV, 00kS9, 00lL3, 00mST, 00pRN, 00tN4, 00xyk, 0139J, 016yu, 01Amq, 01M89, 01YXn, 01eYJ, 01fsb, 01iTa, 01rfX, 01tei, 023oo |
-| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 0071K, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 (plus one hand-built) |
+| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 00MTn, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 (plus one hand-built) |
 | (c) | 0000H, 000Zo, 000hf, 000pA, 000rZ, 001KR, 001Wz, 001cr, 001gi, 001om, 001pC, 001w5, 001wb, 002CP |
 
 Every game URL is in `patterns.json`.
