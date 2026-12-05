@@ -217,7 +217,12 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     try {
       right = await judgeTry({ engine, moment: m, uci, ctx });
     } catch {
-      right = false;
+      // the engine stopped working: say so, and offer no more tries
+      if (my !== token || !open) return;
+      tryState = "failed";
+      ui.tryFeedback.textContent = TEXT.failed;
+      draw();
+      return;
     }
     if (my !== token || !open) return;
     ui.review.dataset.lastTry = uci;

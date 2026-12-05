@@ -323,10 +323,24 @@ function render() {
 
 // ---- The lesson after a game ----
 
+// The lesson's engine: each search (and the memory clear before one) races the engine failing
+// and a visible-time limit, so a stuck or dead engine ends in the lesson's failure sentence
+// instead of a message that stays for ever.
+const lessonEngine = {
+  newGame: () => withVisibleTimeout(Promise.race([engine.newGame(), engineBroken]), SEARCH_GRACE_MS).catch((error) => {
+    engineFailure();
+    throw error;
+  }),
+  search: (fen, level) => withVisibleTimeout(Promise.race([engine.search(fen, level), engineBroken]), level.movetimeMs + SEARCH_GRACE_MS).catch((error) => {
+    engineFailure();
+    throw error;
+  }),
+};
+
 const screen = createReviewScreen({
   ui,
   board,
-  engine,
+  engine: lessonEngine,
   engineReady,
   engineFailed: () => engineFailed,
   storage,
