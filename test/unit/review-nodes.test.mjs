@@ -1,4 +1,4 @@
-// Pending owner agreement (fix round 3): the after-game analysis and try judging use node-limited
+// Agreed by the owner on 2026-12-05 (fix round 3): the after-game analysis and try judging use node-limited
 // searches, each after a clean engine memory, so the same game gives the same lesson every run.
 // The computer's own moves stay time-limited.
 import { test } from "node:test";

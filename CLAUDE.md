@@ -84,8 +84,7 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   piece to a square where it can be won. If no kind applies there is no slip; Beginner never
   falls back to a random legal move. One Phase 1 assertion in `test/unit/levels.test.mjs` was
   changed to allow `"human"`.
-  Changed 2026-12-05, PENDING OWNER AGREEMENT (fix round 3; the overseer is asking the owner, and
-  the change sits in its own commits so it can be dropped): the after-game analysis and the
+  Changed 2026-12-05, agreed by the owner on 2026-12-05 (fix round 3): the after-game analysis and the
   lesson's try judging search with a node count (`go nodes`, about 600 nodes per millisecond of
   the settings in `public/js/review.js`), each after `ucinewgame`, so the same game gives the same
   lesson on every run and every device speed. The computer's own moves still always use
@@ -154,19 +153,20 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   (c) a missed mate in one or two (proved by plain code as well); (d) an opening rule broken in the
   player's first ten moves (queen out early, the same knight or bishop moved twice, king left in
   the centre, no centre pawn move in three moves; standard start only). A pattern is reported only
-  when the engine confirms it. (a): the named piece is lost for a net loss of at least 3 points
-  (counting what the move itself captured and a recapture straight after): the engine finds that
-  the cheapest attacker taking it leaves the opponent no worse than its best by 150 cp (or still
-  150 cp ahead), or else the engine's own line takes it; and a candidate move rated at least 200 cp
-  higher keeps that piece (its line does not take it and it is not left where it can be won); not
-  checked when the played move lets the opponent force mate. (b): the capture wins at least 3 points once the exchange on
-  its square plays out (plain code), and the engine rates it within 100 cp of its best move and at
-  least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
+  when the engine confirms it. (a): the opponent takes the piece on its first reply (the cheapest
+  attacker taking it is within 150 cp of the opponent's best reply, or else the engine's own line
+  takes it on that reply), and over that whole line the player ends at least 3 points down,
+  counting what is won back, which the sentence names ("a queen for a rook and a pawn"); a better
+  move, checked with its own search, is at least 200 cp above the played move and keeps that piece
+  (its line does not take it and it is not left where it can be won); not checked when the played
+  move lets the opponent force mate. (b): the capture wins at least 3 points once the exchange on
+  its square plays out (plain code) and over the engine's line for it, and the engine rates it
+  within 100 cp of its best move and at least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
   finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
   c, not b). Allowing a mate is not reported. A move where plain code sees a pattern gets one
   confirming search (about 250 ms worth) and that search decides; other moves get a short look
-  (about 60 ms worth) for a quick mate. With the node-limited searches (pending, see "Engine and
-  levels") every search starts from a clean engine memory, and the nine messy test games in
+  (about 60 ms worth) for a quick mate. With the node-limited searches (see "Engine and levels")
+  every search starts from a clean engine memory, and the nine messy test games in
   `test/fixtures/messy-games.json` gave identical findings and moments on 3 back-to-back runs, with
   the CPUs idle and with both CPUs busy (`docs/phases/phase-2a-fix-3-stability.log`). Without
   node limits, results can differ between runs on messy games. These settings live at

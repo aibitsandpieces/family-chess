@@ -255,7 +255,7 @@ const MUTATIONS = [
     run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (b) missed a free capture: reports none of the 6 look-alike positions (at least 5)"] },
   { id: "I07", what: "Confirming searches take four times as long", edits: [{ file: "public/js/review.js", find: "  confirmMs: 250,", replace: "  confirmMs: 1000," }],
     run: browser("review-messy.spec.mjs"), fails: ["C8 the lesson for a messy 40-move beginner-style game is ready within 20 seconds"] },
-  // ---- fix round 3, node-limited analysis (pending owner agreement; drop with its commit) ----
+  // ---- fix round 3, node-limited analysis (agreed by the owner on 2026-12-05) ----
   { id: "N01", what: "The engine ignores the node count and searches by time", edits: [{ file: "public/js/engine.js", find: "this.send(level.nodes ? `go nodes ${level.nodes}` : `go movetime ${level.movetimeMs}`);", replace: "this.send(`go movetime ${level.movetimeMs}`);" }],
     run: unit("review-nodes.test.mjs"), fails: ["C8 engine: a level with a node count searches with go nodes; the computer's levels never do"] },
   { id: "N02", what: "Analysis searches are not node-limited", edits: [{ file: "public/js/review.js", find: " nodes: Math.round(movetimeMs * ANALYSIS.nodesPerMs),", replace: "" }],

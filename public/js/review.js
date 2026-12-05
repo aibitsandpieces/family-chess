@@ -24,7 +24,7 @@ export const ANALYSIS = {
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
-  nodesPerMs: 600, // node count per millisecond of the settings above (go nodes, pending owner agreement)
+  nodesPerMs: 600, // node count per millisecond of the settings above (go nodes, agreed by the owner on 2026-12-05)
   tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
   tryCp: 150, // Try again, (a) and (b): within this many centipawns of the better move
   tryOpeningCp: 100, // Try again, (d): within this many centipawns of the better move

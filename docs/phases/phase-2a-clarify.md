@@ -213,6 +213,6 @@ Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
     piece.
 14. (b) missed capture: as change 8, and the engine's line for the capture must also leave the
     player at least 3 points up (a bishop taken and then won back is not free).
-15. PENDING OWNER AGREEMENT, in its own commits so it can be dropped: the after-game analysis and
+15. Agreed by the owner (Gareth) on 2026-12-05, kept in its own commits: the after-game analysis and
     try judging use node-limited searches (`go nodes`), each after `ucinewgame`. The computer's own
     moves stay time-limited. Without this, messy games can give different lessons between runs.
