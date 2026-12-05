@@ -105,7 +105,7 @@ const MUTATIONS = [
   // ---- analysis with a pretend engine (review.test.mjs) ----
   { id: "F35", what: "(a) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);\n        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;", replace: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare) ?? { piece: l.piece, square: l.square, capturer: l.attacker, capturerFrom: l.attackerSquare, net: l.gain, forPiece: null };" }, { file: "public/js/review.js", find: "        const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp\n          && savesPiece(fenBefore, line, startSquare, c));", replace: "        const alt = v.lines.find((line) => line.move !== played);" }],
     run: unit("review.test.mjs"), fails: ["C4 review (a): the same loose piece is dropped when the engine does not confirm the loss"] },
-  { id: "F36", what: "(b) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {", replace: "      if (true) {" }],
+  { id: "F36", what: "(b) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp) {", replace: "      if (true) {" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees"] },
   { id: "F37", what: "(c) is reported whenever plain code finds a mate, whatever the engine says", edits: [
       { file: "public/js/review.js", find: "    if (!suspect && !(best.mate > 0 && best.mate <= 2)) return null;", replace: "    if (!suspect && !(best.mate > 0 && best.mate <= 2) && !mateInOne(new Chess(fenBefore))) return null;" },
@@ -163,7 +163,7 @@ const MUTATIONS = [
     run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)"] },
   { id: "F57", what: "(b) counts captures of guarded pieces and skips the engine's confirmation", edits: [
       { file: "public/js/patterns.js", find: "    if (gain >= minGain) found.push({ move: uciOf(m)", replace: "    if (true) found.push({ move: uciOf(m)" },
-      { file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {", replace: "      if (true) {" }],
+      { file: "public/js/review.js", find: "      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp) {", replace: "      if (true) {" }],
     run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)"] },
   { id: "F58", what: "(c) is never found", edits: [{ file: "public/js/review.js", find: "  const mateAvailable = best.mate > 0 && best.mate <= 2;", replace: "  const mateAvailable = false;" }],
     run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)"] },
@@ -223,8 +223,8 @@ const MUTATIONS = [
     run: unit("patterns.test.mjs"), fails: ["C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece"] },
   { id: "H04", what: "A recapture straight after is not counted", edits: [{ file: "public/js/patterns.js", find: "const net = VALUE[target.type] - (back ? VALUE[back] : 0)", replace: "const net = VALUE[target.type]" }],
     run: unit("patterns.test.mjs"), fails: ["C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece"] },
-  { id: "H05", what: "(b) no longer needs the capture itself to win 3 points", edits: [{ file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {", replace: "      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {" }],
-    run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a capture that itself wins less than 3 points is not reported, even if the played move did worse"] },
+  { id: "H05", what: "(b) no longer needs the engine to rate the capture among its best moves", edits: [{ file: "public/js/review.js", find: "      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp) {", replace: "      if (cap.gain >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {" }],
+    run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse"] },
   { id: "H06", what: "The lesson's searches no longer race the engine failing or a time limit", edits: [{ file: "public/js/app.js", find: "  engine: lessonEngine,", replace: "  engine," }],
     run: browser("review-engine.spec.mjs"), fails: ["C8 if the engine stops answering while it looks at the game, the lesson says it could not look at the game", "C7 if the engine stops answering during a try, the lesson says so and offers no more tries"] },
   { id: "H07", what: "A try whose search fails is treated as a wrong move", edits: [{ file: "public/js/review-screen.js", find: "      if (my !== token || !open) return;\n      tryState = \"failed\";\n      ui.tryFeedback.textContent = TEXT.failed;\n      draw();\n      return;", replace: "      right = false;" }],
