@@ -29,7 +29,7 @@ for (const type of ["unprotected", "capture", "mate"]) {
     for (const fx of positives) {
       const found = await findingsFor(fx);
       const hit = found.find((f) => f.type === type);
-      if (!hit) missed.push(`${fx.id} ${fx.url}: found ${JSON.stringify(found.map((f) => f.type))}`);
+      if (!hit) missed.push(`${fx.id ?? fx.fen} ${fx.url ?? fx.played}: found ${JSON.stringify(found.map((f) => f.type))}`);
       else if (fx.answer && type === "mate") assert.ok(hit.better, fx.id);
     }
     console.log(`${type}: ${positives.length - missed.length} of ${positives.length} found${missed.length ? `; missed: ${missed.join(" | ")}` : ""}`);
@@ -49,6 +49,10 @@ for (const type of ["unprotected", "capture", "mate"]) {
 
 test("C1 patterns: every positive fixture records its source", () => {
   for (const fx of fixtures.positives) {
+    if (fx.source === "hand-built") {
+      assert.ok(fx.why.length > 10);
+      continue;
+    }
     assert.equal(fx.source, "Lichess puzzle database (CC0)");
     assert.match(fx.url, /^https:\/\/lichess\.org\//);
     assert.match(fx.id, /^\w{5}$/);
