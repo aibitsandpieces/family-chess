@@ -18,7 +18,8 @@ export const ANALYSIS = {
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   capturePlies: 4, // (b): half-moves of each line counted before the capture search finishes it
-  confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
+  confirmCp: 200, // (a): the engine must rate a move that keeps the piece this much higher
+  captureCp: 100, // (b): ... and the free capture this much higher (its material gain is already counted)
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
@@ -195,7 +196,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
       const points = capOutcome - playedShort;
       const cp = capEval.score - v.mine.score;
       // The capture must itself win at least minPoints, not only lose less than the played move.
-      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
+      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {
         return {
           finding: {
             type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points,
