@@ -1,0 +1,10 @@
+gitleaks.tar.gz: OK
+== throwaway repo with a fake key (must FAIL):
+Finding:     aws_access_key_id = REDACTED
+RuleID:      aws-access-token
+1:27AM WRN leaks found: 1
+exit code: 1
+== this repo (must pass):
+1:27AM INF 14 commits scanned.
+1:27AM INF no leaks found
+exit code: 0
