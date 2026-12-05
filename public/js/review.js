@@ -13,13 +13,13 @@ import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, f
 export const ANALYSIS = {
   skillLevel: 20, // full strength
   multiPv: 3, // candidate moves looked at in each position before a player's move
-  movetimeMs: 150, // per position: always a time limit, never a fixed depth
-  recheckMs: 400, // a second, longer look when a pattern is found and the first look is close
+  movetimeMs: 120, // per position: always a time limit, never a fixed depth
+  recheckMs: 300, // a second, longer look when a pattern is found and the first look is close
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
-  closePoints: 2, // (a) and (b): a first look at least this close gets the second look
-  closeCp: 100, // (a) and (b): ... or at least this close in centipawns
+  closePoints: 2, // (a) and (b): a first look at least this close in points gets a second look
+  closeCp: 100, // (a) and (b): ... and so does one at least this close in centipawns
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
   tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
@@ -131,8 +131,13 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     if (lines.length === 0) return null;
     const best = lines[0];
     // The played move gets its own search (a candidate line's score for a weaker move is rough),
-    // unless it was the engine's best move.
-    const mine = await evaluateMove(engine, fenBefore, played, played === best.move ? lines : [], movetimeMs);
+    // unless it was the engine's best move, or (to save time) it is one of the candidates rated
+    // within closeCp of the best, with no quick mate on the board and no opening rule to check:
+    // then no finding is possible.
+    const playedLine = lines.find((l) => l.move === played);
+    const quick = playedLine && !openings.some((o) => o.ply === ply) && !(best.mate > 0 && best.mate <= 2)
+      && lineScore(best) - lineScore(playedLine) < ANALYSIS.closeCp;
+    const mine = await evaluateMove(engine, fenBefore, played, played === best.move || quick ? lines : [], movetimeMs);
     return {
       lines, best, bestScore: lineScore(best), mine,
       bestOutcome: lineOutcome(fenBefore, best.pv?.length ? best.pv : [best.move], c),

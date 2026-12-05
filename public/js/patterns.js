@@ -128,7 +128,7 @@ export function forcesMateInTwo(fen, uci) {
 
 // What the side to move can still win with captures alone (a small capture search: each side
 // may also stop capturing). Used to finish an engine line that was cut short.
-export function captureSearch(chess, depth = 3) {
+export function captureSearch(chess, depth = 2) {
   if (depth === 0) return 0;
   let best = 0;
   for (const m of chess.moves({ verbose: true })) {
