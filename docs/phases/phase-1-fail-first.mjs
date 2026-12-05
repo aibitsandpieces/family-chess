@@ -9,6 +9,8 @@
 //   node docs/phases/phase-1-fail-first.mjs              run every mutation except the slow ones
 //   node docs/phases/phase-1-fail-first.mjs --slow       run only the slow strength mutations
 //   node docs/phases/phase-1-fail-first.mjs M12 M40      run chosen mutations
+//   node docs/phases/phase-1-fail-first.mjs R01 ... R08  the fix round 1 mutations
+//   node docs/phases/phase-1-fail-first.mjs --check      check every mutation still applies
 // Output: raw test output for each mutation, then a summary that checks every test failed
 // under at least one mutation.
 
@@ -173,7 +175,7 @@ const MUTATIONS = [
     edits: [
       { file: "public/js/app.js", find: "return Boolean(game?.isPlayerTurn() && event.piece && event.piece[0] === game.colour[0]);", replace: "return true;" },
       { file: "public/js/app.js", find: 'if (enabled) board.enableMoveInput(onBoardInput, game.colour === "white" ? COLOR.white : COLOR.black);', replace: "if (enabled) board.enableMoveInput(onBoardInput);" },
-      { file: "public/js/app.js", find: "setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm);", replace: "setInput(Boolean(game) && !pendingConfirm);" },
+      { file: "public/js/app.js", find: "setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed);", replace: "setInput(Boolean(game) && !pendingConfirm);" },
       { file: "public/js/app.js", find: "      if (!game?.isPlayerTurn()) return false;\n", replace: "" },
       { file: "public/js/game.js", find: "    if (!this.isPlayerTurn()) return null;\n", replace: "" },
     ],
@@ -234,6 +236,30 @@ const MUTATIONS = [
     run: browser("post-deploy.spec.mjs", "plays one legal move"), fails: ["C14 the post-deploy check loads a URL, starts a game and plays one legal move"] },
   { id: "B31", what: "The post-deploy check reports success on any error", edits: [{ file: "scripts/post-deploy-check.mjs", find: '  console.log(JSON.stringify({ ok: false, url, error: error.message.split("\\n")[0] }));\n  process.exit(1);', replace: '  console.log(JSON.stringify({ ok: false, url, error: error.message.split("\\n")[0] }));\n  process.exit(0);' }],
     run: browser("post-deploy.spec.mjs", "fails when"), fails: ["C14 the post-deploy check fails when the site does not work"] },
+
+  // ---- fix round 1 ----
+  { id: "R01", what: "Greedy bot takes the least valuable undefended piece", edits: [{ file: "test/engine/bots.mjs", find: "if (value > bestValue) {", replace: "if (best.length === 0 || value < bestValue) {" }],
+    run: unit("bots.test.mjs"), fails: ["C8 greedy bot: of two undefended pieces it always takes the more valuable one"] },
+  { id: "R02", what: "Game checks the level with a plain property lookup again", edits: [{ file: "public/js/game.js", find: 'typeof level !== "string" || !Object.hasOwn(LEVELS, level)', replace: "!LEVELS[level]" }],
+    run: [NODE, "--test", "test/unit/game.test.mjs", "test/unit/storage.test.mjs"], fails: [
+      "C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused",
+      "C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used"] },
+  { id: "R03", what: "Saved choices check the level with a plain property lookup again", edits: [{ file: "public/js/storage.js", find: 'typeof p?.level === "string" && Object.hasOwn(LEVELS, p.level)', replace: "LEVELS[p?.level]" }],
+    run: unit("storage.test.mjs"), fails: ["C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used"] },
+  { id: "R04", what: "Storage errors are no longer caught", edits: [{ file: "public/js/storage.js", find: "    try {\n      return action(getStorage());\n    } catch {\n      fail();\n      return fallback;\n    }", replace: "    return action(getStorage());" }],
+    run: unit("storage.test.mjs"), fails: ["C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once"] },
+  { id: "R05", what: "Storage errors are no longer caught (in the browser)", edits: [{ file: "public/js/storage.js", find: "    try {\n      return action(getStorage());\n    } catch {\n      fail();\n      return fallback;\n    }", replace: "    return action(getStorage());" }],
+    run: browser("robustness.spec.mjs", "cannot save"), fails: ["C11 C12 when the device cannot save, the game still plays and says it will not be saved"] },
+  { id: "R06", what: "New game leaves the promotion chooser open and its callback unguarded",
+    edits: [
+      { file: "public/js/app.js", find: "function showSetup() {\n  closePromotion();\n", replace: "function showSetup() {\n" },
+      { file: "public/js/app.js", find: "          if (game !== owner) return; // the game was replaced while the chooser was open\n", replace: "" },
+    ],
+    run: browser("robustness.spec.mjs", "promotion chooser"), fails: ["C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe"] },
+  { id: "R07", what: "No error handler on the engine Worker", edits: [{ file: "public/js/app.js", find: "worker.onerror = (event) => {\n  event.preventDefault();\n  engineFailure();\n};", replace: "" }],
+    run: browser("robustness.spec.mjs", "script cannot load"), fails: ["C6 if the engine script cannot load, the game says so at once"] },
+  { id: "R08", what: "No load timeout for the engine", edits: [{ file: "public/js/app.js", find: "withTimeout(Promise.race([engine.init(), engineBroken]), ENGINE_LOAD_TIMEOUT_MS)", replace: "Promise.race([engine.init(), engineBroken])" }],
+    run: browser("robustness.spec.mjs", "WebAssembly cannot load"), fails: ["C6 if the engine's WebAssembly cannot load, the game says so and stops thinking"] },
 ];
 
 function freshCopy(id) {
@@ -265,6 +291,25 @@ function failedTests(output) {
 }
 
 const args = process.argv.slice(2);
+
+// --check: confirm every mutation still applies to the current code, without running tests.
+if (args.includes("--check")) {
+  let bad = 0;
+  for (const m of MUTATIONS) {
+    const dir = freshCopy(m.id);
+    try {
+      for (const edit of m.edits) applyEdit(dir, edit);
+      console.log(`${m.id}: applies`);
+    } catch (error) {
+      bad++;
+      console.log(`${m.id}: DOES NOT APPLY: ${error.message}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  console.log(bad ? `${bad} mutation(s) no longer apply` : `all ${MUTATIONS.length} mutations apply`);
+  process.exit(bad ? 1 : 0);
+}
 const chosen = args.includes("--slow")
   ? MUTATIONS.filter((m) => m.slow)
   : args.length ? MUTATIONS.filter((m) => args.includes(m.id)) : MUTATIONS.filter((m) => !m.slow);

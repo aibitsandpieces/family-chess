@@ -445,3 +445,385 @@ ok 1 - C8 strength: club scores between 95% and 100% over 50 games against the g
 # skipped 0
 # todo 0
 # duration_ms 422478.547993
+
+################################################################
+######## FIX ROUND 1 raw output (code at commit 48db6d0)
+######## npm run test:unit
+
+> family-chess@0.1.0 test:unit
+> node --test "test/unit/**/*.test.mjs"
+
+TAP version 13
+# Subtest: C8 greedy bot: takes the most valuable undefended piece
+ok 1 - C8 greedy bot: takes the most valuable undefended piece
+  ---
+  duration_ms: 273.728135
+  type: 'test'
+  ...
+# Subtest: C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 2 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+  ---
+  duration_ms: 90.436941
+  type: 'test'
+  ...
+# Subtest: C7 random mover: only legal moves, spread across them
+ok 3 - C7 random mover: only legal moves, spread across them
+  ---
+  duration_ms: 267.840942
+  type: 'test'
+  ...
+# Subtest: C8 greedy bot: of two undefended pieces it always takes the more valuable one
+ok 4 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+  ---
+  duration_ms: 366.432584
+  type: 'test'
+  ...
+# Subtest: scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 5 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+  ---
+  duration_ms: 0.504617
+  type: 'test'
+  ...
+# Subtest: chooseMove: without a slip it only picks candidates within the window of the best
+ok 6 - chooseMove: without a slip it only picks candidates within the window of the best
+  ---
+  duration_ms: 1.565741
+  type: 'test'
+  ...
+# Subtest: chooseMove: slips happen at the set chance
+ok 7 - chooseMove: slips happen at the set chance
+  ---
+  duration_ms: 6.894811
+  type: 'test'
+  ...
+# Subtest: chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 8 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+  ---
+  duration_ms: 0.680492
+  type: 'test'
+  ...
+# Subtest: C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+ok 9 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+  ---
+  duration_ms: 1.407927
+  type: 'test'
+  ...
+# Subtest: parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 10 - parseInfo: reads multipv, centipawn and mate scores and the first move
+  ---
+  duration_ms: 0.961113
+  type: 'test'
+  ...
+# Subtest: C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 11 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+  ---
+  duration_ms: 6.255792
+  type: 'test'
+  ...
+# Subtest: Engine: searches queue one after another, and stop is sent only during a search
+ok 12 - Engine: searches queue one after another, and stop is sent only during a search
+  ---
+  duration_ms: 10.986978
+  type: 'test'
+  ...
+# Subtest: C1 Game: starts from the standard starting position
+ok 13 - C1 Game: starts from the standard starting position
+  ---
+  duration_ms: 1.928054
+  type: 'test'
+  ...
+# Subtest: C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 14 - C2 Game: accepts white or black and the three levels, and rejects anything else
+  ---
+  duration_ms: 0.532578
+  type: 'test'
+  ...
+# Subtest: C3 Game: the player may only make legal moves, and only on their turn
+ok 15 - C3 Game: the player may only make legal moves, and only on their turn
+  ---
+  duration_ms: 7.645733
+  type: 'test'
+  ...
+# Subtest: C4 Game: castling on both sides
+ok 16 - C4 Game: castling on both sides
+  ---
+  duration_ms: 14.111605
+  type: 'test'
+  ...
+# Subtest: C4 Game: en passant, for the player and for the computer
+ok 17 - C4 Game: en passant, for the player and for the computer
+  ---
+  duration_ms: 11.678393
+  type: 'test'
+  ...
+# Subtest: C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 18 - C4 Game: promotion with a choice of piece, for the player and for the computer
+  ---
+  duration_ms: 10.523031
+  type: 'test'
+  ...
+# Subtest: C5 Game: checkmate ends the game with a winner
+ok 19 - C5 Game: checkmate ends the game with a winner
+  ---
+  duration_ms: 9.400768
+  type: 'test'
+  ...
+# Subtest: C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 20 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+  ---
+  duration_ms: 19.469262
+  type: 'test'
+  ...
+# Subtest: C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 21 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+  ---
+  duration_ms: 2.924187
+  type: 'test'
+  ...
+# Subtest: C7 Game: an illegal computer move is refused
+ok 22 - C7 Game: an illegal computer move is refused
+  ---
+  duration_ms: 2.528154
+  type: 'test'
+  ...
+# Subtest: C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 23 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+  ---
+  duration_ms: 8.168258
+  type: 'test'
+  ...
+# Subtest: C9 Game: playing black, the computer's first move alone cannot be undone
+ok 24 - C9 Game: playing black, the computer's first move alone cannot be undone
+  ---
+  duration_ms: 4.141222
+  type: 'test'
+  ...
+# Subtest: C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 25 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+  ---
+  duration_ms: 7.128773
+  type: 'test'
+  ...
+# Subtest: C11 Game: bad saved data is refused
+ok 26 - C11 Game: bad saved data is refused
+  ---
+  duration_ms: 0.698726
+  type: 'test'
+  ...
+# Subtest: C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+ok 27 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+  ---
+  duration_ms: 0.435929
+  type: 'test'
+  ...
+# Subtest: C2 levels: exactly Beginner, Improver and Club, in that order
+ok 28 - C2 levels: exactly Beginner, Improver and Club, in that order
+  ---
+  duration_ms: 0.898613
+  type: 'test'
+  ...
+# Subtest: C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 29 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+  ---
+  duration_ms: 0.165646
+  type: 'test'
+  ...
+# Subtest: levels: weakening is done in plain code, not only through Skill Level
+ok 30 - levels: weakening is done in plain code, not only through Skill Level
+  ---
+  duration_ms: 0.087696
+  type: 'test'
+  ...
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 31 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+  ---
+  duration_ms: 0.075305
+  type: 'test'
+  ...
+# Subtest: names: no shipped file uses Chess.com's name or its feature names
+ok 32 - names: no shipped file uses Chess.com's name or its feature names
+  ---
+  duration_ms: 7.216036
+  type: 'test'
+  ...
+# Subtest: openings: the source files are the pinned Lichess files
+ok 33 - openings: the source files are the pinned Lichess files
+  ---
+  duration_ms: 1.308063
+  type: 'test'
+  ...
+# Subtest: openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 34 - openings: regenerating from the pinned files gives exactly the committed openings.json
+  ---
+  duration_ms: 1828.333802
+  type: 'test'
+  ...
+# Subtest: openings: the position key leaves out the move counters
+ok 35 - openings: the position key leaves out the move counters
+  ---
+  duration_ms: 0.127998
+  type: 'test'
+  ...
+# Subtest: C10 openings: names known positions after each move
+ok 36 - C10 openings: names known positions after each move
+  ---
+  duration_ms: 1.48269
+  type: 'test'
+  ...
+# Subtest: C10 openings: transpositions get the same name
+ok 37 - C10 openings: transpositions get the same name
+  ---
+  duration_ms: 1.117909
+  type: 'test'
+  ...
+# Subtest: C10 openings: the last matched name stays once the game leaves known positions
+ok 38 - C10 openings: the last matched name stays once the game leaves known positions
+  ---
+  duration_ms: 0.935707
+  type: 'test'
+  ...
+# Subtest: C10 openings: after an undo the name is worked out from the moves that remain
+ok 39 - C10 openings: after an undo the name is worked out from the moves that remain
+  ---
+  duration_ms: 0.988118
+  type: 'test'
+  ...
+# Subtest: C13 serve: engine files get long-lived immutable caching; the page does not
+ok 40 - C13 serve: engine files get long-lived immutable caching; the page does not
+  ---
+  duration_ms: 1.251385
+  type: 'test'
+  ...
+# Subtest: serve: serves the game, the wasm type, and nothing outside public/
+ok 41 - serve: serves the game, the wasm type, and nothing outside public/
+  ---
+  duration_ms: 30.44062
+  type: 'test'
+  ...
+# Subtest: C11 storage: a saved game loads back with position, colour, level and undo count
+ok 42 - C11 storage: a saved game loads back with position, colour, level and undo count
+  ---
+  duration_ms: 14.817703
+  type: 'test'
+  ...
+# Subtest: C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 43 - C11 storage: corrupt or unknown saved data is thrown away, not used
+  ---
+  duration_ms: 0.283955
+  type: 'test'
+  ...
+# Subtest: C2 storage: last colour and level choices are remembered, with safe defaults
+ok 44 - C2 storage: last colour and level choices are remembered, with safe defaults
+  ---
+  duration_ms: 0.531209
+  type: 'test'
+  ...
+# Subtest: C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 45 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+  ---
+  duration_ms: 0.379679
+  type: 'test'
+  ...
+# Subtest: C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+ok 46 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+  ---
+  duration_ms: 0.322548
+  type: 'test'
+  ...
+# Subtest: vendor: dependencies are pinned to exact versions
+ok 47 - vendor: dependencies are pinned to exact versions
+  ---
+  duration_ms: 1.035816
+  type: 'test'
+  ...
+# Subtest: vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 48 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+  ---
+  duration_ms: 5.379785
+  type: 'test'
+  ...
+# Subtest: vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 49 - vendor: the Stockfish files match their recorded SHA-256 checksums
+  ---
+  duration_ms: 3.089132
+  type: 'test'
+  ...
+# Subtest: vendor: every third-party part keeps its licence file beside it
+ok 50 - vendor: every third-party part keeps its licence file beside it
+  ---
+  duration_ms: 0.911333
+  type: 'test'
+  ...
+# Subtest: vendor: Chessground is not used
+ok 51 - vendor: Chessground is not used
+  ---
+  duration_ms: 2.196576
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3492.326366
+
+######## npm run test:browser
+
+Running 51 tests using 2 workers
+
+  ✓   1 test/browser/cache.spec.mjs:5:1 › C13 the second time the game opens, the engine files come from the browser cache (968ms)
+  ✓   3 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: checkmate (2.2s)
+  ✓   2 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: beginner (3.8s)
+  ✓   4 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: stalemate (2.1s)
+  ✓   5 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: improver (3.6s)
+  ✓   6 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: insufficient (2.3s)
+  ✓   8 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: fifty (2.4s)
+  ✓   7 test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: club (3.6s)
+  ✓   9 test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: threefold (2.4s)
+  ✓  10 test/browser/computer.spec.mjs:37:1 › C6 the board stays responsive while the computer thinks (1.5s)
+  ✓  12 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 360x640 (620ms)
+  ✓  11 test/browser/endings.spec.mjs:37:1 › C5 a lost game shows that the computer won and why (860ms)
+  ✓  13 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 390x844 (549ms)
+  ✓  15 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 412x915 (536ms)
+  ✓  14 test/browser/moves.spec.mjs:6:1 › C3 a legal move by dragging (911ms)
+  ✓  16 test/browser/layout.spec.mjs:32:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 1280x800 (589ms)
+  ✓  17 test/browser/moves.spec.mjs:13:1 › C3 a legal move by tapping the piece then the square (796ms)
+  ✓  18 test/browser/openings.spec.mjs:4:1 › C10 the opening name shows after the player's move (776ms)
+  ✓  20 test/browser/openings.spec.mjs:12:1 › C10 the last matched name stays once the game leaves known positions (834ms)
+  ✓  19 test/browser/moves.spec.mjs:20:1 › C3 an illegal drag puts the piece back on its square (1.4s)
+  ✓  22 test/browser/moves.spec.mjs:33:1 › C3 an illegal tap move is refused (1.1s)
+  ✓  21 test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (1.6s)
+  ✓  24 test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (411ms)
+  ✓  23 test/browser/moves.spec.mjs:42:1 › C3 the player cannot move the computer's pieces, even while it is thinking (1.4s)
+  ✓  26 test/browser/moves.spec.mjs:59:3 › on a touch screen › C3 tapping the piece then the square works by touch (585ms)
+  ✓  27 test/browser/moves.spec.mjs:69:3 › on a touch screen › C3 dragging works by touch (891ms)
+  ✓  25 test/browser/resign-new.spec.mjs:4:1 › C12 resign asks to confirm, then ends the game (2.3s)
+  ✓  29 test/browser/resign-new.spec.mjs:23:1 › C12 resigning while the computer is thinking stops the game at once (2.1s)
+  ✓  28 test/browser/restore.spec.mjs:4:1 › C11 reloading mid-game restores the position, colour, level and undo count (3.6s)
+  ✓  30 test/browser/resign-new.spec.mjs:34:1 › C12 a new game can be started at any time (3.1s)
+  ✓  31 test/browser/restore.spec.mjs:29:1 › C11 reloading while the computer is thinking: the computer still replies (1.9s)
+  ✓  33 test/browser/restore.spec.mjs:40:1 › C11 broken saved data is thrown away and a fresh start is shown (784ms)
+  ✓  34 test/browser/security.spec.mjs:4:1 › security: the game asks no other site for anything (1.5s)
+  ✓  32 test/browser/robustness.spec.mjs:6:1 › C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe (2.6s)
+  ✓  35 test/browser/security.spec.mjs:15:1 › security: the page is served with a Content Security Policy and nothing breaks it (1.7s)
+  ✓  36 test/browser/robustness.spec.mjs:25:1 › C11 C12 when the device cannot save, the game still plays and says it will not be saved (1.8s)
+  ✓  37 test/browser/security.spec.mjs:33:1 › security: tampered saved data is thrown away, not shown (724ms)
+  ✓  39 test/browser/security.spec.mjs:47:1 › licences: the page lists every third-party part with its licence and the Stockfish source (439ms)
+  ✓  40 test/browser/setup.spec.mjs:4:1 › C2 the player chooses white, black or random, and Beginner, Improver or Club (392ms)
+  ✓  41 test/browser/setup.spec.mjs:12:1 › C2 playing black turns the board round and the computer moves first (1.4s)
+  ✓  42 test/browser/setup.spec.mjs:25:1 › C2 random gives the player white or black, and the choice is remembered (682ms)
+  ✓  43 test/browser/setup.spec.mjs:40:1 › C2 the board takes no moves until a game is started (1.2s)
+  ✓  44 test/browser/special.spec.mjs:4:1 › C4 castling: dragging the king two squares also moves the rook (917ms)
+  ✓  45 test/browser/special.spec.mjs:11:1 › C4 castling queen's side by tapping (1.0s)
+  ✓  46 test/browser/special.spec.mjs:17:1 › C4 en passant removes the captured pawn (905ms)
+  ✓  47 test/browser/special.spec.mjs:24:1 › C4 promotion lets the player choose the piece (1.0s)
+  ✓  48 test/browser/undo.spec.mjs:4:1 › C9 undo takes back the player's move and the computer's reply, and the count is saved (2.7s)
+  ✓  49 test/browser/undo.spec.mjs:24:1 › C9 undo while the computer is thinking takes back the player's move and the reply never arrives (3.2s)
+  ✓  50 test/browser/undo.spec.mjs:41:1 › C9 undo is not offered after the game ends (1.5s)
+  ✓  38 test/browser/robustness.spec.mjs:45:1 › C6 if the engine's WebAssembly cannot load, the game says so and stops thinking (20.8s)
+  ✓  51 test/browser/robustness.spec.mjs:56:1 › C6 if the engine script cannot load, the game says so at once (544ms)
+
+  51 passed (52.4s)
