@@ -6,7 +6,8 @@
 [Lichess puzzle database](https://database.lichess.org/#puzzles), which Lichess publishes under
 CC0 (public domain). Each fixture records the puzzle ID and its game URL. They were picked by
 `scripts/pick-pattern-fixtures.mjs` from the first 3 MB of `lichess_db_puzzle.csv.zst`
-(downloaded on 2026-12-05 with `curl -r 0-3000000`), in file order, by these rules:
+(downloaded on 2026-12-05 with `curl -r 0-3000000`; `PER_TYPE=30` for (a) since fix round 2),
+in file order, by these rules:
 
 - (a) left a piece unprotected: theme `hangingPiece`, no mate theme, the answer takes a piece worth
   3 or more, and the puzzle's first move captures nothing. The fixture is the puzzle position, with
@@ -26,14 +27,24 @@ first run, which showed that puzzles of those kinds are a different finding by t
 exchange by less than 3 points is not type a).
 
 **Excluded by hand** after checking (listed in `patterns.json` under `excluded`, with reasons):
-00dTd, 00IpT and 00aZ3 for (a), and 00BJm for (b).
+00dTd and 00IpT for (a), and 00BJm for (b). In fix round 2 (2026-12-05) the rule for (a) became
+stricter: a piece is named only when the engine's line after the played move takes it (net of what
+the move itself captured) and a move rated at least 200 cp better keeps it. Under that rule
+00BJm, 00u0R, 00x47, 01aC9, 01lNV and 021Ww are not "you left this piece unprotected" (every good
+move also leaves the piece to be won), so they were replaced by the next clear puzzles in file
+order (01YXn, 01eYJ, 01fsb, 01iTa, 01rfX, 01tei, 023oo). 00aZ3, excluded before as unstable, gave
+the same result in 5 of 5 runs under the new rule and is back in. Every (a) candidate was run 5 times
+and gave the same result each time.
 
-**Negative positions** were built by hand. Each one says why it must not be reported.
+**Negative positions** were built by hand. Each one says why it must not be reported. Four of
+them come from the fix round 2 review: a fair queen swap, a fair knight trade, and White's moves 28
+and 35 of `game-40-moves.json`. One positive for (b) is also hand-built from that review (the free
+rook on d8 in the queen swap position).
 
 | Type | Puzzle IDs (lichess.org/training/ID) |
 | --- | --- |
-| (a) | 001u3, 002bK, 0071K, 00BJm, 00hbV, 00kS9, 00lL3, 00mST, 00pRN, 00tN4, 00u0R, 00x47, 00xyk, 0139J, 016yu, 01Amq, 01M89 |
-| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 0071K, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 |
+| (a) | 001u3, 002bK, 0071K, 00aZ3, 00hbV, 00kS9, 00lL3, 00mST, 00pRN, 00tN4, 00xyk, 0139J, 016yu, 01Amq, 01M89, 01YXn, 01eYJ, 01fsb, 01iTa, 01rfX, 01tei, 023oo |
+| (b) | 00008, 001aK, 001u3, 002bK, 004sg, 0071K, 007OE, 0095W, 00B8m, 00Cqg, 00Er4, 00HEx, 00IF1 (plus one hand-built) |
 | (c) | 0000H, 000Zo, 000hf, 000pA, 000rZ, 001KR, 001Wz, 001cr, 001gi, 001om, 001pC, 001w5, 001wb, 002CP |
 
 Every game URL is in `patterns.json`.
