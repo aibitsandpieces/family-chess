@@ -1,0 +1,30 @@
+name: Post-deploy check
+
+# Run by hand for now. Once Vercel is connected, this will be wired to production deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Address of the deployed game, for example https://family-chess.example.app/"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Load the site, start a game and play one legal move
+        env:
+          SITE_URL: ${{ inputs.url }}
+        run: node scripts/post-deploy-check.mjs "$SITE_URL"
