@@ -217,6 +217,8 @@ const MUTATIONS = [
   // ---- fix round 2 ----
   { id: "H01", what: "(a) names the statically loose piece even when the engine does not show it lost", edits: [{ file: "public/js/review.js", find: "        if (!isLost(lost)) continue;", replace: "        if (!isLost(lost)) lost = { piece: l.piece, square: l.square, capturer: l.attacker, capturerFrom: l.attackerSquare, net: l.gain, forPiece: null };" }],
     run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 9 look-alike positions (at least 5)"] },
+  { id: "H12", what: "A lost-piece lesson is given even when the played move lets the opponent force mate", edits: [{ file: "public/js/review.js", find: "    if (loose.length && v.best.move !== played && !mateAgainst) {", replace: "    if (loose.length && v.best.move !== played) {" }],
+    run: unit("review.test.mjs"), fails: ["C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate"] },
   { id: "H10", what: "The engine is not asked about the opponent taking the loose piece", edits: [{ file: "public/js/review.js", find: "        let lost = await takenWhenTaken(l, startSquare, v);", replace: "        let lost = null;" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding"] },
   { id: "H11", what: "Taking the loose piece counts as winning it however much it costs the opponent", edits: [{ file: "public/js/review.js", find: "    if (afterTake > Math.max(v.mine.score + ANALYSIS.takeCp, -ANALYSIS.takeCp)) return null; // taking it would cost the opponent too much", replace: "" }],
