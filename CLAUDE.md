@@ -149,16 +149,22 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   player's first ten moves (queen out early, the same knight or bishop moved twice, king left in
   the centre, no centre pawn move in three moves; standard start only). A pattern is reported only
   when the engine confirms it: for (a) and (b) the better move wins at least 3 points more over a
-  few half-moves and is rated at least 200 cp higher; for (d) a rule-keeping move is rated at least
-  30 cp higher. One finding per move at most, by priority a, b, c, d (a better move that mates in
-  one or two makes it c, not b). Allowing a mate is not reported. Analysis settings (full
-  strength, MultiPV 3, 150 ms a position, a second 400 ms look at close calls) live at the top of
-  `public/js/review.js`, not in `levels.js`. Exact definitions: `docs/phases/phase-2a-clarify.md`.
+  few half-moves (the engine line, finished with a small capture search) and is rated at least
+  200 cp higher; for (a) the better move is the engine's best, or another of its candidates rated
+  at least 200 cp above the played move; for (d) a rule-keeping move is rated at least 30 cp
+  higher. One finding per move at most, by priority a, b, c, d (a better move that mates in one
+  or two makes it c, not b). Allowing a mate is not reported. Analysis settings (full strength,
+  MultiPV 3, 120 ms a position, a second 300 ms look at close calls) live at the top of
+  `public/js/review.js`, not in `levels.js`. Exact definitions: `docs/phases/phase-2a-clarify.md`,
+  with the changes listed in the Phase 2a report.
 - 2026-12-05: **Lesson screen.** At most three moments, by priority, then material at stake, then
   the earliest move; one lesson, the type found most often (priority breaks ties); no findings
   gives an encouraging message and one good point (a softer message after a loss). The final
-  position and result stay on screen until the player presses "See your lesson". "Try again" uses
-  one 300 ms search per try and allows two tries before showing the answer. Moves are drawn with
+  position and result stay on screen until the player presses "See your lesson". "Try again"
+  accepts the better move, any mate for a missed mate, or a move rated within 150 cp of the better
+  move whose material outcome is no more than 2 points below it (the better move is looked at
+  again with the same 300 ms search and the lower count is used); it allows two tries before
+  showing the answer. Moves are drawn with
   the Arrows extension of the vendored cm-chessboard. Never call it a "game review".
 - 2026-12-05: **One templates file.** Every word of the lesson screen, and "Still loading the
   computer...", lives in `public/js/review-text.js` (UK English, plain words, no em dashes). A test
