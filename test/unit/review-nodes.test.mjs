@@ -55,7 +55,8 @@ function recordingEngine() {
 
 test("C8 review: every analysis and try search is node-limited and starts from a clean engine memory", async () => {
   const engine = recordingEngine();
-  await analyseGame({ engine, game: { startFen: START_FEN, moves: ["e2e4", "e7e5", "d1h5", "b8c6", "h5f7"], colour: "white" } });
+  // quiet developing moves: several short looks in a row, with nothing between them
+  await analyseGame({ engine, game: { startFen: START_FEN, moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "d2d3"], colour: "white" } });
   const moment = {
     type: "capture", fenBefore: "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", played: "e1f2", better: "d1d5", betterScore: 300, betterOutcome: 3, mateIn: undefined,
   };
