@@ -64,6 +64,24 @@ async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
   return { score: -lineScore(line), pv: [uci, ...(line.pv ?? [line.move])], mateIn: line.mate < 0 ? 1 - line.mate : null };
 }
 
+// The pieces colour c captures in the counted part of a line (as lineOutcome counts it), most
+// valuable first.
+function capturedBy(fen, line, c, plies = 6, maxPlies = 10) {
+  const chess = new Chess(fen);
+  const got = [];
+  for (let i = 0; i < Math.min(line.length, maxPlies); i++) {
+    if (i >= plies && !chess.history({ verbose: true }).at(-1)?.captured) break;
+    let m;
+    try {
+      m = chess.move(moveOf(line[i]));
+    } catch {
+      break;
+    }
+    if (m.color === c && m.captured) got.push(m.captured);
+  }
+  return got.sort((x, y) => VALUE[y] - VALUE[x]);
+}
+
 // True when a candidate line keeps the piece that stood on `square`: the line does not win it,
 // and straight after the candidate's first move it is not left where it can be won either.
 function savesPiece(fen, line, square, c) {
@@ -163,21 +181,34 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
 
   // Asks the engine about the opponent taking the loose piece straight after the played move:
   // if that still leaves the opponent well placed, the piece is lost. Returns what
-  // pieceTakenInLine returns for that line, or null.
-  const takenWhenTaken = async (l, startSquare, v) => {
+  // The line in which the opponent takes the loose piece on its first reply, or null.
+  // First the engine is asked about the cheapest attacker taking it: the take must be within
+  // takeCp of the opponent's best reply (so a take that would be a blunder does not count).
+  // Failing that, the engine's own line after the played move must take it on the first reply.
+  const takeLine = async (l, v) => {
     const afterPlayed = new Chess(fenBefore);
     afterPlayed.move(moveOf(played));
     const take = afterPlayed.moves({ verbose: true }).find((m) => m.from === l.attackerSquare && m.to === l.square);
-    if (!take) return null;
-    afterPlayed.move(take);
-    if (afterPlayed.isGameOver()) return null;
-    const result = await engine.search(afterPlayed.fen(), searchLevel(1, ANALYSIS.takeMs));
-    const line = result.lines.find((x) => x.multipv === 1) ?? result.lines[0];
-    if (!line) return null;
-    const afterTake = lineScore(line); // the player's view, after the opponent has taken
-    if (afterTake > Math.max(v.mine.score + ANALYSIS.takeCp, -ANALYSIS.takeCp)) return null; // taking it would cost the opponent too much
-    return pieceTakenInLine(fenBefore, [played, uciOf(take), ...(line.pv ?? [line.move])], startSquare);
+    if (take) {
+      afterPlayed.move(take);
+      if (!afterPlayed.isGameOver()) {
+        await engine.newGame?.();
+        const result = await engine.search(afterPlayed.fen(), searchLevel(1, ANALYSIS.takeMs));
+        const line = result.lines.find((x) => x.multipv === 1) ?? result.lines[0];
+        // the player's view after the take, against the player's view of the played move
+        if (line && lineScore(line) <= v.mine.score + ANALYSIS.takeCp) return [played, uciOf(take), ...(line.pv ?? [line.move])];
+      }
+    }
+    const reply = v.mine.pv[1];
+    if (reply && reply.slice(2, 4) === l.square) {
+      const check = new Chess(fenBefore);
+      check.move(moveOf(played));
+      const m = check.moves({ verbose: true }).find((x) => uciOf(x) === reply);
+      if (m && m.captured === l.piece) return v.mine.pv;
+    }
+    return null;
   };
+
 
   // (a) Left a piece unprotected, then (b) missed a free capture (not when a mate in one or two
   // is there). Returns { finding } or {}.
@@ -187,28 +218,37 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     // the real point (and allowing a mate is not one of the four patterns), so (a) is not checked.
     const mateAgainst = v.mine.score <= -ANALYSIS.mateCp + 100;
     if (loose.length && v.best.move !== played && !mateAgainst) {
-      // The named piece must really be lost, for a net loss of at least minPoints (counting
-      // anything the played move took). First the engine is asked about the cheapest attacker
-      // taking it straight away: if that leaves the opponent still well placed (no worse than its
-      // best by takeCp, or still ahead by takeCp), the piece is lost to that attacker (the same
-      // taker every run). Failing that, the engine's own line after the played move must take it.
-      // And a better move rated at least confirmCp higher must not lose that piece too.
+      // The named piece must really be lost: the opponent takes it on its first reply (see
+      // takeLine), and over that line the player is at least minPoints down overall, counting
+      // whatever the player wins back (the played move's capture, captures straight after, and so
+      // on). A better move, with its own search, must be rated at least confirmCp higher and keep
+      // the piece.
       for (const l of loose) {
         const startSquare = played.slice(2, 4) === l.square ? played.slice(0, 2) : l.square; // where it stood before the move
-        const isLost = (x) => x && x.square === l.square && x.net >= ANALYSIS.minPoints;
-        let lost = await takenWhenTaken(l, startSquare, v);
-        if (!isLost(lost)) lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);
-        if (!isLost(lost)) continue;
-        const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp
-          && savesPiece(fenBefore, line, startSquare, c));
+        const line = await takeLine(l, v);
+        if (!line) continue;
+        const net = -lineOutcome(fenBefore, line, c);
+        if (net < ANALYSIS.minPoints) continue;
+        const taker = new Chess(fenBefore);
+        taker.move(moveOf(played));
+        const takeMove = taker.move(moveOf(line[1]));
+        let alt = null;
+        for (const cand of v.lines) {
+          if (cand.move === played || lineScore(cand) - v.mine.score < ANALYSIS.confirmCp) continue;
+          await engine.newGame?.();
+          const own = await evaluateMove(engine, fenBefore, cand.move, [], movetimeMs);
+          if (own.score - v.mine.score < ANALYSIS.confirmCp) continue;
+          if (!savesPiece(fenBefore, { move: cand.move, pv: own.pv }, startSquare, c)) continue;
+          alt = { move: cand.move, score: own.score, outcome: lineOutcome(fenBefore, own.pv, c) };
+          break;
+        }
         if (!alt) continue;
-        const altScore = lineScore(alt);
-        const altOutcome = lineOutcome(fenBefore, alt.pv?.length ? alt.pv : [alt.move], c);
+        const forPieces = capturedBy(fenBefore, line, c);
         return {
           finding: {
-            type: "unprotected", ...withBetter(alt.move, altScore, altOutcome), points: lost.net,
-            lostSquare: lost.square, lostPiece: lost.piece, attacker: lost.capturer, attackerSquare: lost.capturerFrom,
-            free: lost.forPiece === null, forPiece: lost.forPiece,
+            type: "unprotected", ...withBetter(alt.move, alt.score, alt.outcome), points: net,
+            lostSquare: l.square, lostPiece: l.piece, attacker: takeMove.piece, attackerSquare: takeMove.from,
+            free: forPieces.length === 0, forPieces,
           },
         };
       }
@@ -379,7 +419,7 @@ function countPlayerMoves(game) {
 
 const MOMENT_FIELDS = {
   common: ["type", "ply", "moveNumber", "fenBefore", "played", "playedPiece", "better", "betterPiece", "betterScore", "betterOutcome", "points"],
-  unprotected: ["lostSquare", "lostPiece", "attacker", "attackerSquare", "free", "forPiece"],
+  unprotected: ["lostSquare", "lostPiece", "attacker", "attackerSquare", "free", "forPieces"],
   capture: ["captured", "free"],
   mate: ["mateIn"],
   opening: ["rule"],
@@ -411,7 +451,8 @@ export function momentSentences(m) {
   };
   const out = [fill(MOMENT.played, values)];
   if (m.type === "unprotected") {
-    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare, forPiece: m.forPiece ? name(m.forPiece) : "" };
+    const forWhat = m.forPieces.map((p) => fill(MOMENT.forOne, { piece: name(p) })).join(MOMENT.forJoin);
+    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare, forWhat };
     out.push(fill(m.free ? MOMENT.unprotectedFree : MOMENT.unprotectedTrade, v), fill(MOMENT.better, values));
   } else if (m.type === "capture") {
     out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
@@ -480,7 +521,8 @@ function validMoment(m) {
   if (chess.get(m.played.slice(0, 2))?.type !== m.playedPiece || chess.get(m.better.slice(0, 2))?.type !== m.betterPiece) return false;
   if (m.type === "unprotected") {
     return SQUARE.test(m.lostSquare) && SQUARE.test(m.attackerSquare) && PIECE.test(m.lostPiece) && PIECE.test(m.attacker)
-      && typeof m.free === "boolean" && (m.forPiece === null || PIECE.test(m.forPiece)) && m.free === (m.forPiece === null);
+      && typeof m.free === "boolean" && Array.isArray(m.forPieces) && m.forPieces.length <= 8
+      && m.forPieces.every((p) => typeof p === "string" && PIECE.test(p)) && m.free === (m.forPieces.length === 0);
   }
   if (m.type === "capture") return PIECE.test(m.captured) && typeof m.free === "boolean";
   if (m.type === "mate") return m.mateIn === 1 || m.mateIn === 2;

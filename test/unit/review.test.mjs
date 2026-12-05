@@ -46,6 +46,8 @@ const A_FEN = "4k3/7p/8/3p4/8/2N5/7P/4K3 w - - 0 1"; // pawns on h2 and h7 keep 
 const confirmA = {
   [key(A_FEN)]: [{ move: "c3b5", cp: 250, pv: ["c3b5", "e8e7"] }, { move: "c3d5", cp: 240, pv: ["c3d5", "e8d7"] }],
   [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", cp: 60, pv: ["d5e4", "e1d2"] }],
+  // the better move's own search (fix round 3: the better move is searched on its own)
+  [key(after(A_FEN, "c3b5"))]: [{ move: "e8e7", cp: -250, pv: ["e8e7"] }],
 };
 const refuseA = {
   [key(A_FEN)]: [{ move: "c3b5", cp: 20, pv: ["c3b5", "e8e7"] }],
@@ -151,7 +153,7 @@ test("C5 review: exactly one lesson, the type found most often, with priority br
 // ---- words ----
 const momentA = {
   type: "unprotected", ply: 0, moveNumber: 1, fenBefore: A_FEN, played: "c3e4", playedPiece: "n", better: "c3b5", betterPiece: "n",
-  betterScore: 250, betterOutcome: 0, points: 3, lostSquare: "e4", lostPiece: "n", attacker: "p", attackerSquare: "d5", free: true, forPiece: null,
+  betterScore: 250, betterOutcome: 0, points: 3, lostSquare: "e4", lostPiece: "n", attacker: "p", attackerSquare: "d5", free: true, forPieces: [],
 };
 test("C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates", () => {
   const text = momentSentences(momentA).join(" ");
