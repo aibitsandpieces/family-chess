@@ -191,3 +191,13 @@ Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
 10. Engine failure (fix round 2): every lesson search races the engine failing and a visible-time
     limit (search time plus 5 s); if it loses, the lesson shows the agreed "could not look at this
     game" sentence, also during a try.
+11. (a) lost piece, made the same every run (fix round 2, after the overseer's note on White's move
+    29 of the 40-move game): the engine is first asked about the cheapest attacker taking the loose
+    piece straight after the played move (a 120 ms search); if that leaves the opponent no worse
+    than its best by 150 cp, or still 150 cp ahead, the piece is lost to that attacker. Only if not
+    is the engine's own line after the played move used. The taker named is therefore the same each
+    run, and a move with both a loose piece and a free capture gets the same verdict each run.
+12. No lost-piece lesson when the played move lets the opponent force mate (fix round 2): "you
+    left a piece unprotected" would not be the real point there, and allowing a mate is not one of
+    the four patterns (answer 11). (b), (c) and (d) are still checked. Found because White's move 37
+    of the 40-move game (which allows mate) was named a lost bishop in some runs and not others.

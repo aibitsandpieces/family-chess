@@ -148,11 +148,12 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   (c) a missed mate in one or two (proved by plain code as well); (d) an opening rule broken in the
   player's first ten moves (queen out early, the same knight or bishop moved twice, king left in
   the centre, no centre pawn move in three moves; standard start only). A pattern is reported only
-  when the engine confirms it. (a): the engine's line after the played move takes the named
-  piece for a net loss of at least 3 points (counting what the move itself captured and a
-  recapture straight after), and a candidate move rated at least 200 cp higher keeps that piece
-  (its line does not take it and it is not left where it can be won); the sentence names the piece,
-  square and taker the line shows. (b): the capture wins at least 3 points once the exchange on
+  when the engine confirms it. (a): the named piece is lost for a net loss of at least 3 points
+  (counting what the move itself captured and a recapture straight after): the engine finds that
+  the cheapest attacker taking it leaves the opponent no worse than its best by 150 cp (or still
+  150 cp ahead), or else the engine's own line takes it; and a candidate move rated at least 200 cp
+  higher keeps that piece (its line does not take it and it is not left where it can be won); not
+  checked when the played move lets the opponent force mate. (b): the capture wins at least 3 points once the exchange on
   its square plays out (plain code), and the engine rates it within 100 cp of its best move and at
   least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
   finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
