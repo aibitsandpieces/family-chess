@@ -270,3 +270,52 @@ test("C1 C4 review (a): no lost-piece lesson when the played move lets the oppon
   const f = await findAt({ engine: fakeEngine(mated), ...step(A_FEN, "c3e4") });
   assert.notEqual(f?.type, "unprotected");
 });
+
+// ---- fix round 3 ----
+const Q_FEN = "4k2r/8/8/3p4/8/8/2Q5/4K2R w - - 0 1"; // the queen can walk into the pawn on d5
+const qTables = (extra = {}) => ({
+  [key(Q_FEN)]: [{ move: "c2c7", cp: 300, pv: ["c2c7"] }, { move: "c2e4", cp: -300, pv: ["c2e4", "d5e4"] }],
+  [key(after(Q_FEN, "c2c7"))]: [{ move: "e8f8", cp: -300, pv: ["e8f8"] }],
+  [key(after(Q_FEN, "c2e4"))]: [{ move: "d5e4", cp: 300, pv: ["d5e4", "h1h8"] }],
+  [key(after(after(Q_FEN, "c2e4"), "d5e4"))]: [{ move: "h1h8", cp: -400, pv: ["h1h8", "e8e7"] }],
+  ...extra,
+});
+
+test("C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back", async () => {
+  const f = await findAt({ engine: fakeEngine(qTables()), ...step(Q_FEN, "c2e4") });
+  assert.equal(f?.type, "unprotected");
+  assert.equal(f.points, 4, "a queen (9) for a rook (5)");
+  assert.deepEqual(f.forPieces, ["r"]);
+  assert.match(momentSentences(f).join(" "), /You could lose a queen for a rook\./);
+  // a knight that is taken while the player wins a rook back is not a lost piece at all
+  const N_FEN = "4k2r/8/8/3p4/8/2N5/8/4K2R w - - 0 1";
+  const nTables = {
+    [key(N_FEN)]: [{ move: "c3b5", cp: 300, pv: ["c3b5"] }, { move: "c3e4", cp: 0, pv: ["c3e4", "d5e4"] }],
+    [key(after(N_FEN, "c3b5"))]: [{ move: "e8f8", cp: -300, pv: ["e8f8"] }],
+    [key(after(N_FEN, "c3e4"))]: [{ move: "d5e4", cp: 0, pv: ["d5e4", "h1h8"] }],
+    [key(after(after(N_FEN, "c3e4"), "d5e4"))]: [{ move: "h1h8", cp: 0, pv: ["h1h8", "e8e7"] }],
+  };
+  assert.notEqual((await findAt({ engine: fakeEngine(nTables), ...step(N_FEN, "c3e4") }))?.type, "unprotected");
+});
+
+test("C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count", async () => {
+  // after the take the player is 200 cp down: well short of the opponent's best (the played move left it 500 up)
+  const behind = qTables({
+    [key(after(Q_FEN, "c2e4"))]: [{ move: "e8e7", cp: 500, pv: ["e8e7", "e1d2"] }], // its own line does not take
+    [key(after(after(Q_FEN, "c2e4"), "d5e4"))]: [{ move: "h1h8", cp: -200, pv: ["h1h8", "e8e7"] }],
+  });
+  assert.notEqual((await findAt({ engine: fakeEngine(behind), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});
+
+test("C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better", async () => {
+  const mateAfterBetter = qTables({ [key(after(Q_FEN, "c2c7"))]: [{ move: "h8h1", mate: 1, pv: ["h8h1"] }] });
+  assert.notEqual((await findAt({ engine: fakeEngine(mateAfterBetter), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});
+
+test("C4 review (a): a piece taken several moves deep in the engine's line does not count", async () => {
+  const deep = qTables({
+    [key(after(Q_FEN, "c2e4"))]: [{ move: "e8e7", cp: 300, pv: ["e8e7", "e1d2", "d5e4"] }],
+    [key(after(after(Q_FEN, "c2e4"), "d5e4"))]: [{ move: "h1h8", cp: 400, pv: ["h1h8", "e8e7"] }],
+  });
+  assert.notEqual((await findAt({ engine: fakeEngine(deep), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});
