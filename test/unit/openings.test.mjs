@@ -48,7 +48,10 @@ test("C10 openings: names known positions after each move", () => {
 });
 
 test("C10 openings: transpositions get the same name", () => {
-  assert.deepEqual(nameAfter(["g1f3", "d7d5", "d2d4"]), nameAfter(["d2d4", "d7d5", "g1f3"]));
+  const viaKnight = nameAfter(["g1f3", "d7d5", "d2d4"]);
+  assert.ok(viaKnight, "the position must have a name");
+  assert.deepEqual(viaKnight, nameAfter(["d2d4", "d7d5", "g1f3"]));
+  assert.equal(viaKnight.name, "Queen's Pawn Game: Zukertort Variation");
 });
 
 test("C10 openings: the last matched name stays once the game leaves known positions", () => {

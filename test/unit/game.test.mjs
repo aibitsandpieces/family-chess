@@ -5,7 +5,8 @@ import { Game, START_FEN } from "../../public/js/game.js";
 const newGame = (extra = {}) => new Game({ colour: "white", level: "beginner", ...extra });
 
 test("C1 Game: starts from the standard starting position", () => {
-  assert.equal(newGame().fen(), START_FEN);
+  assert.equal(newGame().fen(), "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+  assert.equal(START_FEN, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 });
 
 test("C2 Game: accepts white or black and the three levels, and rejects anything else", () => {
@@ -21,6 +22,7 @@ test("C3 Game: the player may only make legal moves, and only on their turn", ()
   assert.equal(g.fen(), START_FEN);
   assert.ok(g.playerMove("e2", "e4"));
   assert.equal(g.playerMove("d2", "d4"), null); // computer's turn now
+  assert.equal(g.playerMove("e7", "e5"), null); // and its pieces are not the player's to move
   const black = new Game({ colour: "black", level: "club" });
   assert.equal(black.playerMove("e7", "e5"), null); // white (the computer) moves first
 });

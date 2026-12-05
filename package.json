@@ -14,7 +14,7 @@
     "openings": "node scripts/build-openings.mjs",
     "test": "npm run test:unit && npm run test:legality && npm run test:browser",
     "test:unit": "node --test \"test/unit/**/*.test.mjs\"",
-    "test:legality": "node --test test/engine/legality.test.mjs",
+    "test:legality": "node --test --test-timeout=3600000 test/engine/legality.test.mjs",
     "test:strength": "node --test --test-timeout=7200000 test/engine/strength.test.mjs",
     "test:browser": "playwright test",
     "post-deploy-check": "node scripts/post-deploy-check.mjs"
