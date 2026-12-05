@@ -224,7 +224,7 @@ const MUTATIONS = [
   { id: "H11", what: "Taking the loose piece counts as winning it however much it costs the opponent", edits: [{ file: "public/js/review.js", find: "        if (line && lineScore(line) <= v.mine.score + ANALYSIS.takeCp) return", replace: "        if (line) return" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding"] },
   { id: "H02", what: "(a) does not check that the better move keeps the piece", edits: [{ file: "public/js/review.js", find: "  const taken = pieceTakenInLine(fen, line.pv?.length ? line.pv : [line.move], square);\n  if (taken && taken.net >= ANALYSIS.minPoints) return false;", replace: "  return true;" }],
-    run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)"] },
+    run: unit("review.test.mjs"), fails: ["C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered"] },
   { id: "H03", what: "What the played move captured is not counted", edits: [{ file: "public/js/patterns.js", find: " - (firstCapture ? VALUE[firstCapture] : 0);", replace: ";" }],
     run: unit("patterns.test.mjs"), fails: ["C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece"] },
   { id: "H04", what: "A recapture straight after is not counted", edits: [{ file: "public/js/patterns.js", find: "const net = VALUE[target.type] - (back ? VALUE[back] : 0)", replace: "const net = VALUE[target.type]" }],
