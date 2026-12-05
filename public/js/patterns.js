@@ -126,8 +126,26 @@ export function forcesMateInTwo(fen, uci) {
   return true;
 }
 
+// What the side to move can still win with captures alone (a small capture search: each side
+// may also stop capturing). Used to finish an engine line that was cut short.
+export function captureSearch(chess, depth = 3) {
+  if (depth === 0) return 0;
+  let best = 0;
+  for (const m of chess.moves({ verbose: true })) {
+    if (!m.captured) continue;
+    if (m.promotion && m.promotion !== "q") continue;
+    chess.move(m);
+    const gain = VALUE[m.captured] + (m.promotion ? VALUE.q - VALUE.p : 0) - captureSearch(chess, depth - 1);
+    chess.undo();
+    if (gain > best) best = gain;
+  }
+  return best;
+}
+
 // Material outcome of a line: replay up to `plies` half-moves (carried on while the last move
-// was a capture, up to `maxPlies`) and return colour's balance change in points.
+// was a capture, up to `maxPlies`), then add what the side to move can still win by captures
+// (engine lines found in a short time are sometimes cut short in the middle of an exchange).
+// Returns colour's balance change in points.
 export function lineOutcome(fen, line, colour, plies = 6, maxPlies = 10) {
   const chess = new Chess(fen);
   const start = materialBalance(chess, colour);
@@ -145,7 +163,8 @@ export function lineOutcome(fen, line, colour, plies = 6, maxPlies = 10) {
     }
     played++;
   }
-  return materialBalance(chess, colour) - start;
+  const rest = chess.isGameOver() ? 0 : captureSearch(chess);
+  return materialBalance(chess, colour) - start + (chess.turn() === colour ? rest : -rest);
 }
 
 // ---- (d) opening principles ----

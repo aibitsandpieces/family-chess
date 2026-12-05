@@ -50,3 +50,10 @@ test("C1 patterns: material outcome follows the line and carries on through capt
   const long = ["c3b5", "e8d7", "b5a7", "d7c7", "e1d2", "c7b7", "a7c6", "b7c6"];
   assert.equal(lineOutcome(fen, long, "w"), 0, "the knight is lost only on the 8th half-move, after a quiet 6th");
 });
+
+test("C1 patterns: a line cut short still counts a capture left hanging at its end", () => {
+  const fen = "4k3/8/8/3p4/8/2N5/8/4K3 w - - 0 1";
+  assert.equal(lineOutcome(fen, ["c3e4"], "w"), -3, "the pawn takes the knight even though the line stops");
+  assert.equal(lineOutcome(fen, ["c3b5"], "w"), 0, "nothing hangs");
+  assert.equal(lineOutcome("4k3/8/2p5/3p4/8/2N5/8/4K3 w - - 0 1", ["c3d5"], "w"), -2, "knight for pawn, then the pawn recaptures");
+});

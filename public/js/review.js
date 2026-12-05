@@ -6,6 +6,7 @@ import {
   RULES, VALUE, forcesMateInTwo, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
   materialBalance, mateInOne, minorsAtHome, moveOf, openingCandidates, ruleContext, ruleKeepingMoves, uciOf,
 } from "./patterns.js";
+import { START_FEN } from "./game.js";
 import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, fill } from "./review-text.js";
 
 // ---- Analysis settings (not level settings, so they live here and not in levels.js) ----
@@ -13,9 +14,12 @@ export const ANALYSIS = {
   skillLevel: 20, // full strength
   multiPv: 3, // candidate moves looked at in each position before a player's move
   movetimeMs: 150, // per position: always a time limit, never a fixed depth
+  recheckMs: 400, // a second, longer look when a pattern is found and the first look is close
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
+  closePoints: 2, // (a) and (b): a first look at least this close gets the second look
+  closeCp: 100, // (a) and (b): ... or at least this close in centipawns
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
   tryPointsSlack: 1, // Try again, (a) and (b): at most this many points below the better move
@@ -77,6 +81,7 @@ export async function analyseGame({ engine, game, onProgress = () => {}, cancell
     }
   }
   const openings = openingCandidates(game.startFen, game.moves, c);
+  await engine.newGame?.(); // a clean engine memory, so one game's lesson does not depend on the last
   const confirmedRules = new Set();
   const findings = [];
   let moveNumber = 0;
@@ -108,35 +113,94 @@ export async function analyseGame({ engine, game, onProgress = () => {}, cancell
 // The checks for one player move, in priority order; the first confirmed one is returned.
 export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, played, legal, openings, confirmedRules }) {
   const legalSet = new Set(legal.map(uciOf));
-  const result = await engine.search(fenBefore, searchLevel(ANALYSIS.multiPv, ANALYSIS.movetimeMs));
-  const lines = result.lines.filter((l) => legalSet.has(l.move)).sort((x, y) => x.multipv - y.multipv);
-  if (lines.length === 0) return null;
-  const best = lines[0];
-  const bestScore = lineScore(best);
-  const bestPv = best.pv?.length ? best.pv : [best.move];
-  const mine = await evaluateMove(engine, fenBefore, played, lines, ANALYSIS.movetimeMs);
   const after = new Chess(fenBefore);
   after.move(moveOf(played));
-  const playedOutcome = lineOutcome(fenBefore, mine.pv, c);
-  const bestOutcome = lineOutcome(fenBefore, bestPv, c);
   const base = {
     ply, moveNumber, fenBefore, played, playedPiece: pieceOn(fenBefore, played.slice(0, 2)),
   };
   const withBetter = (better, score, outcome) => ({
     ...base, better, betterPiece: pieceOn(fenBefore, better.slice(0, 2)), betterScore: score, betterOutcome: outcome,
   });
+  const loose = after.isGameOver() ? [] : loosePieces(after.fen(), c, ANALYSIS.minPoints);
+  const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints).filter((f) => f.move !== played);
 
-  // (a) Left a piece unprotected
-  if (!after.isGameOver()) {
-    const loose = loosePieces(after.fen(), c, ANALYSIS.minPoints);
-    if (loose.length && best.move !== played
-      && bestOutcome - playedOutcome >= ANALYSIS.minPoints && bestScore - mine.score >= ANALYSIS.confirmCp) {
-      const l = loose[0];
-      return {
-        type: "unprotected", ...withBetter(best.move, bestScore, bestOutcome), points: bestOutcome - playedOutcome,
-        lostSquare: l.square, lostPiece: l.piece, attacker: l.attacker, attackerSquare: l.attackerSquare, free: l.gain >= VALUE[l.piece],
-      };
+  // One look at the position with the engine: the candidate lines, and the played move's own line.
+  const look = async (movetimeMs) => {
+    const result = await engine.search(fenBefore, searchLevel(ANALYSIS.multiPv, movetimeMs));
+    const lines = result.lines.filter((l) => legalSet.has(l.move)).sort((x, y) => x.multipv - y.multipv);
+    if (lines.length === 0) return null;
+    const best = lines[0];
+    // The played move gets its own search (a candidate line's score for a weaker move is rough),
+    // unless it was the engine's best move.
+    const mine = await evaluateMove(engine, fenBefore, played, played === best.move ? lines : [], movetimeMs);
+    return {
+      lines, best, bestScore: lineScore(best), mine,
+      bestOutcome: lineOutcome(fenBefore, best.pv?.length ? best.pv : [best.move], c),
+      playedOutcome: lineOutcome(fenBefore, mine.pv, c),
+    };
+  };
+
+  // (a) Left a piece unprotected, then (b) missed a free capture (not when a mate in one or two
+  // is there). Returns { finding } or { close } (close: worth a second, longer look).
+  const material = async (v, movetimeMs) => {
+    const mateThere = v.best.mate > 0 && v.best.mate <= 2;
+    let close = false;
+    if (loose.length && v.best.move !== played) {
+      // The better move: the engine's best, or failing that another of its candidate moves rated
+      // at least confirmCp above the played move (the best line can give material back for a
+      // while, which a few half-moves of counting would not see).
+      let alt = { move: v.best.move, score: v.bestScore, outcome: v.bestOutcome };
+      for (const l of v.lines) {
+        if (l.move === played || lineScore(l) - v.mine.score < ANALYSIS.confirmCp) continue;
+        const outcome = lineOutcome(fenBefore, l.pv?.length ? l.pv : [l.move], c);
+        if (outcome - v.playedOutcome >= ANALYSIS.minPoints && alt.outcome - v.playedOutcome < ANALYSIS.minPoints) {
+          alt = { move: l.move, score: lineScore(l), outcome };
+        }
+      }
+      const points = alt.outcome - v.playedOutcome;
+      const cp = alt.score - v.mine.score;
+      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
+        const l = loose[0];
+        return {
+          finding: {
+            type: "unprotected", ...withBetter(alt.move, alt.score, alt.outcome), points,
+            lostSquare: l.square, lostPiece: l.piece, attacker: l.attacker, attackerSquare: l.attackerSquare, free: l.gain >= VALUE[l.piece],
+          },
+        };
+      }
+      close = points >= ANALYSIS.closePoints || cp >= ANALYSIS.closeCp;
     }
+    if (free.length && !mateThere) {
+      const cap = free[0];
+      const capEval = await evaluateMove(engine, fenBefore, cap.move, v.lines, movetimeMs);
+      const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
+      const points = capOutcome - v.playedOutcome;
+      const cp = capEval.score - v.mine.score;
+      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
+        return {
+          finding: {
+            type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points,
+            captured: cap.captured, free: cap.gain >= VALUE[cap.captured],
+          },
+        };
+      }
+      close = close || points >= ANALYSIS.closePoints || cp >= ANALYSIS.closeCp;
+    }
+    return { close };
+  };
+
+  const first = await look(ANALYSIS.movetimeMs);
+  if (!first) return null;
+  const { lines, best, bestScore, bestOutcome, mine } = first;
+  const firstMaterial = await material(first, ANALYSIS.movetimeMs);
+  // Only (a) can come before (c); a (b) finding waits until the mate check below.
+  if (firstMaterial.finding?.type === "unprotected") return firstMaterial.finding;
+  let materialFinding = firstMaterial.finding ?? null;
+  if (!materialFinding && firstMaterial.close) {
+    const second = await look(ANALYSIS.recheckMs);
+    const again = second ? await material(second, ANALYSIS.recheckMs) : {};
+    if (again.finding?.type === "unprotected") return again.finding;
+    materialFinding = again.finding ?? null;
   }
 
   // (c) Missed a mate in one or two
@@ -154,21 +218,8 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     }
   }
 
-  // (b) Missed a free capture (not when the better move is a mate in one or two)
-  if (!mateAvailable) {
-    const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints).filter((f) => f.move !== played);
-    if (free.length) {
-      const cap = free[0];
-      const capEval = await evaluateMove(engine, fenBefore, cap.move, lines, ANALYSIS.movetimeMs);
-      const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
-      if (capOutcome - playedOutcome >= ANALYSIS.minPoints && capEval.score - mine.score >= ANALYSIS.confirmCp) {
-        return {
-          type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points: capOutcome - playedOutcome,
-          captured: cap.captured, free: cap.gain >= VALUE[cap.captured],
-        };
-      }
-    }
-  }
+  // (b) Missed a free capture (found above; never when the better move is a mate in one or two)
+  if (materialFinding) return materialFinding;
 
   // (d) Broke an opening principle (the first confirmed break of each rule)
   for (const cand of openings.filter((o) => o.ply === ply && !confirmedRules.has(o.rule))) {
@@ -243,7 +294,7 @@ export function positivePoint(game) {
     if (mine) {
       n++;
       if (n <= 10 && isCastle(move)) castled = true;
-      if (n <= 10 && minorsAtHome(chess, c) === 0) developedBy10 = true;
+      if (n <= 10 && game.startFen === START_FEN && minorsAtHome(chess, c) === 0) developedBy10 = true;
     }
   }
   if (castled) return "castled";

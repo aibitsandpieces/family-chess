@@ -71,13 +71,14 @@ test("C4 review (a): the same loose piece is dropped when the engine does not co
 // (b) a black knight on d5 is free for the rook on d1; the player moves the king instead
 const B_FEN = "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1";
 test("C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees", async () => {
-  const yes = { [key(B_FEN)]: [{ move: "d1d5", cp: 400, pv: ["d1d5", "e8e7"] }, { move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }] };
+  const kingMoved = { [key(after(B_FEN, "e1f2"))]: [{ move: "d5c3", cp: 0, pv: ["d5c3", "d1d3"] }] };
+  const yes = { ...kingMoved, [key(B_FEN)]: [{ move: "d1d5", cp: 400, pv: ["d1d5", "e8e7"] }, { move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }] };
   const f = await findAt({ engine: fakeEngine(yes), ...step(B_FEN, "e1f2") });
   assert.equal(f.type, "capture");
   assert.equal(f.better, "d1d5");
   assert.equal(f.captured, "n");
   assert.equal(f.points, 3);
-  const no = { [key(B_FEN)]: [{ move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }, { move: "d1d5", cp: -50, pv: ["d1d5", "e8e7"] }] };
+  const no = { ...kingMoved, [key(B_FEN)]: [{ move: "e1f2", cp: 0, pv: ["e1f2", "d5c3"] }, { move: "d1d5", cp: -50, pv: ["d1d5", "e8e7"] }] };
   assert.equal(await findAt({ engine: fakeEngine(no), ...step(B_FEN, "e1f2") }), null);
 });
 
@@ -111,7 +112,8 @@ test("C4 review (d): an opening break is reported only when the engine rates a r
   const yes = fakeEngine({ [key(fen2)]: [{ move: "g1f3", cp: 50, pv: ["g1f3"] }, { move: "d1h5", cp: 0, pv: ["d1h5"] }] });
   const found = await analyseGame({ engine: yes, game });
   assert.deepEqual(found.map((f) => [f.type, f.rule, f.better, f.moveNumber]), [["opening", "queenEarly", "g1f3", 2]]);
-  const no = fakeEngine({ [key(fen2)]: [{ move: "d1h5", cp: 40, pv: ["d1h5"] }, { move: "g1f3", cp: 30, pv: ["g1f3"] }] });
+  const queenOut = key(after(fen2, "d1h5"));
+  const no = fakeEngine({ [key(fen2)]: [{ move: "d1h5", cp: 40, pv: ["d1h5"] }, { move: "g1f3", cp: 30, pv: ["g1f3"] }], [queenOut]: [{ move: "b8c6", cp: -40, pv: ["b8c6"] }] });
   assert.deepEqual(await analyseGame({ engine: no, game }), []);
   assert.equal(openingCandidates(START_FEN, game.moves, "w").length, 1, "the plain-code rule did fire");
 });
