@@ -88,6 +88,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     if (my !== token) return;
     if (!findings) {
       state = "failed";
+      forGame = id;
       draw();
       return;
     }
@@ -179,7 +180,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
 
   function startTry() {
     const m = moments()[step - 1];
-    if (!m) return;
+    if (!m || engineFailed()) return; // tries need the engine
     clearArrows();
     board.setPosition(m.fenBefore, false);
     tries = 0;
@@ -287,7 +288,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       ui.lessonName.textContent = "";
       ui.lessonText.textContent = momentSentences(m).join(" ");
       ui.tryAgain.hidden = false;
-      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking";
+      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed();
     }
   }
 
