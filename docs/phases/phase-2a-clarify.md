@@ -139,3 +139,26 @@ H. Fixtures, tests, CI
     **Answer:** Agree.
 43. Docs files as listed. **Answer:** Agree.
 44. Actions results probably not visible from here. **Answer:** Say "not visible from here" if so.
+
+## Changes made during the build (flagged in the report, for the overseer to agree)
+
+Each was found by a test run and is reversible by changing one setting or a few lines in
+`public/js/review.js` or `public/js/patterns.js`.
+
+1. Material outcome (answer 4): after replaying the engine line, a small capture search (each side
+   may also stop) is added, because lines found in a short time are sometimes cut off in the middle
+   of an exchange. Without it, the fixture results changed from run to run.
+2. Engine confirmation for (a) and (b) (answers 5 and 7): the played move always gets its own
+   search unless it was the engine's best move or a candidate rated within 100 cp of the best (with
+   no quick mate and no opening rule to check). When a first look is close (at least 2 points or
+   100 cp), a second, longer look is taken. For (a), the better move may be another engine
+   candidate rated at least 200 cp above the played move when the best line gives material back
+   for a while.
+3. Analysis search time (answer 31): 120 ms a position (not 150), with 300 ms second looks, so the
+   40-move lesson is ready in about 12 s even with another browser test running beside it.
+4. Try again (answer 28): the material slack is 2 points (not 1), and the better move's material
+   outcome is looked at again with the same 300 ms search, the lower count being used. A safe queen
+   retreat rated within 30 cp of the better move had been refused because short searches counted
+   a pawn or two differently. A move that loses a minor piece (3 points) is still refused.
+5. Opening rules (answer 13): no change, but note that only the first confirmed break of each rule
+   is reported, so one rule cannot fill the lesson on its own.
