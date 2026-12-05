@@ -1,0 +1,577 @@
+# Fix round 2 repeated runs, 2026-12-05T19:07:07Z, commit 998b591, node v22.23.5, 2 CPUs
+######## the review's positions and the 40-move game, 5 runs each: node docs/phases/phase-2a-fix-2-repeats.mjs 5
+queen swap run 1: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 2: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 3: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 4: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 5: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+knight trade run 1: no finding
+knight trade run 2: no finding
+knight trade run 3: no finding
+knight trade run 4: no finding
+knight trade run 5: no finding
+game move 28 run 1: no finding
+game move 28 run 2: no finding
+game move 28 run 3: no finding
+game move 28 run 4: no finding
+game move 28 run 5: no finding
+game move 35 run 1: no finding
+game move 35 run 2: no finding
+game move 35 run 3: no finding
+game move 35 run 4: no finding
+game move 35 run 5: no finding
+40-move game run 1 (10682 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 38 unprotected d4b3, move 24 capture h4e7; all findings 24:capture 29:capture 36:unprotected 38:unprotected
+40-move game run 2 (10759 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 38 unprotected d4b3, move 24 capture h4e7; all findings 24:capture 29:capture 36:unprotected 38:unprotected
+40-move game run 3 (10785 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 29 unprotected c3b5, move 38 unprotected d4b3; all findings 24:capture 29:unprotected 36:unprotected 38:unprotected
+40-move game run 4 (10756 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 29 unprotected c3b5, move 38 unprotected d4b3; all findings 24:capture 29:unprotected 36:unprotected 38:unprotected
+40-move game run 5 (10809 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 38 unprotected d4b3; all findings 24:unprotected 29:capture 36:unprotected 38:unprotected
+exit code: 0
+
+######## npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T19:08:53Z, commit 5474646
+--- run 1: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 2: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 3: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 4: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 5: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 6: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 7: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 8: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 9: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0071K https://lichess.org/game/gY0ZkxR4\#75: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 2 of 10 runs under load
+
+######## (second set, after replacing 0071K for (b)) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T19:19:04Z, commit 8538f9b
+--- run 1: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 2: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 00MTn https://lichess.org/game/VeIaO2t7\#43: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 3: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 4: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 5: exit code 1
+# unprotected: 22 of 22 found
+# capture: 12 of 14 found; missed: 00MTn https://lichess.org/game/VeIaO2t7\#43: found [] | 3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1 d1d5: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 6: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 7: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 8: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 9: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 00MTn https://lichess.org/game/VeIaO2t7\#43: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 10: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 00MTn https://lichess.org/game/VeIaO2t7\#43: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+test:patterns passed 6 of 10 runs under load
+
+######## (third set, after counting free captures over 4 half-moves) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T19:30:29Z, commit 2ab9798
+--- run 1: exit code 1
+# unprotected: 22 of 22 found
+# capture: 12 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found [] | 0095W https://lichess.org/game/CaL8Bl7F\#63: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 2: exit code 1
+# unprotected: 22 of 22 found
+# capture: 12 of 14 found; missed: 00IF1 https://lichess.org/game/bX3dAdx9/black\#114: found [] | 3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1 d1d5: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 3: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 4: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 5: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 6: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 7: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1 d1d5: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 8: exit code 1
+# unprotected: 22 of 22 found
+# capture: 12 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found [] | 3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1 d1d5: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 9: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 3 of 10 runs under load
+
+######## (fourth set, after the 100 cp guard for free captures) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T19:41:59Z, commit 5368445
+--- run 1: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 2: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 0095W https://lichess.org/game/CaL8Bl7F\#63: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 3: exit code 1
+# unprotected: 22 of 22 found
+# capture: 13 of 14 found; missed: 001u3 https://lichess.org/game/BBn6ipaK/black\#66: found []
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+# mate: 14 of 14 found
+# pass 6
+# fail 1
+--- run 4: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 5: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 6: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 7: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 8: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 9: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 8 of 10 runs under load
+
+######## (fifth set, after confirming free captures by static exchange plus the engine rating) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T19:54:56Z, commit cdaa486
+--- run 1: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 2: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 3: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 4: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 5: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 6: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 7: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 8: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 9: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 10 of 10 runs under load
+
+######## final code: the review's positions and the 40-move game, 5 runs each, 2026-12-05T20:05:50Z, commit 722289d
+######## node docs/phases/phase-2a-fix-2-repeats.mjs 5
+queen swap run 1: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 2: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 3: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 4: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 5: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+knight trade run 1: no finding
+knight trade run 2: no finding
+knight trade run 3: no finding
+knight trade run 4: no finding
+knight trade run 5: no finding
+game move 28 run 1: no finding
+game move 28 run 2: no finding
+game move 28 run 3: no finding
+game move 28 run 4: no finding
+game move 28 run 5: no finding
+game move 35 run 1: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 2: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 3: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 4: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 5: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+40-move game run 1 (10715 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 29 unprotected c3b5, move 38 unprotected d4b3; all findings 24:capture 27:capture 29:unprotected 35:capture 36:unprotected 38:unprotected
+40-move game run 2 (10650 ms): lesson "Look for free pieces"; moments move 36 unprotected f5f4, move 38 unprotected d4b3, move 24 capture h4e7; all findings 24:capture 27:capture 29:capture 35:capture 36:unprotected 38:unprotected
+40-move game run 3 (10728 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 29 unprotected c3b5, move 38 unprotected d4b3; all findings 24:capture 27:capture 29:unprotected 35:capture 36:unprotected 38:unprotected
+40-move game run 4 (10724 ms): lesson "Look for free pieces"; moments move 36 unprotected f5f4, move 38 unprotected d4b3, move 24 capture h4e7; all findings 24:capture 27:capture 29:capture 35:capture 36:unprotected 38:unprotected
+40-move game run 5 (10654 ms): lesson "Look for free pieces"; moments move 36 unprotected f5f4, move 38 unprotected d4b3, move 24 capture h4e7; all findings 24:capture 27:capture 29:capture 35:capture 36:unprotected 38:unprotected
+exit code: 0
+
+######## (sixth set, final code: the cheapest attacker check for a lost piece) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T20:32:31Z, commit 1361e4b
+--- run 1: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 2: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 3: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 4: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 5: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 6: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 7: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 8: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 9: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 10 of 10 runs under load
+
+######## final code: the review's positions and the 40-move game, 5 runs each (CPUs idle), 2026-12-05T20:38:37Z, commit 1361e4b
+######## node docs/phases/phase-2a-fix-2-repeats.mjs 5
+queen swap run 1: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 2: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 3: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 4: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 5: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+knight trade run 1: no finding
+knight trade run 2: no finding
+knight trade run 3: no finding
+knight trade run 4: no finding
+knight trade run 5: no finding
+game move 28 run 1: no finding
+game move 28 run 2: no finding
+game move 28 run 3: no finding
+game move 28 run 4: no finding
+game move 28 run 5: no finding
+game move 35 run 1: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 2: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 3: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 4: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 5: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+40-move game run 1 (12777 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected 38:unprotected
+40-move game run 2 (12654 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected 38:unprotected
+40-move game run 3 (12709 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected 37:unprotected 38:unprotected
+40-move game run 4 (12666 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected 37:unprotected 38:unprotected
+40-move game run 5 (12590 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected 37:unprotected 38:unprotected
+exit code: 0
+
+######## (seventh set, final code: the mate exception for a lost piece) npm run test:patterns, 10 runs in a row, with two busy loops (node -e "for(;;){}") keeping both CPUs busy, 2026-12-05T21:01:03Z, commit bfaa636
+--- run 1: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 2: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 3: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 4: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 5: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 6: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 7: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 8: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 9: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+--- run 10: exit code 0
+# unprotected: 22 of 22 found
+# capture: 14 of 14 found
+# mate: 14 of 14 found
+# pass 7
+# fail 0
+test:patterns passed 10 of 10 runs under load
+
+######## final code: the review's positions and the 40-move game, 5 runs each (CPUs idle), 2026-12-05T21:07:09Z, commit bfaa636
+######## node docs/phases/phase-2a-fix-2-repeats.mjs 5
+queen swap run 1: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 2: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 3: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 4: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+queen swap run 5: capture: You moved your queen from d1 to d5. Your bishop on h4 could have taken the rook on d8 for free. That would have won a rook.
+knight trade run 1: no finding
+knight trade run 2: no finding
+knight trade run 3: no finding
+knight trade run 4: no finding
+knight trade run 5: no finding
+game move 28 run 1: no finding
+game move 28 run 2: no finding
+game move 28 run 3: no finding
+game move 28 run 4: no finding
+game move 28 run 5: no finding
+game move 35 run 1: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 2: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 3: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 4: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+game move 35 run 5: capture: You moved your king from c1 to c2. Your rook on d1 could have taken the knight on d3 for free. That would have won a knight.
+40-move game run 1 (12288 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected
+40-move game run 2 (12298 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected
+40-move game run 3 (12227 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected
+40-move game run 4 (12227 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected
+40-move game run 5 (12228 ms): lesson "Keep your pieces safe"; moments move 36 unprotected f5f4, move 24 unprotected h4e7, move 29 unprotected c3b5; all findings 24:unprotected 27:capture 29:unprotected 35:capture 36:unprotected
+exit code: 0
