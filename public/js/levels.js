@@ -15,7 +15,7 @@ export const LEVELS = {
     multiPv: 6,
     skillLevel: 0,
     windowCp: 150,
-    slipChance: 0.5,
+    slipChance: 0.58,
     slipFrom: "legal",
     minReplyMs: 400,
   },
