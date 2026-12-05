@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { centre, drag, openGame, openSaved, startGame, waitForPlayerTurn } from "./helpers.mjs";
 
+const ENGINE_FAILED_TEXT = "The computer could not start. Please reload the page.";
+
 test("C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -17,5 +19,25 @@ test("C4 C12 the promotion chooser closes when a new game starts, and tapping wh
   await startGame(page);
   await drag(page, "e2", "e4");
   await waitForPlayerTurn(page);
+  expect(errors).toEqual([]);
+});
+
+test("C11 C12 when the device cannot save, the game still plays and says it will not be saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    };
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await openGame(page);
+  await expect(page.locator("#storage-note")).toBeHidden();
+  await startGame(page);
+  await expect(page.locator("#storage-note")).toHaveText("This game will not be saved on this device.");
+  await expect(page.locator("#storage-note")).toBeVisible();
+  await drag(page, "e2", "e4");
+  await waitForPlayerTurn(page);
+  await page.locator("#undo").click();
+  await expect(page.locator("#undo-count")).toHaveText("1");
   expect(errors).toEqual([]);
 });

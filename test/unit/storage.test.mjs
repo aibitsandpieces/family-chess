@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../../public/js/game.js";
-import { GAME_KEY, PREFS_KEY, clearGame, loadGame, loadPrefs, saveGame, savePrefs } from "../../public/js/storage.js";
+import { GAME_KEY, PREFS_KEY, clearGame, loadGame, loadPrefs, safeStorage, saveGame, savePrefs } from "../../public/js/storage.js";
 
 function memoryStorage() {
   const map = new Map();
@@ -65,3 +65,33 @@ test("C11 storage: a saved game or choice naming a level such as constructor, __
   }
 });
 
+test("C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once", () => {
+  let reported = 0;
+  const full = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("QuotaExceededError");
+    },
+    removeItem: () => {},
+  };
+  const s = safeStorage(() => full, () => reported++);
+  const g = new Game({ colour: "white", level: "beginner" });
+  saveGame(s, g);
+  savePrefs(s, { colour: "black", level: "club" });
+  assert.equal(reported, 1);
+  assert.equal(s.failed, true);
+
+  let blockedReports = 0;
+  const blocked = safeStorage(() => {
+    throw new Error("SecurityError");
+  }, () => blockedReports++);
+  assert.equal(loadGame(blocked), null);
+  assert.deepEqual(loadPrefs(blocked), { colour: "white", level: "beginner" });
+  saveGame(blocked, g);
+  clearGame(blocked);
+  assert.equal(blockedReports, 1);
+
+  const fine = safeStorage(() => memoryStorage(), () => assert.fail("should not report"));
+  saveGame(fine, g);
+  assert.equal(fine.failed, false);
+});

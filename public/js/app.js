@@ -7,10 +7,9 @@ import { chooseMove } from "./choose-move.js";
 import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { openingName } from "./openings.js";
-import { clearGame, loadGame, loadPrefs, saveGame, savePrefs } from "./storage.js";
+import { clearGame, loadGame, loadPrefs, safeStorage, saveGame, savePrefs } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
-const storage = window.localStorage;
 
 const ui = {
   board: $("board"),
@@ -29,7 +28,13 @@ const ui = {
   confirmNo: $("confirm-no"),
   gameInfo: $("game-info"),
   undoCount: $("undo-count"),
+  storageNote: $("storage-note"),
 };
+
+// The game plays on without saving if the device storage is full or blocked.
+const storage = safeStorage(() => window.localStorage, () => {
+  ui.storageNote.hidden = false;
+});
 
 let game = null;
 let openings = {};

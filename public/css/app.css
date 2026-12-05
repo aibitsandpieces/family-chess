@@ -71,6 +71,8 @@ button.primary { background: #2f5d50; color: #fff; border-color: #2f5d50; }
 .confirm span { flex-basis: 100%; }
 .meta { font-size: 13px; color: #4a4a4a; display: flex; justify-content: space-between; gap: 8px; }
 .footer { font-size: 13px; }
+.note { font-size: 13px; color: #8a3b12; }
+.note[hidden] { display: none; }
 .footer a { color: #2f5d50; }
 
 /* Computer screens and landscape: board on the left, panel on the right. */
