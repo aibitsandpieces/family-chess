@@ -156,12 +156,15 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   when the engine confirms it. (a): the opponent takes the piece on its first reply (the cheapest
   attacker taking it is within 150 cp of the opponent's best reply, or else the engine's own line
   takes it on that reply), and over that whole line the player ends at least 3 points down,
-  counting what is won back, which the sentence names ("a queen for a rook and a pawn"); a better
+  counting what is won back; what is won back is named only when it adds up to that loss ("a rook
+  for two pawns"), and "unprotected ... for free" is said only of an unguarded piece lost for
+  nothing; a capture the followed piece made on its way counts (a queen swap is not a loss); a better
   move, checked with its own search, is at least 200 cp above the played move and keeps that piece
   (its line does not take it and it is not left where it can be won); not checked when the played
-  move lets the opponent force mate. (b): the capture wins at least 3 points once the exchange on
+  move lets the opponent force mate, or still leaves the player 1000 cp or more ahead. (b): the capture wins at least 3 points once the exchange on
   its square plays out (plain code) and over the engine's line for it, and the engine rates it
-  within 100 cp of its best move and at least 100 cp above the played move. (d): a rule-keeping move is rated at least 30 cp higher. One
+  within 100 cp of its best move and at least 100 cp above the played move; not when the played move
+  took on the same square or won material within 2 points of the capture another way. (d): a rule-keeping move is rated at least 30 cp higher. One
   finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
   c, not b). Allowing a mate is not reported. A move where plain code sees a pattern gets one
   confirming search (about 250 ms worth) and that search decides; other moves get a short look

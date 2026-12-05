@@ -45,7 +45,8 @@ and a free capture must leave the player 3 points up over its own line. 01rfX (a
 not those lessons under the new rules and were replaced by 02AGl and 00InW, the next puzzles in file
 order that are (`PER_TYPE=40`). Reasons are in `patterns.json` under `excluded`.
 
-**Negative positions** were built by hand. Each one says why it must not be reported. Four come from the fix round 3 review (a take that is a blunder, a
+**Negative positions** were built by hand. Each one says why it must not be reported. Two come from the fix round 4 review (a queen taken back with the f-pawn, and a knight taken while
+promoting to a rook: neither is a missed capture). Four come from the fix round 3 review (a take that is a blunder, a
 better move that allows mate, a take several moves deep, and a capture that is won back). Four of
 them come from the fix round 2 review: a fair queen swap, a fair knight trade, and White's moves 28
 and 35 of `game-40-moves.json`. One positive for (b) is also hand-built from that review (the free

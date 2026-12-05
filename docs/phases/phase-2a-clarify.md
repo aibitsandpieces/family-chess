@@ -216,3 +216,17 @@ Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
 15. Agreed by the owner (Gareth) on 2026-12-05, kept in its own commits: the after-game analysis and
     try judging use node-limited searches (`go nodes`), each after `ucinewgame`. The computer's own
     moves stay time-limited. Without this, messy games can give different lessons between runs.
+
+## Changes made in fix round 4 (2026-12-05)
+
+16. (a) wording: pieces won back are named only when the lost piece's value less them equals the
+    net loss; otherwise the played move's own capture and a recapture on the lost square, if those
+    add up; otherwise nothing is named ("so you could lose a rook"). Repeated pieces are counted
+    ("two pawns"). "Unprotected" and "for free" only for an unguarded piece lost for nothing.
+17. (a) checks: a capture made by the followed piece on its way counts against the loss (a queen
+    swap is not a lost queen); no lost-piece lesson while the played move still leaves the player
+    1000 cp or more ahead; the take is searched at about 250 ms worth and the better move at about
+    400 ms worth. Found by the fix round 4 truth check, which re-checks every finding with 2 s
+    searches (`docs/phases/phase-2a-fix-4-truth-check.mjs`).
+18. (b): no missed capture when the played move took on the same square, or won material within 2
+    points of the capture another way.
