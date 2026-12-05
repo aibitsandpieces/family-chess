@@ -368,6 +368,13 @@ test("C4 review (b): no missed capture when the player took that piece another w
     [key(after(other, "f2g4"))]: [{ move: "d5c3", cp: 0, pv: ["d5c3"] }],
   };
   assert.notEqual((await findAt({ engine: fakeEngine(oTables), ...step(other, "f2g4") }))?.type, "capture");
+  // taking the queen with the queen (and losing it back) is still taking on that square: no missed capture
+  const same = "4k3/8/3b4/8/8/3Q2q1/7P/4K3 w - - 0 1";
+  const sTables = {
+    [key(same)]: [{ move: "h2g3", cp: 900, pv: ["h2g3", "d6g3"] }, { move: "d3g3", cp: 0, pv: ["d3g3", "d6g3"] }],
+    [key(after(same, "d3g3"))]: [{ move: "d6g3", cp: 0, pv: ["d6g3"] }],
+  };
+  assert.notEqual((await findAt({ engine: fakeEngine(sTables), ...step(same, "d3g3") }))?.type, "capture");
 });
 
 test("C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead", async () => {
