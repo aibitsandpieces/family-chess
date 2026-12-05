@@ -131,6 +131,10 @@ const MUTATIONS = [
     run: unit("review.test.mjs"), fails: ["C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move"] },
   { id: "F47", what: "Try again on a mate accepts only the exact better move", edits: [{ file: "public/js/review.js", find: '  if (moment.type === "mate") {', replace: '  if (moment.type === "mate") return false;\n  if (moment.type === "mate") {' }],
     run: unit("review.test.mjs"), fails: ["C7 review: Try again on a missed mate accepts any mate"] },
+  { id: "F61", what: "Try again trusts the saved count for the better move", edits: [{ file: "public/js/review.js", find: "  const betterOutcome = Math.min(moment.betterOutcome, lineOutcome(moment.fenBefore, betterNow.pv, c));", replace: "  const betterOutcome = moment.betterOutcome;\n  void betterNow;" }],
+    run: unit("review.test.mjs"), fails: ["C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece"] },
+  { id: "F62", what: "Try again forgives a lost piece", edits: [{ file: "public/js/review.js", find: "  tryPointsSlack: 2,", replace: "  tryPointsSlack: 3," }],
+    run: unit("review.test.mjs"), fails: ["C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece"] },
   { id: "F48", what: "Saved moments with extra fields are accepted", edits: [{ file: "public/js/review.js", find: "  if (Object.keys(m).length !== keys.length || !keys.every((k) => Object.hasOwn(m, k))) return false;", replace: "  if (!keys.every((k) => Object.hasOwn(m, k))) return false;" }],
     run: unit("review.test.mjs"), fails: ["C9 review: a built review passes the saved-data check; changed or foreign data does not"] },
 
