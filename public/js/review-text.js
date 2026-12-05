@@ -3,6 +3,8 @@
 // Gaps in {curly brackets} are filled with the real pieces, squares and numbers.
 
 export const PIECE_NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+export const PIECE_PLURAL = { p: "pawns", n: "knights", b: "bishops", r: "rooks", q: "queens", k: "kings" };
+export const COUNT_WORD = { 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight" };
 
 export const TEXT = {
   stillLoading: "Still loading the computer...",
@@ -69,7 +71,9 @@ export const MOMENT = {
   better: "A better move was your {betterPiece} from {betterFrom} to {betterTo}.",
   unprotectedFree: "That left your {lostPiece} on {lostSquare} unprotected. The {attacker} on {attackerSquare} could take it for free, so you could lose a {lostPiece}.",
   unprotectedTrade: "That let the {attacker} on {attackerSquare} take your {lostPiece} on {lostSquare}. You could lose a {lostPiece} for {forWhat}.",
+  unprotectedPlain: "That let the {attacker} on {attackerSquare} take your {lostPiece} on {lostSquare}, so you could lose a {lostPiece}.",
   forOne: "a {piece}",
+  forSeveral: "{count} {pieces}",
   forJoin: " and ",
   captureFree: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo} for free. That would have won a {captured}.",
   captureTrade: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo}. That would have won a {captured} for a {betterPiece}.",

@@ -3,11 +3,11 @@
 // player's tries. All words come from review-text.js.
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import {
-  RULES, VALUE, forcesMateInTwo, pieceTakenInLine, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
+  RULES, VALUE, captureGain, forcesMateInTwo, pieceTakenInLine, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
   materialBalance, mateInOne, minorsAtHome, moveOf, openingCandidates, ruleContext, ruleKeepingMoves, uciOf,
 } from "./patterns.js";
 import { START_FEN } from "./game.js";
-import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, fill } from "./review-text.js";
+import { COUNT_WORD, LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, PIECE_PLURAL, POSITIVE, fill } from "./review-text.js";
 
 // ---- Analysis settings (not level settings, so they live here and not in levels.js) ----
 export const ANALYSIS = {
@@ -89,6 +89,32 @@ function capturedBy(fen, line, c, plies = 6, maxPlies = 10) {
   return got.sort((x, y) => VALUE[y] - VALUE[x]);
 }
 
+// What the player gets back for a lost piece, named only when it adds up: the piece's value less
+// what is named must equal the net loss of the line. First everything the player captures in the
+// counted part of the line; failing that, the played move's own capture and a recapture on the
+// lost square straight after the take; failing that, nothing is named.
+export function wonBack(fen, line, c, piece, square, net) {
+  const sum = (list) => list.reduce((t, p) => t + VALUE[p], 0);
+  const all = capturedBy(fen, line, c);
+  if (all.length && VALUE[piece] - sum(all) === net) return all;
+  const own = [];
+  const chess = new Chess(fen);
+  try {
+    const first = chess.move(moveOf(line[0]));
+    if (first.captured) own.push(first.captured);
+    chess.move(moveOf(line[1]));
+    if (line[2]) {
+      const back = chess.move(moveOf(line[2]));
+      if (back.to === square && back.captured) own.push(back.captured);
+    }
+  } catch {
+    // a broken line names nothing more
+  }
+  const ownSorted = own.sort((x, y) => VALUE[y] - VALUE[x]);
+  if (ownSorted.length && VALUE[piece] - sum(ownSorted) === net) return ownSorted;
+  return [];
+}
+
 // True when a candidate line keeps the piece that stood on `square`: the line does not win it,
 // and straight after the candidate's first move it is not left where it can be won either.
 function savesPiece(fen, line, square, c) {
@@ -161,7 +187,12 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     ...base, better, betterPiece: pieceOn(fenBefore, better.slice(0, 2)), betterScore: score, betterOutcome: outcome,
   });
   const loose = after.isGameOver() ? [] : loosePieces(after.fen(), c, ANALYSIS.minPoints);
-  const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints).filter((f) => f.move !== played);
+  // A free capture the player did not make. Not when the played move took on the same square, or
+  // itself won nearly as much (within 2 points) once the exchange plays out.
+  const playedMove = new Chess(fenBefore).moves({ verbose: true }).find((m) => uciOf(m) === played);
+  const playedGain = playedMove?.captured ? captureGain(new Chess(fenBefore), playedMove) : 0;
+  const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints)
+    .filter((f) => f.move !== played && f.square !== played.slice(2, 4) && playedGain < f.gain - 2);
 
   // One look at the position with the engine: the candidate lines, and the played move's own line.
   const look = async (movetimeMs, suspect) => {
@@ -251,12 +282,14 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
           break;
         }
         if (!alt) continue;
-        const forPieces = capturedBy(fenBefore, line, c);
+        const forPieces = wonBack(fenBefore, line, c, l.piece, l.square, net);
+        // "for free" only when nothing at all comes back and the piece had no guard
+        const guarded = taker.moves({ verbose: true }).some((m) => m.to === l.square && m.captured);
         return {
           finding: {
             type: "unprotected", ...withBetter(alt.move, alt.score, alt.outcome), points: net,
             lostSquare: l.square, lostPiece: l.piece, attacker: takeMove.piece, attackerSquare: takeMove.from,
-            free: forPieces.length === 0, forPieces,
+            free: !guarded && forPieces.length === 0 && net >= VALUE[l.piece], forPieces,
           },
         };
       }
@@ -444,6 +477,15 @@ function slimMoment(f) {
 
 const name = (letter) => PIECE_NAME[letter];
 
+// "a rook and two pawns": each kind of piece once, with how many, from the templates.
+function piecesInWords(letters) {
+  const kinds = [...new Set(letters)];
+  return kinds.map((p) => {
+    const n = letters.filter((x) => x === p).length;
+    return n === 1 ? fill(MOMENT.forOne, { piece: name(p) }) : fill(MOMENT.forSeveral, { count: COUNT_WORD[n] ?? n, pieces: PIECE_PLURAL[p] });
+  }).join(MOMENT.forJoin);
+}
+
 // { name, text, positive } for the lesson step.
 export function lessonWords(review) {
   if (review.lesson) return { name: LESSONS[review.lesson].name, text: LESSONS[review.lesson].text, positive: null };
@@ -460,9 +502,9 @@ export function momentSentences(m) {
   };
   const out = [fill(MOMENT.played, values)];
   if (m.type === "unprotected") {
-    const forWhat = m.forPieces.map((p) => fill(MOMENT.forOne, { piece: name(p) })).join(MOMENT.forJoin);
-    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare, forWhat };
-    out.push(fill(m.free ? MOMENT.unprotectedFree : MOMENT.unprotectedTrade, v), fill(MOMENT.better, values));
+    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare, forWhat: piecesInWords(m.forPieces) };
+    const template = m.free ? MOMENT.unprotectedFree : m.forPieces.length ? MOMENT.unprotectedTrade : MOMENT.unprotectedPlain;
+    out.push(fill(template, v), fill(MOMENT.better, values));
   } else if (m.type === "capture") {
     out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
   } else if (m.type === "mate") {
@@ -531,7 +573,7 @@ function validMoment(m) {
   if (m.type === "unprotected") {
     return SQUARE.test(m.lostSquare) && SQUARE.test(m.attackerSquare) && PIECE.test(m.lostPiece) && PIECE.test(m.attacker)
       && typeof m.free === "boolean" && Array.isArray(m.forPieces) && m.forPieces.length <= 8
-      && m.forPieces.every((p) => typeof p === "string" && PIECE.test(p)) && m.free === (m.forPieces.length === 0);
+      && m.forPieces.every((p) => typeof p === "string" && PIECE.test(p)) && !(m.free && m.forPieces.length > 0);
   }
   if (m.type === "capture") return PIECE.test(m.captured) && typeof m.free === "boolean";
   if (m.type === "mate") return m.mateIn === 1 || m.mateIn === 2;
