@@ -262,3 +262,9 @@ test("C1 C4 review (a): when the engine's line does not take the loose piece, th
   const no = { ...confirmA, ...quietLine, [takeIt]: [{ move: "e1d2", cp: 400, pv: ["e1d2", "e8e7"] }] };
   assert.equal(await findAt({ engine: fakeEngine(no), ...step(A_FEN, "c3e4") }), null);
 });
+
+test("C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate", async () => {
+  const mated = { ...confirmA, [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", mate: 2, pv: ["d5e4", "e1d2", "e4e3"] }] };
+  const f = await findAt({ engine: fakeEngine(mated), ...step(A_FEN, "c3e4") });
+  assert.notEqual(f?.type, "unprotected");
+});

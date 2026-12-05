@@ -183,7 +183,10 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   // is there). Returns { finding } or {}.
   const material = async (v, movetimeMs) => {
     const mateThere = v.best.mate > 0 && v.best.mate <= 2;
-    if (loose.length && v.best.move !== played) {
+    // If the played move lets the opponent force mate, "you left a piece unprotected" would not be
+    // the real point (and allowing a mate is not one of the four patterns), so (a) is not checked.
+    const mateAgainst = v.mine.score <= -ANALYSIS.mateCp + 100;
+    if (loose.length && v.best.move !== played && !mateAgainst) {
       // The named piece must really be lost, for a net loss of at least minPoints (counting
       // anything the played move took). First the engine is asked about the cheapest attacker
       // taking it straight away: if that leaves the opponent still well placed (no worse than its
