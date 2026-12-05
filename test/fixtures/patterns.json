@@ -493,6 +493,20 @@
   ],
   "negatives": [
     {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "r1b1k2r/pppp1ppp/2n5/4P3/1b6/3KP1q1/PPP2PPP/RNBQ1BNR w kq - 3 8",
+      "played": "f2g3",
+      "why": "Fix round 4 review: the player took the queen on g3 with the f-pawn, so 'your pawn on h2 could have taken the queen' is false."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "rnbqk1nB/p6P/1p1p4/2P5/6p1/6P1/P1P1PP2/RN1QKBN1 w Qq - 0 14",
+      "played": "h7g8r",
+      "why": "Fix round 4 review (seed 4110, move 14): the player took the knight on g8 while promoting to a rook, so 'your pawn on h7 could have taken the knight' is false."
+    },
+    {
       "type": "unprotected",
       "source": "hand-built",
       "fen": "r3k1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b Kq - 2 21",
