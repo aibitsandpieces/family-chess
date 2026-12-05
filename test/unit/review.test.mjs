@@ -245,7 +245,7 @@ test("C1 C4 review (b): a capture the engine does not rate among its best moves 
   const f = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
   assert.notEqual(f?.type, "capture");
   // when the engine does rate the capture as its best move, it is reported, with the knight's value
-  table[key(fen)] = [{ move: "d1d5", cp: 400, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }];
+  table[key(fen)] = [{ move: "d1d5", cp: 400, pv: ["d1d5", "e8e7"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }];
   const g = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
   assert.equal(g?.type, "capture");
   assert.equal(g.points, 3);

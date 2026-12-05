@@ -13,7 +13,7 @@ import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, f
 export const ANALYSIS = {
   skillLevel: 20, // full strength
   multiPv: 3, // candidate moves looked at in each position before a player's move
-  movetimeMs: 60, // a short look at a position with nothing to confirm (a quick mate only): always a time limit
+  movetimeMs: 60, // a short look at a position with nothing to confirm (a quick mate only)
   confirmMs: 250, // a position where plain code sees a pattern: one longer search to confirm it
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
@@ -262,8 +262,9 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
       const capEval = await evaluateMove(engine, fenBefore, cap.move, v.lines, movetimeMs);
       const nearBest = capEval.score >= v.bestScore - ANALYSIS.captureCp;
       const cp = capEval.score - v.mine.score;
-      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp) {
-        const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
+      const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
+      // and over the engine's line for the capture, the player really stays at least minPoints up
+      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp && capOutcome >= ANALYSIS.minPoints) {
         return {
           finding: {
             type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points: cap.gain,
