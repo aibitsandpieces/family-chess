@@ -369,3 +369,14 @@ test("C4 review (b): no missed capture when the player took that piece another w
   };
   assert.notEqual((await findAt({ engine: fakeEngine(oTables), ...step(other, "f2g4") }))?.type, "capture");
 });
+
+test("C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead", async () => {
+  const ahead = qTables({
+    [key(Q_FEN)]: [{ move: "c2c7", cp: 2000, pv: ["c2c7"] }, { move: "c2e4", cp: 1200, pv: ["c2e4", "d5e4"] }],
+    [key(after(Q_FEN, "c2c7"))]: [{ move: "e8f8", cp: -2000, pv: ["e8f8"] }],
+    [key(after(Q_FEN, "c2e4"))]: [{ move: "d5e4", cp: -1200, pv: ["d5e4", "h1h8"] }],
+  });
+  // the same position with the player not far ahead does give the lesson, so only the rule stops it
+  assert.equal((await findAt({ engine: fakeEngine(qTables()), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+  assert.notEqual((await findAt({ engine: fakeEngine(ahead), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});

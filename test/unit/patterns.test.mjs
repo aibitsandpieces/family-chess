@@ -73,3 +73,10 @@ test("C1 C2 patterns (a): following a piece through a line counts only a real lo
   const back = "4k3/7p/8/3p4/8/2N2P2/7P/4K3 w - - 0 1";
   assert.deepEqual(pieceTakenInLine(back, ["c3e4", "d5e4", "f3e4"], "c3"), { piece: "n", square: "e4", capturer: "p", capturerFrom: "d5", net: 2, forPiece: "p" });
 });
+
+test("C1 C2 patterns (a): a piece that itself takes the queen before it is taken is a swap, not a loss", async () => {
+  const { pieceTakenInLine } = await import("../../public/js/patterns.js");
+  const fen = "3qk3/8/8/8/8/8/8/3QK3 w - - 0 1";
+  // the white queen goes to d2, later takes the black queen on d8 and is taken by the king
+  assert.equal(pieceTakenInLine(fen, ["d1d2", "e8e7", "d2d8", "e7d8"], "d1").net, 0);
+});
