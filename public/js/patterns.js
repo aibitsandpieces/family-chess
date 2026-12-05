@@ -171,14 +171,16 @@ export function lineOutcome(fen, line, colour, plies = 6, maxPlies = 10) {
 // fen: the position the line starts from; line: moves in UCI form; square: where the piece
 // stands in `fen` (the piece is followed if it moves). Looks at most `plies` half-moves.
 // Returns null when the piece is not taken, otherwise { piece, square, capturer, capturerFrom,
-// net, forPiece }: net is the piece's value less what the line's first move captured and less a
-// recapture on that square straight after; forPiece is what was got back for it (or null).
+// net, forPiece }: net is the piece's value less what the line's first move captured, less what the
+// piece itself captured on its way, and less a recapture on that square straight after; forPiece
+// is what was got back straight after (or null).
 export function pieceTakenInLine(fen, line, square, plies = 8) {
   const chess = new Chess(fen);
   const target = chess.get(square);
   if (!target || target.type === "k") return null;
   let at = square;
   let firstCapture = null;
+  let takenByPiece = 0; // what the followed piece itself captured on its way (for example a queen swap)
   for (let i = 0; i < Math.min(plies, line.length); i++) {
     let move;
     try {
@@ -186,8 +188,10 @@ export function pieceTakenInLine(fen, line, square, plies = 8) {
     } catch {
       return null;
     }
-    if (i === 0 && move.captured) firstCapture = move.captured;
-    if (move.color === target.color && move.from === at) {
+    const byPiece = move.color === target.color && move.from === at;
+    if (i === 0 && move.captured && !byPiece) firstCapture = move.captured;
+    if (byPiece) {
+      if (move.captured) takenByPiece += VALUE[move.captured];
       at = move.to;
       continue;
     }
@@ -203,7 +207,7 @@ export function pieceTakenInLine(fen, line, square, plies = 8) {
         }
       }
       const got = back ?? firstCapture;
-      const net = VALUE[target.type] - (back ? VALUE[back] : 0) - (firstCapture ? VALUE[firstCapture] : 0);
+      const net = VALUE[target.type] - (back ? VALUE[back] : 0) - (firstCapture ? VALUE[firstCapture] : 0) - takenByPiece;
       return { piece: target.type, square: at, capturer: move.piece, capturerFrom: move.from, net, forPiece: got };
     }
   }

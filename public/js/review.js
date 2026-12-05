@@ -18,7 +18,9 @@ export const ANALYSIS = {
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   confirmCp: 200, // (a): the engine must rate a move that keeps the piece this much higher
-  takeMs: 120, // (a): the search that asks about the opponent taking the loose piece
+  takeMs: 250, // (a): the search that asks about the opponent taking the loose piece
+  altMs: 400, // (a): the better move's own search
+  farAheadCp: 1000, // (a): no lost-piece lesson while the played move still leaves the player this far ahead
   takeCp: 150, // (a): taking the loose piece is a good move for the opponent if it costs it at most this, or leaves it at least this far ahead
   captureCp: 100, // (b): the free capture must be within this of the engine's best, and this much above the played move
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
@@ -256,7 +258,10 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     // If the played move lets the opponent force mate, "you left a piece unprotected" would not be
     // the real point (and allowing a mate is not one of the four patterns), so (a) is not checked.
     const mateAgainst = v.mine.score <= -ANALYSIS.mateCp + 100;
-    if (loose.length && v.best.move !== played && !mateAgainst) {
+    // Nor while the played move still leaves the player far ahead: the count of what is lost is
+    // unreliable there, and it is not the lesson that matters.
+    const farAhead = v.mine.score >= ANALYSIS.farAheadCp;
+    if (loose.length && v.best.move !== played && !mateAgainst && !farAhead) {
       // The named piece must really be lost: the opponent takes it on its first reply (see
       // takeLine), and over that line the player is at least minPoints down overall, counting
       // whatever the player wins back (the played move's capture, captures straight after, and so
@@ -275,7 +280,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
         for (const cand of v.lines) {
           if (cand.move === played || lineScore(cand) - v.mine.score < ANALYSIS.confirmCp) continue;
           await engine.newGame?.();
-          const own = await evaluateMove(engine, fenBefore, cand.move, [], movetimeMs);
+          const own = await evaluateMove(engine, fenBefore, cand.move, [], ANALYSIS.altMs);
           if (own.score - v.mine.score < ANALYSIS.confirmCp) continue;
           if (!savesPiece(fenBefore, { move: cand.move, pv: own.pv }, startSquare, c)) continue;
           alt = { move: cand.move, score: own.score, outcome: lineOutcome(fenBefore, own.pv, c) };
