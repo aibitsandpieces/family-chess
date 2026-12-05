@@ -167,6 +167,49 @@ export function lineOutcome(fen, line, colour, plies = 6, maxPlies = 10) {
   return materialBalance(chess, colour) - start + (chess.turn() === colour ? rest : -rest);
 }
 
+// Follows one piece through an engine line and says whether the line wins it.
+// fen: the position the line starts from; line: moves in UCI form; square: where the piece
+// stands in `fen` (the piece is followed if it moves). Looks at most `plies` half-moves.
+// Returns null when the piece is not taken, otherwise { piece, square, capturer, capturerFrom,
+// net, forPiece }: net is the piece's value less what the line's first move captured and less a
+// recapture on that square straight after; forPiece is what was got back for it (or null).
+export function pieceTakenInLine(fen, line, square, plies = 8) {
+  const chess = new Chess(fen);
+  const target = chess.get(square);
+  if (!target || target.type === "k") return null;
+  let at = square;
+  let firstCapture = null;
+  for (let i = 0; i < Math.min(plies, line.length); i++) {
+    let move;
+    try {
+      move = chess.move(moveOf(line[i]));
+    } catch {
+      return null;
+    }
+    if (i === 0 && move.captured) firstCapture = move.captured;
+    if (move.color === target.color && move.from === at) {
+      at = move.to;
+      continue;
+    }
+    if (move.color !== target.color && move.to === at && move.captured === target.type) {
+      let back = null;
+      const next = line[i + 1];
+      if (next) {
+        try {
+          const r = chess.move(moveOf(next));
+          if (r.to === at && r.captured) back = r.captured;
+        } catch {
+          // a broken line ends here
+        }
+      }
+      const got = back ?? firstCapture;
+      const net = VALUE[target.type] - (back ? VALUE[back] : 0) - (firstCapture ? VALUE[firstCapture] : 0);
+      return { piece: target.type, square: at, capturer: move.piece, capturerFrom: move.from, net, forPiece: got };
+    }
+  }
+  return null;
+}
+
 // ---- (d) opening principles ----
 
 const HOME = {

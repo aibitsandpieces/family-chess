@@ -3,7 +3,7 @@
 // player's tries. All words come from review-text.js.
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import {
-  RULES, VALUE, forcesMateInTwo, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
+  RULES, VALUE, forcesMateInTwo, pieceTakenInLine, freeCaptures, isCastle, keepsRule, lineOutcome, loosePieces,
   materialBalance, mateInOne, minorsAtHome, moveOf, openingCandidates, ruleContext, ruleKeepingMoves, uciOf,
 } from "./patterns.js";
 import { START_FEN } from "./game.js";
@@ -13,13 +13,12 @@ import { LESSONS, MOMENT, NO_MISTAKES, NO_MISTAKES_LOST, PIECE_NAME, POSITIVE, f
 export const ANALYSIS = {
   skillLevel: 20, // full strength
   multiPv: 3, // candidate moves looked at in each position before a player's move
-  movetimeMs: 120, // per position: always a time limit, never a fixed depth
-  recheckMs: 300, // a second, longer look when a pattern is found and the first look is close
+  movetimeMs: 60, // a short look at a position with nothing to confirm (a quick mate only): always a time limit
+  confirmMs: 250, // a position where plain code sees a pattern: one longer search to confirm it
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
   confirmCp: 200, // (a) and (b): the engine must rate the better move this much higher
-  closePoints: 2, // (a) and (b): a first look at least this close in points gets a second look
-  closeCp: 100, // (a) and (b): ... and so does one at least this close in centipawns
+  closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
   tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
@@ -60,6 +59,18 @@ async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
   const line = result.lines.find((l) => l.multipv === 1) ?? result.lines[0];
   if (!line) return { score: 0, pv: [uci], mateIn: null };
   return { score: -lineScore(line), pv: [uci, ...(line.pv ?? [line.move])], mateIn: line.mate < 0 ? 1 - line.mate : null };
+}
+
+// True when a candidate line keeps the piece that stood on `square`: the line does not win it,
+// and straight after the candidate's first move it is not left where it can be won either.
+function savesPiece(fen, line, square, c) {
+  const taken = pieceTakenInLine(fen, line.pv?.length ? line.pv : [line.move], square);
+  if (taken && taken.net >= ANALYSIS.minPoints) return false;
+  const chess = new Chess(fen);
+  chess.move(moveOf(line.move));
+  if (chess.isGameOver()) return true;
+  const to = line.move.slice(0, 2) === square ? line.move.slice(2, 4) : square;
+  return !loosePieces(chess.fen(), c, ANALYSIS.minPoints).some((l) => l.square === to);
 }
 
 function pieceOn(fen, square) {
@@ -125,17 +136,19 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints).filter((f) => f.move !== played);
 
   // One look at the position with the engine: the candidate lines, and the played move's own line.
-  const look = async (movetimeMs) => {
+  const look = async (movetimeMs, suspect) => {
     const result = await engine.search(fenBefore, searchLevel(ANALYSIS.multiPv, movetimeMs));
     const lines = result.lines.filter((l) => legalSet.has(l.move)).sort((x, y) => x.multipv - y.multipv);
     if (lines.length === 0) return null;
     const best = lines[0];
+    // With nothing for plain code to see and no quick mate on the board, no finding is possible.
+    if (!suspect && !(best.mate > 0 && best.mate <= 2)) return null;
     // The played move gets its own search (a candidate line's score for a weaker move is rough),
     // unless it was the engine's best move, or (to save time) it is one of the candidates rated
     // within closeCp of the best, with no quick mate on the board and no opening rule to check:
     // then no finding is possible.
     const playedLine = lines.find((l) => l.move === played);
-    const quick = playedLine && !openings.some((o) => o.ply === ply) && !(best.mate > 0 && best.mate <= 2)
+    const quick = playedLine && !suspect && !(best.mate > 0 && best.mate <= 2)
       && lineScore(best) - lineScore(playedLine) < ANALYSIS.closeCp;
     const mine = await evaluateMove(engine, fenBefore, played, played === best.move || quick ? lines : [], movetimeMs);
     return {
@@ -146,34 +159,30 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   };
 
   // (a) Left a piece unprotected, then (b) missed a free capture (not when a mate in one or two
-  // is there). Returns { finding } or { close } (close: worth a second, longer look).
+  // is there). Returns { finding } or {}.
   const material = async (v, movetimeMs) => {
     const mateThere = v.best.mate > 0 && v.best.mate <= 2;
-    let close = false;
     if (loose.length && v.best.move !== played) {
-      // The better move: the engine's best, or failing that another of its candidate moves rated
-      // at least confirmCp above the played move (the best line can give material back for a
-      // while, which a few half-moves of counting would not see).
-      let alt = { move: v.best.move, score: v.bestScore, outcome: v.bestOutcome };
-      for (const l of v.lines) {
-        if (l.move === played || lineScore(l) - v.mine.score < ANALYSIS.confirmCp) continue;
-        const outcome = lineOutcome(fenBefore, l.pv?.length ? l.pv : [l.move], c);
-        if (outcome - v.playedOutcome >= ANALYSIS.minPoints && alt.outcome - v.playedOutcome < ANALYSIS.minPoints) {
-          alt = { move: l.move, score: lineScore(l), outcome };
-        }
-      }
-      const points = alt.outcome - v.playedOutcome;
-      const cp = alt.score - v.mine.score;
-      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
-        const l = loose[0];
+      // The engine's line after the played move must really take the named piece, for a net
+      // loss of at least minPoints (counting anything the played move took), and a better move
+      // rated at least confirmCp higher must not lose that piece too.
+      for (const l of loose) {
+        const startSquare = played.slice(2, 4) === l.square ? played.slice(0, 2) : l.square; // where it stood before the move
+        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);
+        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;
+        const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp
+          && savesPiece(fenBefore, line, startSquare, c));
+        if (!alt) continue;
+        const altScore = lineScore(alt);
+        const altOutcome = lineOutcome(fenBefore, alt.pv?.length ? alt.pv : [alt.move], c);
         return {
           finding: {
-            type: "unprotected", ...withBetter(alt.move, alt.score, alt.outcome), points,
-            lostSquare: l.square, lostPiece: l.piece, attacker: l.attacker, attackerSquare: l.attackerSquare, free: l.gain >= VALUE[l.piece],
+            type: "unprotected", ...withBetter(alt.move, altScore, altOutcome), points: lost.net,
+            lostSquare: lost.square, lostPiece: lost.piece, attacker: lost.capturer, attackerSquare: lost.capturerFrom,
+            free: lost.forPiece === null, forPiece: lost.forPiece,
           },
         };
       }
-      close = points >= ANALYSIS.closePoints || cp >= ANALYSIS.closeCp;
     }
     if (free.length && !mateThere) {
       const cap = free[0];
@@ -181,7 +190,8 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
       const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
       const points = capOutcome - v.playedOutcome;
       const cp = capEval.score - v.mine.score;
-      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
+      // The capture must itself win at least minPoints, not only lose less than the played move.
+      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {
         return {
           finding: {
             type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points,
@@ -189,24 +199,25 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
           },
         };
       }
-      close = close || points >= ANALYSIS.closePoints || cp >= ANALYSIS.closeCp;
     }
-    return { close };
+    return {};
   };
 
-  const first = await look(ANALYSIS.movetimeMs);
+  // A move where plain code sees something (a loose piece, a free capture, an opening rule) gets
+  // one longer search with a clean engine memory, and only that search decides; so the same game
+  // gives the same lesson each time. Other moves get a short look, for a quick mate only.
+  const openingHere = openings.some((o) => o.ply === ply && !confirmedRules.has(o.rule));
+  const suspect = loose.length > 0 || free.length > 0 || openingHere;
+  const movetimeMs = suspect ? ANALYSIS.confirmMs : ANALYSIS.movetimeMs;
+  if (suspect) await engine.newGame?.();
+  const first = await look(movetimeMs, suspect);
   if (!first) return null;
-  const { lines, best, bestScore, bestOutcome, mine } = first;
-  const firstMaterial = await material(first, ANALYSIS.movetimeMs);
+  const found = suspect ? await material(first, movetimeMs) : {};
   // Only (a) can come before (c); a (b) finding waits until the mate check below.
-  if (firstMaterial.finding?.type === "unprotected") return firstMaterial.finding;
-  let materialFinding = firstMaterial.finding ?? null;
-  if (!materialFinding && firstMaterial.close) {
-    const second = await look(ANALYSIS.recheckMs);
-    const again = second ? await material(second, ANALYSIS.recheckMs) : {};
-    if (again.finding?.type === "unprotected") return again.finding;
-    materialFinding = again.finding ?? null;
-  }
+  if (found.finding?.type === "unprotected") return found.finding;
+  const materialFinding = found.finding ?? null;
+
+  const { lines, best, bestScore, bestOutcome, mine } = first;
 
   // (c) Missed a mate in one or two
   const mateAvailable = best.mate > 0 && best.mate <= 2;
@@ -336,7 +347,7 @@ function countPlayerMoves(game) {
 
 const MOMENT_FIELDS = {
   common: ["type", "ply", "moveNumber", "fenBefore", "played", "playedPiece", "better", "betterPiece", "betterScore", "betterOutcome", "points"],
-  unprotected: ["lostSquare", "lostPiece", "attacker", "attackerSquare", "free"],
+  unprotected: ["lostSquare", "lostPiece", "attacker", "attackerSquare", "free", "forPiece"],
   capture: ["captured", "free"],
   mate: ["mateIn"],
   opening: ["rule"],
@@ -368,7 +379,7 @@ export function momentSentences(m) {
   };
   const out = [fill(MOMENT.played, values)];
   if (m.type === "unprotected") {
-    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare };
+    const v = { ...values, lostPiece: name(m.lostPiece), lostSquare: m.lostSquare, attacker: name(m.attacker), attackerSquare: m.attackerSquare, forPiece: m.forPiece ? name(m.forPiece) : "" };
     out.push(fill(m.free ? MOMENT.unprotectedFree : MOMENT.unprotectedTrade, v), fill(MOMENT.better, values));
   } else if (m.type === "capture") {
     out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
@@ -436,7 +447,8 @@ function validMoment(m) {
   if (!legal.has(m.played) || !legal.has(m.better)) return false;
   if (chess.get(m.played.slice(0, 2))?.type !== m.playedPiece || chess.get(m.better.slice(0, 2))?.type !== m.betterPiece) return false;
   if (m.type === "unprotected") {
-    return SQUARE.test(m.lostSquare) && SQUARE.test(m.attackerSquare) && PIECE.test(m.lostPiece) && PIECE.test(m.attacker) && typeof m.free === "boolean";
+    return SQUARE.test(m.lostSquare) && SQUARE.test(m.attackerSquare) && PIECE.test(m.lostPiece) && PIECE.test(m.attacker)
+      && typeof m.free === "boolean" && (m.forPiece === null || PIECE.test(m.forPiece)) && m.free === (m.forPiece === null);
   }
   if (m.type === "capture") return PIECE.test(m.captured) && typeof m.free === "boolean";
   if (m.type === "mate") return m.mateIn === 1 || m.mateIn === 2;

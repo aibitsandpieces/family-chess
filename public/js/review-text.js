@@ -68,7 +68,7 @@ export const MOMENT = {
   played: "You moved your {playedPiece} from {playedFrom} to {playedTo}.",
   better: "A better move was your {betterPiece} from {betterFrom} to {betterTo}.",
   unprotectedFree: "That left your {lostPiece} on {lostSquare} unprotected. The {attacker} on {attackerSquare} could take it for free, so you could lose a {lostPiece}.",
-  unprotectedTrade: "That let the {attacker} on {attackerSquare} take your {lostPiece} on {lostSquare}. You could lose a {lostPiece} for a {attacker}.",
+  unprotectedTrade: "That let the {attacker} on {attackerSquare} take your {lostPiece} on {lostSquare}. You could lose a {lostPiece} for a {forPiece}.",
   captureFree: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo} for free. That would have won a {captured}.",
   captureTrade: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo}. That would have won a {captured} for a {betterPiece}.",
   mate1: "Your {betterPiece} could have moved from {betterFrom} to {betterTo} and given checkmate at once.",
