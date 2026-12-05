@@ -36,3 +36,14 @@ test("C7 random mover: only legal moves, spread across them", () => {
   for (let i = 0; i < 400; i++) seen.add(randomMove(chess, random));
   assert.equal(seen.size, 20);
 });
+
+test("C8 greedy bot: of two undefended pieces it always takes the more valuable one", () => {
+  // White's queen can take a free rook on a4 or a free pawn on d5. Nothing defends either.
+  const chess = new Chess("6k1/8/8/3p4/r7/8/8/3QK3 w - - 0 1");
+  const captures = chess.moves({ verbose: true }).filter((m) => m.captured).map((m) => m.from + m.to).sort();
+  assert.deepEqual(captures, ["d1a4", "d1d5"]);
+  for (let seed = 1; seed <= 50; seed++) {
+    const random = seededRandom(seed);
+    for (let i = 0; i < 4; i++) assert.equal(greedyMove(chess, random), "d1a4", `seed ${seed}`);
+  }
+});
