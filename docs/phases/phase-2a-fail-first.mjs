@@ -103,9 +103,9 @@ const MUTATIONS = [
     run: unit("opening-rules.test.mjs"), fails: ["C3 opening rules apply only to games from the standard start"] },
 
   // ---- analysis with a pretend engine (review.test.mjs) ----
-  { id: "F35", what: "(a) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      const points = alt.outcome - v.playedOutcome;\n      const cp = alt.score - v.mine.score;\n      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      const points = alt.outcome - v.playedOutcome;\n      const cp = alt.score - v.mine.score;\n      if (true) {" }],
+  { id: "F35", what: "(a) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);\n        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;", replace: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare) ?? { piece: l.piece, square: l.square, capturer: l.attacker, capturerFrom: l.attackerSquare, net: l.gain, forPiece: null };" }, { file: "public/js/review.js", find: "        const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp\n          && savesPiece(fenBefore, line, startSquare, c));", replace: "        const alt = v.lines.find((line) => line.move !== played);" }],
     run: unit("review.test.mjs"), fails: ["C4 review (a): the same loose piece is dropped when the engine does not confirm the loss"] },
-  { id: "F36", what: "(b) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      const cp = capEval.score - v.mine.score;\n      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      const cp = capEval.score - v.mine.score;\n      if (true) {" }],
+  { id: "F36", what: "(b) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      if (true) {" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees"] },
   { id: "F37", what: "(c) is reported whenever plain code finds a mate, whatever the engine says", edits: [{ file: "public/js/review.js", find: "  const mateAvailable = best.mate > 0 && best.mate <= 2;\n  if (mateAvailable) {", replace: "  const mateAvailable = Boolean(mateInOne(new Chess(fenBefore)));\n  if (mateAvailable) {\n    best.mate = 1;" }],
     run: unit("review.test.mjs"), fails: ["C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate"] },
@@ -154,14 +154,14 @@ const MUTATIONS = [
 
   // ---- pattern finder with the real engine (test/engine/patterns.test.mjs) ----
   { id: "F54", what: "(a) is never found", edits: [{ file: "public/js/patterns.js", find: "  if (chess.turn() === colour) return []; // asked after colour has moved: the opponent is to move", replace: "  return [];" }],
-    run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)"] },
-  { id: "F55", what: "(a) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "      const points = alt.outcome - v.playedOutcome;\n      const cp = alt.score - v.mine.score;\n      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      const points = alt.outcome - v.playedOutcome;\n      const cp = alt.score - v.mine.score;\n      if (true) {" }],
-    run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)"] },
+    run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)"] },
+  { id: "F55", what: "(a) is reported without the engine's confirmation", edits: [{ file: "public/js/review.js", find: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);\n        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;", replace: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare) ?? { piece: l.piece, square: l.square, capturer: l.attacker, capturerFrom: l.attackerSquare, net: l.gain, forPiece: null };" }, { file: "public/js/review.js", find: "        const alt = v.lines.find((line) => line.move !== played && lineScore(line) - v.mine.score >= ANALYSIS.confirmCp\n          && savesPiece(fenBefore, line, startSquare, c));", replace: "        const alt = v.lines.find((line) => line.move !== played);" }],
+    run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 9 look-alike positions (at least 5)"] },
   { id: "F56", what: "(b) is never found", edits: [{ file: "public/js/patterns.js", find: "    if (gain >= minGain) found.push({ move: uciOf(m)", replace: "    if (false) found.push({ move: uciOf(m)" }],
-    run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)"] },
+    run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)"] },
   { id: "F57", what: "(b) counts captures of guarded pieces and skips the engine's confirmation", edits: [
       { file: "public/js/patterns.js", find: "    if (gain >= minGain) found.push({ move: uciOf(m)", replace: "    if (true) found.push({ move: uciOf(m)" },
-      { file: "public/js/review.js", find: "      const cp = capEval.score - v.mine.score;\n      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      const cp = capEval.score - v.mine.score;\n      if (true) {" }],
+      { file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      if (true) {" }],
     run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)"] },
   { id: "F58", what: "(c) is never found", edits: [{ file: "public/js/review.js", find: "  const mateAvailable = best.mate > 0 && best.mate <= 2;", replace: "  const mateAvailable = false;" }],
     run: engineTest("patterns.test.mjs"), fails: ["C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)"] },
@@ -171,7 +171,7 @@ const MUTATIONS = [
     run: engineTest("patterns.test.mjs"), fails: ["C1 patterns: every positive fixture records its source"] },
 
   // ---- browser: the lesson (review.spec.mjs) ----
-  { id: "G01", what: "Analysis searches for 400 ms a position, too slow for 20 seconds", edits: [{ file: "public/js/review.js", find: "  movetimeMs: 120, // per position", replace: "  movetimeMs: 400, // per position" }],
+  { id: "G01", what: "Confirming searches take 900 ms, too slow for 20 seconds", edits: [{ file: "public/js/review.js", find: "  confirmMs: 250,", replace: "  confirmMs: 900," }],
     run: browser("review.spec.mjs", "40-move game"), fails: ["C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes"] },
   { id: "G02", what: "The page is blocked for 300 ms after each move of the analysis", edits: [{ file: "public/js/review.js", find: "    done++;\n    onProgress(done, playerPlies.length);", replace: "    done++;\n    { const until = performance.now() + 300; while (performance.now() < until) {} }\n    onProgress(done, playerPlies.length);" }],
     run: browser("review.spec.mjs", "40-move game"), fails: ["C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes"] },
@@ -211,6 +211,26 @@ const MUTATIONS = [
       { file: "public/js/review.js", find: "  if (!Array.isArray(data.moments) || data.moments.length > 3 || !data.moments.every(validMoment)) return null;", replace: "  if (!Array.isArray(data.moments)) return null;" },
       { file: "public/js/review-screen.js", find: '      ui.lessonText.textContent = momentSentences(m).join(" ");', replace: '      ui.lessonText.innerHTML = momentSentences(m).join(" ");' }],
     run: browser("security-lesson.spec.mjs", "tampered"), fails: ["security: tampered saved lesson data is thrown away, never shown as page content"] },
+
+  // ---- fix round 2 ----
+  { id: "H01", what: "(a) names the statically loose piece even when the engine's line does not take it", edits: [{ file: "public/js/review.js", find: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare);\n        if (!lost || lost.square !== l.square || lost.net < ANALYSIS.minPoints) continue;", replace: "        const lost = pieceTakenInLine(fenBefore, v.mine.pv, startSquare) ?? { piece: l.piece, square: l.square, capturer: l.attacker, capturerFrom: l.attackerSquare, net: l.gain, forPiece: null };" }],
+    run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 9 look-alike positions (at least 5)"] },
+  { id: "H02", what: "(a) does not check that the better move keeps the piece", edits: [{ file: "public/js/review.js", find: "  const taken = pieceTakenInLine(fen, line.pv?.length ? line.pv : [line.move], square);\n  if (taken && taken.net >= ANALYSIS.minPoints) return false;", replace: "  return true;" }],
+    run: engineTest("patterns.test.mjs"), fails: ["C2 patterns (a) left a piece unprotected: reports none of the 9 look-alike positions (at least 5)"] },
+  { id: "H03", what: "What the played move captured is not counted", edits: [{ file: "public/js/patterns.js", find: " - (firstCapture ? VALUE[firstCapture] : 0);", replace: ";" }],
+    run: unit("patterns.test.mjs"), fails: ["C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece"] },
+  { id: "H04", what: "A recapture straight after is not counted", edits: [{ file: "public/js/patterns.js", find: "const net = VALUE[target.type] - (back ? VALUE[back] : 0)", replace: "const net = VALUE[target.type]" }],
+    run: unit("patterns.test.mjs"), fails: ["C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece"] },
+  { id: "H05", what: "(b) no longer needs the capture itself to win 3 points", edits: [{ file: "public/js/review.js", find: "      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {", replace: "      if (points >= ANALYSIS.minPoints && cp >= ANALYSIS.confirmCp) {" }],
+    run: unit("review.test.mjs"), fails: ["C1 C4 review (b): a capture that itself wins less than 3 points is not reported, even if the played move did worse"] },
+  { id: "H06", what: "The lesson's searches no longer race the engine failing or a time limit", edits: [{ file: "public/js/app.js", find: "  engine: lessonEngine,", replace: "  engine," }],
+    run: browser("review-engine.spec.mjs"), fails: ["C8 if the engine stops answering while it looks at the game, the lesson says it could not look at the game", "C7 if the engine stops answering during a try, the lesson says so and offers no more tries"] },
+  { id: "H07", what: "A try whose search fails is treated as a wrong move", edits: [{ file: "public/js/review-screen.js", find: "      if (my !== token || !open) return;\n      tryState = \"failed\";\n      ui.tryFeedback.textContent = TEXT.failed;\n      draw();\n      return;", replace: "      right = false;" }],
+    run: browser("review-engine.spec.mjs", "during a try"), fails: ["C7 if the engine stops answering during a try, the lesson says so and offers no more tries"] },
+  { id: "H08", what: "The opening name may wrap onto two lines again", edits: [{ file: "public/css/app.css", find: ".opening { min-height: 1.3em; color: #4a4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }", replace: ".opening { min-height: 1.3em; color: #4a4a4a; }" }],
+    run: browser("layout-fonts.spec.mjs", "320x568"), fails: ["C15 with a very wide font, the lesson screen fits with the storage note showing at 320x568"] },
+  { id: "H09", what: "The hand-built positive fixture loses its reason", edits: [{ file: "test/fixtures/patterns.json", find: '"why": "Found by the fix round 2 review: the player swaps queens, but the bishop on h4 could have taken the rook on d8 for free."', replace: '"why": ""' }],
+    run: engineTest("patterns.test.mjs"), fails: ["C1 patterns: every positive fixture records its source"] },
 
   // ---- slow: strength ----
   { id: "S1", slow: true, what: "Beginner never slips, so it is far too strong", edits: [{ file: "public/js/levels.js", find: "slipChance: 0.58", replace: "slipChance: 0" }],
