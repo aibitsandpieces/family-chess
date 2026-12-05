@@ -17,9 +17,8 @@ export const ANALYSIS = {
   confirmMs: 250, // a position where plain code sees a pattern: one longer search to confirm it
   tryMovetimeMs: 300, // one search for each of the player's tries
   minPoints: 3, // (a) and (b): material at stake must be at least a minor piece
-  capturePlies: 4, // (b): half-moves of each line counted before the capture search finishes it
   confirmCp: 200, // (a): the engine must rate a move that keeps the piece this much higher
-  captureCp: 100, // (b): ... and the free capture this much higher (its material gain is already counted)
+  captureCp: 100, // (b): the free capture must be within this of the engine's best, and this much above the played move
   closeCp: 100, // a candidate rated within this of the best cannot be a finding (saves a search)
   openingCp: 30, // (d): the best rule-keeping move must be rated this much higher
   mateCp: 10000, // a mate counts as this many centipawns, less the moves to mate
@@ -187,19 +186,19 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
       }
     }
     if (free.length && !mateThere) {
+      // The capture itself wins at least minPoints once the exchange on its square plays out
+      // (plain code, the same every time), and the engine must rate it as one of its best moves
+      // (within captureCp of the best) and at least captureCp above the played move: so a
+      // capture that only loses less than the played move is never called a win.
       const cap = free[0];
       const capEval = await evaluateMove(engine, fenBefore, cap.move, v.lines, movetimeMs);
-      // Counted over a short stretch (the capture and the next moves, finished by the capture
-      // search), the same for both lines: the far end of a short search's line changes from run to run.
-      const capOutcome = lineOutcome(fenBefore, capEval.pv, c, ANALYSIS.capturePlies, ANALYSIS.capturePlies);
-      const playedShort = lineOutcome(fenBefore, v.mine.pv, c, ANALYSIS.capturePlies, ANALYSIS.capturePlies);
-      const points = capOutcome - playedShort;
+      const nearBest = capEval.score >= v.bestScore - ANALYSIS.captureCp;
       const cp = capEval.score - v.mine.score;
-      // The capture must itself win at least minPoints, not only lose less than the played move.
-      if (capOutcome >= ANALYSIS.minPoints && points >= ANALYSIS.minPoints && cp >= ANALYSIS.captureCp) {
+      if (cap.gain >= ANALYSIS.minPoints && nearBest && cp >= ANALYSIS.captureCp) {
+        const capOutcome = lineOutcome(fenBefore, capEval.pv, c);
         return {
           finding: {
-            type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points,
+            type: "capture", ...withBetter(cap.move, capEval.score, capOutcome), points: cap.gain,
             captured: cap.captured, free: cap.gain >= VALUE[cap.captured],
           },
         };

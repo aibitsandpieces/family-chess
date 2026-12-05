@@ -233,13 +233,18 @@ test("C7 review: Try again compares material with a fresh look at the better mov
   assert.equal(await judgeTry({ engine: fakeEngine(table), moment: { ...momentA, played: "c3a4" }, uci: "c3e4" }), false);
 });
 
-test("C1 C4 review (b): a capture that itself wins less than 3 points is not reported, even if the played move did worse", async () => {
-  // the rook could take the free knight, but the black rook then takes the h2 pawn: +2 only
+test("C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse", async () => {
+  // the rook could take the free knight, but the engine prefers another move by far
   const fen = "4k3/8/8/3n4/8/8/r6P/3RK3 w - - 0 1";
   const table = {
-    [key(fen)]: [{ move: "d1d5", cp: 200, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -100, pv: ["e1f1", "a2h2", "f1e1", "d5c3"] }],
-    [key(after(fen, "e1f1"))]: [{ move: "a2h2", cp: 100, pv: ["a2h2", "f1e1", "d5c3"] }],
+    [key(fen)]: [{ move: "d1d4", cp: 400, pv: ["d1d4", "d5c3"] }, { move: "d1d5", cp: 50, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }],
+    [key(after(fen, "e1f1"))]: [{ move: "a2h2", cp: 300, pv: ["a2h2", "f1e1", "d5c3"] }],
   };
   const f = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
   assert.notEqual(f?.type, "capture");
+  // when the engine does rate the capture as its best move, it is reported, with the knight's value
+  table[key(fen)] = [{ move: "d1d5", cp: 400, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }];
+  const g = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
+  assert.equal(g?.type, "capture");
+  assert.equal(g.points, 3);
 });
