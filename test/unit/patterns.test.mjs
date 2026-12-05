@@ -80,3 +80,10 @@ test("C1 C2 patterns (a): a piece that itself takes the queen before it is taken
   // the white queen goes to d2, later takes the black queen on d8 and is taken by the king
   assert.equal(pieceTakenInLine(fen, ["d1d2", "e8e7", "d2d8", "e7d8"], "d1").net, 0);
 });
+
+test("C1 C2 patterns (a): what the played move captured counts against a piece lost straight after", async () => {
+  const { pieceTakenInLine } = await import("../../public/js/patterns.js");
+  // the rook takes a knight on g4, and the c3 knight is then taken by a pawn: a knight for a knight
+  const fen = "4k3/8/8/3p4/6n1/2N5/8/4K1R1 w - - 0 1";
+  assert.equal(pieceTakenInLine(fen, ["g1g4", "d5d4", "e1f2", "d4c3"], "c3").net, 0);
+});
