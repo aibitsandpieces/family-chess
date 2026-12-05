@@ -1,0 +1,31 @@
+name: Strength
+
+# The strength suite plays 50 games per level against the greedy bot and takes a long time,
+# so it runs on pull requests into main and by hand, not on every push (decision 2026-12-04, CLAUDE.md).
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  strength:
+    name: Strength against the greedy bot (${{ matrix.level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [beginner, improver, club]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:strength
+        env:
+          STRENGTH_LEVELS: ${{ matrix.level }}
