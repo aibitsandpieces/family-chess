@@ -162,3 +162,28 @@ Each was found by a test run and is reversible by changing one setting or a few 
    a pawn or two differently. A move that loses a minor piece (3 points) is still refused.
 5. Opening rules (answer 13): no change, but note that only the first confirmed break of each rule
    is reported, so one rule cannot fill the lesson on its own.
+
+## Changes made in fix rounds 1 and 2 (2026-12-05)
+
+Overseer's decision on items 1 to 5 above: agreed as reasoned. Then:
+
+6. Layout (fix round 1): on the lesson screen the panel takes exactly the room left on the screen
+   and the lesson text scrolls inside its own box (always at least three lines); the lesson buttons
+   stay on one line where they fit and wrap where they do not; the board is a little smaller on the
+   lesson screen (`--panel` 352 px). The opening name stays on one line (fix round 2, for 320x568).
+7. (a) left a piece unprotected (fix round 2, replacing answer 5's engine check): the piece named is
+   the one the engine's line after the played move actually takes, on its square, for a net loss of
+   at least 3 points (the piece's value, less what the played move captured, less a recapture
+   straight after). A candidate move rated at least 200 cp above the played move must keep that
+   piece: its line does not take it, and after it the piece is not left where it can be won.
+   Otherwise there is no (a) finding and (b), (c) and (d) are checked. The sentence's taker and
+   "for a ..." piece come from the engine's line.
+8. (b) missed a free capture (fix round 2): the capture's own material outcome must also be at
+   least 3 points.
+9. Searches (fix round 2, replacing change 3's settings): a move where plain code sees a pattern
+   (a loose piece after it, a free capture before it, or an opening rule to check) gets one 250 ms
+   search after clearing the engine's memory, and only that search decides. Other moves get one
+   60 ms look, which can only find a quick mate. No second looks.
+10. Engine failure (fix round 2): every lesson search races the engine failing and a visible-time
+    limit (search time plus 5 s); if it loses, the lesson shows the agreed "could not look at this
+    game" sentence, also during a try.
