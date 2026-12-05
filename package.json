@@ -1,0 +1,31 @@
+{
+  "name": "family-chess",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A chess game that helps a beginner improve, for one family.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "openings": "node scripts/build-openings.mjs",
+    "test": "npm run test:unit && npm run test:legality && npm run test:browser",
+    "test:unit": "node --test test/unit/",
+    "test:legality": "node --test test/engine/legality.test.mjs",
+    "test:strength": "node --test --test-timeout=7200000 test/engine/strength.test.mjs",
+    "test:browser": "playwright test",
+    "post-deploy-check": "node scripts/post-deploy-check.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aibitsandpieces/family-chess.git"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "chess.js": "1.4.0",
+    "cm-chessboard": "8.15.8"
+  }
+}
