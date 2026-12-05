@@ -61,4 +61,7 @@ test("C3 opening rule centrePawn passes: a centre pawn moved within three moves,
 
 test("C3 opening rules apply only to games from the standard start", () => {
   assert.deepEqual(openingCandidates("4k3/8/8/8/8/8/8/3QK3 w - - 0 1", ["d1h5"], "w"), []);
+  // the standard start without white's h-pawn: the same early queen move is not judged
+  const noHPawn = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1";
+  assert.deepEqual(openingCandidates(noHPawn, ["e2e4", "e7e5", "d1h5"], "w"), []);
 });
