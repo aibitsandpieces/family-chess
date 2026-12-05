@@ -239,7 +239,7 @@ test("C1 C4 review (b): a capture the engine does not rate among its best moves 
   // the rook could take the free knight, but the engine prefers another move by far
   const fen = "4k3/8/8/3n4/8/8/r6P/3RK3 w - - 0 1";
   const table = {
-    [key(fen)]: [{ move: "d1d4", cp: 400, pv: ["d1d4", "d5c3"] }, { move: "d1d5", cp: 50, pv: ["d1d5", "a2h2"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }],
+    [key(fen)]: [{ move: "d1d4", cp: 400, pv: ["d1d4", "d5c3"] }, { move: "d1d5", cp: 50, pv: ["d1d5", "e8e7"] }, { move: "e1f1", cp: -300, pv: ["e1f1"] }],
     [key(after(fen, "e1f1"))]: [{ move: "a2h2", cp: 300, pv: ["a2h2", "f1e1", "d5c3"] }],
   };
   const f = await findAt({ engine: fakeEngine(table), ...step(fen, "e1f1") });
@@ -266,7 +266,7 @@ test("C1 C4 review (a): when the engine's line does not take the loose piece, th
 });
 
 test("C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate", async () => {
-  const mated = { ...confirmA, [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", mate: 2, pv: ["d5e4", "e1d2", "e4e3"] }] };
+  const mated = { ...confirmA, [key(after(A_FEN, "c3e4"))]: [{ move: "d5e4", mate: 2, pv: ["d5e4", "e1f1", "e4e3"] }] };
   const f = await findAt({ engine: fakeEngine(mated), ...step(A_FEN, "c3e4") });
   assert.notEqual(f?.type, "unprotected");
 });
@@ -318,4 +318,13 @@ test("C4 review (a): a piece taken several moves deep in the engine's line does 
     [key(after(after(Q_FEN, "c2e4"), "d5e4"))]: [{ move: "h1h8", cp: 400, pv: ["h1h8", "e8e7"] }],
   });
   assert.notEqual((await findAt({ engine: fakeEngine(deep), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
+});
+
+test("C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered", async () => {
+  // the only strong candidate puts the queen on c4, where the d5 pawn can take it
+  const tables = qTables({
+    [key(Q_FEN)]: [{ move: "c2c4", cp: 300, pv: ["c2c4"] }, { move: "c2e4", cp: -300, pv: ["c2e4", "d5e4"] }],
+    [key(after(Q_FEN, "c2c4"))]: [{ move: "e8f8", cp: -300, pv: ["e8f8"] }],
+  });
+  assert.notEqual((await findAt({ engine: fakeEngine(tables), ...step(Q_FEN, "c2e4") }))?.type, "unprotected");
 });
