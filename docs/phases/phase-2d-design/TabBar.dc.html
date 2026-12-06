@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Main" style="width: 390px; height: 72px; box-sizing: border-box; background: #ffffff; border-top: 1px solid #e3d9c6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px 10px; font-family: Inter, system-ui, sans-serif">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-current="{{t.current}}" style="{{t.style}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+<span>{{t.label}}</span>
+</a>
+</sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","practise","puzzles","progress"],"default":"home"},"$preview":{"width":390,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const tabs = [
+      { id: 'home', label: 'Play', href: 'Home.dc.html', icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6' },
+      { id: 'practise', label: 'Practise', href: 'Practise.dc.html', icon: 'M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h11' },
+      { id: 'puzzles', label: 'Puzzles', href: 'Puzzles.dc.html', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+      { id: 'progress', label: 'Progress', href: 'Progress.dc.html', icon: 'M4 20V10M10 20V4M16 20v-7M21 20H3' },
+    ];
+    return {
+      tabs: tabs.map((t) => {
+        const on = t.id === active;
+        return {
+          ...t,
+          current: on ? 'page' : 'false',
+          style: `display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border-radius: 12px; text-decoration: none; font-size: 12px; font-weight: ${on ? 700 : 500}; color: ${on ? '#1f4a37' : '#6b6458'}; background: ${on ? '#dcebe2' : 'transparent'}`,
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

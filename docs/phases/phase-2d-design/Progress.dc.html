@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How you are doing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2f6b4f}a:hover{color:#1f4a37}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4efe6; color: #2b2a26; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 8px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 28px">How you are doing</h1>
+<span style="font-size: 14px; color: #6b6458">Your last 10 games against the 10 before</span>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #6b6458"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 8px; border-radius: 2px; background: #cfc4b0"></span>10 before</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 8px; border-radius: 2px; background: #2f6b4f"></span>Last 10</span></div>
+<div style="background: #ffffff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">{{r.label}}</span>
+<div style="display: flex; align-items: center; gap: 8px"><span style="{{r.beforeBar}}"></span><span style="font-size: 13px; color: #6b6458">{{r.before}}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="{{r.lastBar}}"></span><span style="font-size: 13px; font-weight: 700">{{r.last}}</span></div>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700">6</span><span style="font-size: 13px; color: #6b6458">mistakes cleared</span></div>
+<div style="background: #ffffff; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700">48</span><span style="font-size: 13px; color: #6b6458">puzzles solved</span></div>
+</div>
+<a href="#" style="align-self: center; font-size: 13px; padding: 8px">Licences</a>
+</div>
+<dc-import name="TabBar" active="progress" hint-size="390px,72px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const data = [
+      ['Pieces given away', 9, 5],
+      ['Free pieces missed', 7, 4],
+      ['Checkmates missed', 3, 1],
+      ['Games on your own', 2, 4],
+    ];
+    const bar = (n, c) => `height: 10px; border-radius: 5px; width: ${Math.max(4, n * 22)}px; background: ${c}`;
+    return {
+      rows: data.map(([label, before, last]) => ({
+        label, before: String(before), last: String(last),
+        beforeBar: bar(before, '#cfc4b0'), lastBar: bar(last, '#2f6b4f'),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

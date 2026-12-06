@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chess board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="Chess board: you are white, the computer just moved a pawn from a7 to a6" style="width: 358px; height: 358px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border-radius: {{radius}}px; overflow: hidden; box-shadow: {{shadow}}">
+<sc-for list="{{squares}}" as="sq" hint-placeholder-count="64">
+<div style="{{sq.style}}">
+<span style="{{sq.glyphStyle}}">{{sq.glyph}}</span>
+<span style="{{sq.rankStyle}}">{{sq.rank}}</span>
+<span style="{{sq.fileStyle}}">{{sq.file}}</span>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fen":{"editor":null},"marks":{"editor":null},"dots":{"editor":null},"light":{"editor":null},"dark":{"editor":null},"hl":{"editor":null},"white":{"editor":null},"black":{"editor":null},"outline":{"editor":null},"radius":{"editor":null},"shadow":{"editor":null},"$preview":{"width":358,"height":358}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.light ?? '#efe5cf';
+    const dark = this.props.dark ?? '#b08a62';
+    const hl = this.props.hl ?? 'rgba(240, 196, 70, 0.55)';
+    const white = this.props.white ?? '#ffffff';
+    const black = this.props.black ?? '#2b2a26';
+    const outline = this.props.outline ?? '#2b2a26';
+    const fen = this.props.fen ?? 'r1bqkbnr/1ppp1ppp/p7/4N3/2B1P3/8/PPP2PPP/RNBQK2R';
+    const glyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+    const marked = {};
+    String(this.props.marks ?? 'a7,a6').split(',').forEach((s) => { if (s) marked[s.trim()] = true; });
+    const dots = {};
+    String(this.props.dots ?? '').split(',').forEach((s) => { if (s) dots[s.trim()] = true; });
+    const files = 'abcdefgh';
+    const squares = [];
+    fen.split('/').forEach((row, r) => {
+      let f = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { for (let i = 0; i < Number(ch); i++) { squares.push({ r, f, piece: null }); f++; } }
+        else { squares.push({ r, f, piece: ch }); f++; }
+      }
+    });
+    const out = squares.map(({ r, f, piece }) => {
+      const isLight = (r + f) % 2 === 0;
+      const name = files[f] + (8 - r);
+      const base = isLight ? light : dark;
+      const bg = marked[name] ? `linear-gradient(${hl}, ${hl}), ${base}` : base;
+      const coord = isLight ? dark : light;
+      const isWhite = piece && piece === piece.toUpperCase();
+      return {
+        style: `position: relative; display: flex; align-items: center; justify-content: center; background: ${bg}`,
+        glyph: piece ? glyphs[piece.toLowerCase()] : (dots[name] ? '●' : ''),
+        glyphStyle: piece
+          ? `font-size: 34px; line-height: 1; color: ${isWhite ? white : black}; -webkit-text-stroke: 1.2px ${outline}; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif`
+          : 'font-size: 14px; line-height: 1; color: rgba(40, 60, 40, 0.35)',
+        rank: f === 0 ? String(8 - r) : '',
+        rankStyle: `position: absolute; top: 2px; left: 3px; font: 600 9px Inter, sans-serif; color: ${coord}`,
+        file: r === 7 ? files[f] : '',
+        fileStyle: `position: absolute; bottom: 1px; right: 3px; font: 600 9px Inter, sans-serif; color: ${coord}`,
+      };
+    });
+    return { squares: out, radius: this.props.radius ?? 6, shadow: this.props.shadow ?? 'none' };
+  }
+}
+</script>
+</body>
+</html>
