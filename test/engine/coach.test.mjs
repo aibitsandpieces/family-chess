@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
-import { cachedEngine, enginePool, warningBudgetMs, isNewCapture, prefetchWarning, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
+import { cachedEngine, enginePool, hintWords, nudgeWords, warningBudgetMs, isNewCapture, prefetchWarning, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
 import { analyseGame, isMateMove } from "../../public/js/review.js";
 import { forcesMateInTwo, moveOf } from "../../public/js/patterns.js";
 import { START_FEN } from "../../public/js/game.js";
@@ -169,6 +169,19 @@ test("C3 coach hints: 500 cp or more behind, the four positions the truth check 
     const facts = await hintAt(START_FEN, fx.moves, fx.colour);
     assert.ok(!["capture", "danger"].includes(facts.hint.kind), `${fx.why}: got ${facts.hint.kind}`);
     assert.equal(facts.capture, null, fx.why);
+  }
+});
+
+test("C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)", async () => {
+  assert.ok(coach.wording.length >= 4);
+  for (const fx of coach.wording) {
+    const startFen = fx.startFen ?? START_FEN;
+    const facts = await hintAt(startFen, fx.moves, fx.colour);
+    assert.equal(hintWords(facts.hint, 1), fx.idea, fx.why);
+    const before = new Chess(startFen);
+    for (const m of fx.moves.slice(0, -1)) before.move(moveOf(m));
+    const nudge = facts.hint.kind === "capture" && facts.capture && isNewCapture(before.fen(), facts.capture) ? nudgeWords(facts.capture) : null;
+    assert.equal(nudge, fx.nudge, fx.why);
   }
 });
 

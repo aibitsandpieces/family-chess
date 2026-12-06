@@ -142,7 +142,9 @@ test("C9 coach fast-move note: only for a lesson mistake after a move faster tha
   assert.equal(fastNote(lost, 2900), "You moved quickly here. Taking a moment to check might have saved your knight.");
   assert.equal(fastNote(lost, 3000), null);
   assert.equal(fastNote(lost, null), null);
-  assert.match(fastNote({ type: "capture", captured: "b" }, 500), /free bishop/);
+  assert.match(fastNote({ type: "capture", captured: "b", free: true }, 500), /free bishop/);
+  // a capture the opponent could take back is never called free
+  assert.equal(fastNote({ type: "capture", captured: "q", free: false }, 500), "You moved quickly here. Taking a moment to check might have helped you spot the queen you could win.");
   assert.match(fastNote({ type: "mate" }, 500), /checkmate/);
   assert.equal(fastNote({ type: "opening", rule: "queenEarly" }, 500), null);
 });

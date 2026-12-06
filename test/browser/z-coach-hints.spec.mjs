@@ -91,6 +91,26 @@ test("C2 coach hint: the per-game budget is enforced, and a hint already paid fo
   expect((await savedGame(page)).coach.counts.hints).toBe(5);
 });
 
+test("C8 coach hint: after a hint, an Undo and a reload the game is kept (the hint's turn is forgotten)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openCoached(page, { moves: ["e2e4", "e7e5", "g1f3", "b8c6"], colour: "white", coach: { moveTimes: [5000, null, 5000, null] } });
+  await waitForPlayerTurn(page);
+  await turnCheckDone(page);
+  await page.locator("#hint").click();
+  await expect(coachBox(page)).toHaveAttribute("data-hint-step", "1");
+  expect((await savedGame(page)).coach.hintPly).toBe(4);
+  await page.locator("#undo").click();
+  await expect(page.locator("#board")).toHaveAttribute("data-fen", /^r1bqkbnr\/pppp1ppp\/2n5|^rnbqkbnr\/pppp1ppp\/8\/4p3\/4P3\/8/);
+  const afterUndo = await savedGame(page);
+  expect(afterUndo.moves).toHaveLength(2);
+  expect(afterUndo.coach.hintPly).toBe(-1);
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
+  await expect(page.locator("#controls")).toBeVisible();
+  await expect(page.locator("#setup")).toBeHidden();
+  expect((await savedGame(page)).moves).toEqual(["e2e4", "e7e5"]);
+});
+
 const NUDGE = "The computer just left something unprotected. Can you find it?";
 
 test("C7 coach nudge: shown when the computer's move left a confirmed free piece, without naming the square", async ({ page }) => {
@@ -106,6 +126,19 @@ test("C7 coach nudge: shown when the computer's move left a confirmed free piece
   await expect(coachBox(page)).toHaveText("There is a free piece you can take.");
   await page.locator("#hint").click();
   await expect(coachBox(page)).toHaveText("Look at your knight on f3.");
+});
+
+test("C7 coach nudge: a reload on the same turn does not spend a second nudge", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openCoached(page, { moves: ["e2e4", "e7e5", "g1f3", "d8g5"], colour: "white" });
+  await expect(coachBox(page)).toHaveAttribute("data-coach", "nudge", { timeout: 20_000 });
+  expect((await savedGame(page)).coach.nudgedPly).toBe(4);
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
+  await turnCheckDone(page);
+  await page.waitForTimeout(300);
+  await expect(coachBox(page)).not.toHaveAttribute("data-coach", "nudge");
+  expect((await savedGame(page)).coach.counts.nudges).toBe(1);
 });
 
 test("C7 coach nudge: not when its budget is used, not when a mate is there, not for a piece that was already free", async ({ page }) => {

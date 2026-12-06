@@ -132,6 +132,31 @@ test("C4 C8 coach take-back: takes back only the player's move before the reply,
   assert.equal(g.undoCount, 1);
 });
 
+test("C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint", () => {
+  const g = coachedGame();
+  g.playerMove("e2", "e4", undefined, 5000);
+  g.computerMove("e7e5");
+  g.playerMove("g1", "f3", undefined, 5000);
+  g.computerMove("b8c6");
+  g.coach.hintPly = g.moves.length; // the hint on this turn was paid for (as the hint button does)
+  g.coach.nudgedPly = g.moves.length;
+  g.coach.counts.hints = 1;
+  g.undo();
+  assert.equal(g.coach.hintPly, -1);
+  assert.equal(g.coach.nudgedPly, -1);
+  assert.ok(Game.fromJSON(JSON.parse(JSON.stringify(g))), "the game reloads after hint, undo");
+  // reaching half-move 4 again by other moves: no free hint left over
+  g.playerMove("d2", "d4", undefined, 5000);
+  g.computerMove("d7d5");
+  assert.equal(g.moves.length, 4);
+  assert.notEqual(g.coach.hintPly, g.moves.length);
+  // a take-back on the hinted turn keeps it (the same position comes back)
+  g.coach.hintPly = g.moves.length;
+  g.playerMove("c1", "f4", undefined, 5000);
+  g.takeBack();
+  assert.equal(g.coach.hintPly, g.moves.length);
+});
+
 test("C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away", () => {
   const s = memoryStorage();
   const id = gameId(START_FEN, ["e2e4"]);

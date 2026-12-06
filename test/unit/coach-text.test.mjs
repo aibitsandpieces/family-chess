@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COACH, TEXT } from "../../public/js/review-text.js";
-import { hintWords, warningNamed } from "../../public/js/coach.js";
+import { hintWords, nudgeWords, warningNamed } from "../../public/js/coach.js";
 // The same banned names as test/unit/names.test.mjs (not imported, so that test runs once).
 const BANNED = [/chess\s*\.?\s*com/i, /chesscom/i, /puzzle\s+rush/i, /puzzle\s+battle/i, /game\s+review/i];
 const pub = (p) => readFileSync(new URL(`../../public/${p}`, import.meta.url), "utf8");
@@ -48,6 +48,13 @@ test("C13 coach templates: silence is never presented as safety; the nudge never
   assert.equal(hintWords({ kind: "mate", mateIn: 2 }, 1), "You can force checkmate in two moves.");
   assert.equal(hintWords({ kind: "opening", reminder: "castle" }, 1), "Remember: castle to keep your king safe.");
   assert.equal(warningNamed({ lostPiece: "n", lostSquare: "f5" }), "Your knight on f5 can be taken.");
+  // "free" and "unprotected" only for a piece nothing can take back
+  assert.equal(hintWords({ kind: "capture", free: true }, 1), "There is a free piece you can take.");
+  assert.equal(hintWords({ kind: "capture", free: false }, 1), "There is something you can win.");
+  assert.equal(nudgeWords({ free: true }), "The computer just left something unprotected. Can you find it?");
+  assert.equal(nudgeWords({ free: false }), "The computer's last move lets you win something. Can you find it?");
+  for (const s of [COACH.idea.win, COACH.nudgeWin, COACH.fast.captureWin]) assert.ok(!/free|unprotected/i.test(s), s);
+  assert.ok(!/[a-h][1-8]/.test(COACH.nudgeWin));
 });
 
 test("C13 coach templates: the coach code and page hold no words of their own", () => {

@@ -544,5 +544,89 @@
    "why": "Truth check flag: Nxb8 takes a free rook, but the knight is trapped later; the player is about 580 cp behind.",
    "source": "docs/phases/phase-2b-truth-games.json, seed 6210, before half-move 44"
   }
+ ],
+ "wording": [
+  {
+   "moves": [
+    "e2e3",
+    "d7d5",
+    "f1a6",
+    "e7e5",
+    "a6b7",
+    "c8b7",
+    "b1c3",
+    "d8d7",
+    "b2b4",
+    "f8c5",
+    "b4c5",
+    "d7d6"
+   ],
+   "colour": "white",
+   "idea": "There is something you can win.",
+   "nudge": "The computer's last move lets you win something. Can you find it?",
+   "why": "Fresh reviewer, seed 7300 before half-move 12: c5xd6 takes a queen guarded by the c7 pawn, so it is not free.",
+   "source": "docs/phases/phase-2b-truth-games.json (the fresh reviewer's seed 7300)"
+  },
+  {
+   "moves": [
+    "c2c3",
+    "c7c5",
+    "e2e3",
+    "b7b5",
+    "f1c4",
+    "a7a6",
+    "c4f7",
+    "e8f7",
+    "c3c4",
+    "g8f6",
+    "e3e4",
+    "f6h5",
+    "d1a4",
+    "e7e6",
+    "a4b3",
+    "b5c4",
+    "b3f3",
+    "h5f6",
+    "b2b4",
+    "d8c7",
+    "b4c5",
+    "c7c5",
+    "c1b2",
+    "c5b5",
+    "b2f6",
+    "b8c6",
+    "f3b3",
+    "b5b3"
+   ],
+   "colour": "white",
+   "idea": "The coach has nothing to point out here. Look for checks, captures and threats yourself.",
+   "nudge": null,
+   "why": "Fresh reviewer, seed 7302 before half-move 28: a2xb3 takes a queen guarded by the c4 pawn, so it is not free. The player is also about 610 cp behind, so under the behind rule there is no capture hint and no nudge at all.",
+   "source": "docs/phases/phase-2b-truth-games.json (the fresh reviewer's seed 7302)"
+  },
+  {
+   "startFen": "4k3/8/2p5/r7/4P3/8/8/4K3 b - - 0 1",
+   "moves": [
+    "a5d5"
+   ],
+   "colour": "white",
+   "idea": "There is something you can win.",
+   "nudge": "The computer's last move lets you win something. Can you find it?",
+   "why": "The computer's rook goes to d5, guarded by the c6 pawn: exd5 wins a rook for a pawn, but it is not free.",
+   "source": "hand-built (the fresh reviewer's guarded-rook case)"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d8g5"
+   ],
+   "colour": "white",
+   "idea": "There is a free piece you can take.",
+   "nudge": "The computer just left something unprotected. Can you find it?",
+   "why": "The computer's queen on g5 is guarded by nothing: Nxg5 takes it for free.",
+   "source": "hand-built"
+  }
  ]
 }

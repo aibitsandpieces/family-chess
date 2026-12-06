@@ -2,7 +2,7 @@
 import { test, expect } from "@playwright/test";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { drag, fen, openGame, startGame, waitForPlayerTurn } from "./helpers.mjs";
-import { coachBox, openCoached, savedGame } from "./coach-helpers.mjs";
+import { coachBox, openCoached, savedGame, slowEngine } from "./coach-helpers.mjs";
 
 // Lichess puzzle 001u3 (CC0), from test/fixtures/patterns.json: Black's Qb6 leaves the rook on c8
 // to be won by the queen on a6.
@@ -72,6 +72,20 @@ test("C4 coach warning: \"Play on\" lets the computer reply, and the mistake is 
   expect(saved.moves).toHaveLength(2);
   expect(saved.coach.counts).toMatchObject({ warnings: 1, takeBacks: 0 });
   expect((await mistakes(page)).items[0]).toMatchObject({ played: "c7b6", takenBack: false });
+});
+
+test("C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered", async ({ page }) => {
+  test.setTimeout(60_000);
+  await slowEngine(page, 2.5); // a slower engine leaves time to press Resign during the check
+  await blunder(page);
+  await page.locator("#resign").click();
+  await expect(page.locator("#confirm")).toBeVisible();
+  await expect(coachBox(page)).toHaveAttribute("data-coach", "warning", { timeout: 5000 });
+  await expect(page.locator("#warning-buttons")).toBeHidden();
+  await expect(page.locator("#confirm")).toBeVisible();
+  await page.locator("#confirm-no").click();
+  await expect(page.locator("#confirm")).toBeHidden();
+  await expect(page.locator("#warning-buttons")).toBeVisible();
 });
 
 test("C4 coach warning: never shown for a Phase 2a look-alike; the computer simply replies", async ({ page }) => {
