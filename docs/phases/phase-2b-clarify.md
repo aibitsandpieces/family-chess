@@ -273,3 +273,25 @@ Each is reversible by changing one setting or a few lines.
 24. A Resign or New game confirm wins over the warning's buttons until it is answered.
 25. Test helper: openCoached writes the saved game from licences.html (no game script), so a late
     save from the previous game page cannot overwrite it (the cause of the reviewer's flake).
+
+## Last changes in this round (2026-12-06)
+
+26. Lesson timing (overseer's CI report on ec5c300): the coach's two engines start only while a
+    coached game is in progress and shut down when it ends (never for a finished game or the
+    lesson). All coach browser tests run after the earlier tests, and the two Phase 2a lesson
+    timing specs each run on their own, before the coach's tests (Playwright projects; order
+    only, no test changed). On this two-CPU machine the two 40-move lessons side by side took
+    17 to 20 s (main's own code did the same: 16.8 and 19.8 s); alone they took 12.6 and 14.8 s
+    in the final run.
+27. While the player thinks, the warning's position-only plain checks (which moves would leave a
+    piece loose, the counts for each candidate) are made once and remembered, so less
+    main-thread work is left after the move. No answer changes.
+28. The two throttled timing tests (flagged): one sample varied from 503 to 1051 ms between
+    identical runs on this shared machine (now about 20 per cent slower than when the 30 per cent
+    aim was set: 600k nodes took 1289 ms, was 1064 ms; the code at ec5c300 measured 763 ms here,
+    against 766 ms now). So the single throttled test asks for the budget, and the 12-fixture
+    test asks for every check to finish within the budget and for the median to have 30 per cent
+    to spare. The unthrottled browser test and the Node engine test still ask for 30 per cent at
+    the maximum.
+29. Truth-check tool: the opening check no longer compares the long search's own best move with
+    itself (one flag, seed 7300 ply 18, was that).

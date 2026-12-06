@@ -1122,3 +1122,28 @@ B80: FAILED AS EXPECTED
 B81: FAILED AS EXPECTED
 B83: FAILED AS EXPECTED
 all 6 mutations failed as expected
+
+################ ff-round4 (after the throttled tests' change: B62 with the new names, and B84 for the 12-fixture median)
+
+===== B62: The check after a move gets only 200 ms
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g finishes within the budget
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:21:1 › C11 coach speed: here the check after a move finishes within the budget, 30 per cent to spare, and the warning shows (9.1s)
+  ✘  2 [coach timing] › test/browser/z-coach-speed.spec.mjs:33:1 › C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget and the warning shows (9.9s)
+  ✘  3 [coach timing] › test/browser/z-coach-speed.spec.mjs:81:1 › C11 coach speed: with Chromium's CPU slowed 4x, every Phase 2a lost-piece fixture's check finishes within the budget, the median with 30 per cent to spare (54.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  3 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B84: The check after a move gets only 600 ms (the 12-fixture throttled test)
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g every Phase 2a lost-piece fixture
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:81:1 › C11 coach speed: with Chromium's CPU slowed 4x, every Phase 2a lost-piece fixture's check finishes within the budget, the median with 30 per cent to spare (1.1m)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B62: FAILED AS EXPECTED
+B84: FAILED AS EXPECTED
+all 2 mutations failed as expected
