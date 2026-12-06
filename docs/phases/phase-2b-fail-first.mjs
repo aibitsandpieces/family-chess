@@ -98,7 +98,7 @@ const MUTATIONS = [
   // ---- engine: the coach with the real engine (coach.test.mjs) ----
   { id: "B26", what: "The warning check never warns", edits: [{ file: "public/js/coach.js", find: '  return finding?.type === "unprotected" ? finding : null;', replace: "  return null;" }],
     run: engineTest("coach.test.mjs", "C4 coach warning: shown for every"), fails: ["C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece"] },
-  { id: "B27", what: "A warning needs no better move rated 200 cp higher (real engine)", edits: CONFIRM_SKIPPED,
+  { id: "B27", what: "A warning needs neither a 3-point loss nor a better move rated 200 cp higher (real engine)", edits: [...CONFIRM_SKIPPED, { file: "public/js/review.js", find: "        if (net < ANALYSIS.minPoints) continue;\n", replace: "" }],
     run: engineTest("coach.test.mjs", "C4 coach warning: never shown"), fails: ["C4 coach warning: never shown for the Phase 2a look-alike positions"] },
   { id: "B28", what: "The budget after the move is 300 ms", edits: [{ file: "public/js/coach.js", find: "warningBudgetMaxMs: 1500,", replace: "warningBudgetMaxMs: 300," }],
     run: engineTest("coach.test.mjs", "C4 coach warning: shown for every|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
@@ -194,6 +194,9 @@ const MUTATIONS = [
   // ---- engine: the two coach engines side by side ----
   { id: "B69", what: "The pool sends every search to the first engine", edits: [{ file: "public/js/coach.js", find: "      const i = queued.indexOf(Math.min(...queued));", replace: "      const i = 0;" }],
     run: engineTest("coach.test.mjs", "C4 coach warning: shown for every|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
+
+  { id: "B70", what: "Searches on one engine may run into each other (a clean memory split from its search)", edits: [{ file: "public/js/coach.js", find: "      const run = chains[i].then(async () => {", replace: "      const run = Promise.resolve().then(async () => {" }],
+    run: unit("coach-pool.test.mjs"), fails: ["C12 coach engines: searches asked for at once never split a clean memory from its search", "C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another"] },
 
   { id: "B64", what: "The warning asks another site for something", edits: [{ file: "public/js/coach-screen.js", find: '    message = { kind: "warning", text: COACH.warning };', replace: '    message = { kind: "warning", text: COACH.warning };\n    fetch("https://example.invalid/coach").catch(() => {});' }],
     run: browser("z-coach-security.spec.mjs", "asks no other site"), fails: ["security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule"] },
