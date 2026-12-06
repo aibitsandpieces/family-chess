@@ -302,6 +302,9 @@ export const BOARD_BARS = {
   close: "Close",
   backConfirm: "Go back to the start screen? This game will be lost.",
   backYes: "Yes, go back",
+  // after a move that takes a piece (until the next move)
+  youTook: "You took the computer's {piece} on {square}.",
+  computerTook: "The computer took your {piece} on {square}.",
 };
 
 // Labels for buttons that show only an icon, and for groups of controls (read out by screen readers).

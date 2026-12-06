@@ -1,9 +1,10 @@
 // Phase 2d criterion 2: the pieces each side has taken (in the fixed order) and the material
-// difference are right, including promotion, en passant, castling, undo, take-back and a reload.
+// difference are right, including promotion, en passant, castling, undo, take-back and a reload;
+// and C3b: what the last move took.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
-import { barsFor, materialDifference, takenPieces } from "../../public/js/material.js";
+import { barsFor, lastCapture, materialDifference, takenPieces } from "../../public/js/material.js";
 import { Game } from "../../public/js/game.js";
 import { newCoachData } from "../../public/js/coach-state.js";
 
@@ -61,4 +62,39 @@ test("C2 material: undo, take-back and a reload give the same bars as the moves 
   assert.deepEqual(barsFor(g.chess, "white").player, { taken: ["p"], ahead: 1 });
   assert.ok(g.takeBack()); // the coach's take-back: only the player's move
   assert.deepEqual(barsFor(g.chess, "white").player, { taken: [], ahead: 0 });
+});
+
+// ---- C3b (the owner's request): what the last move took ----
+
+test("C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing", () => {
+  const normal = play("rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2", ["d4e5"]);
+  assert.deepEqual(lastCapture(normal.history({ verbose: true }), "white"), { by: "player", piece: "p", square: "e5" });
+  assert.deepEqual(lastCapture(normal.history({ verbose: true }), "black"), { by: "computer", piece: "p", square: "e5" });
+  // en passant: the pawn taken stood on d5, not on d6 where the capturing pawn lands
+  const ep = play("4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1", ["d7d5", "e5d6"]);
+  assert.deepEqual(lastCapture(ep.history({ verbose: true }), "white"), { by: "player", piece: "p", square: "d5" });
+  // a promotion with capture names the piece taken, not the new queen
+  const promo = play("1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1", ["a7b8q"]);
+  assert.deepEqual(lastCapture(promo.history({ verbose: true }), "black"), { by: "computer", piece: "r", square: "b8" });
+  // a move without a capture, even straight after one
+  const quiet = play("rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2", ["d4e5", "b8c6"]);
+  assert.equal(lastCapture(quiet.history({ verbose: true }), "white"), null);
+  assert.equal(lastCapture([], "white"), null);
+});
+
+test("C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board", () => {
+  const g = new Game({ colour: "white", level: "beginner", coach: newCoachData("beginner", true, 3) });
+  assert.ok(g.playerMove("e2", "e4"));
+  g.computerMove("d7d5");
+  assert.ok(g.playerMove("e4", "d5"));
+  assert.deepEqual(lastCapture(g.chess.history({ verbose: true }), "white"), { by: "player", piece: "p", square: "d5" });
+  g.computerMove("d8d5");
+  assert.deepEqual(lastCapture(g.chess.history({ verbose: true }), "white"), { by: "computer", piece: "p", square: "d5" });
+  const reloaded = new Game(JSON.parse(JSON.stringify(g)));
+  assert.deepEqual(lastCapture(reloaded.chess.history({ verbose: true }), "white"), { by: "computer", piece: "p", square: "d5" });
+  g.undo(); // takes back the player's capture and the computer's reply: the last move is d7d5
+  assert.equal(lastCapture(g.chess.history({ verbose: true }), "white"), null);
+  assert.ok(g.playerMove("e4", "d5"));
+  assert.ok(g.takeBack()); // the coach's take-back
+  assert.equal(lastCapture(g.chess.history({ verbose: true }), "white"), null);
 });

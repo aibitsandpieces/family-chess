@@ -76,8 +76,9 @@ export function bruteStep3(fen) {
   }).map((m) => m.lan).sort();
 }
 
+// m.captured, not m.isCapture(): chess.js 1.4.0 flags an en passant capture as "e" only.
 export function bruteStep4(fen) {
-  return new Chess(fen).moves({ verbose: true }).filter((m) => m.isCapture()).map((m) => {
+  return new Chess(fen).moves({ verbose: true }).filter((m) => m.captured).map((m) => {
     const after = new Chess(m.after);
     const takers = new Set(after.moves({ verbose: true }).filter((r) => r.to === m.to).map((r) => r.from));
     return { lan: m.lan, defenders: takers.size };
@@ -87,7 +88,7 @@ export function bruteStep4(fen) {
 export function bruteStep5(fen) {
   const out = [];
   for (const m of new Chess(fen).moves({ verbose: true })) {
-    if (m.isCapture()) continue;
+    if (m.captured) continue; // (isCapture() is false for en passant in chess.js 1.4.0)
     const castle = m.isKingsideCastle() ? "h" : m.isQueensideCastle() ? "a" : null;
     const movers = castle ? [[m.from, m.to], [`${castle}${m.from[1]}`, `${castle === "h" ? "f" : "d"}${m.from[1]}`]] : [[m.from, m.to]];
     for (const [from, to] of movers) {

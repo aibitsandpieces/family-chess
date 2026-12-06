@@ -133,3 +133,17 @@ L. Other
   weakened); flag each in the report. Run legality, unit, patterns, coach and the whole browser suite;
   strength not needed (levels and move choice do not change).
 - L26, L27. Agreed.
+
+## Addition from the owner (through the overseer, 2026-12-06): criterion C3b
+
+When a piece is taken the owner does not always remember what he lost. So:
+1. After any move that captures (the computer's or the player's, en passant included), the card under
+   the board says it plainly as well as the usual status ("The computer took your knight on f3.",
+   "You took the computer's bishop on c5."), in plain code from the move itself; a promotion with
+   capture names the piece taken; nothing is shown for a move without a capture. It stays until the
+   next move and follows undo, take-back and reload (it describes the last move on the board).
+2. In the name bars, the piece taken by the last move is marked (a pale gold ring) until the next move.
+3. Hooks: #board gets data-last-capture (for example "n", or empty); the card's sentence is
+   #capture-note (data-by "player" or "computer"); each name bar gets data-latest.
+Tests: fixture games with a normal capture, en passant, a capture with promotion, a move without
+capture, undo and reload. No other scope change.

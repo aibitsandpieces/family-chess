@@ -26,6 +26,16 @@ export function materialDifference(fen) {
   return diff;
 }
 
+// Phase 2d (C3b, the owner's request): what the last move on the board took, if anything, worked out
+// from the move itself: who took it, the piece taken (for a promotion with capture, the piece taken,
+// not the new piece) and the square it stood on (for en passant, the square the pawn left).
+export function lastCapture(history, playerColour) {
+  const m = history.at(-1);
+  if (!m || !m.captured) return null;
+  const square = m.flags.includes("e") ? `${m.to[0]}${m.from[1]}` : m.to;
+  return { by: m.color === playerColour[0] ? "player" : "computer", piece: m.captured, square };
+}
+
 // What the two name bars show for a game: for each side ("player", "computer"), the pieces it has
 // taken and how many points it is ahead (0 when it is not ahead).
 export function barsFor(chess, playerColour) {

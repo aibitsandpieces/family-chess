@@ -4,7 +4,7 @@ import { Markers } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/M
 import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/promotion-dialog/PromotionDialog.js";
 import { Arrows } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
 import { Highlights, MARK } from "./highlights.js";
-import { barsFor } from "./material.js";
+import { barsFor, lastCapture } from "./material.js";
 import { createChecklist } from "./checklist-screen.js";
 import { Engine } from "./engine.js";
 import { chooseMove } from "./choose-move.js";
@@ -106,6 +106,7 @@ const ui = {
   playerName: $("player-name"),
   playerTaken: $("player-taken"),
   gameCard: $("game-card"),
+  captureNote: $("capture-note"),
   checklistOpen: $("checklist-open"),
   checklistOpenLabel: $("checklist-open-label"),
   hintLabel: $("hint-label"),
@@ -472,7 +473,7 @@ function askToConfirm(kind) {
 function statusText() {
   if (engineFailed && !game?.isOver()) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
   if (stillLoading && !engineIsReady && !engineFailed && !game?.isOver()) return { text: TEXT.stillLoading };
-  if (!game) return { text: "Choose your colour and level, then press Start." };
+  if (atHome()) return { text: "Choose your colour and level, then press Start.", prompt: true };
   const result = game.result();
   if (result) {
     const reason = REASON_TEXT[result.reason];
@@ -496,6 +497,7 @@ function render() {
   ui.status.textContent = status.text;
   ui.status.dataset.outcome = status.outcome ?? "";
   ui.status.dataset.reason = status.reason ?? "";
+  ui.status.dataset.prompt = String(Boolean(status.prompt));
 
   const name = game ? openingName(openings, game.fens) : null;
   ui.opening.textContent = name ? `Opening: ${name.name} (${name.eco})` : "";
@@ -649,8 +651,9 @@ const TAKEN_ORDER_WORDS = (list) => {
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")}${MOMENT.forJoin}${parts.at(-1)}`;
 };
 
-function drawTaken(el, bar, side, colourLetter) {
+function drawTaken(el, bar, side, colourLetter, latest = null) {
   el.replaceChildren();
+  let marked = false;
   for (const p of side.taken) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "taken-piece");
@@ -659,8 +662,14 @@ function drawTaken(el, bar, side, colourLetter) {
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
     use.setAttribute("href", `vendor/cm-chessboard@8.15.8/assets/pieces/standard.svg#${colourLetter}${p}`);
     svg.append(use);
+    // the piece taken by the last move is marked until the next move
+    if (latest === p && !marked) {
+      svg.classList.add("latest");
+      marked = true;
+    }
     el.append(svg);
   }
+  bar.dataset.latest = marked ? latest : "";
   if (side.ahead > 0) {
     const ahead = document.createElement("span");
     ahead.className = "ahead";
@@ -676,6 +685,12 @@ function drawBars() {
   const show = Boolean(game) && !atHome() && !extra && !screen.isOpen() && !checklist.isOpen();
   ui.computerBar.hidden = !show;
   ui.playerBar.hidden = !show;
+  // what the last move took, said in the card as well as the usual status (C3b)
+  const took = game && !atHome() ? lastCapture(game.chess.history({ verbose: true }), game.colour) : null;
+  ui.board.dataset.lastCapture = took?.piece ?? "";
+  ui.captureNote.hidden = !show || !took;
+  ui.captureNote.dataset.by = took?.by ?? "";
+  ui.captureNote.textContent = took ? fill(took.by === "player" ? BOARD_BARS.youTook : BOARD_BARS.computerTook, { piece: PIECE_NAME[took.piece], square: took.square }) : "";
   if (!show) return;
   const bars = barsFor(game.chess, game.colour);
   const mine = game.colour[0];
@@ -683,8 +698,8 @@ function drawBars() {
   ui.computerName.textContent = BOARD_BARS.computer;
   ui.computerLevel.textContent = LEVELS[game.level].label;
   ui.playerName.textContent = BOARD_BARS.you;
-  drawTaken(ui.computerTaken, ui.computerBar, bars.computer, mine);
-  drawTaken(ui.playerTaken, ui.playerBar, bars.player, theirs);
+  drawTaken(ui.computerTaken, ui.computerBar, bars.computer, mine, took?.by === "computer" ? took.piece : null);
+  drawTaken(ui.playerTaken, ui.playerBar, bars.player, theirs, took?.by === "player" ? took.piece : null);
   const aheadWords = (side, many, one) => (side.ahead === 0 ? "" : ` ${side.ahead === 1 ? one : fill(many, { n: side.ahead })}`);
   ui.computerTaken.setAttribute("aria-label", fill(BOARD_BARS.computerTaken, { list: TAKEN_ORDER_WORDS(bars.computer.taken) }) + aheadWords(bars.computer, BOARD_BARS.computerAhead, BOARD_BARS.computerAheadOne));
   ui.playerTaken.setAttribute("aria-label", fill(BOARD_BARS.youTaken, { list: TAKEN_ORDER_WORDS(bars.player.taken) }) + aheadWords(bars.player, BOARD_BARS.youAhead, BOARD_BARS.youAheadOne));
@@ -972,7 +987,7 @@ const coach = createCoach({
   blocked: () => Boolean(pendingConfirm) || moreOpen, // a confirm or the More row shows instead of the warning
 });
 
-// Phase 2d: the "Before you move" checklist (plain code only). Closing it redraws the game as it was.
+// Phase 2d: the checklist before each move (plain code only). Closing it redraws the game as it was.
 const checklist = createChecklist({
   board,
   getGame: () => game,
