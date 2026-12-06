@@ -1,0 +1,51 @@
+
+===== M01: A start position gives check
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+not ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+not ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+not ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 5
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ01: The opponent's first move is not played
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g first puzzle comes from the file
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:32:1 › C3 puzzles: the day's first puzzle comes from the file, after the opponent's move (6.5s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BG01: The progress view compares groups of 9 games
+command: npx playwright test test/browser/progress.spec.mjs --reporter=list --no-deps -g C5
+exit code: 1
+  ✘  1 [game] › test/browser/progress.spec.mjs:32:1 › C5 progress: the last 10 games against the 10 before show the right counts (5.6s)
+  ✘  2 [game] › test/browser/progress.spec.mjs:71:1 › C5 progress: with 10 to 19 games only the last 10 are shown (5.7s)
+  ✘  3 [game] › test/browser/progress.spec.mjs:81:1 › C5 progress: nothing is shown when there is too little data (5.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== BS03: The puzzles screen asks another site for something
+command: npx playwright test test/browser/security-practice.spec.mjs --reporter=list --no-deps -g ask no other site
+exit code: 1
+  ✘  1 [game] › test/browser/security-practice.spec.mjs:74:1 › C8 security: the new screens ask no other site for anything and break no policy (1.9s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+M01: FAILED AS EXPECTED
+BQ01: FAILED AS EXPECTED
+BG01: FAILED AS EXPECTED
+BS03: FAILED AS EXPECTED
+all 4 mutations failed as expected
+exit 0
