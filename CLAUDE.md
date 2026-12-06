@@ -156,7 +156,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `data-date`, `data-step`, `data-fen`, `data-result`, `data-solved-today`, `data-last-try` and
   `data-input`; `#mates` exposes `data-state`, `data-drill`, `data-start`, `data-fen`,
   `data-pending`, `data-last-reply` and `data-input`; `#progress` exposes `data-enough` and
-  `data-need`, and each row `data-row`, `data-last` and `data-before`; `#practice-offer` has
+  `data-need`, and each row `data-row`, `data-last` and `data-before` (the lesson rows also
+  `data-last-games` and `data-before-games`, added after the Phase 2c fresh review); `#practice-offer` has
   `data-due`, `#level-hint` `data-suggest`; `body` has `data-screen` (`setup`, `practice`,
   `puzzles`, `mates`, `progress`, as well as `game` and `lesson`) and `data-start-extra`. The new
   screens also set `data-board` on `#board`.
@@ -353,7 +354,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     1-day gap. A new card is due the next local day; gaps 1, 3, 7, 14 days from the day of the
     answer; only the first try of a showing counts (right: next gap, or cleared after 14; wrong:
     back to 1 day). Sessions: up to 5 due cards, most overdue first. The first time there is no
-    cards key, `family-chess:mistakes` and the saved lesson are imported.
+    cards key, `family-chess:mistakes` and the saved lesson are imported (changed after the fresh
+    review: the first time the import was never done; see below).
   - A card opens on the position before the mistake with only the played move drawn; the better
     move and the explanation only after a right try, two wrong tries or "Show me" (offered only
     after a wrong try). Judged by the Phase 2a Try again rules (`judgeTry`); the played move is
@@ -405,12 +407,35 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     practice card is made, from a lesson moment or a warning, when the better move's saved score
     still leaves the player 500 cp or more behind (`PRACTICE_SETTINGS.behindCp`, the coach's
     `behindCp`; a test checks they match). The lesson itself is unchanged. A warning kept since
-    Phase 2b has no saved score, so the rule cannot apply to it when it is imported. Cards already
-    saved are left alone (no migration). The truth check's flags at seeds 6209 and 7307 were 1544
-    to 2312 cp behind.
-  - Not done (2026-12-06, agreed by the overseer after the Phase 2c truth check): "no card when the
-    played move is itself a forced mate" (seed 7303). The saved moment facts carry no score for the
-    played move, and no new search is added for it.
+    Phase 2b has no saved score, so the rule cannot apply to it when it is imported. The truth
+    check's flags at seeds 6209 and 7307 were 1544 to 2312 cp behind. Extended 2026-12-06 after the
+    Phase 2c fresh review: the same checks run when cards are loaded and when a card is shown; a
+    warning card's fresh search of the better move (made before it is shown) that leaves the player
+    500 cp or more behind drops the card quietly, with nothing said, and a try is never judged
+    against such a score.
+  - Played move that mates (2026-12-06, after the Phase 2c fresh review): no card, when made,
+    loaded or shown, when plain code proves the played move is itself a mate in one or two, and no
+    card when the better move promotes to anything but a queen (the board promotes to a queen).
+    Not done (agreed by the overseer after the truth check): a played move that forces mate in
+    more moves (seed 7303 was mate in six) is not caught; the saved facts carry no score for the
+    played move and no new search is added for it.
+  - Saved cards after the Phase 2c fresh review (2026-12-06): `family-chess:cards` is checked card
+    by card; a bad card is dropped and the rest kept, with the cleared count. The first-run import
+    is marked done in its own key, `family-chess:cards-import` (written when cards are first
+    saved; nothing is written when there is nothing to import), so a thrown-away store is never
+    filled again from old warnings and lessons. The store's shape is unchanged (version 1).
+  - Leaving a practice screen (2026-12-06, after the Phase 2c fresh review) stops the search
+    running, and any practice search asked for while no practice screen is open is refused, so a
+    game started straight after never waits behind practice work.
+  - Other changes after the Phase 2c fresh review (2026-12-06): each finished game has its own
+    history entry even with the same moves as an earlier one (`family-chess:history-last` notes
+    the game last recorded and is removed when a new game starts, so a reload adds nothing); the
+    progress view's lesson rows say "{x} in {n} games" and their bars are per game; the king
+    taking any piece ends checkmate practice, not won (two rooks included); the puzzle prompt
+    changes after the first move ("Keep going. Find the next move.", "Now give checkmate."), the
+    tenth puzzle of the day says at once that all ten are done, and the end of a practice session
+    says more mistakes are waiting when some are still due; today's puzzle results are always kept
+    when old days are trimmed; history and puzzle dates must be real dates.
   - Known, accepted behaviour (2026-12-06, agreed by the overseer after the Phase 2c truth check):
     in a position already won, the Try again rule (within 150 cp at a 300 ms node search) can
     accept a try that a 2 s search rates 200 to 300 cp below the better move (seeds 6205 and
