@@ -178,4 +178,39 @@ I. Security
 
 ## Changes made during the build (flagged in the report, for the overseer to agree)
 
-(None yet.)
+Each is reversible by changing one setting or a few lines.
+
+1. Order of the turn check (answer 8): the warning's searches (the look and each candidate's own
+   search) run first, then the hint's facts. The first browser run showed a move made about a
+   second after the turn began could miss its warning under load; the hint can wait (up to 3 s).
+2. "With help" line (answer 25): shown in the game info line (in place of "You play white.
+   Level: ...") after a game with coach data, not in the coach box. A finished game's extra line
+   pushed the lesson button off a 320x568 screen with a wide font (a Phase 2a layout test). Games
+   saved before Phase 2b (no coach data) show the old line.
+3. Coach switch (answer 29): a checkbox with its word in a `div`, not a `label` (the Phase 1 setup
+   test counts exactly six labels); tapping the word toggles it too.
+4. Room under the board (answer 30): with the coach on, the portrait panel keeps 296 px (was
+   248 px). On most phones the board is limited by the width and does not change; at 320x568 it is
+   248 px instead of 296 px. Landscape and the computer are unchanged. Needed for the longest
+   coach message with a wide font at 320x568.
+5. Lesson prompt (answer 31): when a moment opens, the feedback line already says "Your turn.
+   Find a better move on the board." (the Phase 2a wording, which the Phase 2a C7 test checks), and
+   "Show me" answers with "Here is a better move." (new template).
+6. Changed Phase 2a tests (answer 1): besides review.spec C5 C6 and C7, review-engine C7 and
+   layout-lesson C15, the same clash was in layout-fonts C15 (clicked Try again) and
+   security-lesson (expected two arrows when a moment opens). Each edit is the minimum (listed in
+   the report).
+7. Warning look-alikes (answer 33): the one Phase 2a negative with `notBetter` (b4c6, where the
+   knight really is lost and only one better move was wrong to name) is left out of the "never
+   warn" test: the warning names no better move, so warning there is correct.
+8. Speed test (answer 9): Chromium's CPU throttling did not slow the engine's worker (measured: the
+   same search time at 1x, 4x and 6x), so the slow-phone test instead holds back each node-limited
+   engine answer to make searches five times slower (a "stop" releases a held answer at once, as a
+   real engine answers a stop). At three times slower the check still finished at 1194 ms here.
+9. Truth check for captures and the nudge (answer 34): the long-search check accepts a capture
+   whose long line gives material back later (for example a pawn for quick development) while the
+   long search still rates the player at least 300 cp up; below that it flags. The picker's first
+   run flagged Qxg4 after 1.e4 Nf6 2.Nc3 Ng4 and Qxg5 after 1.d4 e5 2.Bg5 by the stricter rule,
+   although each was the long search's best move at +570 to +630 cp.
+10. Danger hint (answer 12): like the lesson's (a), no danger hint while the player is already
+    1000 cp or more ahead.
