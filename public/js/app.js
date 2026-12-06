@@ -395,7 +395,6 @@ function render() {
   setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning());
   ui.opening.hidden = screen.isOpen();
   ui.controls.hidden = !game || screen.isOpen();
-  if (pendingConfirm) ui.warningButtons.hidden = true;
   noteGameEnd();
   matchCoachEngines();
   coach.draw();
@@ -531,6 +530,7 @@ const coach = createCoach({
   getGame: () => game,
   saveGame: () => game && saveGame(storage, game),
   render: () => render(),
+  blocked: () => Boolean(pendingConfirm), // a Resign or New game confirm shows instead of the warning
 });
 
 // ---- Wiring ----
