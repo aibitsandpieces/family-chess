@@ -9,7 +9,7 @@ import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { openingName } from "./openings.js";
 import {
-  clearGame, hasCards, loadCards, loadCoachSettings, loadGame, loadHistory, loadMistakes, loadPrefs, loadRecord, safeStorage, saveCards,
+  clearGame, clearLast, importDone, loadLast, saveLast, loadCards, loadCoachSettings, loadGame, loadHistory, loadMistakes, loadPrefs, loadRecord, safeStorage, saveCards,
   saveCoachSetting, saveGame, saveHistory, savePrefs, saveRecord, savedLessonMoments,
 } from "./storage.js";
 import { createReviewScreen } from "./review-screen.js";
@@ -305,6 +305,7 @@ function startGame(colourChoice, levelId) {
   closePromotion();
   savePrefs(storage, { colour: colourChoice, level: levelId });
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
+  clearLast(storage); // this is a new game, even if its moves turn out the same as the last one
   cancelComputer();
   screen.reset();
   coach.reset();
@@ -450,7 +451,8 @@ function noteLesson(finished, review) {
   if (!finished) return;
   const id = gameId(finished.startFen, finished.moves);
   noteHistory();
-  saveHistory(storage, addLessonCounts(loadHistory(storage), id, review.counts));
+  const last = loadLast(storage);
+  saveHistory(storage, addLessonCounts(loadHistory(storage), last?.game === id ? last.id : id, review.counts));
   saveCards(storage, addLessonCards(loadCards(storage), id, review.moments, today()));
   if (!finished.coach) return;
   noteGameEnd();
@@ -469,12 +471,16 @@ function noteHistory() {
   let playerMoves = 0;
   for (let ply = 0; ply < game.moves.length; ply++) if (game.isPlayerPly(ply)) playerMoves++;
   if (playerMoves === 0) return;
+  if (loadLast(storage)?.game === id) return; // this finished game is already in the history
   const history = loadHistory(storage);
-  if (history.games.some((g) => g.id === id)) return;
+  // each finished game gets its own entry, even with the same moves as an earlier one
+  const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now())]);
+  if (history.games.some((g) => g.id === entryId)) return;
   saveHistory(storage, addHistoryGame(history, {
-    id, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
+    id: entryId, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
     coach: Boolean(game.coach?.on), playerMoves, counts: null,
   }));
+  saveLast(storage, { version: 1, game: id, id: entryId });
 }
 
 // Every warning shown becomes a practice card.
@@ -483,10 +489,10 @@ function addWarningCard(finding) {
   saveCards(storage, addCard(loadCards(storage), cardFromFinding(finding, game.level, today())));
 }
 
-// The first time there are no practice cards saved, the warnings kept since Phase 2b and the
-// last game's lesson become cards.
+// The first time (the import was never done), the warnings kept since Phase 2b and the last game's
+// lesson become cards, through the same checks as every card.
 function importCards() {
-  if (hasCards(storage)) return;
+  if (importDone(storage)) return;
   const date = today();
   let cards = loadCards(storage);
   for (const item of loadMistakes(storage).items) cards = addCard(cards, cardFromWarning(item, date));
@@ -529,6 +535,8 @@ function openExtra(name) {
 
 function closeExtra() {
   if (!extra) return;
+  extraGen++;
+  engine.stop();
   extras[extra].close();
   extra = null;
   board.removeArrows();
@@ -664,14 +672,22 @@ const extraBoard = {
   removeMarkers: () => board.removeMarkers(),
 };
 // Their searches wait until the engine has loaded, so a move made while it loads is never taken for
-// an engine that stopped working.
+// an engine that stopped working. Leaving a practice screen stops the search running and refuses
+// any search asked for after that (extraGen), so a game started straight after never waits
+// behind practice work (after the Phase 2c fresh review).
+let extraGen = 0;
+const LEFT = "left-practice";
 const extraEngine = {
   newGame: async () => {
+    const gen = extraGen;
     await engineReady;
+    if (gen !== extraGen) throw new Error(LEFT);
     return lessonEngine.newGame();
   },
   search: async (fen, level) => {
+    const gen = extraGen;
     await engineReady;
+    if (gen !== extraGen) throw new Error(LEFT);
     return lessonEngine.search(fen, level);
   },
 };

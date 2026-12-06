@@ -1,8 +1,14 @@
 // The history of finished games (Phase 2c), for the progress view and the move up or down
 // suggestion. No engine and no drawing here. Rules agreed at the Phase 2c clarify gate.
 import { LEVELS, LEVEL_IDS } from "./levels.js";
+import { validDate } from "./practice.js";
 
 export const HISTORY_KEY = "family-chess:history";
+// The game the history last recorded: { version, game, id }. game: the finished game's fixed id
+// (start position and moves); id: its history entry. Removed when a new game starts, so the same
+// moves played again are a new entry, while a reload of a finished game adds nothing (after the
+// Phase 2c fresh review).
+export const LAST_KEY = "family-chess:history-last";
 export const HISTORY_VERSION = 1;
 export const HISTORY_SETTINGS = {
   keep: 60, // finished games kept
@@ -14,7 +20,6 @@ export const HISTORY_SETTINGS = {
 };
 export const RESULTS = ["win", "draw", "loss"];
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[0-9a-f]{1,16}$/;
 const exactKeys = (o, keys) => o && typeof o === "object" && !Array.isArray(o)
   && Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
@@ -25,7 +30,7 @@ const COUNT_KEYS = ["unprotected", "capture", "mate"];
 
 function validEntry(g) {
   if (!exactKeys(g, ENTRY_KEYS) || typeof g.id !== "string" || !ID.test(g.id)) return false;
-  if (typeof g.date !== "string" || !ISO_DATE.test(g.date) || typeof g.level !== "string" || !Object.hasOwn(LEVELS, g.level)) return false;
+  if (!validDate(g.date) || typeof g.level !== "string" || !Object.hasOwn(LEVELS, g.level)) return false;
   if (!RESULTS.includes(g.result) || typeof g.onYourOwn !== "boolean" || typeof g.coach !== "boolean" || !count(g.playerMoves) || g.playerMoves < 1) return false;
   return g.counts === null || (exactKeys(g.counts, COUNT_KEYS) && COUNT_KEYS.every((k) => count(g.counts[k], 1000)));
 }
@@ -37,6 +42,11 @@ export function validHistory(data) {
   if (!Array.isArray(data.games) || data.games.length > HISTORY_SETTINGS.keep || !data.games.every(validEntry)) return null;
   if (new Set(data.games.map((g) => g.id)).size !== data.games.length) return null;
   return data;
+}
+
+export function validLast(data) {
+  if (!exactKeys(data, ["version", "game", "id"]) || data.version !== HISTORY_VERSION) return null;
+  return typeof data.game === "string" && ID.test(data.game) && typeof data.id === "string" && ID.test(data.id) ? data : null;
 }
 
 // Adds a finished game (once; the newest games are kept).
