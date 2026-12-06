@@ -265,8 +265,10 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 #checklist-show-me { background: var(--green-pale); color: var(--green-dark); }
 /* a long list of facts scrolls in its own box (the room left under the board) rather than make the
    board small */
-body[data-screen="checklist"] .main-panel > .checklist { flex: 1 1 0; }
-.checklist .facts:not(:empty) { flex: 1 1 0 !important; }
+@media (max-aspect-ratio: 1/1) {
+  body[data-screen="checklist"] .main-panel > .checklist { flex: 1 1 0; }
+  .checklist .facts:not(:empty) { flex: 1 1 0 !important; }
+}
 
 /* ---- Tab bar ---- */
 .tabs {
