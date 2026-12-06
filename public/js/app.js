@@ -496,7 +496,8 @@ function importCards() {
   for (const item of loadMistakes(storage).items) cards = addCard(cards, cardFromWarning(item, date));
   const lesson = savedLessonMoments(storage);
   if (lesson) cards = addLessonCards(cards, lesson.id, lesson.moments, date);
-  saveCards(storage, cards);
+  // nothing is written when there is nothing to import, so opening the game saves nothing
+  if (cards.cards.length > 0) saveCards(storage, cards);
 }
 
 // The start screen's offer of practice and the level suggestion.

@@ -60,18 +60,25 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     el.root.hidden = true;
   }
 
-  function showCard() {
+  // The board is turned and drawn before a try can start, so a move is never made on a board that
+  // is still being redrawn.
+  async function showCard() {
+    const my = ++token;
     const c = card();
     setInput(false);
     board.removeArrows();
     tries = 0;
     revealed = false;
-    const turn = c.m.fenBefore.split(" ")[1];
-    board.setOrientation(turn === "w" ? COLOR.white : COLOR.black);
-    board.setPosition(c.m.fenBefore, false);
-    board.addArrow(ARROW_TYPE.danger, c.m.played.slice(0, 2), c.m.played.slice(2, 4));
+    tryState = "idle";
     el.root.dataset.state = "card";
     el.text.textContent = `${playedSentence(c)} ${PRACTICE.findBetter}`;
+    el.feedback.textContent = "";
+    draw();
+    const turn = c.m.fenBefore.split(" ")[1];
+    board.setOrientation(turn === "w" ? COLOR.white : COLOR.black);
+    await board.setPosition(c.m.fenBefore, false);
+    if (my !== token) return;
+    board.addArrow(ARROW_TYPE.danger, c.m.played.slice(0, 2), c.m.played.slice(2, 4));
     waitForTry();
   }
 

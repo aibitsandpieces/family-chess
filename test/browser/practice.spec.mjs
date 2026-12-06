@@ -118,8 +118,10 @@ test("C2 practice: another move is judged by the engine with the Try again rules
 test("C2 practice: two wrong tries show the answer", async ({ page }) => {
   await openWith(page, { [CARDS_KEY]: cards() });
   await page.locator("#practice-start").click();
+  await expect(practice(page)).toHaveAttribute("data-try", "waiting");
   await drag(page, "e1", "f1");
   await expect(page.locator("#practice-feedback")).toHaveText("Not quite. Have one more go.");
+  await expect(practice(page)).toHaveAttribute("data-try", "waiting");
   await drag(page, "e1", "f1");
   await expect(page.locator("#practice-feedback")).toHaveText("Not quite. Here is a better move.");
   await expect(practice(page)).toHaveAttribute("data-try", "answer");
