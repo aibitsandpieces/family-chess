@@ -80,7 +80,10 @@ export function deepChecker(engine, ms = 2000) {
     // player at least a minor piece (300 cp) up after it. Otherwise it is flagged.
     if (out < 3 && e.score < 300) flags.push(`the long line for the capture wins only ${out} points (${e.score} cp)`);
     else if (out < 3) notes.push(`the long line gives back material later (${out} points) but rates the player ${e.score} cp up`);
-    if (e.score < best.score - 200) flags.push(`the capture is ${best.score - e.score} cp below the long search's best (${best.move})`);
+    // a capture that keeps the player decisively winning (1000 cp or more) is not a mistake, even
+    // when the long search finds something stronger (a long mate, say)
+    if (e.score < best.score - 200 && e.score < 1000) flags.push(`the capture is ${best.score - e.score} cp below the long search's best (${best.move})`);
+    else if (e.score < best.score - 200) notes.push(`the long search finds something stronger (${best.move}), but the capture keeps the player ${e.score} cp up`);
     return { flags, notes };
   }
 
