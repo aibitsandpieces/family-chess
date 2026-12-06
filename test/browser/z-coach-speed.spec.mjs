@@ -3,7 +3,7 @@
 // Phase 1 allows.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { drag } from "./helpers.mjs";
+import { drag, waitForPlayerTurn } from "./helpers.mjs";
 import { coachBox, openCoached } from "./coach-helpers.mjs";
 
 const LOST = "2r3k1/p1q2pp1/Q3p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 3 33"; // Qb6 leaves the rook on c8
@@ -129,6 +129,7 @@ test("C11 coach speed: with Chromium's CPU slowed 4x, every Phase 2a lost-piece 
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await expect(coachBox(page)).toHaveAttribute("data-prepared", "true", { timeout: 30_000 });
+    await waitForPlayerTurn(page);
     await drag(page, fx.played.slice(0, 2), fx.played.slice(2, 4));
     await expect(coachBox(page)).toHaveAttribute("data-check", /done|timeout/, { timeout: 10_000 });
     times.push({ id: fx.id, state: await coachBox(page).getAttribute("data-check"), ms: Number(await coachBox(page).getAttribute("data-check-ms")), warned: (await coachBox(page).getAttribute("data-coach")) === "warning" });

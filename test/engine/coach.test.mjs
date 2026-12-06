@@ -17,18 +17,20 @@ import { createThreadEngine } from "./node-engine-thread.mjs";
 
 const patterns = JSON.parse(readFileSync(new URL("../fixtures/patterns.json", import.meta.url), "utf8"));
 const coach = JSON.parse(readFileSync(new URL("../fixtures/coach.json", import.meta.url), "utf8"));
-const engine = await createNodeEngine(); // the game's engine
-const helper = await createThreadEngine(); // the coach's own engine, as in the browser
+const engine = await createNodeEngine(); // the game's engine (the hints below use it)
+const helper = await createThreadEngine(); // the coach's own engines, as in the browser
+const helper2 = await createThreadEngine();
 after(() => {
   engine.terminate();
   helper.terminate();
+  helper2.terminate();
 });
 
 const colourOf = (fen) => (new Chess(fen).turn() === "w" ? "white" : "black");
 const hintAt = (startFen, moves, colour) => turnCheck({ engine: cachedEngine(engine), startFen, moves, colour });
 
 // The warning as in the browser: the turn check and the searches made while the player thinks
-// (on the coach's own engine), then the check after the move with both engines side by side
+// (on the coach's first engine), then the check after the move on both coach engines side by side
 // (timed: the part the player waits for).
 async function warnAt(fen, played) {
   const cache = new Map();
@@ -36,7 +38,7 @@ async function warnAt(fen, played) {
   const colour = colourOf(fen);
   await turnCheck({ engine: background, startFen: fen, moves: [], colour });
   await prepareWarning({ engine: background, fen });
-  const both = cachedEngine(enginePool([engine, helper]), { cache });
+  const both = cachedEngine(enginePool([helper, helper2]), { cache });
   const started = performance.now();
   const snapshot = { startFen: fen, moves: [played], colour };
   await prefetchWarning({ engine: both, ...snapshot });
