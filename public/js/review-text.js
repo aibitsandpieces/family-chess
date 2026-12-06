@@ -129,6 +129,121 @@ export const COACH = {
   },
 };
 
+// ---- Phase 2c: practice spread over days ----
+
+// The start screen's offers.
+export const START = {
+  offerOne: "You have 1 mistake to practise.",
+  offerMany: "You have {count} mistakes to practise.",
+  practise: "Practise",
+  puzzles: "Puzzles",
+  mates: "Checkmate practice",
+  progress: "How you are doing",
+  back: "Back",
+};
+
+// "Your mistakes": practice cards from earlier games.
+export const PRACTICE = {
+  heading: "Your mistakes: {n} of {count}",
+  findBetter: "Find a better move.",
+  yourTry: "Your turn. Find a better move on the board.",
+  checking: "Checking your move...",
+  right: "That's it!",
+  notQuite: "Not quite. Have one more go.",
+  answer: "Not quite. Here is a better move.",
+  hereIs: "Here is a better move.",
+  unchecked: "The computer could not check that move.",
+  showMe: "Show me",
+  next: "Next",
+  finish: "Finish",
+  warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
+  doneHeading: "Well done",
+  done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
+  noneDue: "No mistakes to practise today.",
+};
+
+// Today's puzzles.
+export const PUZZLES = {
+  heading: "Today's puzzles: {n} of {count}",
+  loading: "Getting the puzzles ready...",
+  failed: "The puzzles could not be loaded.",
+  theme: {
+    mate1: "Find checkmate in one move.",
+    mate2: "Find checkmate in two moves.",
+    hanging: "Find the move that wins a piece.",
+  },
+  youPlay: { w: "You play White.", b: "You play Black." },
+  yourMove: "Your move.",
+  checking: "Checking your move...",
+  right: "Good move!",
+  alt: "That works too!",
+  wrong: "Not that one. Have another go.",
+  unchecked: "The computer could not check that move. Try another.",
+  solved: "Solved! Well done.",
+  shownDone: "That is the answer. Have a look at how it works.",
+  showMe: "Show me",
+  next: "Next puzzle",
+  again: "Start again",
+  allDone: "That is all ten for today. New puzzles come tomorrow.",
+  solvedToday: "Solved today: {solved} of {count}",
+};
+
+// Checkmate practice.
+export const MATES = {
+  heading: "Checkmate practice",
+  choose: "Choose which pieces to practise with. You play White, and the computer moves the black king.",
+  name: {
+    kq: "Queen and king",
+    kr: "Rook and king",
+    rr: "Two rooks",
+  },
+  done: "Done",
+  method: {
+    kq: "Use your queen to make the king's box smaller and smaller. Before each move that is not a check, make sure the king will still have a square to go to, or it will be stalemate. When the king is stuck on the edge, bring your own king up close. Then give checkmate with the queen next to the king, guarded by your own king.",
+    kr: "Use your rook to cut the king off, one row or column at a time. Walk your own king towards it. When the two kings stand face to face, give check with the rook to push the king back. On the edge of the board, that check is checkmate, as long as the king cannot take the rook.",
+    rr: "Use your two rooks like a ladder. One rook stops the king crossing a row, and the other gives check on the next row. Take turns with them to push the king to the edge. Keep the rooks far away from the king so it cannot take them.",
+  },
+  how: "How",
+  yourMove: "Your move.",
+  thinking: "The king is thinking.",
+  stalemateWarning: "Careful! After that move the king could not move, but it would not be in check. That is stalemate, and stalemate is a draw.",
+  chooseAnother: "Choose another move",
+  playAnyway: "Play it anyway",
+  won: "Checkmate! You did it.",
+  stalemate: "Stalemate. The king cannot move but is not in check, so it is a draw. Try again.",
+  nomate: "The king took a piece, so checkmate is not possible now. Try again.",
+  draw: "That is a draw. Try again, and push the king to the edge a bit faster.",
+  takeBack: "Take back",
+  again: "Try again",
+  failed: "The computer could not start. Please reload the page.",
+};
+
+// How you are doing.
+export const PROGRESS = {
+  heading: "How you are doing",
+  notEnough: "Play {need} more games to see how you are doing.",
+  notEnoughOne: "Play 1 more game to see how you are doing.",
+  lastTen: "Last 10 games",
+  tenBefore: "The 10 before",
+  given: "Pieces given away",
+  missed: "Free pieces missed",
+  mates: "Checkmates missed",
+  lessonGames: "Games with a lesson",
+  own: "Games on your own",
+  ownValue: "{n} of {count}",
+  results: "Results at {level}",
+  resultsValue: "won {win}, drew {draw}, lost {loss}",
+  cleared: "Mistakes cleared: {n}",
+  puzzles: "Puzzles solved: {total} (this week: {week})",
+};
+
+// The suggestion to move up or down a level. It never changes the level by itself.
+export const LEVEL_HINT = {
+  up: "In your last 10 games at {level} on your own you won {wins}, drew {draws} and lost {losses}. Ready to try {to}?",
+  down: "In your last 10 games at {level} on your own you won {wins}, drew {draws} and lost {losses}. {to} might be more fun for now.",
+  choose: "Choose {to}",
+};
+
 // Fills the {gaps} in a template. A gap with no value is an error, so a sentence is never
 // shown half filled.
 export function fill(template, values = {}) {

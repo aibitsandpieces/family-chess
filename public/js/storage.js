@@ -3,8 +3,12 @@ import { Game } from "./game.js";
 import { LEVELS } from "./levels.js";
 import { fingerprint, validReview } from "./review.js";
 import {
-  COACH_DATA_VERSION, COACH_KEY, MISTAKES_KEY, RECORD_KEY, emptyMistakes, emptyRecord, validCoachSettings, validMistakes, validRecord,
+  COACH_DATA_VERSION, COACH_KEY, MISTAKES_KEY, RECORD_KEY, emptyMistakes, emptyRecord, gameId, validCoachSettings, validMistakes, validRecord,
 } from "./coach.js";
+import { CARDS_KEY, emptyCards, validCards } from "./practice.js";
+import { HISTORY_KEY, emptyHistory, validHistory } from "./history.js";
+import { PUZZLES_KEY, emptyPuzzleRecord, validPuzzleRecord } from "./puzzles.js";
+import { DRILLS_KEY, emptyDrillRecord, validDrillRecord } from "./mates.js";
 
 export const GAME_KEY = "family-chess:game";
 export const PREFS_KEY = "family-chess:prefs";
@@ -142,4 +146,59 @@ export function loadMistakes(storage) {
 
 export function saveMistakes(storage, mistakes) {
   storage.setItem(MISTAKES_KEY, JSON.stringify(mistakes));
+}
+
+// ---- Practice spread over days (Phase 2c): practice cards, puzzle results, checkmate practice
+// and the history of finished games. Each is versioned JSON, checked field by field; anything
+// corrupt or unknown is thrown away.
+
+export function hasCards(storage) {
+  return storage.getItem(CARDS_KEY) !== null;
+}
+
+export function loadCards(storage) {
+  return loadChecked(storage, CARDS_KEY, validCards, emptyCards);
+}
+
+export function saveCards(storage, cards) {
+  storage.setItem(CARDS_KEY, JSON.stringify(cards));
+}
+
+export function loadHistory(storage) {
+  return loadChecked(storage, HISTORY_KEY, validHistory, emptyHistory);
+}
+
+export function saveHistory(storage, history) {
+  storage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+export function loadPuzzleRecord(storage) {
+  return loadChecked(storage, PUZZLES_KEY, validPuzzleRecord, emptyPuzzleRecord);
+}
+
+export function savePuzzleRecord(storage, record) {
+  storage.setItem(PUZZLES_KEY, JSON.stringify(record));
+}
+
+export function loadDrillRecord(storage) {
+  return loadChecked(storage, DRILLS_KEY, validDrillRecord, emptyDrillRecord);
+}
+
+export function saveDrillRecord(storage, record) {
+  storage.setItem(DRILLS_KEY, JSON.stringify(record));
+}
+
+// The saved lesson's moments without knowing its game (for the first import of practice cards):
+// { id, moments } or null.
+export function savedLessonMoments(storage) {
+  try {
+    const data = JSON.parse(storage.getItem(REVIEW_KEY));
+    const review = data && typeof data.game === "string" ? validReview(data, data.game) : null;
+    if (!review) return null;
+    const cut = review.game.indexOf("|");
+    const id = gameId(review.game.slice(0, cut), review.game.slice(cut + 1).split(" ").filter(Boolean));
+    return { id, moments: review.moments };
+  } catch {
+    return null;
+  }
 }
