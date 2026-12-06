@@ -5,7 +5,7 @@
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { lineOutcome, uciOf } from "./patterns.js";
 import { ANALYSIS, evaluateMove, isMateMove, judgeTry, validMoment } from "./review.js";
-import { validMistake } from "./coach.js";
+import { COACH_SETTINGS, validMistake } from "./coach.js";
 import { MOMENT, PIECE_NAME, PRACTICE, fill } from "./review-text.js";
 
 export const CARDS_KEY = "family-chess:cards";
@@ -15,7 +15,14 @@ export const PRACTICE_SETTINGS = {
   sessionCards: 5, // cards in one session
   maxCards: 200, // cards kept, active and cleared together
   gamesKept: 20, // games already turned into cards, remembered so a reload adds nothing again
+  // Behind rule (agreed by the overseer after the Phase 2c truth check, 2026-12-06): no card when
+  // the better move's saved score still leaves the player this far behind. The same as the
+  // coach's behind rule.
+  behindCp: COACH_SETTINGS.behindCp,
 };
+
+// True when a saved score for the better move leaves the player too far behind for a card.
+export const tooFarBehind = (betterScore) => Number.isFinite(betterScore) && betterScore <= -PRACTICE_SETTINGS.behindCp;
 const CARD_TYPES = ["unprotected", "capture", "mate"]; // (d) opening moments are not practised
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -53,17 +60,30 @@ export function cardKey(fen, played) {
 
 // A card from a lesson moment (types a, b and c only), or null.
 export function cardFromMoment(moment, today) {
-  if (!CARD_TYPES.includes(moment.type)) return null;
+  if (!CARD_TYPES.includes(moment.type) || tooFarBehind(moment.betterScore)) return null;
   return { key: cardKey(moment.fenBefore, moment.played), source: "lesson", made: today, due: addDays(today, 1), gap: 1, cleared: false, m: moment };
 }
 
-// A card from a warning shown during play (always type a).
-export function cardFromWarning(item, today) {
+// A card from a warning shown during play (always type a). betterScore: the warning's score for the
+// better move, when known (a warning kept since Phase 2b has none saved, so the behind rule cannot
+// be applied to it).
+export function cardFromWarning(item, today, betterScore = null) {
+  if (tooFarBehind(betterScore)) return null;
   const m = {
     date: item.date, level: item.level, fenBefore: item.fenBefore, played: item.played, better: item.better,
     lostPiece: item.lostPiece, lostSquare: item.lostSquare, takenBack: item.takenBack,
   };
   return { key: cardKey(m.fenBefore, m.played), source: "warning", made: today, due: addDays(today, 1), gap: 1, cleared: false, m };
+}
+
+// The card for a warning just shown during play: the warning's facts, as family-chess:mistakes keeps
+// them, and its score for the better move for the behind rule.
+export function cardFromFinding(finding, level, today) {
+  const item = {
+    date: today, level, fenBefore: finding.fenBefore, played: finding.played, better: finding.better,
+    lostPiece: finding.lostPiece, lostSquare: finding.lostSquare, takenBack: false,
+  };
+  return cardFromWarning(item, today, finding.betterScore);
 }
 
 export const emptyCards = () => ({ version: CARDS_VERSION, cards: [], cleared: 0, games: [] });

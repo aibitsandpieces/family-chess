@@ -18,7 +18,7 @@ import { visibleStopwatch, visibleTimer, withVisibleTimeout } from "./timers.js"
 import { createCoach } from "./coach-screen.js";
 import { addGame, coachOnFor, gameId, markLesson, today, warningBudget } from "./coach.js";
 import { newCoachData, onYourOwn } from "./coach-state.js";
-import { addCard, addLessonCards, cardFromWarning, dueCards } from "./practice.js";
+import { addCard, addLessonCards, cardFromFinding, cardFromWarning, dueCards } from "./practice.js";
 import { addHistoryGame, addLessonCounts, resultFor, suggestion } from "./history.js";
 import { createPracticeScreen } from "./practice-screen.js";
 import { createPuzzlesScreen } from "./puzzles-screen.js";
@@ -480,11 +480,7 @@ function noteHistory() {
 // Every warning shown becomes a practice card.
 function addWarningCard(finding) {
   if (!game) return;
-  const item = {
-    date: today(), level: game.level, fenBefore: finding.fenBefore, played: finding.played, better: finding.better,
-    lostPiece: finding.lostPiece, lostSquare: finding.lostSquare, takenBack: false,
-  };
-  saveCards(storage, addCard(loadCards(storage), cardFromWarning(item, today())));
+  saveCards(storage, addCard(loadCards(storage), cardFromFinding(finding, game.level, today())));
 }
 
 // The first time there are no practice cards saved, the warnings kept since Phase 2b and the
