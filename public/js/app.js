@@ -456,14 +456,60 @@ const screen = createReviewScreen({
   onReview: (finished, review) => noteLesson(finished, review),
 });
 
+// The coach's own engine: a second copy of the same engine file in its own Web Worker, started
+// once the game's engine is ready. The coach's background work runs there, so it never queues in
+// front of the computer's moves, and the check after a move uses both engines side by side. If it
+// fails or stops answering, it is dropped and the coach uses the game's engine alone; the game
+// carries on as before. It never plays the computer's moves.
+let coachHelper = null;
+function startCoachEngine() {
+  let helperWorker;
+  try {
+    helperWorker = new Worker(new URL("../vendor/stockfish@19.0.1/stockfish-19-lite-single.js", import.meta.url));
+  } catch {
+    return;
+  }
+  let onLine = () => {};
+  const helper = new Engine({ send: (command) => helperWorker.postMessage(command), onLine: (f) => (onLine = f) });
+  helperWorker.onmessage = (event) => onLine(event.data);
+  const drop = () => {
+    if (coachHelper === wrapped) coachHelper = null;
+    helperWorker.terminate();
+  };
+  helperWorker.onerror = (event) => {
+    event.preventDefault();
+    drop();
+  };
+  const wrapped = {
+    newGame: () => withVisibleTimeout(helper.newGame(), SEARCH_GRACE_MS).catch((error) => {
+      drop();
+      throw error;
+    }),
+    search: (fen, level) => withVisibleTimeout(helper.search(fen, level), level.movetimeMs + SEARCH_GRACE_MS).catch((error) => {
+      drop();
+      throw error;
+    }),
+    stop: () => helper.stop(),
+  };
+  withVisibleTimeout(helper.init(), ENGINE_LOAD_TIMEOUT_MS).then(() => {
+    coachHelper = wrapped;
+  }, drop);
+}
+engineReady.then(() => {
+  if (!engineFailed) startCoachEngine();
+});
+
 const coach = createCoach({
   ui,
   board,
-  engine: {
-    newGame: () => lessonEngine.newGame(),
-    search: (fen, level) => lessonEngine.search(fen, level),
-    stop: () => engine.stop(),
-  },
+  engines: () => ({
+    main: {
+      newGame: () => lessonEngine.newGame(),
+      search: (fen, level) => lessonEngine.search(fen, level),
+      stop: () => engine.stop(),
+    },
+    helpers: coachHelper ? [coachHelper] : [],
+  }),
   storage,
   getGame: () => game,
   saveGame: () => game && saveGame(storage, game),

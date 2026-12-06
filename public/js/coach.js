@@ -40,12 +40,22 @@ export const COACH_DATA_VERSION = 1;
 
 // ---- Engine with remembered results ----
 
-// Wraps an engine so a search already made for the same position and settings is answered from
-// memory. Every real search is made after a clean engine memory (ucinewgame) with a node count,
-// so a remembered answer is exactly what a new search would give: the order of searches does not
-// matter. live(): false once the work is no longer wanted (a search is then refused).
+// Wraps an engine (or a pool of engines, see enginePool) so a search already made for the same
+// position and settings is answered from memory. Every real search is made after a clean engine
+// memory (ucinewgame) with a node count, so a remembered answer is exactly what a new search would
+// give: the order of searches, and which engine made them, do not matter. live(): false once the
+// work is no longer wanted (a search is then refused). Searches asked for twice at once are made
+// once.
 export function cachedEngine(engine, { live = () => true, cache = new Map() } = {}) {
   const keyOf = (fen, level) => `${fen}|${level.multiPv}|${level.nodes}|${level.skillLevel}|${Boolean(level.withPv)}`;
+  const pending = new Map();
+  const fresh = engine.searchFresh
+    ? (fen, level) => engine.searchFresh(fen, level, live)
+    : async (fen, level) => {
+      await engine.newGame();
+      if (!live()) throw new Error("cancelled");
+      return engine.search(fen, level);
+    };
   return {
     cache,
     has: (fen, level) => cache.has(keyOf(fen, level)),
@@ -54,13 +64,40 @@ export function cachedEngine(engine, { live = () => true, cache = new Map() } = 
       if (!level.nodes) throw new Error("nodes");
       const key = keyOf(fen, level);
       if (cache.has(key)) return cache.get(key);
+      if (pending.has(key)) return pending.get(key);
       if (!live()) throw new Error("cancelled");
-      await engine.newGame();
-      if (!live()) throw new Error("cancelled");
-      const result = await engine.search(fen, level);
-      if (!live()) throw new Error("cancelled"); // a stopped search's answer is never kept
-      cache.set(key, result);
-      return result;
+      const run = (async () => {
+        const result = await fresh(fen, level);
+        if (!live()) throw new Error("cancelled"); // a stopped search's answer is never kept
+        cache.set(key, result);
+        return result;
+      })();
+      pending.set(key, run);
+      try {
+        return await run;
+      } finally {
+        pending.delete(key);
+      }
+    },
+  };
+}
+
+// Several engines used as one: each fresh search (a clean memory, then the search) goes to the
+// engine with the least work queued, so independent searches run side by side on a phone's cores.
+export function enginePool(engines) {
+  const queued = engines.map(() => 0);
+  return {
+    engines,
+    async searchFresh(fen, level, live = () => true) {
+      const i = queued.indexOf(Math.min(...queued));
+      queued[i]++;
+      try {
+        await engines[i].newGame();
+        if (!live()) throw new Error("cancelled");
+        return await engines[i].search(fen, level);
+      } finally {
+        queued[i]--;
+      }
     },
   };
 }
@@ -220,6 +257,35 @@ export function warningPossible(fenBefore, played, c) {
     return false;
   }
   return !chess.isGameOver() && loosePieces(chess.fen(), c, ANALYSIS.minPoints).length > 0;
+}
+
+// Starts, side by side, every search the warning check can need for the move just played: the
+// played move's own search, the take of each piece it leaves loose, and (if not made while the
+// player thought) the look and each candidate's own search. With a pool of engines this takes
+// about as long as the slowest search, not the sum; warningCheck then finds them remembered.
+// Nothing here decides anything: the same searches with the same node counts as warningCheck.
+export async function prefetchWarning({ engine, startFen, moves, colour }) {
+  const c = colour[0];
+  const chess = new Chess(startFen);
+  for (const uci of moves.slice(0, -1)) chess.move(moveOf(uci));
+  const fenBefore = chess.fen();
+  const played = moves.at(-1);
+  if (chess.turn() !== c || !warningPossible(fenBefore, played, c)) return;
+  const after = new Chess(fenBefore);
+  after.move(moveOf(played));
+  const jobs = [engine.search(after.fen(), searchLevel(1, ANALYSIS.confirmMs))];
+  for (const l of loosePieces(after.fen(), c, ANALYSIS.minPoints)) {
+    const t = new Chess(after.fen());
+    const take = t.moves({ verbose: true }).find((m) => m.from === l.attackerSquare && m.to === l.square);
+    if (!take) continue;
+    t.move(take);
+    if (!t.isGameOver()) jobs.push(engine.search(t.fen(), searchLevel(1, ANALYSIS.takeMs)));
+  }
+  jobs.push((async () => {
+    const lines = await lookAt(engine, fenBefore, new Set(chess.moves({ verbose: true }).map(uciOf)));
+    await Promise.all(lines.map((l) => evaluateMove(engine, fenBefore, l.move, [], ANALYSIS.altMs)));
+  })());
+  await Promise.allSettled(jobs);
 }
 
 // The warning check for the player's move just played (the last move in `moves`): exactly the

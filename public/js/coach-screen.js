@@ -5,8 +5,8 @@
 import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
 import { MARKER_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
 import {
-  COACH_SETTINGS, addMistake, cachedEngine, hintWords, isNewCapture, prepareWarning, reminderDue, today, turnCheck,
-  warningBudgetMs, warningCheck, warningNamed,
+  COACH_SETTINGS, addMistake, cachedEngine, enginePool, hintWords, isNewCapture, prefetchWarning, prepareWarning, reminderDue,
+  today, turnCheck, warningBudgetMs, warningCheck, warningNamed,
 } from "./coach.js";
 import { COACH, fill } from "./review-text.js";
 import { loadMistakes, saveMistakes } from "./storage.js";
@@ -14,10 +14,13 @@ import { visibleTimer } from "./timers.js";
 
 const CACHE_LIMIT = 400;
 
-export function createCoach({ ui, board, engine, storage, getGame, saveGame, render }) {
+// engines(): { main, helpers }: the game's engine (shared with the computer and the lesson) and the
+// coach's own engines in their own Web Workers (none while they load, or if they failed). Each
+// has newGame, search and stop. The coach's background work uses only its own engines when it has
+// them, so it never queues in front of the computer; the check after a move uses them all at once.
+export function createCoach({ ui, board, engines, storage, getGame, saveGame, render }) {
   let gen = 0; // bumps whenever background work must stop
-  let searching = 0; // coach searches running on the engine now
-  let searchingGen = -1; // the work the running coach search belongs to
+  const running = new Map(); // engine -> { count, gen }: coach searches running on it now
   const cache = new Map();
   let turn = null; // { ply, done, facts, promise } for the player's turn now
   let message = null; // { kind, text } shown in #coach
@@ -37,23 +40,28 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
   const on = (feature) => Boolean(coachOf()?.features[feature]);
 
   // The engine for coach searches: remembered results, refused once the work is not wanted.
-  function engineFor(myGen) {
+  // after: the check after a move (all engines); otherwise background work (the coach's own).
+  function engineFor(myGen, after = false) {
     if (cache.size > CACHE_LIMIT) cache.clear();
     // never once the game is over: the lesson then has the engine to itself
     const live = () => myGen === gen && !getGame()?.isOver();
-    const counting = {
-      newGame: () => engine.newGame(),
+    const { main, helpers } = engines();
+    const list = after ? [main, ...helpers] : helpers.length ? helpers : [main];
+    const counted = list.map((e) => ({
+      newGame: () => e.newGame(),
       search: async (fen, level) => {
-        searching++;
-        searchingGen = myGen;
+        const r = running.get(e) ?? { count: 0, gen: myGen };
+        r.count++;
+        r.gen = myGen;
+        running.set(e, r);
         try {
-          return await engine.search(fen, level);
+          return await e.search(fen, level);
         } finally {
-          searching--;
+          r.count--;
         }
       },
-    };
-    return cachedEngine(counting, { live, cache });
+    }));
+    return cachedEngine(enginePool(counted), { live, cache });
   }
 
   // Stops all background work. A coach search running now is stopped; its answer is ignored.
@@ -66,9 +74,14 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
   // A search may still be getting ready when it is cancelled, so the stop is sent again until
   // no search of old work is left running.
   function stopOld(tries = 0) {
-    if (searching === 0 || searchingGen === gen) return;
-    engine.stop();
-    if (tries < 20) setTimeout(() => stopOld(tries + 1), 25);
+    let left = false;
+    for (const [e, r] of running) {
+      if (r.count > 0 && r.gen !== gen) {
+        e.stop();
+        left = true;
+      }
+    }
+    if (left && tries < 20) setTimeout(() => stopOld(tries + 1), 25);
   }
 
   function clearBoardMarks() {
@@ -277,7 +290,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
       return null;
     }
     const myGen = ++gen;
-    const eng = engineFor(myGen);
+    const eng = engineFor(myGen, true);
     const started = performance.now();
     checkState = "running";
     checkMs = null;
@@ -289,7 +302,8 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
         timedOut = true;
         resolve(null);
       });
-      warningCheck({ engine: eng, ...snapshot }).then(
+      // every search the check can need starts at once, side by side; then the check itself
+      prefetchWarning({ engine: eng, ...snapshot }).then(() => warningCheck({ engine: eng, ...snapshot })).then(
         (f) => {
           timer.cancel();
           resolve(f);
