@@ -24,6 +24,7 @@ export const COACH_SETTINGS = {
   recordKeep: 10, // games kept in the record
   cleanMinMoves: 10, // a game needs at least this many player moves to count as clean
   mistakesKeep: 100, // mistakes kept for later practice
+  behindCp: 500, // no capture or danger hint, and no nudge, while the player is this far behind
 };
 
 // The warning check's time budget at a level: as long as the 2 s reply limit allows once the
@@ -223,8 +224,12 @@ export async function turnCheck({ engine, startFen, moves, colour }) {
   if (!lines.length) return null;
   const best = lines[0];
   const mate = mateFact(fen, best);
-  const capture = mate ? null : await captureFact(engine, fen, lines, c);
-  const danger = mate ? null : await dangerFact(engine, fen, lines, c);
+  // Not while the player is already 500 cp or more behind by this look: in a lost position a
+  // "free piece" can be a trap these searches do not see (agreed 2026-12-06 after the truth
+  // check). Mate hints and opening reminders still come.
+  const behind = lineScore(best) <= -COACH_SETTINGS.behindCp;
+  const capture = mate || behind ? null : await captureFact(engine, fen, lines, c);
+  const danger = mate || behind ? null : await dangerFact(engine, fen, lines, c);
   let hint = mate;
   if (!hint && danger && capture) hint = best.move === capture.move ? capture : danger;
   if (!hint) hint = danger ?? capture;
