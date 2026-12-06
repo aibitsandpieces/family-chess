@@ -58,12 +58,17 @@ export function materialBalance(chess, colour) {
 // Order for choosing who captures: least valuable first, the king last.
 const ORDER = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
+// Only the side to move's pieces that attack the square can capture there, so only their legal
+// moves are looked at (chess.js lists attackers in the same board order as its full move list,
+// so the same capture is chosen as from the full list; much faster, which the coach needs).
 function cheapestCaptureOn(chess, square) {
   let best = null;
-  for (const m of chess.moves({ verbose: true })) {
-    if (m.to !== square || !m.captured || m.flags.includes("e")) continue;
-    if (m.promotion && m.promotion !== "q") continue;
-    if (!best || ORDER[m.piece] < ORDER[best.piece]) best = m;
+  for (const from of chess.attackers(square)) {
+    for (const m of chess.moves({ square: from, verbose: true })) {
+      if (m.to !== square || !m.captured || m.flags.includes("e")) continue;
+      if (m.promotion && m.promotion !== "q") continue;
+      if (!best || ORDER[m.piece] < ORDER[best.piece]) best = m;
+    }
   }
   return best;
 }
@@ -95,7 +100,23 @@ export function attackerOn(chess, square) {
 
 // (a) Pieces of colour that the side to move (the opponent) can win on their square,
 // with net gain at least minGain. Kings are left out. Most valuable loss first.
+// Results of the slower plain-code checks, remembered by position (they depend on nothing else),
+// because the coach and the lesson ask about the same positions several times.
+const remembered = new Map();
+function remember(key, work) {
+  if (remembered.has(key)) return remembered.get(key);
+  const value = work();
+  if (remembered.size > 4000) remembered.clear();
+  remembered.set(key, value);
+  return value;
+}
+
 export function loosePieces(fen, colour, minGain = 3) {
+  const found = remember(`loose|${fen}|${colour}|${minGain}`, () => findLoosePieces(fen, colour, minGain));
+  return found.map((l) => ({ ...l }));
+}
+
+function findLoosePieces(fen, colour, minGain) {
   const chess = new Chess(fen);
   if (chess.turn() === colour) return []; // asked after colour has moved: the opponent is to move
   const found = [];
@@ -157,10 +178,35 @@ export function forcesMateInTwo(fen, uci) {
 
 // What the side to move can still win with captures alone (a small capture search: each side
 // may also stop capturing). Used to finish an engine line that was cut short.
+// Every capture the side to move can make (en passant included), found through the attackers of
+// each enemy piece: the same moves as the full move list's captures, much faster.
+export function captureMoves(chess) {
+  const them = chess.turn() === "w" ? "b" : "w";
+  const out = [];
+  const movesFrom = new Map(); // each attacking piece's legal moves, made once
+  for (const row of chess.board()) {
+    for (const sq of row) {
+      if (!sq || sq.color !== them || sq.type === "k") continue;
+      for (const from of chess.attackers(sq.square)) {
+        if (!movesFrom.has(from)) movesFrom.set(from, chess.moves({ square: from, verbose: true }));
+        for (const m of movesFrom.get(from)) if (m.to === sq.square && m.captured) out.push(m);
+      }
+    }
+  }
+  if (chess.fen().split(" ")[3] !== "-") {
+    for (const m of chess.moves({ piece: "p", verbose: true })) if (m.flags.includes("e")) out.push(m);
+  }
+  return out;
+}
+
 export function captureSearch(chess, depth = 2) {
   if (depth === 0) return 0;
+  return remember(`capture|${chess.fen()}|${depth}`, () => searchCaptures(chess, depth));
+}
+
+function searchCaptures(chess, depth) {
   let best = 0;
-  for (const m of chess.moves({ verbose: true })) {
+  for (const m of captureMoves(chess)) {
     if (!m.captured) continue;
     if (m.promotion && m.promotion !== "q") continue;
     chess.move(m);

@@ -196,7 +196,8 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   // itself won nearly as much (within 2 points) once the exchange plays out.
   const playedMove = new Chess(fenBefore).moves({ verbose: true }).find((m) => uciOf(m) === played);
   const playedGain = playedMove?.captured ? captureGain(new Chess(fenBefore), playedMove) : 0;
-  const free = freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints)
+  // (the coach's warning checks only (a), and with a loose piece the move is looked at anyway)
+  const free = only === "unprotected" ? [] : freeCaptures(fenBefore, ANALYSIS.minPoints, ANALYSIS.minPoints)
     .filter((f) => f.move !== played && f.square !== played.slice(2, 4) && playedGain < f.gain - 2);
 
   // One look at the position with the engine: the candidate lines, and the played move's own line.
