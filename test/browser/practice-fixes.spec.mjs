@@ -172,21 +172,36 @@ test("C3 puzzles review N3: the tenth puzzle of the day says at once that all te
 
 // ---- N6 ----
 
-test("C2 practice review N6: leaving practice in the middle of a search never delays the computer's first reply past 2 s", async ({ page }) => {
+test("C2 practice review N6: leaving practice in the middle of a search sends no more practice searches, and the computer's first reply stays under 2 s", async ({ page }) => {
   test.setTimeout(90_000);
   await slowEngine(page, 12); // the practice judge's node-limited searches now take about 4 s each
+  // note when each node-limited search is sent to the game's engine (the first Worker that talks)
+  await page.addInitScript(() => {
+    window.__goNodes = [];
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (window.__mainWorker === undefined) window.__mainWorker = this;
+      if (this === window.__mainWorker && typeof message === "string" && message.startsWith("go nodes")) window.__goNodes.push(performance.now());
+      return send.call(this, message, ...rest);
+    };
+  });
   await openWith(page, { [CARDS_KEY]: addCard(emptyCards(), cardFromMoment(queenMoment(), "2026-12-08")) });
   await page.locator("#practice-start").click();
   await expect(practice(page)).toHaveAttribute("data-try", "waiting");
-  await drag(page, "e1", "e2"); // judged by the engine
+  await drag(page, "e1", "e2"); // judged by the engine: two searches, one after the other
   await expect(practice(page)).toHaveAttribute("data-try", "checking");
+  await expect.poll(() => page.evaluate(() => window.__goNodes.length)).toBeGreaterThan(0);
   await page.locator("#practice-back").click();
+  const left = await page.evaluate(() => performance.now());
   await choose(page, "colour", "black");
-  await choose(page, "level", "beginner");
+  await choose(page, "level", "club"); // the coach is off at Club, so no coach engines start
   const started = Date.now();
   await page.locator("#start").click();
   await expect(page.locator("#board")).not.toHaveAttribute("data-fen", START_FEN, { timeout: 10_000 });
   expect(Date.now() - started).toBeLessThan(2000);
+  await page.waitForTimeout(5000);
+  const after = await page.evaluate((t) => window.__goNodes.filter((x) => x > t).length, left);
+  expect(after).toBe(0);
 });
 
 // ---- N7 ----
