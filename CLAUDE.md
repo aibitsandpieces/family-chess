@@ -229,7 +229,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   coach never changes how the computer plays (levels, move choice and the computer's time-limited
   search are untouched). Exact rules: `docs/phases/phase-2b-clarify.md`.
   - Engines: the coach has two engines of its own (two more copies of the same engine file, each
-    in its own Web Worker, started once the game's engine is ready). Its background work runs on
+    in its own Web Worker), started only while a game with the coach on is in progress and shut
+    down when it ends (never for a finished game or the lesson). Its background work runs on
     the first, its check after a move on both side by side; the game's engine stays free for the
     computer and the lesson. One that fails is dropped; with none, the coach uses the game's
     engine. Which engine makes a search never changes its answer (node counts, a clean memory).
@@ -305,10 +306,11 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `scripts/pick-coach-fixtures.mjs` (danger positions derived from the Phase 2a puzzle fixtures,
   the rest hand-built; each kept one confirmed by a 2 s search). `npm run test:coach` checks the
   coach with the real engine, including 3 idle and 3 busy-CPU repeat runs, and runs in CI on every
-  push and pull request. The coach's browser tests are named `z-coach-*.spec.mjs` so they run
-  after the earlier phases' tests, and its timing tests (`z-coach-speed.spec.mjs`) run last on
-  their own (a second Playwright project that depends on the first), so no other engine competes
-  with what they measure. The pattern finder's capture checks were made faster for the coach
+  push and pull request. Playwright runs in projects, one after another: the earlier tests, then
+  each Phase 2a lesson timing spec on its own (`review-messy`, then `review`), then the coach's
+  browser tests (`z-coach-*.spec.mjs`), then the coach's timing tests (`z-coach-speed.spec.mjs`)
+  on their own, so no other engine competes with what a timing test measures. Order only: no
+  earlier test was changed for this. The pattern finder's capture checks were made faster for the coach
   (attackers only, results remembered by position); `test/unit/patterns-speed.test.mjs` proves
   the answers are exactly the Phase 2a ones. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
   human-like play.
