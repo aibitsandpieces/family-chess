@@ -88,9 +88,11 @@ test("C8 security: the new screens ask no other site for anything and break no p
   await page.locator("#mates-back").click();
   await page.locator("#open-progress").click();
   await page.locator("#progress-back").click();
+  const violations = await page.evaluate(() => window.__violations);
   await page.goto("licences.html");
   await expect(page.locator("#licence-puzzles")).toContainText("CC0");
   await expect(page.locator("#licence-puzzles a[href='https://database.lichess.org/#puzzles']")).toHaveCount(1);
   expect(seen.otherSites).toEqual([]);
   expect(seen.errors).toEqual([]);
+  expect(violations).toEqual([]);
 });

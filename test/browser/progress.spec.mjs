@@ -73,6 +73,8 @@ test("C5 progress: with 10 to 19 games only the last 10 are shown", async ({ pag
   await page.locator("#open-progress").click();
   await expect(page.locator("#progress")).toHaveAttribute("data-enough", "true");
   await expect(row(page, "own")).toHaveAttribute("data-before", "");
+  await expect(row(page, "own")).toHaveAttribute("data-last", "7");
+  await expect(row(page, "own")).toContainText("7 of 10");
   await expect(page.locator("#progress-body .row-head")).not.toContainText("The 10 before");
 });
 

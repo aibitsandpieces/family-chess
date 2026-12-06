@@ -1,0 +1,1397 @@
+
+===== P01: The next gap counts from the due date, not the day of the answer
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+not ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P02: A wrong answer keeps the card's gap
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+not ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P03: Opening moments become cards too
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+not ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P04: A card is added even when one with the same key is there
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+not ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+not ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 14
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P05: A lesson moment does not replace a warning's facts
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+not ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P06: A game's lesson adds its cards again
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+not ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P07: A cleared card stays cleared when the mistake is made again
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+not ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P08: A session has six cards
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+not ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P09: Due cards come in the order they were made, not the most overdue first
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+not ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P10: When full, the oldest card goes first even if a cleared one could go
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+not ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P11: A saved card's gap is not checked
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+not ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P12: The played move is not refused
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+not ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P13: Without the engine another move is called wrong
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+not ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P14: A warning card's better move gets no fresh search (score 0)
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+not ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P15: A lesson card's saved score is ignored
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+not ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P16: The words before a try name the better move
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+not ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P17: Dates are counted as 30-day months
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+not ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+not ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+not ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+not ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+not ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+not ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+not ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 9
+# fail 7
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P18: Every saved card is refused
+command: node --test test/unit/practice.test.mjs
+exit code: 1
+ok 1 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 2 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 3 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 4 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 5 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 6 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 7 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 8 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+not ok 9 - C8 practice: well-formed saved cards are accepted
+ok 10 - C8 practice: corrupt saved cards are thrown away, field by field
+ok 11 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 12 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 13 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 14 - C2 practice: a lesson card uses its saved score for the better move
+ok 15 - C2 practice: the words before and after the answer
+ok 16 - C1 practice: dates step over months and years
+# tests 16
+# pass 15
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q01: The sets repeat after 31 days
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+not ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+not ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 9
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q02: The day's puzzles are not put easiest first
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+not ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q03: The opponent's first move is not played
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+not ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+not ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+not ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+not ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+not ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+not ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 5
+# fail 6
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== Q04: The puzzle's reply is not played
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+not ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+not ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 9
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q05: A wrong move is accepted
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+not ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+not ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+not ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 8
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q06: Another checkmate is not accepted
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+not ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+not ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 9
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q07: Another first move that forces mate in two is refused
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+not ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q08: An alternative 100 cp worse is accepted
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+not ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q09: Without the engine an alternative is called wrong
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+not ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q10: Show me ends the puzzle at once
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+not ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q11: A puzzle solved twice is counted twice
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+not ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q12: Saved puzzle IDs are not checked
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+not ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q13: Any puzzle file is accepted
+command: node --test test/unit/puzzles.test.mjs
+exit code: 1
+ok 1 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 2 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 3 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 4 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 5 - C3 puzzles: a wrong move is refused and the position stays
+ok 6 - C3 puzzles: any other checkmate is accepted (rule i)
+ok 7 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 8 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 9 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 10 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+not ok 11 - C3 puzzles: a broken puzzle file is refused
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F01: The committed puzzle file is changed
+command: node --test test/unit/puzzles-file.test.mjs
+exit code: 1
+not ok 1 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+ok 2 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+ok 3 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+ok 4 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+ok 5 - C3 puzzles file: each day's ten come from the file and the set changes by date
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F02: A mate in one puzzle's answer is not checkmate
+command: node --test test/unit/puzzles-file.test.mjs
+exit code: 1
+not ok 1 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+ok 2 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+ok 3 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+not ok 4 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+ok 5 - C3 puzzles file: each day's ten come from the file and the set changes by date
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F03: A puzzle's source is not recorded
+command: node --test test/unit/puzzles-file.test.mjs
+exit code: 1
+not ok 1 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+ok 2 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+not ok 3 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+ok 4 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+ok 5 - C3 puzzles file: each day's ten come from the file and the set changes by date
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F04: Five mate in one puzzles a day (the file holds too few for 30 days)
+command: node --test test/unit/puzzles-file.test.mjs
+exit code: 1
+ok 1 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+not ok 2 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+ok 3 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+ok 4 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+not ok 5 - C3 puzzles file: each day's ten come from the file and the set changes by date
+# tests 5
+# pass 3
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F05: Every day gets the same set
+command: node --test test/unit/puzzles-file.test.mjs
+exit code: 1
+ok 1 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+ok 2 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+ok 3 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+ok 4 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+not ok 5 - C3 puzzles file: each day's ten come from the file and the set changes by date
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M01: A start position gives check
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+not ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+not ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 6
+# fail 2
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+
+===== M02: Checkmate is taken for stalemate
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+not ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+not ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+not ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+not ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 4
+# fail 4
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M03: Stalemate counts as won
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+not ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 7
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M04: The next start position is not remembered
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+not ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 7
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M05: The defence does not clear the engine's memory first
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+not ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 7
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M06: Checkmate is never noticed
+command: node --test test/unit/mates.test.mjs
+exit code: 1
+ok 1 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 2 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+not ok 3 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 4 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+ok 5 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+not ok 6 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+not ok 7 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+not ok 8 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+# tests 8
+# pass 4
+# fail 4
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== H01: The progress view compares groups of 9 games
+command: node --test test/unit/history.test.mjs
+exit code: 1
+not ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+not ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+not ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+not ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 5
+# fail 4
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== H02: Lesson counts show with only 4 lessons
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+not ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H03: A game's lesson counts are written over
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+not ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H04: 6.5 out of 10 suggests moving up
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+not ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H05: Exactly 30 per cent suggests moving down
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+not ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H06: Games with help count for the suggestion
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+not ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H07: A saved game with no player moves is kept
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+not ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H08: 70 games are kept
+command: node --test test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+not ok 5 - C5 progress: a game is added once, and its lesson counts once
+ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 7 - C7 levels: below 30 per cent suggests the next level down
+ok 8 - C7 levels: only the last 10 games at that level played on your own count
+not ok 9 - C8 history: corrupt saved history is thrown away, field by field
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W01: A screen is called the daily puzzle
+command: node --test test/unit/practice-text.test.mjs test/unit/names-2c.test.mjs
+exit code: 1
+not ok 1 - C9 names: no shipped file says daily puzzle or insights
+not ok 2 - C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 3 - C9 practice templates: the new code and page sections hold no words of their own
+ok 4 - C8 practice screens: text is set with textContent, never as HTML
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== W02: A screen has words of its own
+command: node --test test/unit/practice-text.test.mjs
+exit code: 1
+ok 1 - C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+not ok 2 - C9 practice templates: the new code and page sections hold no words of their own
+ok 3 - C8 practice screens: text is set with textContent, never as HTML
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W03: The progress view writes HTML
+command: node --test test/unit/practice-text.test.mjs
+exit code: 1
+ok 1 - C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C9 practice templates: the new code and page sections hold no words of their own
+not ok 3 - C8 practice screens: text is set with textContent, never as HTML
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W04: The progress view uses a verdict word
+command: node --test test/unit/practice-text.test.mjs
+exit code: 1
+not ok 1 - C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C9 practice templates: the new code and page sections hold no words of their own
+ok 3 - C8 practice screens: text is set with textContent, never as HTML
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L01: No Learner level
+command: node --test test/unit/levels.test.mjs test/unit/history.test.mjs
+exit code: 1
+ok 1 - C5 progress: nothing is shown with fewer than 10 finished games
+ok 2 - C5 progress: with 10 to 19 games only the last 10 are shown
+ok 3 - C5 progress: the last 10 games against the 10 before give the right counts
+ok 4 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 5 - C5 progress: a game is added once, and its lesson counts once
+not ok 6 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+not ok 7 - C7 levels: below 30 per cent suggests the next level down
+not ok 8 - C7 levels: only the last 10 games at that level played on your own count
+ok 9 - C8 history: corrupt saved history is thrown away, field by field
+not ok 10 - C2 levels: exactly Beginner, Learner, Improver and Club, in that order
+ok 11 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 12 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 13 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 13
+# pass 9
+# fail 4
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== L02: No Learner level (the setup screen)
+command: npx playwright test test/browser/setup.spec.mjs --reporter=list --no-deps -g Beginner, Learner
+exit code: 1
+  ✘  1 [game] › test/browser/setup.spec.mjs:4:1 › C2 the player chooses white, black or random, and Beginner, Learner, Improver or Club (820ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP01: A card shows the answer when it opens
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g nothing of the answer
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:42:1 › C2 practice: a card shows the position and the played move, and nothing of the answer before a try (5.9s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP02: The screen counts every first answer as right
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g 1-day gap|1 day
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:60:1 › C2 practice: the played move is refused; Show me comes only then; the card goes back to the 1-day gap (2.2s)
+  ✘  2 [game] › test/browser/practice.spec.mjs:96:1 › C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day (2.8s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== BP03: The screen counts every first answer as wrong
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g 3-day gap
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:80:1 › C2 practice: the better move is right at once and moves the card to the 3-day gap (1.3s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP04: The offer counts cards that are not due
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g offers practice
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:31:1 › C1 practice: the start screen offers practice only when cards are due (6.5s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP05: A finished game's lesson adds no cards
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g lesson moments become cards
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:131:1 › C1 practice: a finished game's lesson moments become cards, and the game goes into the history (3.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP06: A warning adds no card
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g warning shown during play
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:162:1 › C1 practice: a warning shown during play becomes a card (5.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP07: Warnings kept since Phase 2b are not imported
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g kept since Phase 2b
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:176:1 › C1 practice: the first time, warnings kept since Phase 2b become cards (685ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP08: Three wrong tries before the answer
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g two wrong tries
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:118:1 › C2 practice: two wrong tries show the answer (6.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP09: A finished game is not added to the history
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g lesson moments become cards
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:131:1 › C1 practice: a finished game's lesson moments become cards, and the game goes into the history (5.3s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ01: The opponent's first move is not played
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g first puzzle comes from the file
+exit code: 0
+  ✓  1 [game] › test/browser/puzzles.spec.mjs:32:1 › C3 puzzles: the day's first puzzle comes from the file, after the opponent's move (1.7s)
+  1 passed (3.2s)
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C3 puzzles: the day's first puzzle comes from the file, after the opponent's move
+
+===== BQ02: A solved puzzle is not saved
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g correct solution is accepted
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:45:1 › C3 puzzles: the correct solution is accepted and counted (1.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ03: A wrong move is accepted
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g wrong move is refused
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:58:1 › C3 puzzles: a wrong move is refused, the position stays, and Show me plays the answer (not counted as solved) (6.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ04: The puzzle's reply is not played
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g several moves
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:77:1 › C3 puzzles: a puzzle of several moves is solved step by step, the computer playing the puzzle's replies (6.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ05: The date is not used
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g changes by date
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:111:1 › C3 puzzles: the day's set changes by date (1.6s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BQ06: A broken puzzle file is used
+command: npx playwright test test/browser/puzzles.spec.mjs --reporter=list --no-deps -g cannot be read
+exit code: 1
+  ✘  1 [game] › test/browser/puzzles.spec.mjs:119:1 › C3 puzzles: a puzzle file that cannot be read shows a plain message (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "failed"
+    > 123 |   await expect(box(page)).toHaveAttribute("data-state", "failed");
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BM01: The next start position is not remembered
+command: npx playwright test test/browser/mates.spec.mjs --reporter=list --no-deps -g offered by name
+exit code: 1
+  ✘  1 [game] › test/browser/mates.spec.mjs:42:1 › C4 mates: the three kinds are offered by name, never called drills, each with its method (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BM02: The engine does not defend
+command: npx playwright test test/browser/mates.spec.mjs --reporter=list --no-deps -g engine defends
+exit code: 1
+  ✘  1 [game] › test/browser/mates.spec.mjs:63:1 › C4 mates: the engine defends with a legal king move after each of the player's moves (5.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BM03: No warning before a stalemate move
+command: npx playwright test test/browser/mates.spec.mjs --reporter=list --no-deps -g queen and king is won
+exit code: 1
+  ✘  1 [game] › test/browser/mates.spec.mjs:84:1 › C4 mates: queen and king is won by correct play; a stalemate move is warned before it is played, and stalemate is never a win (17.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BM04: Stalemate counts as won
+command: npx playwright test test/browser/mates.spec.mjs --reporter=list --no-deps -g queen and king is won
+exit code: 1
+  ✘  1 [game] › test/browser/mates.spec.mjs:84:1 › C4 mates: queen and king is won by correct play; a stalemate move is warned before it is played, and stalemate is never a win (17.3s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BG01: The progress view compares groups of 9 games
+command: npx playwright test test/browser/progress.spec.mjs --reporter=list --no-deps -g C5
+exit code: 1
+  ✘  1 [game] › test/browser/progress.spec.mjs:32:1 › C5 progress: the last 10 games against the 10 before show the right counts (5.6s)
+  ✓  2 [game] › test/browser/progress.spec.mjs:71:1 › C5 progress: with 10 to 19 games only the last 10 are shown (665ms)
+  ✘  3 [game] › test/browser/progress.spec.mjs:79:1 › C5 progress: nothing is shown when there is too little data (5.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+  1 passed (13.5s)
+expected to fail: 3 test(s); DID NOT FAIL AS EXPECTED; did not fail: C5 progress: with 10 to 19 games only the last 10 are shown
+
+===== BG02: The suggestion's button starts a game
+command: npx playwright test test/browser/progress.spec.mjs --reporter=list --no-deps -g moving up
+exit code: 1
+  ✘  1 [game] › test/browser/progress.spec.mjs:97:1 › C7 levels: 7 out of 10 unaided games at a level suggests moving up; the choice is the player's (6.1s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BG03: The suggestion changes the level by itself
+command: npx playwright test test/browser/progress.spec.mjs --reporter=list --no-deps -g moving up
+exit code: 1
+  ✘  1 [game] › test/browser/progress.spec.mjs:97:1 › C7 levels: 7 out of 10 unaided games at a level suggests moving up; the choice is the player's (684ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BG04: Games with help count for the suggestion
+command: npx playwright test test/browser/progress.spec.mjs --reporter=list --no-deps -g moving down
+exit code: 1
+  ✘  1 [game] › test/browser/progress.spec.mjs:118:1 › C7 levels: below 3 out of 10 suggests moving down; exactly the thresholds' other side shows nothing (6.9s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BL01: The start screen's extra row is far too tall
+command: npx playwright test test/browser/layout-practice.spec.mjs --reporter=list --no-deps -g start screen
+exit code: 1
+  ✘  1 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 320x568 (760ms)
+  ✘  2 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 360x640 (775ms)
+  ✘  3 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 390x844 (810ms)
+  ✘  4 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 412x915 (864ms)
+  ✘  5 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 1280x800 (763ms)
+  5 failed
+expected to fail: 5 test(s); FAILED AS EXPECTED
+
+===== BL02: The start screen keeps the board picture on small phones
+command: npx playwright test test/browser/layout-practice.spec.mjs --reporter=list --no-deps -g start screen
+exit code: 1
+  ✘  1 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 320x568 (954ms)
+  ✘  2 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 360x640 (755ms)
+  ✓  3 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 390x844 (782ms)
+  ✓  4 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 412x915 (724ms)
+  ✓  5 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 1280x800 (774ms)
+  2 failed
+  3 passed (6.4s)
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== BL03: The practice screens' text box is far too tall
+command: npx playwright test test/browser/layout-practice.spec.mjs --reporter=list --no-deps -g practice card|a puzzle fits|checkmate practice fits
+exit code: 1
+  ✘   1 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 320x568 (761ms)
+  ✘   2 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 320x568 (1.6s)
+  ✘   3 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 320x568 (765ms)
+  ✘   4 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 360x640 (770ms)
+  ✘   5 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 360x640 (1.6s)
+  ✘   6 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 360x640 (725ms)
+  ✘   7 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 390x844 (800ms)
+  ✘   8 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 390x844 (1.6s)
+  ✘   9 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 390x844 (773ms)
+  ✘  10 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 412x915 (764ms)
+  ✘  11 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 412x915 (1.5s)
+  ✘  12 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 412x915 (700ms)
+  ✘  13 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 1280x800 (722ms)
+  ✘  14 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 1280x800 (1.5s)
+  ✘  15 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 1280x800 (718ms)
+  15 failed
+expected to fail: 15 test(s); FAILED AS EXPECTED
+
+===== BL04: The progress rows are far too tall
+command: npx playwright test test/browser/layout-practice.spec.mjs --reporter=list --no-deps -g progress view
+exit code: 1
+  ✘  1 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 320x568 (734ms)
+  ✘  2 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 360x640 (687ms)
+  ✘  3 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 390x844 (723ms)
+  ✘  4 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 412x915 (791ms)
+  ✘  5 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 1280x800 (729ms)
+  5 failed
+expected to fail: 5 test(s); FAILED AS EXPECTED
+
+===== BS01: Saved cards and history are not checked, and the progress view writes HTML
+command: npx playwright test test/browser/security-practice.spec.mjs --reporter=list --no-deps -g hostile saved data
+exit code: 1
+  ✘  1 [game] › test/browser/security-practice.spec.mjs:31:1 › C8 security: hostile saved data in every new key is thrown away and never becomes part of the page (679ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BS02: Saved cards that are not JSON stop the page
+command: npx playwright test test/browser/security-practice.spec.mjs --reporter=list --no-deps -g not even JSON
+exit code: 1
+  ✘  1 [game] › test/browser/security-practice.spec.mjs:64:1 › C8 security: data that is not even JSON is thrown away (628ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BS03: The puzzles screen asks another site for something
+command: npx playwright test test/browser/security-practice.spec.mjs --reporter=list --no-deps -g ask no other site
+exit code: 0
+  ✓  1 [game] › test/browser/security-practice.spec.mjs:74:1 › C8 security: the new screens ask no other site for anything and break no policy (1.9s)
+  1 passed (3.0s)
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C8 security: the new screens ask no other site for anything and break no policy
+
+===== SUMMARY
+P01: FAILED AS EXPECTED
+P02: FAILED AS EXPECTED
+P03: FAILED AS EXPECTED
+P04: FAILED AS EXPECTED
+P05: FAILED AS EXPECTED
+P06: FAILED AS EXPECTED
+P07: FAILED AS EXPECTED
+P08: FAILED AS EXPECTED
+P09: FAILED AS EXPECTED
+P10: FAILED AS EXPECTED
+P11: FAILED AS EXPECTED
+P12: FAILED AS EXPECTED
+P13: FAILED AS EXPECTED
+P14: FAILED AS EXPECTED
+P15: FAILED AS EXPECTED
+P16: FAILED AS EXPECTED
+P17: FAILED AS EXPECTED
+P18: FAILED AS EXPECTED
+Q01: FAILED AS EXPECTED
+Q02: FAILED AS EXPECTED
+Q03: FAILED AS EXPECTED
+Q04: FAILED AS EXPECTED
+Q05: FAILED AS EXPECTED
+Q06: FAILED AS EXPECTED
+Q07: FAILED AS EXPECTED
+Q08: FAILED AS EXPECTED
+Q09: FAILED AS EXPECTED
+Q10: FAILED AS EXPECTED
+Q11: FAILED AS EXPECTED
+Q12: FAILED AS EXPECTED
+Q13: FAILED AS EXPECTED
+F01: FAILED AS EXPECTED
+F02: FAILED AS EXPECTED
+F03: FAILED AS EXPECTED
+F04: FAILED AS EXPECTED
+F05: FAILED AS EXPECTED
+M01: DID NOT FAIL AS EXPECTED
+M02: FAILED AS EXPECTED
+M03: FAILED AS EXPECTED
+M04: FAILED AS EXPECTED
+M05: FAILED AS EXPECTED
+M06: FAILED AS EXPECTED
+H01: FAILED AS EXPECTED
+H02: FAILED AS EXPECTED
+H03: FAILED AS EXPECTED
+H04: FAILED AS EXPECTED
+H05: FAILED AS EXPECTED
+H06: FAILED AS EXPECTED
+H07: FAILED AS EXPECTED
+H08: FAILED AS EXPECTED
+W01: FAILED AS EXPECTED
+W02: FAILED AS EXPECTED
+W03: FAILED AS EXPECTED
+W04: FAILED AS EXPECTED
+L01: FAILED AS EXPECTED
+L02: FAILED AS EXPECTED
+BP01: FAILED AS EXPECTED
+BP02: FAILED AS EXPECTED
+BP03: FAILED AS EXPECTED
+BP04: FAILED AS EXPECTED
+BP05: FAILED AS EXPECTED
+BP06: FAILED AS EXPECTED
+BP07: FAILED AS EXPECTED
+BP08: FAILED AS EXPECTED
+BP09: FAILED AS EXPECTED
+BQ01: DID NOT FAIL AS EXPECTED
+BQ02: FAILED AS EXPECTED
+BQ03: FAILED AS EXPECTED
+BQ04: FAILED AS EXPECTED
+BQ05: FAILED AS EXPECTED
+BQ06: FAILED AS EXPECTED
+BM01: FAILED AS EXPECTED
+BM02: FAILED AS EXPECTED
+BM03: FAILED AS EXPECTED
+BM04: FAILED AS EXPECTED
+BG01: DID NOT FAIL AS EXPECTED
+BG02: FAILED AS EXPECTED
+BG03: FAILED AS EXPECTED
+BG04: FAILED AS EXPECTED
+BL01: FAILED AS EXPECTED
+BL02: FAILED AS EXPECTED
+BL03: FAILED AS EXPECTED
+BL04: FAILED AS EXPECTED
+BS01: FAILED AS EXPECTED
+BS02: FAILED AS EXPECTED
+BS03: DID NOT FAIL AS EXPECTED
+4 mutation(s) did not fail as expected
+exit 1

@@ -35,9 +35,13 @@ test("C3 puzzles: the day's first puzzle comes from the file, after the opponent
   await expect(page.locator("#puzzles-heading")).toHaveText("Today's puzzles: 1 of 10");
   await expect(box(page)).toHaveAttribute("data-puzzle", p.id);
   await expect(box(page)).toHaveAttribute("data-theme", "mate1");
-  await expect(box(page)).toHaveAttribute("data-fen", puzzleStart(p).fen);
-  await expect(page.locator("#board")).toHaveAttribute("data-board", puzzleStart(p).fen.split(" ")[0]);
-  const colour = puzzleStart(p).fen.split(" ")[1] === "w" ? "White" : "Black";
+  // worked out here with chess.js alone, not with the game's code
+  const first = p.moves.split(" ")[0];
+  const afterFirst = new Chess(p.fen);
+  afterFirst.move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+  await expect(box(page)).toHaveAttribute("data-fen", afterFirst.fen());
+  await expect(page.locator("#board")).toHaveAttribute("data-board", afterFirst.fen().split(" ")[0]);
+  const colour = afterFirst.turn() === "w" ? "White" : "Black";
   await expect(page.locator("#puzzles-text")).toHaveText(`Find checkmate in one move. You play ${colour}.`);
   await expect(page.locator("#puzzles-show-me")).toBeHidden();
 });
