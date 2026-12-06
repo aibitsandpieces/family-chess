@@ -56,6 +56,7 @@ test("C3b capture: the player's capture with promotion names the piece taken; a 
   const queen = page.locator("#board .promotion-dialog-button-group[data-piece=wq]");
   await expect(queen).toBeVisible();
   await queen.locator("rect").click();
+  await expect(note(page)).toBeVisible();
   await expect(note(page)).toHaveText("You took the computer's rook on a8.");
   await expect(note(page)).toHaveAttribute("data-by", "player");
   await expect(board(page)).toHaveAttribute("data-last-capture", "r");
@@ -73,6 +74,7 @@ test("C3b capture: the player's capture with promotion names the piece taken; a 
 test("C3b capture: en passant by the computer names the pawn and the square it stood on", async ({ page }) => {
   // the player (black) played d7d5 and the computer (white) took en passant
   await openSavedGame(page, { startFen: "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1", colour: "black", moves: ["d7d5", "e5d6"] });
+  await expect(note(page)).toBeVisible();
   await expect(note(page)).toHaveText("The computer took your pawn on d5.");
   await expect(board(page)).toHaveAttribute("data-last-capture", "p");
 });

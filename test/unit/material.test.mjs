@@ -92,6 +92,11 @@ test("C3b last capture: follows undo, take-back and a reload, since it describes
   assert.deepEqual(lastCapture(g.chess.history({ verbose: true }), "white"), { by: "computer", piece: "p", square: "d5" });
   const reloaded = new Game(JSON.parse(JSON.stringify(g)));
   assert.deepEqual(lastCapture(reloaded.chess.history({ verbose: true }), "white"), { by: "computer", piece: "p", square: "d5" });
+  // the next move takes nothing: the sentence goes, even though a capture came before
+  assert.ok(g.playerMove("b1", "c3"));
+  assert.equal(lastCapture(g.chess.history({ verbose: true }), "white"), null);
+  g.undo(); // the computer had not replied: only the player's move goes, so the capture is last again
+  assert.deepEqual(lastCapture(g.chess.history({ verbose: true }), "white"), { by: "computer", piece: "p", square: "d5" });
   g.undo(); // takes back the player's capture and the computer's reply: the last move is d7d5
   assert.equal(lastCapture(g.chess.history({ verbose: true }), "white"), null);
   assert.ok(g.playerMove("e4", "d5"));

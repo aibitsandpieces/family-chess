@@ -32,12 +32,15 @@ test("C6 security: the fonts come from this site, and every new screen asks no o
   for (const id of ["#open-mates", "#open-puzzles", "#open-progress", "#tab-play"]) await page.locator(id).click();
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return { inter: document.fonts.check('600 16px "Inter"'), fraunces: document.fonts.check('600 20px "Fraunces"'), heading: getComputedStyle(document.getElementById("head-title")).fontFamily };
+    const loadedFace = (family) => [...document.fonts].some((f) => f.family.replace(/["']/g, "") === family && f.status === "loaded");
+    return { inter: loadedFace("Inter"), fraunces: loadedFace("Fraunces"), heading: getComputedStyle(document.getElementById("head-title")).fontFamily };
   });
   expect(loaded.inter).toBe(true);
   expect(loaded.fraunces).toBe(true);
   expect(loaded.heading).toMatch(/^Fraunces/);
   expect(fonts.length).toBeGreaterThan(0);
+  expect(fonts.some((f) => f.includes("/fraunces@5.3.1/"))).toBe(true);
+  expect(fonts.some((f) => f.includes("/inter@5.3.1/"))).toBe(true);
   for (const f of fonts) expect(f).toMatch(/^\/vendor\/(inter|fraunces)@5\.3\.1\/[a-z]+-latin-\d00-normal\.woff2$/);
   expect([...origins]).toEqual([new URL(baseURL).origin]);
   expect(problems).toEqual([]);

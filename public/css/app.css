@@ -263,6 +263,8 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 .facts { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.4; overflow-y: auto; flex: 0 1 auto !important; min-height: 0; }
 .facts:not(:empty) { min-height: calc(3 * 1.4em); }
 #checklist-show-me { background: var(--green-pale); color: var(--green-dark); }
+/* a long list of facts scrolls in its own box rather than make the board tiny */
+body[data-screen="checklist"] .board-area { flex-shrink: 1; }
 
 /* ---- Tab bar ---- */
 .tabs {
