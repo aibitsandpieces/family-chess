@@ -61,18 +61,19 @@ export function cardKey(fen, played) {
   return `${fen.split(" ").slice(0, 4).join(" ")}|${played}`;
 }
 
-// The plain-code checks every card must pass, when it is made and whenever it is loaded or shown
-// (agreed after the Phase 2c truth check and fresh review): no card when the better move is a
-// promotion to anything but a queen (the board promotes to a queen), when the played move is
-// itself a mate in one or two (proved by plain code), or when a saved score for the better move
-// leaves the player 500 cp or more behind.
-export function keepFacts(m, betterScore = null) {
+// The plain-code checks every card must pass (agreed after the Phase 2c truth check and fresh
+// review): no card when the better move is a promotion to anything but a queen (the board promotes
+// to a queen), when a saved score for the better move leaves the player 500 cp or more behind, or
+// (mateCheck) when the played move is itself a mate in one or two, proved by plain code. The mate
+// check is slow, so it runs only when a card is made and before it is shown, never when cards are
+// loaded (after the re-check).
+export function keepFacts(m, betterScore = null, { mateCheck = true } = {}) {
   if (m.better.length === 5 && m.better[4] !== "q") return false;
-  if (isMateMove(m.fenBefore, m.played) || forcesMateInTwo(m.fenBefore, m.played)) return false;
-  return !tooFarBehind(betterScore);
+  if (tooFarBehind(betterScore)) return false;
+  return !(mateCheck && (isMateMove(m.fenBefore, m.played) || forcesMateInTwo(m.fenBefore, m.played)));
 }
 
-export const keepCard = (card) => keepFacts(card.m, card.source === "lesson" ? card.m.betterScore : null);
+export const keepCard = (card, options) => keepFacts(card.m, card.source === "lesson" ? card.m.betterScore : null, options);
 
 // A card from a lesson moment (types a, b and c only), or null.
 export function cardFromMoment(moment, today) {
@@ -207,7 +208,7 @@ export function checkCards(data) {
     if (cards.length >= PRACTICE_SETTINGS.maxCards) break;
     let ok = false;
     try {
-      ok = validCard(c) && keepCard(c) && !seen.has(c.key);
+      ok = validCard(c) && keepCard(c, { mateCheck: false }) && !seen.has(c.key);
     } catch {
       ok = false;
     }

@@ -72,7 +72,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     revealed = false;
     tryState = "idle";
     el.root.dataset.state = "card";
-    el.text.textContent = "";
+    el.text.textContent = PRACTICE.preparing;
     el.feedback.textContent = "";
     draw();
     // a card that fails the checks (a warning card's fresh search may show the player far behind)

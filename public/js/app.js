@@ -306,6 +306,7 @@ function startGame(colourChoice, levelId) {
   savePrefs(storage, { colour: colourChoice, level: levelId });
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
   clearLast(storage); // this is a new game, even if its moves turn out the same as the last one
+  historyNoted = null;
   cancelComputer();
   screen.reset();
   coach.reset();

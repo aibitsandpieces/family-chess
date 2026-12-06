@@ -146,6 +146,7 @@ export const START = {
 export const PRACTICE = {
   heading: "Your mistakes: {n} of {count}",
   findBetter: "Find a better move.",
+  preparing: "Getting the card ready...",
   yourTry: "Your turn. Find a better move on the board.",
   checking: "Checking your move...",
   right: "That's it!",
@@ -159,7 +160,7 @@ export const PRACTICE = {
   warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
   doneHeading: "Well done",
   done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
-  moreWaiting: "Well done. More mistakes are waiting. Press Back, then Practise, to do the next ones.",
+  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",
   noneDue: "No mistakes to practise today.",
 };
 
