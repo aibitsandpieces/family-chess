@@ -6,7 +6,7 @@ import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows
 import { MARKER_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
 import {
   COACH_SETTINGS, addMistake, cachedEngine, hintWords, isNewCapture, prepareWarning, reminderDue, today, turnCheck,
-  warningCheck, warningNamed,
+  warningBudgetMs, warningCheck, warningNamed,
 } from "./coach.js";
 import { COACH, fill } from "./review-text.js";
 import { loadMistakes, saveMistakes } from "./storage.js";
@@ -39,7 +39,8 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
   // The engine for coach searches: remembered results, refused once the work is not wanted.
   function engineFor(myGen) {
     if (cache.size > CACHE_LIMIT) cache.clear();
-    const live = () => myGen === gen;
+    // never once the game is over: the lesson then has the engine to itself
+    const live = () => myGen === gen && !getGame()?.isOver();
     const counting = {
       newGame: () => engine.newGame(),
       search: async (fen, level) => {
@@ -284,7 +285,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     let timedOut = false;
     const snapshot = { startFen: game.startFen, moves: [...game.moves], colour: game.colour };
     const found = await new Promise((resolve) => {
-      const timer = visibleTimer(COACH_SETTINGS.warningBudgetMs, () => {
+      const timer = visibleTimer(warningBudgetMs(game.level), () => {
         timedOut = true;
         resolve(null);
       });

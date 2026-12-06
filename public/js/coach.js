@@ -8,7 +8,7 @@ import {
 } from "./patterns.js";
 import { ANALYSIS, evaluateMove, findAt, isMateMove, lineScore, savesPiece, searchLevel } from "./review.js";
 import { START_FEN } from "./game.js";
-import { COACH_LEVELS, LEVELS } from "./levels.js";
+import { COACH_LEVELS, LEVELS, REPLY_LIMIT_MS } from "./levels.js";
 import { COACH, PIECE_NAME, fill } from "./review-text.js";
 
 // ---- Coach settings (not level settings: those are COACH_LEVELS in levels.js) ----
@@ -16,7 +16,8 @@ export const COACH_SETTINGS = {
   fastMs: 3000, // a move faster than this (visible time) is very fast
   hintPauseMs: 3000, // visible time before a hint's third step (the move) can be shown
   hintWaitMs: 3000, // the longest a hint waits for the turn check after the tap
-  warningBudgetMs: 1200, // the longest the warning check may take after the move (visible time)
+  warningBudgetMaxMs: 1500, // the longest the warning check may take after the move (visible time)
+  replyMarginMs: 600, // kept for stopping, the computer's own search and drawing its move, inside the 2 s reply limit
   remindersPerGame: 4,
   reminderFromMove: 5, // a fast move counts for the reminder from the player's 5th move on
   recordWindow: 5, // the warning budget looks at this many recent games
@@ -24,6 +25,13 @@ export const COACH_SETTINGS = {
   cleanMinMoves: 10, // a game needs at least this many player moves to count as clean
   mistakesKeep: 100, // mistakes kept for later practice
 };
+
+// The warning check's time budget at a level: as long as the 2 s reply limit allows once the
+// computer's own search (movetimeMs) and a margin are kept back, and at most warningBudgetMaxMs.
+// Beginner 1300 ms, Improver 1150 ms, Club 900 ms.
+export function warningBudgetMs(level) {
+  return Math.min(COACH_SETTINGS.warningBudgetMaxMs, REPLY_LIMIT_MS - LEVELS[level].movetimeMs - COACH_SETTINGS.replyMarginMs);
+}
 
 export const COACH_KEY = "family-chess:coach";
 export const RECORD_KEY = "family-chess:record";
@@ -101,12 +109,15 @@ async function captureFact(engine, fen, lines, c) {
 // confirms it as the lesson confirms a lost piece: in the pass position the cheapest attacker's
 // take is within 150 cp of the opponent's best move (or the opponent's best line takes it at
 // once), and over that line the player ends at least 3 points down. And the engine's best move
-// for the player (with its own search) keeps the piece.
+// for the player (with its own search) keeps the piece. Not when the player is 1000 cp or more
+// ahead or behind.
 async function dangerFact(engine, fen, lines, c) {
   const pass = passPosition(fen);
   if (!pass) return null;
   const best = lines[0];
-  if (lineScore(best) >= ANALYSIS.farAheadCp) return null;
+  // Not while the player is already far ahead or far behind: there the engine's short lines,
+  // and so the count of what is lost, are not reliable (found by the Phase 2b truth check).
+  if (Math.abs(lineScore(best)) >= ANALYSIS.farAheadCp) return null;
   const loose = loosePieces(pass, c, ANALYSIS.minPoints);
   if (!loose.length) return null;
   const oppResult = await engine.search(pass, searchLevel(1, ANALYSIS.takeMs));
@@ -188,12 +199,15 @@ export async function turnCheck({ engine, startFen, moves, colour }) {
   return { fen, hint, capture };
 }
 
-// The searches the warning check may need whatever the player plays: the look and each
-// candidate's own search. Run while the player thinks, so little is left after the move.
+// The searches the warning check is most likely to need whatever the player plays: the look and
+// the best candidate's own search (the first one the check tries as the better move; the danger
+// hint needs it too). Run while the player thinks, so less is left after the move. Any other
+// candidate's search is made after the move only if the check needs it, to keep the background
+// work small.
 export async function prepareWarning({ engine, fen }) {
   const legal = new Chess(fen).moves({ verbose: true });
   const lines = await lookAt(engine, fen, new Set(legal.map(uciOf)));
-  for (const l of lines) await evaluateMove(engine, fen, l.move, [], ANALYSIS.altMs);
+  if (lines.length) await evaluateMove(engine, fen, lines[0].move, [], ANALYSIS.altMs);
 }
 
 // True when the warning check could find something for this move (plain code, no engine): it
