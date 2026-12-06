@@ -438,8 +438,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     when old days are trimmed; history and puzzle dates must be real dates.
   - Known, accepted behaviour (2026-12-06, agreed by the overseer after the Phase 2c truth check):
     in a position already won, the Try again rule (within 150 cp at a 300 ms node search) can
-    accept a try that a 2 s search rates 200 to 300 cp below the better move (seeds 6205 and
-    6217, the player 900 to 1745 cp ahead). The accepted move keeps the win, and the lesson's Try
+    accept a try that a 2 s search rates 200 to 370 cp below the better move (seeds 6205, 6217 and,
+    in the card rerun after the fresh review, 7306; the player 888 to 1745 cp ahead). The accepted move keeps the win, and the lesson's Try
     again behaves the same.
 
 ## Conventions
