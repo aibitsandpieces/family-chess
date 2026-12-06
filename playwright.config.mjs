@@ -20,4 +20,11 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 800 },
   },
+  // Phase 2b: the coach's timing tests measure how long its check takes after a move, so they run
+  // last, on their own, once every other test has finished (no other engine competing for the
+  // CPU). Every other test runs as before.
+  projects: [
+    { name: "game", testIgnore: /z-coach-speed\.spec\.mjs/ },
+    { name: "coach timing", testMatch: /z-coach-speed\.spec\.mjs/, dependencies: ["game"] },
+  ],
 });

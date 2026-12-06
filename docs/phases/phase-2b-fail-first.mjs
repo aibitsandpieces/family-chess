@@ -19,7 +19,8 @@ const repo = process.cwd();
 const NODE = process.execPath;
 const unit = (file) => [NODE, "--test", `test/unit/${file}`];
 const engineTest = (file, pattern) => [NODE, "--test", "--test-timeout=2400000", ...(pattern ? [`--test-name-pattern=${pattern}`] : []), `test/engine/${file}`];
-const browser = (files, grep) => ["npx", "playwright", "test", ...files.split(" ").map((f) => `test/browser/${f}`), "--reporter=list", ...(grep ? ["-g", grep] : [])];
+// --no-deps: run only the chosen tests (the coach timing project otherwise waits for all others)
+const browser = (files, grep) => ["npx", "playwright", "test", ...files.split(" ").map((f) => `test/browser/${f}`), "--reporter=list", "--no-deps", ...(grep ? ["-g", grep] : [])];
 const SIZES = ["320x568", "360x640", "390x844", "412x915", "1280x800"];
 
 const CAPTURE_NEAR_BEST = { file: "public/js/coach.js", find: "  if (e.score < lineScore(lines[0]) - ANALYSIS.captureCp) return null;\n", replace: "" };
