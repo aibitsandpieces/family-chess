@@ -17,6 +17,7 @@
     <section class="panel" aria-label="Game">
       <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
       <p id="opening" class="opening"></p>
+      <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
 
       <form id="setup" class="setup" hidden>
         <fieldset>
@@ -31,6 +32,7 @@
           <legend>Level</legend>
           <div class="choices" id="level-choices"></div>
         </fieldset>
+        <label class="switch"><input type="checkbox" id="coach-switch"> <span id="coach-switch-label"></span></label>
         <button type="submit" id="start" class="primary">Start</button>
       </form>
 
@@ -39,6 +41,12 @@
           <button type="button" id="undo">Undo</button>
           <button type="button" id="resign">Resign</button>
           <button type="button" id="new-game">New game</button>
+          <button type="button" id="hint" class="hint" hidden></button>
+        </div>
+        <div class="buttons warning" id="warning-buttons" hidden>
+          <button type="button" id="take-back" class="primary"></button>
+          <button type="button" id="play-on"></button>
+          <button type="button" id="show-me"></button>
         </div>
         <div class="buttons confirm" id="confirm" hidden>
           <span id="confirm-text"></span>
@@ -63,6 +71,7 @@
           <div class="buttons">
             <button type="button" id="lesson-back"></button>
             <button type="button" id="try-again" class="primary"></button>
+            <button type="button" id="lesson-show-me" hidden></button>
             <button type="button" id="lesson-next"></button>
           </div>
           <div class="buttons">

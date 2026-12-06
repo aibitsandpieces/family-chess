@@ -8,10 +8,15 @@ import { chooseMove } from "./choose-move.js";
 import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { openingName } from "./openings.js";
-import { clearGame, loadGame, loadPrefs, safeStorage, saveGame, savePrefs } from "./storage.js";
+import {
+  clearGame, loadCoachSettings, loadGame, loadPrefs, loadRecord, safeStorage, saveCoachSetting, saveGame, savePrefs, saveRecord,
+} from "./storage.js";
 import { createReviewScreen } from "./review-screen.js";
-import { TEXT } from "./review-text.js";
-import { visibleTimer, withVisibleTimeout } from "./timers.js";
+import { COACH, TEXT } from "./review-text.js";
+import { visibleStopwatch, visibleTimer, withVisibleTimeout } from "./timers.js";
+import { createCoach } from "./coach-screen.js";
+import { addGame, coachOnFor, gameId, markLesson, today, warningBudget } from "./coach.js";
+import { newCoachData, onYourOwn } from "./coach-state.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,6 +62,15 @@ const ui = {
   lessonNext: $("lesson-next"),
   lessonExit: $("lesson-exit"),
   lessonNew: $("lesson-new"),
+  lessonShowMe: $("lesson-show-me"),
+  coach: $("coach"),
+  hint: $("hint"),
+  warningButtons: $("warning-buttons"),
+  takeBack: $("take-back"),
+  playOn: $("play-on"),
+  showMe: $("show-me"),
+  coachSwitch: $("coach-switch"),
+  coachSwitchLabel: $("coach-switch-label"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -73,6 +87,7 @@ let pendingConfirm = null;
 let engineFailed = false;
 let engineIsReady = false;
 let stillLoading = false;
+let turnWatch = null; // visible time since the player's turn began
 
 // ---- Engine (Stockfish in a Web Worker, so the page stays responsive) ----
 
@@ -141,7 +156,7 @@ function onBoardInput(event) {
         const owner = game;
         board.showPromotionDialog(to, game.colour === "white" ? COLOR.white : COLOR.black, (result) => {
           if (game !== owner) return; // the game was replaced while the chooser was open
-          if (result?.type === PROMOTION_DIALOG_RESULT_TYPE.pieceSelected && game.playerMove(from, to, result.piece[1])) {
+          if (result?.type === PROMOTION_DIALOG_RESULT_TYPE.pieceSelected && game.playerMove(from, to, result.piece[1], moveMs())) {
             afterPlayerMove();
           } else {
             showPosition();
@@ -149,7 +164,7 @@ function onBoardInput(event) {
         });
         return true;
       }
-      if (!game.playerMove(from, to)) return false; // illegal: the piece goes back
+      if (!game.playerMove(from, to, undefined, moveMs())) return false; // illegal: the piece goes back
       afterPlayerMove();
       return true;
     }
@@ -172,19 +187,34 @@ function setInput(enabled) {
 
 // ---- Game flow ----
 
+const moveMs = () => (turnWatch ? turnWatch.elapsed() : null);
+
+// The player's turn begins: the move timer starts and the coach gets ready.
+function playerTurnBegins() {
+  turnWatch?.stop();
+  turnWatch = game?.isPlayerTurn() ? visibleStopwatch() : null;
+  coach.onPlayerTurn();
+}
+
 function afterPlayerMove() {
+  turnWatch?.stop();
+  turnWatch = null;
   saveGame(storage, game);
+  coach.playerMoved();
   // Show the board as chess.js sees it (castling rook, en passant capture, promoted piece).
   setTimeout(() => showPosition(false), 0);
   render();
-  computerTurn();
+  computerTurn({ check: true });
 }
 
-async function computerTurn() {
+// The computer's reply. startedAt: when the wait for the reply began (the player's move, or
+// "Play on"), so the coach's check counts towards the minimum reply time and the 2 second limit.
+// check: first let the coach check the player's move (it may show a warning instead).
+async function computerTurn({ startedAt = performance.now(), check = false } = {}) {
   if (!game?.isComputerTurn() || engineFailed) return;
   const token = ++searchToken;
   const level = LEVELS[game.level];
-  const started = performance.now();
+  const started = startedAt;
   thinking = true;
   render();
   await engineReady;
@@ -194,6 +224,24 @@ async function computerTurn() {
     return;
   }
   if (token !== searchToken) return;
+  if (check && coach.warningsLeft() > 0) {
+    let finding = null;
+    try {
+      finding = await coach.checkMove();
+    } catch {
+      finding = null;
+    }
+    if (token !== searchToken || engineFailed) return;
+    if (finding) {
+      thinking = false;
+      coach.showWarning(finding, {
+        onTakeBack: () => takeBack(),
+        onPlayOn: () => computerTurn({ startedAt: performance.now() }),
+      });
+      render();
+      return;
+    }
+  }
   let found;
   try {
     found = await withVisibleTimeout(Promise.race([engine.search(game.fen(), level), engineBroken]), level.movetimeMs + SEARCH_GRACE_MS);
@@ -211,12 +259,26 @@ async function computerTurn() {
   thinking = false;
   saveGame(storage, game);
   await showPosition(true);
+  if (token !== searchToken) return;
+  render();
+  playerTurnBegins();
+  render();
+}
+
+// The coach's "Take it back": only the player's move, before the computer replies.
+function takeBack() {
+  if (!game?.takeBack()) return;
+  saveGame(storage, game);
+  showPosition(true);
+  render();
+  playerTurnBegins();
   render();
 }
 
 function cancelComputer() {
   searchToken++;
   thinking = false;
+  coach.cancel();
   engine.stop();
 }
 
@@ -226,11 +288,16 @@ function startGame(colourChoice, levelId) {
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
   cancelComputer();
   screen.reset();
-  game = new Game({ colour, level: levelId });
+  coach.reset();
+  const on = ui.coachSwitch.checked;
+  saveCoachSetting(storage, levelId, on);
+  game = new Game({ colour, level: levelId, coach: newCoachData(levelId, on, warningBudget(levelId, loadRecord(storage))) });
   saveGame(storage, game);
   engine.newGame();
   board.setOrientation(colour === "white" ? COLOR.white : COLOR.black);
   showPosition();
+  render();
+  if (game.isPlayerTurn()) playerTurnBegins();
   render();
   computerTurn();
 }
@@ -240,6 +307,9 @@ function showSetup() {
   cancelComputer();
   setInput(false);
   screen.reset();
+  coach.reset();
+  turnWatch?.stop();
+  turnWatch = null;
   game = null;
   clearGame(storage);
   showPosition();
@@ -247,18 +317,21 @@ function showSetup() {
 }
 
 function undo() {
-  if (!game?.canUndo()) return;
+  if (!game?.canUndo() || coach.isWarning()) return;
   if (thinking) cancelComputer();
   closePromotion();
   game.undo();
   saveGame(storage, game);
   showPosition(true);
   render();
+  playerTurnBegins();
+  render();
 }
 
 function resign() {
   closePromotion();
   cancelComputer();
+  coach.reset();
   if (game?.resign()) saveGame(storage, game);
   render();
 }
@@ -284,6 +357,7 @@ function statusText() {
     if (result.winner === game.colour) return { text: `You win by ${reason}.`, outcome: "win", reason: result.reason };
     return { text: `The computer wins by ${reason}.`, outcome: "loss", reason: result.reason };
   }
+  if (coach.isWarning()) return { text: COACH.waiting };
   if (game.isComputerTurn()) return { text: "The computer is thinking." };
   return { text: game.chess.isCheck() ? "Your move. You are in check." : "Your move." };
 }
@@ -308,17 +382,45 @@ function render() {
   if (game) {
     const over = game.isOver();
     if (over) pendingConfirm = null;
-    ui.undo.disabled = !game.canUndo();
+    ui.undo.disabled = !game.canUndo() || coach.isWarning();
     ui.resign.disabled = over;
-    ui.gameButtons.hidden = Boolean(pendingConfirm);
+    ui.gameButtons.hidden = Boolean(pendingConfirm) || coach.isWarning();
     ui.confirm.hidden = !pendingConfirm;
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
     ui.undoCount.textContent = String(game.undoCount);
   }
-  setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed);
+  setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning());
   ui.opening.hidden = screen.isOpen();
   ui.controls.hidden = !game || screen.isOpen();
+  if (pendingConfirm) ui.warningButtons.hidden = true;
+  noteGameEnd();
+  coach.draw();
+  ui.coach.hidden = ui.coach.hidden || screen.isOpen();
   screen.sync();
+}
+
+// ---- The player's record (for the warning budget) ----
+
+// A finished game with coach data goes into the record once.
+function noteGameEnd() {
+  if (!game?.isOver() || !game.coach) return;
+  const id = gameId(game.startFen, game.moves);
+  const record = loadRecord(storage);
+  if (record.games.some((g) => g.id === id)) return;
+  let playerMoves = 0;
+  for (let ply = 0; ply < game.moves.length; ply++) if (game.isPlayerPly(ply)) playerMoves++;
+  saveRecord(storage, addGame(record, {
+    id, level: game.level, date: today(), playerMoves, onYourOwn: onYourOwn(game), warningsOn: game.coach.features.warning,
+    warnings: game.coach.counts.warnings, lesson: null,
+  }));
+}
+
+// The lesson is ready: note whether it found a lost piece.
+function noteLesson(finished, review) {
+  if (!finished?.coach) return;
+  noteGameEnd();
+  const id = gameId(finished.startFen, finished.moves);
+  saveRecord(storage, markLesson(loadRecord(storage), id, review.counts.unprotected > 0));
 }
 
 // ---- The lesson after a game ----
@@ -348,6 +450,21 @@ const screen = createReviewScreen({
   showFinalPosition: () => showPosition(),
   newGame: () => showSetup(),
   render: () => render(),
+  onReview: (finished, review) => noteLesson(finished, review),
+});
+
+const coach = createCoach({
+  ui,
+  board,
+  engine: {
+    newGame: () => lessonEngine.newGame(),
+    search: (fen, level) => lessonEngine.search(fen, level),
+    stop: () => engine.stop(),
+  },
+  storage,
+  getGame: () => game,
+  saveGame: () => game && saveGame(storage, game),
+  render: () => render(),
 });
 
 // ---- Wiring ----
@@ -365,6 +482,15 @@ for (const id of LEVEL_IDS) {
 const prefs = loadPrefs(storage);
 ui.setup.elements.colour.value = prefs.colour;
 ui.setup.elements.level.value = prefs.level;
+
+// The Coach switch follows the chosen level and is remembered for that level.
+ui.coachSwitchLabel.textContent = COACH.switchLabel;
+const showCoachSwitch = () => {
+  ui.coachSwitch.checked = coachOnFor(loadCoachSettings(storage), ui.setup.elements.level.value);
+};
+showCoachSwitch();
+ui.levelChoices.addEventListener("change", showCoachSwitch);
+ui.coachSwitch.addEventListener("change", () => saveCoachSetting(storage, ui.setup.elements.level.value, ui.coachSwitch.checked));
 
 ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -397,5 +523,7 @@ if (game) {
   engine.newGame();
 }
 showPosition();
+render();
+if (game?.isPlayerTurn()) playerTurnBegins();
 render();
 computerTurn();

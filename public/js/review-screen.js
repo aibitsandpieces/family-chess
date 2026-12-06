@@ -1,5 +1,6 @@
 // The lesson screen after a game: progress while the engine looks at the game, then the
-// lesson and up to three moments, each with a "Try again" on the board.
+// lesson and up to three moments. Each moment asks the player to find the better move first;
+// the arrow and the explanation come only after he finds it, has had two tries, or asks.
 // Every word shown here comes from review-text.js.
 import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
 import { COLOR, INPUT_EVENT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/Chessboard.js";
@@ -7,11 +8,12 @@ import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { moveOf, ruleContext, uciOf } from "./patterns.js";
 import { analyseGame, buildReview, fingerprint, judgeTry, lessonWords, momentSentences } from "./review.js";
 import { TEXT, fill } from "./review-text.js";
+import { fastNote } from "./coach.js";
 import { clearReview, loadReview, saveReview } from "./storage.js";
 
 const ANSWER_PAUSE_MS = 600;
 
-export function createReviewScreen({ ui, board, engine, engineReady, engineFailed, storage, getGame, showFinalPosition, newGame, render }) {
+export function createReviewScreen({ ui, board, engine, engineReady, engineFailed, storage, getGame, showFinalPosition, newGame, render, onReview = () => {} }) {
   let state = "none"; // none | analysing | ready | failed
   let review = null;
   let forGame = null; // fingerprint of the game the state belongs to
@@ -19,7 +21,8 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   let open = false;
   let step = 0; // 0 = the lesson, 1 to 3 = a moment
   let tries = 0;
-  let tryState = "idle"; // idle | waiting | checking | right | wrong | answer
+  let tryState = "idle"; // idle | waiting | checking | right | answer | revealed | failed
+  let revealed = false; // the better move and the explanation are showing
   let inputOn = false;
 
   // Labels that never change.
@@ -29,6 +32,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   ui.tryAgain.textContent = TEXT.tryAgain;
   ui.lessonExit.textContent = TEXT.exit;
   ui.lessonNew.textContent = TEXT.newGame;
+  ui.lessonShowMe.textContent = TEXT.showMe;
 
   function setInputOn(on, handler, colour) {
     if (inputOn) board.disableMoveInput();
@@ -96,6 +100,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     saveReview(storage, review);
     forGame = id;
     state = "ready";
+    onReview(game, review);
     draw();
   }
 
@@ -124,6 +129,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       review = saved;
       forGame = id;
       state = "ready";
+      onReview(game, review);
       draw();
       return;
     }
@@ -159,25 +165,43 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     return review ? review.moments : [];
   }
 
+  // A moment opens on the position before the move, with only the played move drawn, and asks
+  // for a better move straight away. Nothing about the answer is drawn until it is revealed.
   function showStep() {
     setInputOn(false);
     clearArrows();
     tries = 0;
     tryState = "idle";
+    revealed = false;
     ui.tryFeedback.textContent = "";
     if (step === 0) {
       showFinalPosition();
-    } else {
-      const m = moments()[step - 1];
-      board.setPosition(m.fenBefore, false).then(() => {
-        ui.board.dataset.board = board.getPosition();
-      });
-      board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
-      board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
+      draw();
+      return;
     }
+    const m = moments()[step - 1];
+    board.setPosition(m.fenBefore, false).then(() => {
+      ui.board.dataset.board = board.getPosition();
+    });
+    board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
+    if (engineFailed()) {
+      reveal(m, "failed");
+      return;
+    }
+    waitForTry(m);
+  }
+
+  // Shows the better move's arrow and the explanation. how: right | answer | revealed | failed.
+  function reveal(m, how) {
+    revealed = true;
+    tryState = how;
+    clearArrows();
+    board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
+    board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
     draw();
   }
 
+  // "Try again" after the reveal: practise the moment once more.
   function startTry() {
     const m = moments()[step - 1];
     if (!m || engineFailed()) return; // tries need the engine
@@ -187,9 +211,26 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     waitForTry(m);
   }
 
+  // "Show me" (offered only after a wrong try): the answer at once.
+  async function showAnswer() {
+    const m = moments()[step - 1];
+    if (!m || revealed || tryState === "checking") return;
+    setInputOn(false);
+    ui.tryFeedback.textContent = TEXT.hereIs;
+    await playAnswer(m);
+    reveal(m, "revealed");
+  }
+
+  async function playAnswer(m) {
+    const after = new Chess(m.fenBefore);
+    after.move(moveOf(m.better));
+    await board.setPosition(m.fenBefore, false);
+    board.setPosition(after.fen(), true);
+  }
+
   function waitForTry(m) {
     tryState = "waiting";
-    ui.tryFeedback.textContent = tries === 0 ? TEXT.yourTry : TEXT.notQuite;
+    ui.tryFeedback.textContent = tries === 0 ? (revealed ? TEXT.yourTry : "") : TEXT.notQuite;
     const game = getGame();
     const colour = game.colour;
     const my = token;
@@ -219,17 +260,15 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     } catch {
       // the engine stopped working: say so, and offer no more tries
       if (my !== token || !open) return;
-      tryState = "failed";
       ui.tryFeedback.textContent = TEXT.failed;
-      draw();
+      reveal(m, "failed");
       return;
     }
     if (my !== token || !open) return;
     ui.review.dataset.lastTry = uci;
     if (right) {
-      tryState = "right";
       ui.tryFeedback.textContent = TEXT.right;
-      draw();
+      reveal(m, "right");
       return;
     }
     tries++;
@@ -240,14 +279,10 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       waitForTry(m);
       return;
     }
-    tryState = "answer";
     ui.tryFeedback.textContent = TEXT.answer;
-    const after = new Chess(m.fenBefore);
-    after.move(moveOf(m.better));
-    await board.setPosition(m.fenBefore, false);
-    board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
-    board.setPosition(after.fen(), true);
-    draw();
+    await playAnswer(m);
+    if (my !== token || !open) return;
+    reveal(m, "answer");
   }
 
   // ---- drawing ----
@@ -265,6 +300,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     r.dataset.lesson = review ? review.lesson ?? "none" : "";
     r.dataset.moments = review ? String(review.moments.length) : "";
     r.dataset.try = tryState;
+    r.dataset.revealed = String(revealed);
     if (!open || !review) {
       r.dataset.step = "";
       return;
@@ -276,6 +312,8 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       const words = lessonWords(review);
       r.dataset.step = "lesson";
       ui.lessonHeading.textContent = TEXT.heading;
+      ui.lessonShowMe.hidden = true;
+      delete r.dataset.fastNote;
       ui.lessonName.textContent = words.name;
       const text = review.noMoves ? TEXT.noMoves : [words.text, words.positive].filter(Boolean).join(" ");
       ui.lessonText.textContent = text;
@@ -291,9 +329,21 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       r.dataset.better = m.better;
       ui.lessonHeading.textContent = fill(TEXT.momentHeading, { n: step, count: list.length });
       ui.lessonName.textContent = "";
-      ui.lessonText.textContent = momentSentences(m).join(" ");
-      ui.tryAgain.hidden = false;
+      const sentences = momentSentences(m);
+      if (revealed) {
+        // the note about a very fast move comes with the explanation, never changing it
+        const game = getGame();
+        const note = fastNote(m, game?.coach?.moveTimes[m.ply] ?? null);
+        r.dataset.fastNote = note ? "true" : "false";
+        ui.lessonText.textContent = [...sentences, note].filter(Boolean).join(" ");
+      } else {
+        delete r.dataset.fastNote;
+        ui.lessonText.textContent = `${sentences[0]} ${TEXT.findBetter}`;
+      }
+      ui.tryAgain.hidden = !revealed;
       ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed();
+      ui.lessonShowMe.hidden = revealed || tries === 0;
+      ui.lessonShowMe.disabled = tryState === "checking";
     }
   }
 
@@ -311,6 +361,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     }
   });
   ui.tryAgain.addEventListener("click", startTry);
+  ui.lessonShowMe.addEventListener("click", showAnswer);
   ui.lessonExit.addEventListener("click", () => close(true));
   ui.lessonNew.addEventListener("click", () => {
     close(false);

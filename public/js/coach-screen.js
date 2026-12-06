@@ -1,0 +1,428 @@
+// The coach on the game screen: the hint button and its three steps, the warning after a move,
+// the reminder and the nudge. It runs the checks in coach.js on the shared engine, between the
+// computer's moves, and shows nothing that the engine did not confirm. Every word comes from
+// review-text.js.
+import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
+import { MARKER_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
+import {
+  COACH_SETTINGS, addMistake, cachedEngine, hintWords, isNewCapture, prepareWarning, reminderDue, today, turnCheck,
+  warningCheck, warningNamed,
+} from "./coach.js";
+import { onYourOwn } from "./coach-state.js";
+import { COACH, fill } from "./review-text.js";
+import { loadMistakes, saveMistakes } from "./storage.js";
+import { visibleTimer } from "./timers.js";
+
+const CACHE_LIMIT = 400;
+
+export function createCoach({ ui, board, engine, storage, getGame, saveGame, render }) {
+  let gen = 0; // bumps whenever background work must stop
+  let searching = 0; // coach searches running on the engine now
+  let searchingGen = -1; // the work the running coach search belongs to
+  const cache = new Map();
+  let turn = null; // { ply, done, facts, promise } for the player's turn now
+  let message = null; // { kind, text } shown in #coach
+  let hint = { step: 0, kind: "" }; // hint step on this turn (0 = not opened)
+  let warning = null; // { finding, named } while the warning shows
+  let checkState = "none"; // the last warning check: none | running | done | timeout | skipped
+  let checkMs = null;
+  let pauseTimer = null;
+  let pauseOver = false;
+
+  ui.takeBack.textContent = COACH.takeBack;
+  ui.playOn.textContent = COACH.playOn;
+  ui.showMe.textContent = COACH.showMe;
+
+  const coachOf = () => getGame()?.coach ?? null;
+  const on = (feature) => Boolean(coachOf()?.features[feature]);
+
+  // The engine for coach searches: remembered results, refused once the work is not wanted.
+  function engineFor(myGen) {
+    if (cache.size > CACHE_LIMIT) cache.clear();
+    const live = () => myGen === gen;
+    const counting = {
+      newGame: () => engine.newGame(),
+      search: async (fen, level) => {
+        searching++;
+        searchingGen = myGen;
+        try {
+          return await engine.search(fen, level);
+        } finally {
+          searching--;
+        }
+      },
+    };
+    return cachedEngine(counting, { live, cache });
+  }
+
+  // Stops all background work. A coach search running now is stopped; its answer is ignored.
+  function cancel() {
+    gen++;
+    turn = null;
+    stopOld();
+  }
+
+  // A search may still be getting ready when it is cancelled, so the stop is sent again until
+  // no search of old work is left running.
+  function stopOld(tries = 0) {
+    if (searching === 0 || searchingGen === gen) return;
+    engine.stop();
+    if (tries < 20) setTimeout(() => stopOld(tries + 1), 25);
+  }
+
+  function clearBoardMarks() {
+    board.removeArrows?.(ARROW_TYPE.info);
+    board.removeMarkers?.(MARKER_TYPE.circlePrimary);
+    board.removeMarkers?.(MARKER_TYPE.circleDanger);
+  }
+
+  function stopPause() {
+    pauseTimer?.cancel();
+    pauseTimer = null;
+    pauseOver = false;
+  }
+
+  // Everything back to nothing (a new game, the setup screen, a game loaded).
+  function reset() {
+    cancel();
+    stopPause();
+    clearBoardMarks();
+    message = null;
+    hint = { step: 0, kind: "" };
+    warning = null;
+    checkState = "none";
+    checkMs = null;
+    cache.clear();
+    draw();
+  }
+
+  // ---- The player's turn ----
+
+  // Called when the player's turn begins: the reminder, then the turn check in the background
+  // (for the hint and the nudge, and the searches the warning may need).
+  function onPlayerTurn() {
+    const game = getGame();
+    cancel();
+    stopPause();
+    clearBoardMarks();
+    hint = { step: 0, kind: "" };
+    warning = null;
+    message = null;
+    const coach = coachOf();
+    if (!game || !coach || !game.isPlayerTurn()) {
+      draw();
+      return;
+    }
+    const due = reminderDue(game);
+    if (due.due) {
+      coach.counts.reminders += 1;
+      coach.lastReminder = due.turnIndex;
+      coach.remindNext = false;
+      saveGame();
+      message = { kind: "reminder", text: COACH.reminder };
+    } else if (coach.remindNext) {
+      coach.remindNext = false;
+      saveGame();
+    }
+    if (coach.features.hints || coach.features.nudge || coach.features.warning) startTurnCheck(game);
+    draw();
+  }
+
+  function startTurnCheck(game) {
+    const myGen = gen;
+    const ply = game.moves.length;
+    const eng = engineFor(myGen);
+    const snapshot = { startFen: game.startFen, moves: [...game.moves], colour: game.colour };
+    const t = { ply, done: false, facts: null, promise: null };
+    turn = t;
+    t.promise = (async () => {
+      const facts = await turnCheck({ engine: eng, ...snapshot });
+      t.facts = facts;
+      t.done = true;
+      if (myGen !== gen) return facts;
+      afterTurnCheck(facts);
+      draw();
+      if (warningsLeft() > 0 && facts) await prepareWarning({ engine: eng, fen: facts.fen });
+      return facts;
+    })().catch(() => {
+      t.done = true;
+      return null;
+    });
+  }
+
+  // The nudge: only when the turn check confirms a free capture that the computer's last move
+  // left, nothing more urgent is there, no hint is open, and the budget allows.
+  function afterTurnCheck(facts) {
+    const game = getGame();
+    const coach = coachOf();
+    if (!facts || !game || !coach || !game.isPlayerTurn()) return;
+    if (!coach.features.nudge || coach.counts.nudges >= coach.budgets.nudges) return;
+    if (hint.step > 0 || coach.hintPly === game.moves.length) return;
+    if (facts.hint.kind !== "capture" || !facts.capture) return;
+    const last = game.moves.length - 1;
+    if (last < 0 || game.isPlayerPly(last)) return;
+    const before = last === 0 ? game.startFen : game.fens[last - 1];
+    if (!isNewCapture(before, facts.capture)) return;
+    coach.counts.nudges += 1;
+    saveGame();
+    message = { kind: "nudge", text: COACH.nudge };
+    draw();
+  }
+
+  // ---- Hints ----
+
+  const hintsLeft = (coach) => coach.budgets.hints - coach.counts.hints;
+
+  async function onHint() {
+    const game = getGame();
+    const coach = coachOf();
+    if (!game || !coach?.features.hints || !game.isPlayerTurn() || warning) return;
+    if (hint.step === 0) return openHint(game, coach);
+    if (hint.kind === "none" || hint.kind === "wait") return;
+    if (hint.step === 1) {
+      hint.step = 2;
+      board.addMarker(MARKER_TYPE.circlePrimary, hint.facts.focus);
+      message = { kind: "hint", text: hintWords(hint.facts, 2) };
+      pauseOver = false;
+      pauseTimer = visibleTimer(COACH_SETTINGS.hintPauseMs, () => {
+        if (hint.step !== 2) return;
+        pauseOver = true;
+        draw();
+      });
+      draw();
+      return;
+    }
+    if (hint.step === 2 && pauseOver) {
+      hint.step = 3;
+      board.addArrow(ARROW_TYPE.info, hint.facts.from, hint.facts.to);
+      message = { kind: "hint", text: hintWords(hint.facts, 3) };
+      draw();
+    }
+  }
+
+  async function openHint(game, coach) {
+    const ply = game.moves.length;
+    const again = coach.hintPly === ply; // the hint for this turn was already paid for
+    if (!again && hintsLeft(coach) <= 0) return;
+    if (!turn || turn.ply !== ply) startTurnCheck(game);
+    const t = turn;
+    let facts = t.done ? t.facts : null;
+    if (!t.done) {
+      hint = { step: 0, kind: "wait" };
+      message = { kind: "looking", text: COACH.looking };
+      draw();
+      const my = gen;
+      facts = await new Promise((resolve) => {
+        const timer = visibleTimer(COACH_SETTINGS.hintWaitMs, () => resolve(undefined));
+        t.promise.then((f) => {
+          timer.cancel();
+          resolve(f);
+        });
+      });
+      if (my !== gen || getGame() !== game || game.moves.length !== ply) return;
+    }
+    if (!facts) {
+      // not ready in time (or the engine gave nothing): no budget used, nothing claimed
+      hint = { step: 0, kind: "" };
+      message = { kind: "notime", text: COACH.noTime };
+      draw();
+      return;
+    }
+    if (!again) {
+      if (facts.hint.kind === "none") coach.counts.nothingFound += 1;
+      else coach.counts.hints += 1;
+      coach.hintPly = ply;
+      saveGame();
+    }
+    hint = { step: 1, kind: facts.hint.kind, facts: facts.hint };
+    message = { kind: facts.hint.kind === "none" ? "nothing" : "hint", text: hintWords(facts.hint, 1) };
+    draw();
+  }
+
+  // ---- After the player's move ----
+
+  // Called as soon as the player has moved: hint marks go, background work stops.
+  function playerMoved() {
+    stopPause();
+    clearBoardMarks();
+    hint = { step: 0, kind: "" };
+    message = null;
+    cancel(); // the searches already made stay remembered in the cache
+    draw();
+  }
+
+  function warningsLeft() {
+    const coach = coachOf();
+    if (!coach?.features.warning) return 0;
+    return coach.budgets.warnings - coach.counts.warnings;
+  }
+
+  // The warning check for the move just played, within the agreed time. Returns the confirmed
+  // finding, or null (nothing found, or not found in time: then nothing is shown).
+  async function checkMove() {
+    const game = getGame();
+    if (!game || warningsLeft() <= 0) {
+      checkState = "skipped";
+      checkMs = null;
+      draw();
+      return null;
+    }
+    const myGen = ++gen;
+    const eng = engineFor(myGen);
+    const started = performance.now();
+    checkState = "running";
+    checkMs = null;
+    draw();
+    let timedOut = false;
+    const snapshot = { startFen: game.startFen, moves: [...game.moves], colour: game.colour };
+    const found = await new Promise((resolve) => {
+      const timer = visibleTimer(COACH_SETTINGS.warningBudgetMs, () => {
+        timedOut = true;
+        resolve(null);
+      });
+      warningCheck({ engine: eng, ...snapshot }).then(
+        (f) => {
+          timer.cancel();
+          resolve(f);
+        },
+        () => {
+          timer.cancel();
+          resolve(null);
+        },
+      );
+    });
+    if (timedOut && myGen === gen) cancel();
+    if (myGen !== gen && !timedOut) return null;
+    checkMs = Math.round(performance.now() - started);
+    checkState = timedOut ? "timeout" : "done";
+    draw();
+    return timedOut ? null : found;
+  }
+
+  // Shows the warning. The computer waits until "Play on".
+  function showWarning(finding, { onTakeBack, onPlayOn }) {
+    const game = getGame();
+    const coach = coachOf();
+    coach.counts.warnings += 1;
+    coach.remindNext = true;
+    saveGame();
+    const mistakes = addMistake(loadMistakes(storage), {
+      date: today(), level: game.level, fenBefore: finding.fenBefore, played: finding.played, better: finding.better,
+      lostPiece: finding.lostPiece, lostSquare: finding.lostSquare, takenBack: false,
+    });
+    saveMistakes(storage, mistakes);
+    warning = { finding, named: false, onTakeBack, onPlayOn };
+    message = { kind: "warning", text: COACH.warning };
+    draw();
+  }
+
+  function onShowMe() {
+    if (!warning || warning.named) return;
+    warning.named = true;
+    board.addMarker(MARKER_TYPE.circleDanger, warning.finding.lostSquare);
+    message = { kind: "warning-named", text: warningNamed(warning.finding) };
+    draw();
+  }
+
+  function onTakeBackClick() {
+    if (!warning) return;
+    const w = warning;
+    const mistakes = loadMistakes(storage);
+    const lastItem = mistakes.items.at(-1);
+    if (lastItem && lastItem.fenBefore === w.finding.fenBefore && lastItem.played === w.finding.played) {
+      saveMistakes(storage, { ...mistakes, items: [...mistakes.items.slice(0, -1), { ...lastItem, takenBack: true }] });
+    }
+    warning = null;
+    message = null;
+    clearBoardMarks();
+    w.onTakeBack();
+  }
+
+  function onPlayOnClick() {
+    if (!warning) return;
+    const w = warning;
+    warning = null;
+    message = null;
+    clearBoardMarks();
+    draw();
+    w.onPlayOn();
+  }
+
+  // ---- Drawing ----
+
+  function draw() {
+    const game = getGame();
+    const coach = coachOf();
+    const el = ui.coach;
+    let text = message?.text ?? "";
+    let kind = message?.kind ?? "";
+    if (game?.isOver()) {
+      text = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
+      kind = "help";
+      el.dataset.help = onYourOwn(game) ? "own" : "help";
+    } else {
+      el.dataset.help = "";
+    }
+    el.textContent = text;
+    el.hidden = !text;
+    el.dataset.coach = kind;
+    el.dataset.hintStep = String(hint.step);
+    el.dataset.hintKind = hint.step > 0 ? hint.kind : "";
+    el.dataset.hintsLeft = coach ? String(hintsLeft(coach)) : "";
+    el.dataset.warningsLeft = coach ? String(warningsLeft()) : "";
+    el.dataset.check = checkState;
+    el.dataset.checkMs = checkMs === null ? "" : String(checkMs);
+    el.dataset.turnCheck = turn ? (turn.done ? "done" : "running") : "";
+    if (turn?.done && turn.facts) {
+      el.dataset.factKind = turn.facts.hint.kind;
+      el.dataset.factMove = turn.facts.hint.move ?? "";
+      el.dataset.factCapture = turn.facts.capture ? "true" : "false";
+    } else {
+      delete el.dataset.factKind;
+      delete el.dataset.factMove;
+      delete el.dataset.factCapture;
+    }
+    ui.opening.classList.toggle("covered", Boolean(text));
+
+    // the hint button
+    const showHint = Boolean(game && coach?.features.hints && !game.isOver());
+    ui.hint.hidden = !showHint;
+    if (showHint) {
+      const playerTurn = game.isPlayerTurn() && !warning;
+      if (hint.step === 0) {
+        const again = coach.hintPly === game.moves.length;
+        const left = hintsLeft(coach);
+        ui.hint.textContent = left > 0 || again ? fill(COACH.hint, { left: Math.max(left, 0) }) : COACH.noHintsLeft;
+        ui.hint.disabled = !playerTurn || (left <= 0 && !again) || hint.kind === "wait";
+      } else if (hint.step === 1) {
+        ui.hint.textContent = COACH.showPiece;
+        ui.hint.disabled = !playerTurn || hint.kind === "none";
+      } else {
+        ui.hint.textContent = COACH.showMove;
+        ui.hint.disabled = !playerTurn || hint.step === 3 || !pauseOver;
+      }
+    }
+
+    // the warning's buttons take the place of the game buttons
+    ui.warningButtons.hidden = !warning;
+    ui.showMe.hidden = !warning || warning.named;
+    document.body.dataset.warning = warning ? "true" : "false";
+  }
+
+  ui.hint.addEventListener("click", onHint);
+  ui.showMe.addEventListener("click", onShowMe);
+  ui.takeBack.addEventListener("click", onTakeBackClick);
+  ui.playOn.addEventListener("click", onPlayOnClick);
+
+  return {
+    reset,
+    cancel,
+    onPlayerTurn,
+    playerMoved,
+    checkMove,
+    showWarning,
+    warningsLeft,
+    isWarning: () => Boolean(warning),
+    draw,
+  };
+}
