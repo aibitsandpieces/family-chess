@@ -1,0 +1,742 @@
+# Phase 2a fix round 4 fail-first, 2026-12-05T23:33:20Z, commit 7791ccc, node v22.23.5
+######## node docs/phases/phase-2a-fail-first.mjs F35 F44 F55 F57 H01 H02 H03 H05 H12 I01 I05 I06 J01 J02 J03 J04 J05 J06 J07 J08
+
+===== F35: (a) is reported without the engine's confirmation
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+not ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+not ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+not ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+not ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+not ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+not ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+not ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 20
+# fail 7
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F44: The better move is left out of an (a) moment
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+not ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F55: (a) is reported without the engine's confirmation
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F57: (b) counts captures of guarded pieces and skips the engine's confirmation
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+not ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H01: (a) names the statically loose piece even when the engine does not show it lost
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H12: A lost-piece lesson is given even when the played move lets the opponent force mate
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+not ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H02: (a) does not check that the better move keeps the piece
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+not ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+not ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 25
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H03: What the played move captured is not counted
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+ok 7 - C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece
+ok 8 - C1 C2 patterns (a): a piece that itself takes the queen before it is taken is a swap, not a loss
+not ok 9 - C1 C2 patterns (a): what the played move captured counts against a piece lost straight after
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H05: (b) no longer needs the engine to rate the capture among its best moves
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+not ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I01: The loss is the piece's value, not the whole line's result
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+not ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I05: What is won back is never named
+command: node --test --test-timeout=600000 test/unit/review.test.mjs test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+ok 10 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 11 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 12 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 13 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 14 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 15 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 16 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 17 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 18 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 19 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 20 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 21 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 22 - C7 review: Try again on a missed mate accepts any mate
+ok 23 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 24 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 25 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 26 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 27 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+not ok 28 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 29 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 30 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 31 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 32 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+not ok 33 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 34 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 35 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 36 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 36
+# pass 33
+# fail 3
+expected to fail: 2 test(s); DID NOT FAIL AS EXPECTED; did not fail: C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+
+===== I06: A capture no longer has to stay 3 points up over its own line
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+not ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J01: Every capture in the line is named as won back, whether or not it adds up
+command: node --test --test-timeout=600000 test/unit/review.test.mjs test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+not ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+not ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+ok 10 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 11 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 12 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 13 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 14 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 15 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 16 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 17 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 18 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 19 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 20 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 21 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 22 - C7 review: Try again on a missed mate accepts any mate
+ok 23 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 24 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 25 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 26 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 27 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 28 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 29 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 30 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 31 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 32 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+not ok 33 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 34 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 35 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 36 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 36
+# pass 32
+# fail 4
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== J02: Each piece won back is listed on its own (a pawn and a pawn)
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+not ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J03: With nothing named, the trade sentence is used anyway
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+not ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J04: A guarded piece is called unprotected and free
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+not ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J05: A capture on the square the player took on still counts as missed
+command: node --test --test-timeout=600000 test/unit/review.test.mjs test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+ok 10 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 11 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 12 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 13 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 14 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 15 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 16 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 17 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 18 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 19 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 20 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 21 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 22 - C7 review: Try again on a missed mate accepts any mate
+ok 23 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 24 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 25 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 26 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 27 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 28 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 29 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 30 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 31 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 32 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 33 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 34 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 35 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 36 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 36
+# pass 35
+# fail 1
+expected to fail: 2 test(s); DID NOT FAIL AS EXPECTED; did not fail: C4 review (b): no missed capture when the player took that piece another way, or won about as much | C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+
+===== J06: A capture still counts as missed when the player won about as much elsewhere
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+not ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J07: What the followed piece captured on its way is not counted
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+not ok 7 - C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece
+not ok 8 - C1 C2 patterns (a): a piece that itself takes the queen before it is taken is a swap, not a loss
+ok 9 - C1 C2 patterns (a): what the played move captured counts against a piece lost straight after
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== J08: A lost-piece lesson is given even while the player is far ahead
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+not ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+F35: FAILED AS EXPECTED
+F44: FAILED AS EXPECTED
+F55: FAILED AS EXPECTED
+F57: FAILED AS EXPECTED
+H01: FAILED AS EXPECTED
+H12: FAILED AS EXPECTED
+H02: FAILED AS EXPECTED
+H03: FAILED AS EXPECTED
+H05: FAILED AS EXPECTED
+I01: FAILED AS EXPECTED
+I05: DID NOT FAIL AS EXPECTED
+I06: FAILED AS EXPECTED
+J01: FAILED AS EXPECTED
+J02: FAILED AS EXPECTED
+J03: FAILED AS EXPECTED
+J04: FAILED AS EXPECTED
+J05: DID NOT FAIL AS EXPECTED
+J06: FAILED AS EXPECTED
+J07: FAILED AS EXPECTED
+J08: FAILED AS EXPECTED
+2 mutation(s) did not fail as expected
+exit code: 1
+
+# Continuation, 2026-12-06T00:08:09Z, commit c31ad9b: I05 and J05 did not fail above (I05 targeted a test its break does not reach; the same-square rule was covered by the 2-point rule in every test). I05 now targets the unit tests it breaks, a same-square case was added for J05 (7791ccc..c31ad9b), and the look-alike check changed (notBetter), so F55 and H01 run again too.
+######## node docs/phases/phase-2a-fail-first.mjs I05 J05 F55 H01
+
+===== F55: (a) is reported without the engine's confirmation
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H01: (a) names the statically loose piece even when the engine does not show it lost
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+not ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I05: What is won back is never named
+command: node --test --test-timeout=600000 test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+not ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+not ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 25
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== J05: A capture on the square the player took on still counts as missed
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 16 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 17 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 18 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 19 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 20 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 21 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 22 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 23 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 24 - C6 review (a): pieces won back are named only when they add up to the net loss
+ok 25 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+not ok 26 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 27 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+# tests 27
+# pass 26
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+F55: FAILED AS EXPECTED
+H01: FAILED AS EXPECTED
+I05: FAILED AS EXPECTED
+J05: FAILED AS EXPECTED
+all 4 mutations failed as expected
+exit code: 0
