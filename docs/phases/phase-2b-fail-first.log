@@ -938,3 +938,187 @@ expected to fail: 2 test(s); FAILED AS EXPECTED
 ===== SUMMARY
 B62: FAILED AS EXPECTED
 all 1 mutations failed as expected
+
+################ ff-round2 (after the overseer's decisions: B71-B74, behind rule and lazy coach engines)
+
+===== B71: Capture and danger hints also while 500 cp or more behind
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+not ok 7 - C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B72: Capture and danger hints also while 500 cp or more behind (real engine, the four flagged positions)
+command: node --test --test-timeout=2400000 --test-name-pattern=C3 coach hints: 500 cp test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B73: The behind rule also silences a capture at 499 cp behind
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+not ok 7 - C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B74: The coach's engines start for every page and never shut down
+command: npx playwright test test/browser/z-coach-engines.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-engines.spec.mjs:11:1 › C11 coach engines: three engines during a coached game, back to one once it ends; one only for a finished game's lesson (11.6s)
+  ✘  2 [coach] › test/browser/z-coach-engines.spec.mjs:26:1 › C11 coach engines: a game with the coach off never starts them (3.3s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B71: FAILED AS EXPECTED
+B72: FAILED AS EXPECTED
+B73: FAILED AS EXPECTED
+B74: FAILED AS EXPECTED
+all 4 mutations failed as expected
+
+################ ff-round3a (after the fresh reviewer: unit mutations B75 B77 B79 B82)
+
+===== B75: An undo leaves the hint's half-move mark behind
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+not ok 6 - C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint
+ok 7 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 8 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 8
+# pass 7
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B77: An undo leaves the nudge's half-move mark behind
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+not ok 6 - C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint
+ok 7 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 8 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 8
+# pass 7
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B79: Every winning capture is called a free piece
+command: node --test test/unit/coach-text.test.mjs
+exit code: 1
+ok 1 - C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+not ok 2 - C13 coach templates: silence is never presented as safety; the nudge never names a square
+ok 3 - C13 coach templates: the coach code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B82: The fast note calls every missed capture free
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+not ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B75: FAILED AS EXPECTED
+B77: FAILED AS EXPECTED
+B79: FAILED AS EXPECTED
+B82: FAILED AS EXPECTED
+all 4 mutations failed as expected
+
+################ ff-round3b (after the fresh reviewer: B76 B78 B80 B81 B83, and B47 re-targeted to the new nudge wording)
+
+===== B47: The nudge marks the free piece
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g C7 coach nudge: shown
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-hints.spec.mjs:116:1 › C7 coach nudge: shown when the computer's move left a confirmed free piece, without naming the square (10.4s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B76: An undo leaves the hint's half-move mark behind (browser: hint, Undo, reload)
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g after a hint, an Undo and a reload
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-hints.spec.mjs:94:1 › C8 coach hint: after a hint, an Undo and a reload the game is kept (the hint's turn is forgotten) (2.6s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B78: The nudge's turn is not saved
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g a reload on the same turn
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-hints.spec.mjs:131:1 › C7 coach nudge: a reload on the same turn does not spend a second nudge (3.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B80: Every nudge says unprotected
+command: node --test --test-timeout=2400000 --test-name-pattern=C13 coach wording test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B81: A guarded piece counts as free
+command: node --test --test-timeout=2400000 --test-name-pattern=C13 coach wording test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B83: The warning's buttons show beside the resign confirm
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g if Resign is pressed
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-warning.spec.mjs:77:1 › C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered (12.2s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B47: FAILED AS EXPECTED
+B76: FAILED AS EXPECTED
+B78: FAILED AS EXPECTED
+B80: FAILED AS EXPECTED
+B81: FAILED AS EXPECTED
+B83: FAILED AS EXPECTED
+all 6 mutations failed as expected
