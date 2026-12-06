@@ -78,6 +78,7 @@ test("C4 coach warning: if Resign is pressed while the move is checked, only the
   test.setTimeout(60_000);
   await slowEngine(page, 2.5); // a slower engine leaves time to press Resign during the check
   await blunder(page);
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   await page.locator("#resign").click();
   await expect(page.locator("#confirm")).toBeVisible();
   await expect(coachBox(page)).toHaveAttribute("data-coach", "warning", { timeout: 5000 });

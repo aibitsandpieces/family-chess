@@ -48,6 +48,7 @@ test("C6 the board stays responsive while the computer thinks", async ({ page })
   await startGame(page, { colour: "black", level: "club" }); // the computer moves first
   await expect(page.locator("#board")).toHaveAttribute("data-thinking", "true");
   // while it thinks, the page still answers a tap at once
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   const tapped = Date.now();
   await page.locator("#resign").click();
   await expect(page.locator("#confirm")).toBeVisible();

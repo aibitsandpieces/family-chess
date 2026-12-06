@@ -10,6 +10,7 @@ test("C4 C12 the promotion chooser closes when a new game starts, and tapping wh
   await drag(page, "a7", "a8");
   await expect(page.locator("#board .promotion-dialog-button-group")).toHaveCount(4);
   const knight = await page.locator("#board .promotion-dialog-button-group[data-piece=wn] rect").boundingBox();
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   await page.locator("#new-game").click();
   await page.locator("#confirm-yes").click();
   await expect(page.locator("#setup")).toBeVisible();

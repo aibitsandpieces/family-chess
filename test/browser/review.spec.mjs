@@ -172,6 +172,9 @@ test("C9 the lesson is kept after a reload without looking at the game again; co
   await page.locator("#new-game").click();
   await expect(page.locator("#setup")).toBeVisible();
   await expect(review(page)).toBeHidden();
+  // Phase 2d (agreed at the clarify gate, O4): the finished game and its lesson stay until the next
+  // game starts (for the start screen's "last game" row), so this check comes after Start
+  await page.locator("#start").click();
   expect(await page.evaluate((k) => localStorage.getItem(k), REVIEW_KEY)).toBeNull();
 });
 
@@ -204,6 +207,7 @@ test("C8 the lesson starts after a resignation in a game played on the board", a
   await startGame(page);
   await drag(page, "e2", "e4");
   await expect(page.locator("#board")).toHaveAttribute("data-thinking", "false", { timeout: 10_000 });
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   await page.locator("#resign").click();
   await page.locator("#confirm-yes").click();
   await waitReady(page);

@@ -27,6 +27,7 @@ test("C2 random gives the player white or black, and the choice is remembered", 
   await startGame(page, { colour: "random", level: "club" });
   const colour = await page.locator("#board").getAttribute("data-colour");
   expect(["white", "black"]).toContain(colour);
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   await page.locator("#new-game").click();
   await page.locator("#confirm-yes").click();
   await expect(page.locator("#setup")).toBeVisible();
@@ -38,16 +39,11 @@ test("C2 random gives the player white or black, and the choice is remembered", 
 });
 
 test("C2 the board takes no moves until a game is started", async ({ page }) => {
+  // Phase 2d (agreed at the clarify gate, O2): the start screen shows no board at all, so it cannot be
+  // moved on; the board keeps the starting position until a game starts.
   await openGame(page);
   await choose(page, "level", "beginner");
-  const e2 = await centre(page, "e2");
-  const e4 = await centre(page, "e4");
-  await page.mouse.click(e2.x, e2.y); // try a tap move
-  await page.mouse.click(e4.x, e4.y);
-  await page.mouse.move(e2.x, e2.y); // and a drag
-  await page.mouse.down();
-  await page.mouse.move(e4.x, e4.y, { steps: 8 });
-  await page.mouse.up();
+  await expect(page.locator("#board")).toBeHidden();
   await page.waitForTimeout(600); // longer than a move animation
   const pieces = await page.evaluate(() => ({
     e2: document.querySelectorAll("#board .pieces g[data-square=e2]").length,
