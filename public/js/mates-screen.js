@@ -51,6 +51,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
   function setInput(on) {
     if (inputOn) board.disableMoveInput();
     inputOn = false;
+    el.root.dataset.input = on ? "on" : "off";
     if (on) {
       board.enableMoveInput(onInput, COLOR.white);
       inputOn = true;

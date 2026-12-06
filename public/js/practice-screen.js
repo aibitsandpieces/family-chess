@@ -33,6 +33,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
   function setInput(on, handler, colour) {
     if (inputOn) board.disableMoveInput();
     inputOn = false;
+    el.root.dataset.input = on ? "on" : "off";
     if (on) {
       board.enableMoveInput(handler, colour === "w" ? COLOR.white : COLOR.black);
       inputOn = true;

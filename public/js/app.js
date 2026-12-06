@@ -649,7 +649,22 @@ const coach = createCoach({
 
 // The practice screens use the game's one engine, through the lesson's engine wrapper (every
 // search races the engine failing and a visible-time limit).
-const extraArgs = { board, engine: lessonEngine, engineFailed: () => engineFailed, storage, onBack: () => closeExtra() };
+// The board for these screens also notes each position it shows on #board (data-board), as the
+// game screen does.
+const extraBoard = {
+  setPosition: (fen, animated) => board.setPosition(fen, animated).then(() => {
+    ui.board.dataset.board = board.getPosition();
+  }),
+  getPosition: () => board.getPosition(),
+  setOrientation: (colour) => board.setOrientation(colour),
+  enableMoveInput: (handler, colour) => board.enableMoveInput(handler, colour),
+  disableMoveInput: () => board.disableMoveInput(),
+  addArrow: (...args) => board.addArrow(...args),
+  removeArrows: () => board.removeArrows(),
+  addMarker: (...args) => board.addMarker(...args),
+  removeMarkers: () => board.removeMarkers(),
+};
+const extraArgs = { board: extraBoard, engine: lessonEngine, engineFailed: () => engineFailed, storage, onBack: () => closeExtra() };
 const extras = {
   practice: createPracticeScreen(extraArgs),
   puzzles: createPuzzlesScreen(extraArgs),
