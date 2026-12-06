@@ -28,6 +28,7 @@ test("C4 mates: three start positions for each drill, White to move, no check, n
       // after any white move that keeps every piece safe there is a game: here, simply, the king
       // cannot take a piece if it were Black's move now
       const asBlack = new Chess(fen.replace(" w ", " b "));
+      assert.equal(asBlack.isCheck(), false, `the black king is not in check: ${fen}`);
       assert.equal(asBlack.moves({ verbose: true }).some((m) => m.captured), false, fen);
     }
   }
