@@ -132,3 +132,38 @@ Build to the bracketed defaults for all 33, with these notes:
     flagged changes.
 24. Agree.
 25 to 33. Agree.
+
+## Changes made during the build (flagged)
+
+- Protected edits, all agreed at the gate: in `test/unit/levels.test.mjs` the two level-list
+  assertions and the test's title; in `test/browser/setup.spec.mjs` the level-values assertion,
+  the label-text assertion on the next line (it also lists the levels, so it had to change too:
+  four assertion lines in all, not three) and the test's title; `learner` added to the level
+  matrices of `ci.yml` (legality) and `strength.yml`.
+- Start screen: on a phone held upright under 760 px tall, when the start screen also shows the
+  practice offer or a level suggestion, the picture of the starting board is left out there
+  (the panel then takes the full width). Without it the start screen did not fit at 320x568 and
+  360x640 with a wide font. The game screen always has its board; the earlier layout tests are
+  unchanged and pass.
+- The status line is hidden while a practice screen is open; the empty opening-name line is
+  hidden on the start screen.
+- The progress view has a "Games with a lesson" row (n of 10 in each group), so the lesson counts
+  are never read as counts over games that had no lesson.
+- The checkmate practice method texts were reworded to be strictly true: the queen text says to
+  check, before each move that is not a check, that the king still has a square (the usual "stay a
+  knight's move away" rule can stalemate in a corner); the rook text adds "as long as the king
+  cannot take the rook".
+- The checkmate practice method shows when a drill starts and again with "How"; after the first
+  move the text box is cleared to keep room for the board.
+- The new screens set `data-input` (on or off) so tests know when a move can be made, and note the
+  position they show in `#board`'s `data-board`, as the game screen does.
+- Four new tests were made stricter after the fail-first run showed they missed their mutation (the
+  first log is kept as it was; `phase-2c-fail-first-2.log` is the rerun): the start positions test
+  now checks the black king is not in check; the first-puzzle browser test works out the position
+  with chess.js alone; the 10 to 19 games test checks the last group's count; the no-other-site
+  test also checks for Content Security Policy violations.
+
+## Words
+
+Every new word is in `public/js/review-text.js`, under `START`, `PRACTICE`, `PUZZLES`, `MATES`,
+`PROGRESS` and `LEVEL_HINT`, for the owner to read in one place.
