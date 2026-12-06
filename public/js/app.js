@@ -425,6 +425,7 @@ function render() {
   screen.sync();
   if (extra) document.body.dataset.screen = extra;
   else if (!game) document.body.dataset.screen = "setup";
+  document.body.dataset.startExtra = String(!game && !extra && (!ui.practiceOffer.hidden || !ui.levelHint.hidden));
 }
 
 // ---- The player's record (for the warning budget) ----
@@ -514,6 +515,7 @@ function showLevelHint() {
   const s = Object.hasOwn(LEVELS, level) ? suggestion(loadHistory(storage), level) : null;
   ui.levelHint.hidden = !s;
   ui.levelHint.dataset.suggest = s ? `${s.direction}:${s.to}` : "";
+  document.body.dataset.startExtra = String(!game && !extra && (!ui.practiceOffer.hidden || Boolean(s)));
   if (!s) return;
   ui.levelHintText.textContent = fill(LEVEL_HINT[s.direction], { level: LEVELS[level].label, to: LEVELS[s.to].label, wins: s.wins, draws: s.draws, losses: s.losses });
   ui.levelHintChoose.textContent = fill(LEVEL_HINT.choose, { to: LEVELS[s.to].label });

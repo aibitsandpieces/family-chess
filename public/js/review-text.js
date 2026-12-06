@@ -215,7 +215,7 @@ export const MATES = {
   draw: "That is a draw. Try again, and push the king to the edge a bit faster.",
   takeBack: "Take back",
   again: "Try again",
-  failed: "The computer could not start. Please reload the page.",
+  failed: "The computer is not working, so this practice cannot start. Please reload the page.",
 };
 
 // How you are doing.

@@ -58,7 +58,7 @@ export function createProgressScreen({ storage, onBack }) {
       body.append(make("p", "progress-note", p.need === 1 ? PROGRESS.notEnoughOne : fill(PROGRESS.notEnough, { need: p.need })));
     } else {
       const { last, before } = p;
-      const head = make("div", "row head");
+      const head = make("div", "row-head");
       head.append(make("div", "label"), make("div", "cell", PROGRESS.lastTen), make("div", "cell", before ? PROGRESS.tenBefore : ""));
       body.append(head);
       const own = (s) => ({ value: s.onYourOwn, games: s.games });

@@ -56,7 +56,7 @@ export function createPuzzlesScreen({ board, engine, engineFailed, storage, onBa
     loading ??= fetch("data/puzzles.json")
       .then((r) => r.json())
       .then((d) => {
-        if (!validPuzzleData(d)) throw new Error("bad puzzles");
+        if (!validPuzzleData(d)) throw new Error("bad-puzzle-file");
         data = d;
       });
     return loading;

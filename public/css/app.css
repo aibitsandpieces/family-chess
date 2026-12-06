@@ -125,10 +125,17 @@ body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1
 .level-hint { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.25; color: #2f5d50; }
 .level-hint span { flex: 1 1 auto; min-width: 0; }
 .level-hint button { flex: none; padding: 5px 8px; font-size: 13px; }
-#level-choices label { padding: 7px 1px; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+#level-choices label { padding: 7px 1px; font-size: 13px; min-width: 0; }
 body[data-screen="setup"] {
   --panel: 312px;
   --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+}
+body[data-screen="setup"] .opening { display: none; }
+/* On a small phone held upright, when the start screen also offers practice or suggests a level,
+   the picture of the starting board is left out to make room (the game itself always has it). */
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
+  body[data-screen="setup"][data-start-extra="true"] .board { display: none; }
+  body[data-screen="setup"][data-start-extra="true"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
 }
 
 .extra { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.3; }
@@ -152,10 +159,11 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 
 /* The progress view needs no board. */
 body[data-screen="progress"] .board { display: none; }
+body[data-screen="progress"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
 body[data-screen="progress"] .progress-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .progress-body { display: flex; flex-direction: column; gap: 6px; }
-.progress-body .row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
-.progress-body .head { font-size: 12px; color: #4a4a4a; }
+.progress-body .row, .progress-body .row-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.progress-body .row-head { font-size: 12px; color: #4a4a4a; }
 .progress-body .label { font-size: 13px; }
 .progress-body .cell { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
 .progress-body .bar { display: block; height: 6px; background: #2f5d50; border-radius: 3px; }

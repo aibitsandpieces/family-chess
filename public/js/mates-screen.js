@@ -44,7 +44,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
   let drill = null;
   let startFen = "";
   let chess = null;
-  let pending = null; // a stalemate move waiting for "Play it anyway"
+  let pending = null; // a stalemate move held back until the player chooses
   let token = 0;
   let inputOn = false;
 
@@ -175,7 +175,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
     if (!["playing", "stalemate", "nomate", "draw"].includes(mode) || chess.history().length === 0) return;
     token++;
     chess.undo();
-    if (chess.turn() === "b") chess.undo(); // the king's reply and the player's move
+    if (chess.turn() === "b") chess.undo(); // the reply of the king, then the move of the player
     board.setPosition(chess.fen(), false);
     mode = "playing";
     el.feedback.textContent = MATES.yourMove;

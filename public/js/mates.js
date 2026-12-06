@@ -61,7 +61,7 @@ export async function defendingMove(engine, fen) {
   const r = await engine.search(fen, searchLevel(1, MATE_SETTINGS.defenceMs));
   const best = (r.lines.find((l) => l.multipv === 1) ?? r.lines[0])?.move ?? r.bestMove;
   const legal = new Chess(fen).moves({ verbose: true }).map(uciOf);
-  if (!legal.includes(best)) throw new Error("no defence");
+  if (!legal.includes(best)) throw new Error("no-defence");
   return best;
 }
 
