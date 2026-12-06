@@ -70,7 +70,11 @@ export function deepChecker(engine, ms = 2000) {
     const best = await bestOf(fen);
     const e = await evalMove(fen, move);
     const out = lineOutcome(fen, e.pv, c);
-    if (out < 3) flags.push(`the long line for the capture wins only ${out} points`);
+    // The claim is a piece won for free. A long line may give a pawn back later for quick
+    // development; that does not make the capture less free while the long search still rates the
+    // player at least a minor piece (300 cp) up after it. Otherwise it is flagged.
+    if (out < 3 && e.score < 300) flags.push(`the long line for the capture wins only ${out} points (${e.score} cp)`);
+    else if (out < 3) notes.push(`the long line gives back material later (${out} points) but rates the player ${e.score} cp up`);
     if (e.score < best.score - 200) flags.push(`the capture is ${best.score - e.score} cp below the long search's best (${best.move})`);
     return { flags, notes };
   }
