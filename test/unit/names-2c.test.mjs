@@ -11,7 +11,7 @@ export const BANNED_2C = [/daily\s+puzzle/i, /\binsights?\b/i];
 const publicDir = new URL("../../public/", import.meta.url).pathname;
 const files = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]));
 
-test("C9 names: no shipped file says \"daily puzzle\" or \"insights\"", () => {
+test("C9 names: no shipped file says daily puzzle or insights", () => {
   // the vendored third-party files are left out: their text is theirs and never shown in the game
   const checked = files(publicDir).filter((f) => !f.endsWith(".wasm") && !f.includes("/vendor/"));
   assert.ok(checked.length > 10);
