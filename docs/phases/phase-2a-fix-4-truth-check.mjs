@@ -4,7 +4,8 @@
 //  all types: the better move must not be worse than the played move in a long search;
 //  (a) lost piece: after the take, the long line must leave the player at least 3 points down,
 //      the named "for ..." pieces must add up (piece value less them = points), "for free" must
-//      mean nothing comes back, and the better move's long line must not lose the piece;
+//      mean nothing comes back, and the better move's long line must not lose the piece (unless that
+//      line comes out ahead overall, for example by winning the queen first);
 //  (b) missed capture: the long line for the capture must leave the player at least 3 points up,
 //      and the played move must not have taken on the same square.
 // Usage (from the repo root): node docs/phases/phase-2a-fix-4-truth-check.mjs [ms] [seed ...]
@@ -42,6 +43,7 @@ for (const g of games) {
     total++;
     const sentence = momentSentences(f).join(" ");
     const flags = [];
+    const notes = [];
     if (f.type !== "mate") {
       const c = new Chess(f.fenBefore).turn();
       const p = await evalMove(f.fenBefore, f.played);
@@ -63,7 +65,10 @@ for (const g of games) {
         if (f.free && f.forPieces.length) flags.push("says free but names pieces back");
         const startSq = f.played.slice(2, 4) === f.lostSquare ? f.played.slice(0, 2) : f.lostSquare;
         const t = pieceTakenInLine(f.fenBefore, b.pv, startSq, 10);
-        if (t && t.net >= 3) flags.push("the better move's long line loses the piece too");
+        // the piece being taken later in the better move's line only counts against the lesson if
+        // that line does not come out ahead overall (it may win the queen first, for example)
+        if (t && t.net >= 3 && lineOutcome(f.fenBefore, b.pv, c) <= 0) flags.push("the better move's long line loses the piece too");
+        else if (t && t.net >= 3) notes.push("the better move's long line gives the piece up later, but comes out ahead overall");
       }
       if (f.type === "capture") {
         const out = lineOutcome(f.fenBefore, b.pv, c);
@@ -71,7 +76,7 @@ for (const g of games) {
         if (f.played.slice(2, 4) === f.better.slice(2, 4)) flags.push("the played move took on the same square");
       }
     }
-    console.log(`${g.seed} m${f.moveNumber} [${f.type}] ${flags.length ? "FLAG " + flags.join("; ") : "ok"} | ${sentence} (points ${f.points})`);
+    console.log(`${g.seed} m${f.moveNumber} [${f.type}] ${flags.length ? "FLAG " + flags.join("; ") : "ok"}${notes.length ? " (note: " + notes.join("; ") + ")" : ""} | ${sentence} (points ${f.points})`);
     if (flags.length) flagged.push(`${g.seed} m${f.moveNumber}`);
   }
 }
