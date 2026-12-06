@@ -262,7 +262,16 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     of visible time from the player's 5th move (not an only move), or just after a warning; never
     on two turns in a row; at most 4 a game; Beginner only; not help.
   - Nudge: the computer's last move left a confirmed free capture (new by plain code), nothing more
-    urgent, never naming the square; 2 a game, Beginner only; counts as help.
+    urgent, never naming the square; 2 a game, Beginner only; counts as help. The turn it came on
+    is saved (`nudgedPly`), so a reload does not spend a second one.
+  - Words for captures (2026-12-06, after the fresh reviewer): "free" and "unprotected" only when
+    nothing at all can take back on that square after the capture ("There is a free piece you can
+    take.", "The computer just left something unprotected."); a winning exchange on a guarded
+    piece is "There is something you can win." and "The computer's last move lets you win
+    something." The lesson's fast-move note follows the moment's own "free".
+  - An undo or take-back forgets a hint or nudge mark (`hintPly`, `nudgedPly`) for a turn that is
+    gone, so the save stays valid and no free hint is left for different moves.
+  - While a Resign or New game confirm shows, the warning's buttons wait until it is answered.
   - Behind rule (agreed 2026-12-06 by the overseer after the truth check): no capture or danger
     hint, and so no nudge, while the turn check's own look rates the player 500 cp or more
     behind (`COACH_SETTINGS.behindCp`). In a lost position a "free piece" can be a trap the

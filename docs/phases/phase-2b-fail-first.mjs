@@ -208,6 +208,26 @@ const MUTATIONS = [
   { id: "B74", what: "The coach's engines start for every page and never shut down", edits: [{ file: "public/js/app.js", find: "  const wanted = engineIsReady && !engineFailed && Boolean(game?.coach?.on) && !game.isOver();", replace: "  const wanted = engineIsReady && !engineFailed;" }],
     run: browser("z-coach-engines.spec.mjs"), fails: ["C11 coach engines: three engines during a coached game, back to one once it ends; one only for a finished game's lesson", "C11 coach engines: a game with the coach off never starts them"] },
 
+  // ---- after the fresh reviewer (2026-12-06) ----
+  { id: "B75", what: "An undo leaves the hint's half-move mark behind", edits: [{ file: "public/js/game.js", find: "      if (this.coach.hintPly > this.moves.length) this.coach.hintPly = -1;\n", replace: "" }],
+    run: unit("coach-state.test.mjs"), fails: ["C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint"] },
+  { id: "B76", what: "An undo leaves the hint's half-move mark behind (browser: hint, Undo, reload)", edits: [{ file: "public/js/game.js", find: "      if (this.coach.hintPly > this.moves.length) this.coach.hintPly = -1;\n", replace: "" }],
+    run: browser("z-coach-hints.spec.mjs", "after a hint, an Undo and a reload"), fails: ["C8 coach hint: after a hint, an Undo and a reload the game is kept (the hint's turn is forgotten)"] },
+  { id: "B77", what: "An undo leaves the nudge's half-move mark behind", edits: [{ file: "public/js/game.js", find: "      if (this.coach.nudgedPly > this.moves.length) this.coach.nudgedPly = -1;\n", replace: "" }],
+    run: unit("coach-state.test.mjs"), fails: ["C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint"] },
+  { id: "B78", what: "The nudge's turn is not saved", edits: [{ file: "public/js/coach-screen.js", find: "    coach.nudgedPly = game.moves.length; // not again on this turn (after a take-back or a reload)\n", replace: "" }],
+    run: browser("z-coach-hints.spec.mjs", "a reload on the same turn"), fails: ["C7 coach nudge: a reload on the same turn does not spend a second nudge"] },
+  { id: "B79", what: "Every winning capture is called a free piece", edits: [{ file: "public/js/coach.js", find: "    if (hint.kind === \"capture\") return hint.free ? COACH.idea.capture : COACH.idea.win;\n", replace: "" }],
+    run: unit("coach-text.test.mjs"), fails: ["C13 coach templates: silence is never presented as safety; the nudge never names a square"] },
+  { id: "B80", what: "Every nudge says unprotected", edits: [{ file: "public/js/coach.js", find: "  return capture.free ? COACH.nudge : COACH.nudgeWin;", replace: "  return COACH.nudge;" }],
+    run: engineTest("coach.test.mjs", "C13 coach wording"), fails: ["C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)"] },
+  { id: "B81", what: "A guarded piece counts as free", edits: [{ file: "public/js/coach.js", find: "  const unguarded = !after.moves({ verbose: true }).some((m) => m.to === cap.square && m.captured);", replace: "  const unguarded = true;" }],
+    run: engineTest("coach.test.mjs", "C13 coach wording"), fails: ["C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)"] },
+  { id: "B82", what: "The fast note calls every missed capture free", edits: [{ file: "public/js/coach.js", find: "fill(moment.free ? COACH.fast.capture : COACH.fast.captureWin,", replace: "fill(COACH.fast.capture," }],
+    run: unit("coach-rules.test.mjs"), fails: ["C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds"] },
+  { id: "B83", what: "The warning's buttons show beside the resign confirm", edits: [{ file: "public/js/coach-screen.js", find: "    ui.warningButtons.hidden = !warning || blocked();", replace: "    ui.warningButtons.hidden = !warning;" }],
+    run: browser("z-coach-warning.spec.mjs", "if Resign is pressed"), fails: ["C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered"] },
+
   { id: "B64", what: "The warning asks another site for something", edits: [{ file: "public/js/coach-screen.js", find: '    message = { kind: "warning", text: COACH.warning };', replace: '    message = { kind: "warning", text: COACH.warning };\n    fetch("https://example.invalid/coach").catch(() => {});' }],
     run: browser("z-coach-security.spec.mjs", "asks no other site"), fails: ["security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule"] },
 ];

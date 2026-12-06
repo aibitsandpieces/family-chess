@@ -255,3 +255,21 @@ Each is reversible by changing one setting or a few lines.
 19. Accepted, no change: on a much slower phone, a blunder made before the background searches
     finish can get no warning. Silent, never false; the reply limit stays.
 20. Memory with three engine copies: untested on a real phone; the owner will try it on his Pixel.
+
+## Fixes after the fresh reviewer (2026-12-06)
+
+21. Hint after Undo: an undo or take-back now lowers `hintPly` (and the new `nudgedPly`) to -1
+    when it is above the moves left. Before, hint then Undo then reload made the save fail its
+    own check and the game was thrown away, and a stale mark could give a free hint for
+    different moves.
+22. Words for captures: "free" and "unprotected" are said only when nothing can take back on the
+    square after the capture. A winning exchange on a guarded piece says "There is something you
+    can win." (hint) and "The computer's last move lets you win something. Can you find it?"
+    (nudge). The fast-move note follows the lesson moment's own "free". Fixtures: the reviewer's
+    seed 7300 ply 12 (c5xd6, a queen guarded by c7), seed 7302 ply 28 (a2xb3, a queen guarded by
+    c4; under the behind rule it now gives no capture hint at all), and a rook guarded by a pawn.
+23. The nudge's turn is saved with the coach data (`nudgedPly`), so a reload on the same turn
+    does not spend a second nudge.
+24. A Resign or New game confirm wins over the warning's buttons until it is answered.
+25. Test helper: openCoached writes the saved game from licences.html (no game script), so a late
+    save from the previous game page cannot overwrite it (the cause of the reviewer's flake).
