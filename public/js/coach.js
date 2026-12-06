@@ -443,7 +443,7 @@ export function warningBudget(level, record) {
 
 const MISTAKE_KEYS = ["date", "level", "fenBefore", "played", "better", "lostPiece", "lostSquare", "takenBack"];
 
-function validMistake(m) {
+export function validMistake(m) {
   if (!exactKeys(m, MISTAKE_KEYS)) return false;
   if (typeof m.date !== "string" || !ISO_DATE.test(m.date) || typeof m.level !== "string" || !Object.hasOwn(LEVELS, m.level)) return false;
   if (typeof m.played !== "string" || !UCI.test(m.played) || typeof m.better !== "string" || !UCI.test(m.better)) return false;

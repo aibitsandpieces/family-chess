@@ -22,6 +22,19 @@ export const LEVELS = {
     slipKinds: { overlookThreat: 1, missCapture: 1, hangPiece: 1 },
     minReplyMs: 400,
   },
+  // Learner (Phase 2c): between Beginner and Improver. Human-style slips like Beginner's, less often,
+  // and a slightly stronger search.
+  learner: {
+    label: "Learner",
+    movetimeMs: 150,
+    multiPv: 5,
+    skillLevel: 2,
+    windowCp: 120,
+    slipChance: 0.35,
+    slipFrom: "human",
+    slipKinds: { overlookThreat: 1, missCapture: 1, hangPiece: 1 },
+    minReplyMs: 400,
+  },
   improver: {
     label: "Improver",
     movetimeMs: 250,
@@ -55,6 +68,7 @@ export const STRENGTH_TARGETS = {
   games: 50,
   maxPlies: 400, // a game still going at this many half-moves is scored as a draw
   beginner: { min: 0.3, max: 0.7 },
+  learner: { min: 0.5, max: 0.8 }, // owner-set 2026-12-06 (Phase 2c clarify gate)
   improver: { min: 0.8, max: 1 },
   club: { min: 0.95, max: 1 },
 };
@@ -70,6 +84,7 @@ export const LEGALITY_GAMES = 20;
 //    player's unaided record improves (see coach.js).
 export const COACH_LEVELS = {
   beginner: { on: true, features: ["hints", "warning", "reminder", "nudge"], hints: 5, warnings: 3, nudges: 2 },
+  learner: { on: true, features: ["hints", "warning", "reminder"], hints: 4, warnings: 2, nudges: 0 },
   improver: { on: true, features: ["hints", "warning"], hints: 3, warnings: 2, nudges: 0 },
   club: { on: false, features: ["hints", "warning"], hints: 3, warnings: 1, nudges: 0 },
 };

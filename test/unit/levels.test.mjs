@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LEGALITY_GAMES, LEVELS, LEVEL_IDS, REPLY_LIMIT_MS, STRENGTH_TARGETS } from "../../public/js/levels.js";
 
-test("C2 levels: exactly Beginner, Improver and Club, in that order", () => {
-  assert.deepEqual(LEVEL_IDS, ["beginner", "improver", "club"]);
-  assert.deepEqual(LEVEL_IDS.map((id) => LEVELS[id].label), ["Beginner", "Improver", "Club"]);
+test("C2 levels: exactly Beginner, Learner, Improver and Club, in that order", () => {
+  assert.deepEqual(LEVEL_IDS, ["beginner", "learner", "improver", "club"]);
+  assert.deepEqual(LEVEL_IDS.map((id) => LEVELS[id].label), ["Beginner", "Learner", "Improver", "Club"]);
 });
 
 test("C6 levels: every level searches for a time limit and replies well inside 2 seconds", () => {

@@ -4,7 +4,7 @@
   "private": true,
   "description": "A chess game that helps a beginner improve, for one family.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=22 <23"
   },

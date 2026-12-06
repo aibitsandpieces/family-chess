@@ -1,0 +1,301 @@
+id	theme	rating	game	themes
+000rZ	mate1	697	https://lichess.org/game/seIMDWkD#25	kingsideAttack mate mateIn1 oneMove opening
+002Q2	mate1	868	https://lichess.org/game/yqAJ1jMv#55	cornerMate mate mateIn1 middlegame oneMove
+002vV	mate1	548	https://lichess.org/game/KB7FAntf#115	endgame master mate mateIn1 oneMove rookEndgame
+0082f	mate1	900	https://lichess.org/game/fHfmODEz/black#42	kingsideAttack mate mateIn1 middlegame oneMove
+008Nz	mate1	470	https://lichess.org/game/HNU4zavC/black#58	backRankMate mate mateIn1 middlegame oneMove
+008cl	mate1	773	https://lichess.org/game/K27KSt2D#31	mate mateIn1 middlegame oneMove
+008rw	mate1	852	https://lichess.org/game/t8GAyoIk/black#16	mate mateIn1 oneMove opening
+009lk	mate2	914	https://lichess.org/game/gLNPef4f#79	mate mateIn2 middlegame short
+00A9Q	mate1	627	https://lichess.org/game/Eek8XUCN#43	kingsideAttack master mate mateIn1 middlegame oneMove smotheredMate
+00Cfq	mate2	591	https://lichess.org/game/Mtebd1Gr/black#60	endgame mate mateIn2 short
+00CtS	mate2	993	https://lichess.org/game/yKolw9vl/black#76	endgame mate mateIn2 short swallowstailMate
+00EDa	mate1	765	https://lichess.org/game/dTj38zoQ#27	kingsideAttack mate mateIn1 oneMove opening
+00EWi	mate1	836	https://lichess.org/game/RxrVCbwq#95	endgame mate mateIn1 oneMove rookEndgame
+00FHX	mate1	473	https://lichess.org/game/rztVgThB/black#60	endgame hangingPiece mate mateIn1 oneMove
+00HEx	hanging	906	https://lichess.org/game/Kl5pBLfs#61	crushing endgame fork hangingPiece master short
+00Hk4	mate1	810	https://lichess.org/game/gpoTbULY#35	mate mateIn1 middlegame oneMove
+00HnR	mate1	836	https://lichess.org/game/Iva57KFW#41	master mate mateIn1 middlegame oneMove
+00Keu	mate2	882	https://lichess.org/game/hCWa2OUn/black#78	endgame mate mateIn2 short
+00KgR	mate1	819	https://lichess.org/game/8f0kmTFT/black#70	endgame mate mateIn1 oneMove
+00LWX	mate1	770	https://lichess.org/game/xNp6E0CA#73	epauletteMate mate mateIn1 middlegame oneMove
+00MGA	mate2	915	https://lichess.org/game/dsGjft94#59	kingsideAttack mate mateIn2 middlegame short
+00NiV	mate1	802	https://lichess.org/game/NvBz7kYS/black#36	kingsideAttack mate mateIn1 middlegame oneMove
+00Pw1	mate1	998	https://lichess.org/game/WAkWH6IK/black#56	endgame master mate mateIn1 oneMove operaMate
+00RoG	mate1	999	https://lichess.org/game/rOjlXCXv#35	mate mateIn1 oneMove opening
+00SMl	mate1	880	https://lichess.org/game/vYCG7ony/black#36	mate mateIn1 middlegame oneMove
+00TTm	mate1	902	https://lichess.org/game/KVkwZhJj/black#30	mate mateIn1 middlegame oneMove
+00TU2	mate2	623	https://lichess.org/game/p32396Rd#43	backRankMate endgame mate mateIn2 sacrifice short
+00VSe	mate2	995	https://lichess.org/game/xBVkshTD#37	mate mateIn2 middlegame short
+00YqR	mate1	891	https://lichess.org/game/5b6k1W51#65	endgame master mate mateIn1 oneMove
+00ZN7	mate2	884	https://lichess.org/game/U0LXbVT4#71	endgame mate mateIn2 short
+00Zx9	mate1	864	https://lichess.org/game/s1lQFfLx/black#28	mate mateIn1 middlegame oneMove
+00aZP	mate1	874	https://lichess.org/game/7lR4XDLK/black#26	mate mateIn1 oneMove opening
+00b3n	mate1	989	https://lichess.org/game/hrUTLnEO#81	endgame mate mateIn1 oneMove
+00cl7	mate1	864	https://lichess.org/game/xfdgilVH#33	mate mateIn1 middlegame oneMove queensideAttack
+00dzT	mate2	866	https://lichess.org/game/Kxd5ijdt#51	endgame hangingPiece mate mateIn2 short
+00eAX	mate2	694	https://lichess.org/game/MrdsMkpV/black#52	endgame mate mateIn2 rookEndgame short
+00eCY	mate2	695	https://lichess.org/game/LXHmo9rD/black#122	endgame hangingPiece mate mateIn2 short
+00ems	mate1	985	https://lichess.org/game/mQNb8OeH#35	kingsideAttack mate mateIn1 middlegame oneMove
+00fDM	mate1	979	https://lichess.org/game/sx01PyS8/black#66	mate mateIn1 middlegame oneMove
+00fZM	mate1	984	https://lichess.org/game/F6b275RM/black#60	endgame mate mateIn1 oneMove
+00ghH	mate2	708	https://lichess.org/game/ycQ7nVZM#77	endgame mate mateIn2 short
+00pDE	mate1	996	https://lichess.org/game/LDpVXolr#33	mate mateIn1 middlegame oneMove
+00pHb	mate1	934	https://lichess.org/game/Iot7eUOB/black#46	endgame kingsideAttack master mate mateIn1 oneMove
+00pmn	mate1	904	https://lichess.org/game/KY5B8aXb#69	endgame mate mateIn1 oneMove queenEndgame
+00rIF	mate1	663	https://lichess.org/game/aOqnitxA#71	endgame mate mateIn1 oneMove rookEndgame
+00rTX	mate1	880	https://lichess.org/game/MCnmXb6q#47	backRankMate endgame hangingPiece mate mateIn1 oneMove
+00s7Y	mate2	940	https://lichess.org/game/c3f9OVrO/black#58	endgame mate mateIn2 pin short
+00sMF	mate1	876	https://lichess.org/game/A0iotLWB/black#30	kingsideAttack mate mateIn1 oneMove opening
+00vl5	mate2	961	https://lichess.org/game/FkJvHJjC#47	mate mateIn2 middlegame operaMate sacrifice short
+00yHW	mate2	965	https://lichess.org/game/jJ4ZSQGJ/black#80	endgame mate mateIn2 rookEndgame short
+00zVd	mate2	676	https://lichess.org/game/i2LOkagE#21	backRankMate fork mate mateIn2 middlegame short
+0104L	mate1	996	https://lichess.org/game/3aGTwTFn#49	endgame mate mateIn1 oneMove operaMate
+0119E	mate1	471	https://lichess.org/game/krqkZh3J/black#90	endgame hangingPiece mate mateIn1 oneMove
+013fd	mate1	964	https://lichess.org/game/BPn9r0Ab#91	endgame mate mateIn1 oneMove
+013gO	mate1	853	https://lichess.org/game/tTkDD3Pb#57	endgame mate mateIn1 oneMove pillsburysMate
+0198M	mate2	942	https://lichess.org/game/ldvaocEE#65	endgame mate mateIn2 short
+01H4V	mate1	839	https://lichess.org/game/ekvxZJSu#67	endgame mate mateIn1 oneMove smotheredMate
+01I0q	mate2	784	https://lichess.org/game/sFXEAJ3W#55	hangingPiece kingsideAttack mate mateIn2 middlegame short
+01IFr	mate2	999	https://lichess.org/game/3Rc0bO6Y/black#56	cornerMate endgame mate mateIn2 short
+01Ie5	mate2	914	https://lichess.org/game/MSON3n5v/black#92	deflection endgame mate mateIn2 short
+01J5O	mate1	587	https://lichess.org/game/2DUSUcNf/black#44	anastasiaMate endgame mate mateIn1 oneMove
+01LlS	mate2	932	https://lichess.org/game/2D65uUUV/black#48	clearance kingsideAttack mate mateIn2 middlegame sacrifice short
+01Lyl	mate1	945	https://lichess.org/game/sZYNjKzl#51	mate mateIn1 middlegame oneMove
+01OgB	mate2	896	https://lichess.org/game/3ASaJgPf#43	endgame mate mateIn2 short
+01QLj	mate1	831	https://lichess.org/game/DmZEfOWZ#45	mate mateIn1 middlegame oneMove
+01QTc	mate2	804	https://lichess.org/game/YTB6JMoe/black#54	endgame hangingPiece master mate mateIn2 short
+01QgT	mate2	965	https://lichess.org/game/H2u6Pf0I/black#72	endgame mate mateIn2 rookEndgame short
+01Qwv	mate2	987	https://lichess.org/game/hT9Udn33/black#62	deflection endgame mate mateIn2 short
+01UaM	mate1	928	https://lichess.org/game/rcKp52nw#91	endgame mate mateIn1 oneMove
+01VxT	mate2	748	https://lichess.org/game/G0yQLw5T#59	endgame mate mateIn2 short
+01YDB	mate1	583	https://lichess.org/game/tqDuguWq#119	anastasiaMate endgame mate mateIn1 oneMove
+01YXn	hanging	922	https://lichess.org/game/5LNdfjMW#27	crushing hangingPiece middlegame short
+01bSB	mate1	913	https://lichess.org/game/81CUVIR4/black#104	endgame mate mateIn1 oneMove queenEndgame
+01czg	mate2	776	https://lichess.org/game/AXepbRZI#57	backRankMate fork mate mateIn2 middlegame short
+01dgp	mate1	728	https://lichess.org/game/N3iBKjiA/black#42	mate mateIn1 middlegame oneMove
+01f6o	mate1	950	https://lichess.org/game/XN9vU90M/black#26	mate mateIn1 middlegame oneMove
+01inb	mate2	995	https://lichess.org/game/CrxOZcwc#65	kingsideAttack mate mateIn2 middlegame short
+01lNV	hanging	964	https://lichess.org/game/518Fxf12#47	advantage hangingPiece long middlegame
+01nHS	mate2	979	https://lichess.org/game/AOPK6WeY/black#86	endgame mate mateIn2 short
+01rGp	mate2	844	https://lichess.org/game/bxPR69ZC#77	backRankMate endgame mate mateIn2 rookEndgame short xRayAttack
+01rgi	mate1	993	https://lichess.org/game/qGETyzwU/black#20	mate mateIn1 oneMove opening pin smotheredMate
+01srl	mate2	801	https://lichess.org/game/T6cxLj6c#67	backRankMate endgame mate mateIn2 queenRookEndgame short
+01uI5	mate1	474	https://lichess.org/game/JfkAS8xm/black#28	backRankMate hangingPiece mate mateIn1 middlegame oneMove
+01vqY	mate1	676	https://lichess.org/game/KTXmT2Mb/black#60	endgame master mate mateIn1 oneMove
+01wS5	mate2	946	https://lichess.org/game/lVaVeCfQ/black#64	endgame mate mateIn2 sacrifice short
+01xnx	mate2	935	https://lichess.org/game/THPDCFZf/black#50	mate mateIn2 middlegame short
+01xow	mate2	876	https://lichess.org/game/sn4QiXR9/black#48	endgame kingsideAttack mate mateIn2 short
+01z4c	mate1	974	https://lichess.org/game/MUMuE0Jk/black#62	doubleCheck master mate mateIn1 middlegame oneMove
+020iD	mate1	704	https://lichess.org/game/nqfS2LfA/black#22	doubleCheck mate mateIn1 middlegame oneMove
+0217e	mate1	484	https://lichess.org/game/YaZroWoF#37	hangingPiece kingsideAttack mate mateIn1 middlegame oneMove
+0254B	mate1	934	https://lichess.org/game/zVXVUOZk/black#30	kingsideAttack mate mateIn1 middlegame oneMove
+025Et	mate1	638	https://lichess.org/game/icn5jsCi#47	endgame hangingPiece mate mateIn1 oneMove
+025U2	mate1	792	https://lichess.org/game/49zXlMj0#85	endgame mate mateIn1 oneMove
+026wE	mate2	929	https://lichess.org/game/m3l7FmZx#37	hangingPiece kingsideAttack mate mateIn2 middlegame short
+029AH	mate1	954	https://lichess.org/game/6IDBZKGw#75	mate mateIn1 middlegame oneMove
+029mV	mate2	973	https://lichess.org/game/CmXjYv9R#73	endgame mate mateIn2 short
+02EUf	mate1	931	https://lichess.org/game/f4BDHetK#105	endgame mate mateIn1 oneMove
+02EhR	mate2	943	https://lichess.org/game/YPrgeQdp#39	discoveredAttack kingsideAttack master mate mateIn2 middlegame short
+02FVj	mate1	969	https://lichess.org/game/yZ0UaDec#55	endgame hangingPiece master mate mateIn1 oneMove queensideAttack
+02FsQ	mate1	871	https://lichess.org/game/1SBppdbE#51	endgame mate mateIn1 oneMove
+02HAo	mate2	752	https://lichess.org/game/xC5barOi#55	backRankMate endgame fork mate mateIn2 short
+02Int	mate1	888	https://lichess.org/game/A5IwHud3/black#18	mate mateIn1 oneMove opening smotheredMate
+02J2r	mate2	846	https://lichess.org/game/LRR55YGP/black#40	endgame mate mateIn2 pin short
+02L8F	mate2	969	https://lichess.org/game/d2eitv89/black#50	endgame mate mateIn2 pillsburysMate short
+02LWp	mate1	622	https://lichess.org/game/oh0XKotT/black#54	endgame mate mateIn1 oneMove operaMate
+02MII	mate2	576	https://lichess.org/game/qrKhGmH6/black#48	backRankMate endgame hangingPiece mate mateIn2 short
+02MTH	mate2	957	https://lichess.org/game/o6URxJVp#55	deflection mate mateIn2 middlegame short
+02Mh7	mate2	982	https://lichess.org/game/FR8FFRv1/black#50	kingsideAttack mate mateIn2 middlegame short
+02O2z	mate2	678	https://lichess.org/game/4ORg5Qtc#55	mate mateIn2 middlegame short
+02Ofv	mate2	629	https://lichess.org/game/ZKMjUUSC#65	endgame mate mateIn2 pillsburysMate short
+02Or9	mate1	679	https://lichess.org/game/LDFfzv60/black#48	endgame hangingPiece mate mateIn1 oneMove
+02PrW	mate1	845	https://lichess.org/game/8UGefrtw#31	doubleCheck mate mateIn1 middlegame oneMove
+02Pxu	mate1	839	https://lichess.org/game/pf17o3oj/black#116	endgame mate mateIn1 oneMove rookEndgame
+02QW9	mate2	855	https://lichess.org/game/Q7nqfr2R#65	endgame mate mateIn2 short
+02T4Z	mate2	520	https://lichess.org/game/Gth3X5g4/black#38	mate mateIn2 middlegame queensideAttack short
+02T7b	mate1	805	https://lichess.org/game/jZFA17Eq#77	endgame hangingPiece mate mateIn1 oneMove
+02THe	mate1	805	https://lichess.org/game/57RBWuvi/black#72	advancedPawn discoveredAttack discoveredCheck endgame master mate mateIn1 oneMove
+02VTF	mate1	767	https://lichess.org/game/0AnD8r6v/black#34	mate mateIn1 middlegame oneMove
+02Ylx	mate1	960	https://lichess.org/game/vdwJPqy3#35	kingsideAttack mate mateIn1 middlegame oneMove
+02ahl	mate2	863	https://lichess.org/game/MbzNK0p0/black#44	backRankMate endgame mate mateIn2 short
+02aw9	mate2	684	https://lichess.org/game/0i86KI8p#73	backRankMate endgame mate mateIn2 short
+02awE	mate1	751	https://lichess.org/game/SufauvwE/black#58	endgame mate mateIn1 oneMove
+02bmv	hanging	824	https://lichess.org/game/F902uvuZ#35	advantage fork hangingPiece middlegame short skewer
+02chE	mate1	974	https://lichess.org/game/XhLgtEmy#51	mate mateIn1 middlegame oneMove
+02g8I	mate2	961	https://lichess.org/game/yljc58FT#49	kingsideAttack mate mateIn2 middlegame short
+02ioO	mate1	835	https://lichess.org/game/6MKSdKqY/black#56	kingsideAttack mate mateIn1 middlegame oneMove
+02lJV	mate1	843	https://lichess.org/game/0bxaQFsf/black#70	endgame mate mateIn1 oneMove
+02mx1	mate2	930	https://lichess.org/game/oZsxknVt/black#68	doubleBishopMate endgame mate mateIn2 short
+02oX3	mate2	965	https://lichess.org/game/dV9HfkYe/black#34	discoveredAttack kingsideAttack mate mateIn2 middlegame short
+02s7w	mate1	921	https://lichess.org/game/6JXHC3M2/black#62	mate mateIn1 middlegame oneMove
+02sGZ	mate2	544	https://lichess.org/game/RrBhL2O3/black#76	endgame mate mateIn2 short
+02sI3	mate1	728	https://lichess.org/game/OPmHnhrh#61	mate mateIn1 middlegame oneMove
+02tO7	mate1	523	https://lichess.org/game/xpIgLqma/black#30	master mate mateIn1 middlegame oneMove
+02w6Y	mate2	903	https://lichess.org/game/6YyLOSvg/black#44	kingsideAttack mate mateIn2 middlegame short
+02w7n	mate1	837	https://lichess.org/game/q8hBvdMD#35	endgame mate mateIn1 oneMove queensideAttack
+02y7C	mate2	840	https://lichess.org/game/5vZp2vWh/black#36	kingsideAttack mate mateIn2 middlegame short
+02zzS	mate1	899	https://lichess.org/game/PIXNjx5V#57	kingsideAttack master mate mateIn1 middlegame oneMove
+030o8	mate2	987	https://lichess.org/game/JwSBkIUT#77	endgame mate mateIn2 rookEndgame short
+033W8	mate1	521	https://lichess.org/game/4yuUP4Gj#17	mate mateIn1 oneMove opening
+033ae	mate1	939	https://lichess.org/game/Bep1SHhP/black#32	bodenMate master mate mateIn1 middlegame oneMove queensideAttack
+0342j	mate1	795	https://lichess.org/game/hIHhdGF0/black#20	mate mateIn1 oneMove opening smotheredMate
+0399s	mate1	951	https://lichess.org/game/YrE0GMSt/black#16	mate mateIn1 oneMove opening
+03A3f	mate1	712	https://lichess.org/game/CL4Zv5lf#29	mate mateIn1 middlegame oneMove
+03AwE	mate2	897	https://lichess.org/game/f5lomsvX/black#72	endgame mate mateIn2 short
+03MOh	mate1	914	https://lichess.org/game/tMVH7I1v/black#70	endgame mate mateIn1 oneMove
+03Mlc	mate1	687	https://lichess.org/game/xDPRPUxQ/black#44	kingsideAttack mate mateIn1 middlegame oneMove
+03Nb5	mate2	762	https://lichess.org/game/7tGYurhD#29	hangingPiece kingsideAttack mate mateIn2 opening short
+03QVV	mate1	430	https://lichess.org/game/1t3P94Gx#43	backRankMate endgame mate mateIn1 oneMove
+03R4H	mate2	895	https://lichess.org/game/XTdibgnH/black#44	backRankMate endgame mate mateIn2 sacrifice short
+03Ulb	mate1	612	https://lichess.org/game/pqt0GU3v/black#72	backRankMate endgame mate mateIn1 oneMove
+03Vfo	hanging	919	https://lichess.org/game/oGkrRS2q/black#30	crushing fork hangingPiece master middlegame short
+03Vq2	mate1	729	https://lichess.org/game/BcqrnKnj#49	mate mateIn1 middlegame oneMove
+03X8P	mate1	947	https://lichess.org/game/Eqs0mMnS#91	endgame master mate mateIn1 oneMove queenEndgame
+03XGG	mate1	900	https://lichess.org/game/sLnisiS6#53	endgame mate mateIn1 oneMove
+03YfR	mate1	993	https://lichess.org/game/bNhBxmTh/black#12	attackingF2F7 mate mateIn1 oneMove opening
+03h56	mate2	917	https://lichess.org/game/KRJpwNY8#75	endgame mate mateIn2 queenRookEndgame short
+03hK3	mate1	985	https://lichess.org/game/UJKNOWIi/black#62	hangingPiece mate mateIn1 middlegame oneMove
+03hjM	mate1	692	https://lichess.org/game/xF8xZsEX#83	endgame mate mateIn1 oneMove operaMate
+03kYO	mate1	946	https://lichess.org/game/HM8MMDTK/black#62	anastasiaMate endgame master mate mateIn1 oneMove
+03kn3	mate1	976	https://lichess.org/game/Ik9MSQxq/black#110	endgame mate mateIn1 oneMove
+03lCR	mate1	949	https://lichess.org/game/ayaE3O23/black#46	master mate mateIn1 middlegame oneMove
+03lri	mate1	779	https://lichess.org/game/BbJCE6Gy#31	mate mateIn1 middlegame oneMove
+03ooN	mate1	758	https://lichess.org/game/NaWAAqTF/black#52	master mate mateIn1 middlegame oneMove
+03pZy	mate1	854	https://lichess.org/game/yI48lMY9/black#32	kingsideAttack mate mateIn1 middlegame oneMove
+03ru3	mate1	867	https://lichess.org/game/wHwygJW2/black#36	kingsideAttack mate mateIn1 middlegame oneMove
+03sBK	mate1	806	https://lichess.org/game/QNVILkwd/black#56	endgame mate mateIn1 oneMove
+03slg	mate1	867	https://lichess.org/game/ulM8ZzHV/black#14	kingsideAttack mate mateIn1 oneMove opening
+040dy	mate1	765	https://lichess.org/game/1scdbVAo/black#60	endgame mate mateIn1 oneMove
+041Bo	mate1	444	https://lichess.org/game/sD8w0FYB#65	endgame hangingPiece master mate mateIn1 oneMove
+041LR	hanging	907	https://lichess.org/game/FAFrRKSG/black#54	crushing hangingPiece middlegame short
+044Sh	mate1	468	https://lichess.org/game/bVby7CLJ/black#30	kingsideAttack mate mateIn1 oneMove opening
+045Y6	mate1	501	https://lichess.org/game/ka8rxWTs#35	attackingF2F7 mate mateIn1 middlegame oneMove
+049Js	hanging	980	https://lichess.org/game/YZqg2hem#57	advantage hangingPiece master middlegame short
+049zW	mate1	899	https://lichess.org/game/TtndFAl1#45	mate mateIn1 middlegame oneMove
+04BFR	mate1	798	https://lichess.org/game/Ejc4o4mL/black#62	cornerMate mate mateIn1 middlegame oneMove
+04EiG	mate1	994	https://lichess.org/game/MrcHXqTF/black#82	endgame master mate mateIn1 oneMove
+04GZH	mate1	769	https://lichess.org/game/9XMRqfeQ/black#30	mate mateIn1 middlegame oneMove
+04MQ7	mate1	706	https://lichess.org/game/QGaWCLcT/black#32	kingsideAttack mate mateIn1 middlegame oneMove
+04Mpq	mate1	629	https://lichess.org/game/erJb0g8w/black#36	endgame hangingPiece mate mateIn1 oneMove
+04OnZ	mate1	685	https://lichess.org/game/UNew57kW/black#30	mate mateIn1 middlegame oneMove
+04PbA	mate1	751	https://lichess.org/game/11WQJUtb/black#36	kingsideAttack mate mateIn1 middlegame oneMove
+04QwV	hanging	906	https://lichess.org/game/bu6YkR3s/black#66	crushing endgame hangingPiece short
+04R7e	mate1	548	https://lichess.org/game/F723mX7V#51	endgame hangingPiece master mate mateIn1 oneMove
+04Sre	mate1	904	https://lichess.org/game/WwbAkVEM/black#14	attackingF2F7 mate mateIn1 oneMove opening
+04Zmz	mate1	825	https://lichess.org/game/0w83rcBK#47	endgame kingsideAttack master mate mateIn1 oneMove
+04dNC	mate1	908	https://lichess.org/game/RkrdMCzM/black#48	endgame mate mateIn1 oneMove
+04dO2	mate1	577	https://lichess.org/game/DsmfAMHm#19	mate mateIn1 oneMove opening
+04nHB	mate1	815	https://lichess.org/game/3359Jgce/black#54	endgame mate mateIn1 oneMove
+05Jvu	hanging	890	https://lichess.org/game/LlIkzMXX#33	advantage hangingPiece middlegame short
+05TX8	hanging	863	https://lichess.org/game/rYJZOlp8/black#48	advantage fork hangingPiece middlegame short
+07ME7	hanging	969	https://lichess.org/game/0M9mwBBl#49	advantage hangingPiece intermezzo middlegame short
+08dpJ	hanging	840	https://lichess.org/game/0WMd6WSS#107	crushing endgame hangingPiece knightEndgame master short
+08tTe	hanging	905	https://lichess.org/game/insXQwIZ/black#62	advantage endgame hangingPiece short
+08vD8	hanging	830	https://lichess.org/game/PyJOtt4R#75	crushing endgame hangingPiece master short
+0935i	hanging	694	https://lichess.org/game/DgsYQZgr#33	advantage hangingPiece middlegame short
+09vi3	hanging	889	https://lichess.org/game/BUazETiO/black#74	crushing endgame fork hangingPiece master short
+0A0pP	hanging	971	https://lichess.org/game/X1ttBFbX#23	crushing hangingPiece master opening short
+0A7YZ	hanging	978	https://lichess.org/game/cKGtr0Ud#31	crushing hangingPiece middlegame short
+0AGsr	hanging	894	https://lichess.org/game/sOxNUsrE#43	advantage endgame hangingPiece long
+0Ahyx	hanging	778	https://lichess.org/game/kYe9Jbfh#89	crushing endgame hangingPiece pin short
+0Bv81	hanging	714	https://lichess.org/game/2bbKCBvl#69	crushing endgame hangingPiece master short
+0C2ax	hanging	929	https://lichess.org/game/PdEFS4XP#31	advantage hangingPiece middlegame short
+0CYEU	hanging	804	https://lichess.org/game/Y6NEWPso/black#124	crushing endgame hangingPiece short
+0EUQb	hanging	751	https://lichess.org/game/ElyXVE47#117	crushing endgame hangingPiece master short
+0FuBf	hanging	839	https://lichess.org/game/zU5ZT4FF#53	advantage endgame fork hangingPiece short
+0HbK1	hanging	881	https://lichess.org/game/gOLaY8L0#67	crushing endgame hangingPiece long skewer
+0I3Iy	hanging	933	https://lichess.org/game/ZQWSYYzC#15	advantage hangingPiece oneMove opening
+0I481	hanging	890	https://lichess.org/game/qvzoB1Nm/black#54	advantage endgame hangingPiece long master
+0IVo3	hanging	928	https://lichess.org/game/46U25SiN/black#54	advantage hangingPiece long middlegame
+0IeFd	hanging	968	https://lichess.org/game/1BblHEhn/black#72	advantage endgame hangingPiece short
+0Imhd	hanging	773	https://lichess.org/game/faM1917h#67	advantage fork hangingPiece middlegame short
+0JmGo	hanging	935	https://lichess.org/game/o1J7xt9T/black#50	advantage endgame hangingPiece short
+0Jq5M	hanging	931	https://lichess.org/game/EQ3SpBU3/black#64	advantage fork hangingPiece master middlegame short
+0JwEb	hanging	896	https://lichess.org/game/IRHjsdDv#35	crushing hangingPiece middlegame short
+0KKVK	hanging	996	https://lichess.org/game/vLBZNmC9#109	crushing defensiveMove endgame hangingPiece master short
+0LU04	hanging	972	https://lichess.org/game/67uNi2x4#55	advantage endgame hangingPiece short
+0MX3E	hanging	904	https://lichess.org/game/67PYm8qL#21	advantage hangingPiece opening short
+0NKXY	hanging	990	https://lichess.org/game/y86eyeMw#69	advantage endgame hangingPiece intermezzo short
+0NrQR	hanging	838	https://lichess.org/game/Xj692vcv/black#24	advantage hangingPiece middlegame short
+0PWeF	hanging	973	https://lichess.org/game/Mqhd9mYw#75	advancedPawn bishopEndgame crushing endgame hangingPiece master promotion short
+0QTfA	hanging	986	https://lichess.org/game/F1NgwAOa#31	advantage hangingPiece middlegame short
+0Tbws	hanging	882	https://lichess.org/game/WOwbI6RL#63	crushing endgame fork hangingPiece master short
+0TlIw	hanging	940	https://lichess.org/game/WLayW3VN#33	advantage fork hangingPiece opening short
+0TqI8	hanging	811	https://lichess.org/game/HIqDRzNP/black#98	advantage endgame hangingPiece short
+0Tweo	hanging	975	https://lichess.org/game/TJzsH9Qb#71	advantage endgame hangingPiece master short
+0UtxR	hanging	969	https://lichess.org/game/K4N7FS2H#39	advantage hangingPiece kingsideAttack long middlegame
+0Ux2w	hanging	834	https://lichess.org/game/8Tvtt1ux/black#56	crushing endgame hangingPiece short
+0VB19	hanging	1000	https://lichess.org/game/U8d5zTwk#21	advantage hangingPiece opening short
+0VNYD	hanging	979	https://lichess.org/game/JMhMapp0/black#102	crushing endgame hangingPiece short
+0X0u2	hanging	996	https://lichess.org/game/oBcjhvyx/black#62	advantage hangingPiece middlegame short
+0XVo4	hanging	897	https://lichess.org/game/93RDSuWs/black#24	advantage hangingPiece opening short
+0Y7rS	hanging	940	https://lichess.org/game/mQqlr1ce#33	advantage fork hangingPiece middlegame short
+0ZIsp	hanging	917	https://lichess.org/game/9N2qvds8/black#46	crushing fork hangingPiece middlegame short
+0ZJy8	hanging	934	https://lichess.org/game/Zeu0RaA0/black#38	crushing endgame fork hangingPiece short
+0Zegs	hanging	896	https://lichess.org/game/SIePoIJt#51	crushing endgame fork hangingPiece short
+0aN30	hanging	954	https://lichess.org/game/Wg5GyWXt/black#44	advantage hangingPiece middlegame short
+0c0TQ	hanging	878	https://lichess.org/game/EbZbK1Qa#25	crushing hangingPiece middlegame short
+0c4Ds	hanging	920	https://lichess.org/game/mmaIT4hf#129	crushing defensiveMove endgame hangingPiece short
+0cotI	hanging	919	https://lichess.org/game/fZWeUQSu#55	advantage hangingPiece middlegame short skewer
+0cwjd	hanging	831	https://lichess.org/game/jAcxN5RS/black#54	crushing endgame hangingPiece master short skewer
+0dez6	hanging	810	https://lichess.org/game/xkUz2ffp/black#60	advantage hangingPiece middlegame short skewer
+0i4ka	hanging	815	https://lichess.org/game/idgmi1aI#57	crushing hangingPiece middlegame short
+0iLV5	hanging	988	https://lichess.org/game/HEvy0QNm#17	advantage hangingPiece opening short
+0ivZC	hanging	980	https://lichess.org/game/6qWYSDcz/black#60	advantage endgame hangingPiece short
+0k6mw	hanging	963	https://lichess.org/game/UNTzku94/black#54	advantage endgame hangingPiece short
+0mPC0	hanging	958	https://lichess.org/game/f691aOHc/black#100	bishopEndgame crushing endgame hangingPiece master short
+0mv36	hanging	792	https://lichess.org/game/eQp5S9C5#83	advancedPawn crushing endgame hangingPiece promotion short
+0pj5D	hanging	856	https://lichess.org/game/HpCccXbN/black#34	crushing fork hangingPiece middlegame short
+0qCDi	hanging	961	https://lichess.org/game/F0TGvWcm/black#26	crushing fork hangingPiece opening short
+0rEoc	hanging	817	https://lichess.org/game/aplSGEtK/black#52	advantage hangingPiece middlegame short
+0skEg	hanging	786	https://lichess.org/game/pkoYPmhc/black#104	crushing endgame hangingPiece short
+0t06r	hanging	959	https://lichess.org/game/C3FAqoNk#99	crushing endgame hangingPiece long rookEndgame
+0tgDt	hanging	902	https://lichess.org/game/FOrkiI30#35	advantage hangingPiece middlegame short
+0uBzI	hanging	904	https://lichess.org/game/tjGOuMg8/black#52	advantage endgame hangingPiece short
+0uXv1	hanging	997	https://lichess.org/game/e9KToVM0#99	crushing endgame hangingPiece long quietMove
+0wHqq	hanging	897	https://lichess.org/game/1qpA0Syi/black#24	advantage hangingPiece middlegame short skewer
+0wIPf	hanging	780	https://lichess.org/game/hRzspciy#11	advantage hangingPiece opening short
+0yZgJ	hanging	848	https://lichess.org/game/0uKNZtQC#101	crushing endgame hangingPiece master short
+0ymeF	hanging	1000	https://lichess.org/game/QWvMZkpW#27	advantage hangingPiece middlegame short
+0zpF9	hanging	961	https://lichess.org/game/OFTl2lMt/black#58	advantage hangingPiece master middlegame short
+0zs91	hanging	824	https://lichess.org/game/ZA6xckpC/black#18	advantage hangingPiece middlegame short
+10HYg	hanging	912	https://lichess.org/game/ynGMYj1l#117	crushing endgame hangingPiece short
+1120T	hanging	887	https://lichess.org/game/FO7MX8rW/black#78	crushing endgame hangingPiece long quietMove
+11cMA	hanging	877	https://lichess.org/game/f6yWWWtn/black#58	crushing fork hangingPiece master middlegame short
+131bj	hanging	944	https://lichess.org/game/Oe2nFBlL#53	advantage endgame hangingPiece short
+13b3L	hanging	866	https://lichess.org/game/GXAoo2Vj#67	crushing endgame hangingPiece master short
+13tvI	hanging	984	https://lichess.org/game/R3RaTr4w/black#50	advantage hangingPiece middlegame short
+14M8d	hanging	828	https://lichess.org/game/DGfTtUTb#49	crushing hangingPiece long middlegame
+14pLb	hanging	993	https://lichess.org/game/J8zUEx8N#17	crushing hangingPiece opening short
+14uvH	hanging	949	https://lichess.org/game/LVSbFgt8/black#34	advantage hangingPiece middlegame short
+18dgQ	hanging	953	https://lichess.org/game/c0gqBF6X/black#50	crushing hangingPiece master masterVsMaster middlegame short
+18eLy	hanging	999	https://lichess.org/game/GY5sfV5F#101	crushing defensiveMove endgame hangingPiece short
+18oXE	hanging	733	https://lichess.org/game/Jr8I58Wk#81	crushing endgame hangingPiece master short
+190Xe	hanging	958	https://lichess.org/game/Lgas4gze/black#120	advancedPawn advantage endgame hangingPiece master promotion short
+19xkK	hanging	896	https://lichess.org/game/ud7i6L3s#17	advantage hangingPiece opening short
+1ANMg	hanging	989	https://lichess.org/game/8XxNVm9F/black#144	crushing endgame hangingPiece knightEndgame short
+1C7Zd	hanging	982	https://lichess.org/game/5hfHYEvF#81	crushing defensiveMove endgame hangingPiece long
+1FiSX	hanging	993	https://lichess.org/game/QUCKPbB0#107	advancedPawn clearance crushing endgame hangingPiece long promotion
+1GRVJ	hanging	805	https://lichess.org/game/pPsqje5s/black#26	advantage fork hangingPiece middlegame short
+1GnAZ	hanging	966	https://lichess.org/game/YIakIC8l#135	crushing endgame hangingPiece master short
+1GnKB	hanging	850	https://lichess.org/game/nkEQXxQg/black#36	advantage hangingPiece middlegame short skewer
+1H7J2	hanging	964	https://lichess.org/game/Az5DUTmF/black#46	crushing hangingPiece intermezzo kingsideAttack middlegame short
+1IGWC	hanging	975	https://lichess.org/game/alqIOrYl#99	crushing endgame hangingPiece long zugzwang
+1IUqm	hanging	892	https://lichess.org/game/MhxKChnO#107	bishopEndgame crushing endgame hangingPiece short
+1Iugq	hanging	902	https://lichess.org/game/s1WqQ0lW/black#44	crushing hangingPiece middlegame short
+1JIrv	hanging	982	https://lichess.org/game/4nT8Yjsa/black#108	bishopEndgame crushing defensiveMove endgame hangingPiece short
+1Mkzu	hanging	878	https://lichess.org/game/wFLoz1T2#99	advantage endgame hangingPiece short
+1N0kW	hanging	864	https://lichess.org/game/Q2PYyKqW/black#30	crushing hangingPiece middlegame short trappedPiece
+1Nar1	hanging	829	https://lichess.org/game/kCiRQHOo#51	advantage endgame hangingPiece short
+1NhBz	hanging	911	https://lichess.org/game/f3omm2A6/black#68	advantage endgame hangingPiece short
+1Nw8u	hanging	721	https://lichess.org/game/mngdbN6Y/black#40	crushing hangingPiece middlegame short
+1QBfU	hanging	942	https://lichess.org/game/lJ72P8c2/black#104	crushing endgame hangingPiece short
+1QtP1	hanging	947	https://lichess.org/game/gSzZrZXO#21	advantage hangingPiece opening short
+1RDTa	hanging	885	https://lichess.org/game/JrPlMiWK#43	advantage fork hangingPiece middlegame short
+1RztP	hanging	980	https://lichess.org/game/xTdl5bwa#91	crushing endgame hangingPiece master short
+1SvPq	hanging	992	https://lichess.org/game/qgmr7D6G/black#124	crushing endgame hangingPiece knightEndgame master short
+1Tsre	hanging	917	https://lichess.org/game/Ydd8bVV4#41	advantage hangingPiece master middlegame short
+1Uvqy	hanging	780	https://lichess.org/game/twyFNAMO/black#84	crushing endgame hangingPiece rookEndgame short
+1VY8M	hanging	994	https://lichess.org/game/fkeg8j8t/black#62	crushing hangingPiece middlegame short
+1W09O	hanging	972	https://lichess.org/game/iSX1gUgs#53	advantage endgame hangingPiece short

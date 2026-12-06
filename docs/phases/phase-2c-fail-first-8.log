@@ -1,0 +1,95 @@
+
+===== R02: A played move that mates still makes a card
+command: node --test test/unit/practice-review.test.mjs
+exit code: 1
+ok 1 - C1 practice review N2: no card when the better move promotes to anything but a queen
+not ok 2 - C1 practice review S1: no card when the played move is itself a mate in one or two (plain code)
+ok 3 - C1 practice review S1: a saved lesson card far behind fails the checks when loaded
+ok 4 - C1 practice review S1: a warning card is dropped quietly when its fresh search shows the player 500 cp or more behind
+ok 5 - C1 practice review S1: fixture: an imported warning far behind is dropped by the real engine's fresh search
+ok 6 - C8 practice review S2: one bad card is dropped and the rest kept, with the cleared count
+ok 7 - C8 practice review S2: loading drops a bad card and saves the rest; a store thrown away is not imported again
+ok 8 - C8 practice review N4: today's puzzle results are always kept, so a replay is not counted again
+ok 9 - C8 practice review N4 N1: history dates must be real dates; the last recorded game is checked
+ok 10 - C4 mates review N5: the king taking any piece ends the practice, not won, even with one rook left
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R03: A saved lesson card's score is not checked when loaded
+command: node --test test/unit/practice-review.test.mjs
+exit code: 1
+ok 1 - C1 practice review N2: no card when the better move promotes to anything but a queen
+ok 2 - C1 practice review S1: no card when the played move is itself a mate in one or two (plain code)
+not ok 3 - C1 practice review S1: a saved lesson card far behind fails the checks when loaded
+ok 4 - C1 practice review S1: a warning card is dropped quietly when its fresh search shows the player 500 cp or more behind
+ok 5 - C1 practice review S1: fixture: an imported warning far behind is dropped by the real engine's fresh search
+ok 6 - C8 practice review S2: one bad card is dropped and the rest kept, with the cleared count
+ok 7 - C8 practice review S2: loading drops a bad card and saves the rest; a store thrown away is not imported again
+ok 8 - C8 practice review N4: today's puzzle results are always kept, so a replay is not counted again
+ok 9 - C8 practice review N4 N1: history dates must be real dates; the last recorded game is checked
+ok 10 - C4 mates review N5: the king taking any piece ends the practice, not won, even with one rook left
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R13: A history entry's id is the game's moves alone
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g N1
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:101:1 › C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history (6.9s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R14: The end of a session never says more are waiting
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g more are waiting
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:135:1 › C2 practice review N3: the end of a session says more are waiting when cards are still due (14.3s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q1: The history memo is not reset when a new game starts
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g N1
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:101:1 › C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history (6.8s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q2: Loading cards runs the slow mate check
+command: node --test test/unit/practice-recheck.test.mjs
+exit code: 1
+not ok 1 - C8 practice recheck R2: loading cards does not run the played-move mate check; showing a card does
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q3: The text box stays blank while a card is got ready
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g R3
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:49:1 › C1 practice recheck R3: while a warning card's search runs, the text box says the card is being got ready (5.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q4: Well done twice at the end of a session
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g more are waiting
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:135:1 › C2 practice review N3: the end of a session says more are waiting when cards are still due (13.4s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+R02: FAILED AS EXPECTED
+R03: FAILED AS EXPECTED
+R13: FAILED AS EXPECTED
+R14: FAILED AS EXPECTED
+Q1: FAILED AS EXPECTED
+Q2: FAILED AS EXPECTED
+Q3: FAILED AS EXPECTED
+Q4: FAILED AS EXPECTED
+all 8 mutations failed as expected
+exit 0

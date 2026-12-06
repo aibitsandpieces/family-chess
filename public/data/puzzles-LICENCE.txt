@@ -1,0 +1,6 @@
+puzzles.json is picked from the Lichess puzzle database (https://database.lichess.org/#puzzles),
+lichess_db_puzzle.csv.zst, downloaded on 2026-12-06.
+
+That data set is in the public domain. Insofar as copyright applies, it is released
+under the CC0 1.0 Universal Public Domain Dedication:
+https://creativecommons.org/publicdomain/zero/1.0/

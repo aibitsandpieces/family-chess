@@ -115,10 +115,65 @@ body[data-screen="lesson"] .panel > .review { flex: 0 1 auto; min-height: 0; }
 body[data-screen="lesson"] .lesson { flex: 0 1 auto; min-height: 0; }
 body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1.3em); overflow-y: auto; }
 
+/* Phase 2c: the start screen's offers, and the practice screens. */
+.start-extras { display: flex; flex-direction: column; gap: 6px; }
+.start-extras[hidden], .offer[hidden], .level-hint[hidden] { display: none; }
+.offer { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #2f5d50; }
+.offer span { flex: 1 1 auto; min-width: 0; }
+.offer button { flex: none; padding: 6px 10px; }
+.nav button { font-size: 13px; padding: 6px 4px; flex: 1 1 0; min-width: 0; line-height: 1.2; }
+.level-hint { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.25; color: #2f5d50; }
+.level-hint span { flex: 1 1 auto; min-width: 0; }
+.level-hint button { flex: none; padding: 5px 8px; font-size: 13px; }
+#level-choices label { padding: 7px 1px; font-size: 13px; min-width: 0; }
+body[data-screen="setup"] {
+  --panel: 312px;
+  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+}
+body[data-screen="setup"] .opening { display: none; }
+/* On a small phone held upright, when the start screen also offers practice or suggests a level,
+   the picture of the starting board is left out to make room (the game itself always has it). */
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
+  body[data-screen="setup"][data-start-extra="true"] .board { display: none; }
+  body[data-screen="setup"][data-start-extra="true"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
+}
+
+.extra { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.3; }
+.extra[hidden], .extra [hidden] { display: none; }
+.extra > * { flex: none; }
+.extra h2 { margin: 0; font-size: 13px; font-weight: 600; color: #4a4a4a; }
+.extra-text:empty { display: none; }
+.extra button { padding: 6px 6px; font-size: 13px; white-space: nowrap; flex: 1 1 auto; }
+.choices-list { flex-direction: column; align-items: stretch; }
+.choices-list button { white-space: normal; text-align: left; }
+.done-mark { color: #2f5d50; font-weight: 600; }
+body[data-screen="practice"], body[data-screen="puzzles"], body[data-screen="mates"] {
+  --panel: 352px;
+  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+}
+/* As on the lesson screen, the panel takes the room left and the long text scrolls in its own box. */
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel { flex: 1 1 auto; min-height: 0; max-height: calc(100dvh - 2 * var(--gap)); }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel > * { flex: none; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel > .extra { flex: 0 1 auto; min-height: 0; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]) .extra-text { flex: 0 1 auto; min-height: calc(3 * 1.3em); overflow-y: auto; }
+
+/* The progress view needs no board. */
+body[data-screen="progress"] .board { display: none; }
+body[data-screen="progress"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
+body[data-screen="progress"] .progress-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.progress-body { display: flex; flex-direction: column; gap: 6px; }
+.progress-body .row, .progress-body .row-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.progress-body .row-head { font-size: 12px; color: #4a4a4a; }
+.progress-body .label { font-size: 13px; }
+.progress-body .cell { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.progress-body .bar { display: block; height: 6px; background: #2f5d50; border-radius: 3px; }
+.progress-note { font-size: 13px; }
+
 /* Computer screens and landscape: board on the left, panel on the right. */
 @media (min-aspect-ratio: 1/1) {
-  :root, body[data-screen="lesson"], body[data-coach-on="true"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
+  :root, body[data-screen="lesson"], body[data-coach-on="true"], body[data-screen="setup"], body[data-screen="practice"], body[data-screen="puzzles"], body[data-screen="mates"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
   .layout { flex-direction: row; justify-content: center; align-items: flex-start; }
   .panel { width: 300px; }
   body[data-screen="lesson"] .panel { flex: none; }
+  body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]) .panel { flex: none; }
 }

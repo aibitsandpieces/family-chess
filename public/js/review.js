@@ -563,7 +563,7 @@ const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const PIECE = /^[pnbrqk]$/;
 const isInt = (x) => Number.isInteger(x);
 
-function validMoment(m) {
+export function validMoment(m) {
   if (!m || typeof m !== "object" || !TYPES.includes(m.type)) return false;
   const keys = [...MOMENT_FIELDS.common, ...MOMENT_FIELDS[m.type]];
   if (Object.keys(m).length !== keys.length || !keys.every((k) => Object.hasOwn(m, k))) return false;

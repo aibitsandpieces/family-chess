@@ -1,0 +1,21 @@
+
+===== R17: Leaving practice neither stops nor refuses its searches
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g N6
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:175:1 › C2 practice review N6: leaving practice in the middle of a search sends no more practice searches, and the computer's first reply stays under 2 s (7.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R19: Another checkmate is not called a different move that works
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps -g That works too
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:223:1 › C3 puzzles review N7: another checkmate in a mate-in-one puzzle gets "That works too!" (6.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+R17: FAILED AS EXPECTED
+R19: FAILED AS EXPECTED
+all 2 mutations failed as expected
+exit 0

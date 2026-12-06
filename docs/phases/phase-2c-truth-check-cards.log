@@ -1,0 +1,44 @@
+game messy 3000: 3 moments, 6 cards
+game messy 3001: 2 moments, 3 cards
+game messy 3002: 3 moments, 4 cards
+game messy 3003: 3 moments, 6 cards
+game messy 3004: 3 moments, 6 cards
+game messy 3005: 3 moments, 4 cards
+game messy 3006: 3 moments, 6 cards
+game messy 3007: 1 moments, 1 cards
+game messy 3008: 3 moments, 5 cards
+game 2b 6200: 3 moments, 6 cards
+game 2b 6201: 3 moments, 3 cards; no card, too far behind: b8d7->h8c8 (-529)
+game 2b 6202: 3 moments, 2 cards; no card, too far behind: a8b6->a6d3 (-954), f3g5->a6c4 (-585)
+game 2b 6203: 3 moments, 5 cards
+game 2b 6204: 3 moments, 1 cards; no card, too far behind: d1d2->e1f1 (-760), e1e2->b1c3 (-609)
+game 2b 6205: 3 moments, 6 cards
+FLAG 2b 6205 ply 37 lesson unprotected c6a5->b5c4: e8d8 accepted, long search 703 against the better move 914
+FLAG 2b 6205 ply ? warning unprotected c6a5->b5c4: e8d8 accepted, long search 703 against the better move 914
+game 2b 6206: 3 moments, 2 cards; no card, too far behind: e5b8->a3d6 (-500), b2f6->c4e6 (-537)
+game 2b 6207: 1 moments, 2 cards
+game 2b 6208: 3 moments, 3 cards
+game 2b 6209: 3 moments, 2 cards; no card, too far behind: d7d6->f8g7 (-907), g8g7->b8c6 (-1682)
+game 2b 6210: 3 moments, 1 cards; no card, too far behind: a4f4->e3e4 (-537), f7d8->f7h8 (-579)
+game 2b 6211: 3 moments, 6 cards
+game 2b 6212: 3 moments, 5 cards
+game 2b 6213: 3 moments, 4 cards; no card, too far behind: f8e8->a6d6 (-1490)
+game 2b 6214: 3 moments, 4 cards
+game 2b 6215: 3 moments, 2 cards; no card, too far behind: g6g5->b5c4 (-651), b8b5->b8b1 (-661)
+game 2b 6216: 3 moments, 3 cards; no card, too far behind: e6g7->e6c7 (-513)
+game 2b 6217: 3 moments, 6 cards
+FLAG 2b 6217 ply 17 lesson unprotected g8g3->e7e6: e7e5 accepted, long search 1379 against the better move 1745
+FLAG 2b 6217 ply ? warning unprotected g8g3->e7e6: e7e5 accepted, long search 1379 against the better move 1745
+game 2b 7300: 3 moments, 6 cards
+game 2b 7301: 3 moments, 5 cards
+game 2b 7302: 3 moments, 5 cards
+game 2b 7303: 3 moments, 4 cards
+FLAG 2b 7303 ply 67 lesson capture e1e8->d8d3: the long search rates the better move 9997 against the played move 9994
+game 2b 7304: 3 moments, 2 cards; no card, too far behind: g5g6->g2f2 (-1527), e2f3->h3g5 (-1770)
+game 2b 7305: 3 moments, 0 cards; no card, too far behind: d7f8->e6h6 (-862), a8c8->f4g2 (-2335), e5f3->b7c6 (-3284)
+game 2b 7306: 3 moments, 6 cards
+FLAG 2b 7306 ply ? warning unprotected a4c4->f6g7: h1g1 accepted, long search 678 against the better move 888
+game 2b 7307: 3 moments, 2 cards; no card, too far behind: f6d5->h8a8 (-2379), c8b8->g8f6 (-1502)
+
+SUMMARY {"cards":134,"cardTries":959,"puzzles":0,"puzzleMoves":0,"positions":0,"stalemateChecks":0,"flags":6,"notes":0}
+exit 0

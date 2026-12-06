@@ -1,0 +1,13 @@
+
+===== BP10: Without the engine another move is called wrong
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g not working
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:185:1 › C2 practice: when the computer is not working, the better move is still right and other moves are not judged (5.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+BP10: FAILED AS EXPECTED
+all 1 mutations failed as expected
+exit 0

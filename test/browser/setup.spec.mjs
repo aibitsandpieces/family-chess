@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { centre, choose, fen, openGame, startGame, waitForPlayerTurn } from "./helpers.mjs";
 
-test("C2 the player chooses white, black or random, and Beginner, Improver or Club", async ({ page }) => {
+test("C2 the player chooses white, black or random, and Beginner, Learner, Improver or Club", async ({ page }) => {
   await openGame(page);
   const values = (name) => page.locator(`#setup input[name=${name}]`).evaluateAll((els) => els.map((e) => e.value));
   expect(await values("colour")).toEqual(["white", "black", "random"]);
-  expect(await values("level")).toEqual(["beginner", "improver", "club"]);
-  await expect(page.locator("#setup label")).toHaveText([" White", " Black", " Random", " Beginner", " Improver", " Club"]);
+  expect(await values("level")).toEqual(["beginner", "learner", "improver", "club"]);
+  await expect(page.locator("#setup label")).toHaveText([" White", " Black", " Random", " Beginner", " Learner", " Improver", " Club"]);
 });
 
 test("C2 playing black turns the board round and the computer moves first", async ({ page }) => {

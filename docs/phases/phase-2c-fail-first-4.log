@@ -1,0 +1,31 @@
+
+===== BP01: A card shows the answer when it opens
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g nothing of the answer
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:42:1 › C2 practice: a card shows the position and the played move, and nothing of the answer before a try (5.9s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP08: Three wrong tries before the answer
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g two wrong tries
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:118:1 › C2 practice: two wrong tries show the answer (7.0s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== BP10: Without the engine another move is called wrong
+command: npx playwright test test/browser/practice.spec.mjs --reporter=list --no-deps -g not working
+exit code: 1
+  ✘  1 [game] › test/browser/practice.spec.mjs:187:1 › C2 practice: when the computer is not working, the better move is still right and other moves are not judged (5.7s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+BP01: FAILED AS EXPECTED
+BP08: FAILED AS EXPECTED
+BP10: FAILED AS EXPECTED
+all 3 mutations failed as expected
+exit 0
