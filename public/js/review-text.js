@@ -25,6 +25,9 @@ export const TEXT = {
   notQuite: "Not quite. Have one more go.",
   answer: "Not quite. Here is a better move.",
   momentsIntro: "Press Next to see the moments that matter most.",
+  findBetter: "Can you find a better move?",
+  showMe: "Show me",
+  hereIs: "Here is a better move.",
 };
 
 // One lesson per game: a name and two or three sentences.
@@ -83,6 +86,44 @@ export const MOMENT = {
   samePiece: "That moved the same {playedPiece} again on move {moveNumber}, while other pieces were still at home.",
   kingCentre: "Your king stayed in the middle past move ten. Castling here would have kept it safe.",
   centrePawn: "None of your first three moves pushed a centre pawn, so you gave up the middle of the board.",
+};
+
+// Every word the coach says during play (Phase 2b), and its notes in the lesson.
+export const COACH = {
+  switchLabel: "Coach",
+  hint: "Hint ({left} left)",
+  noHintsLeft: "No hints left",
+  showPiece: "Show the piece",
+  showMove: "Show the move",
+  looking: "The coach is looking...",
+  noTime: "The coach could not look in time.",
+  nothing: "The coach has nothing to point out here. Look for checks, captures and threats yourself.",
+  idea: {
+    danger: "One of your pieces is in danger.",
+    capture: "There is a free piece you can take.",
+    mate1: "You can give checkmate.",
+    mate2: "You can force checkmate in two moves.",
+    develop: "Remember: bring out your knights and bishops.",
+    castle: "Remember: castle to keep your king safe.",
+    centre: "Remember: push a centre pawn.",
+  },
+  pieceStep: "Look at your {piece} on {square}.",
+  moveStep: "Try your {piece} from {from} to {to}.",
+  warning: "Look again. Is everything safe?",
+  warningNamed: "Your {piece} on {square} can be won.",
+  takeBack: "Take it back",
+  playOn: "Play on",
+  showMe: "Show me",
+  waiting: "The computer is waiting for you.",
+  reminder: "Before you move, look for checks, captures and threats.",
+  nudge: "The computer just left something unprotected. Can you find it?",
+  onYourOwn: "You played this game on your own.",
+  withHelp: "You played this game with help.",
+  fast: {
+    unprotected: "You moved quickly here. Taking a moment to check might have saved your {lostPiece}.",
+    capture: "You moved quickly here. Taking a moment to check might have helped you spot the free {captured}.",
+    mate: "You moved quickly here. Taking a moment to check might have helped you spot the checkmate.",
+  },
 };
 
 // Fills the {gaps} in a template. A gap with no value is an error, so a sentence is never
