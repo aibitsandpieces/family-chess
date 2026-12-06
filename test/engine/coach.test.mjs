@@ -151,12 +151,15 @@ test("C3 coach hints: patterns plain code sees but the engine does not confirm g
 
 test("C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)", async () => {
   assert.ok(coach.nudge.filter((f) => f.nudge).length >= 2 && coach.nudge.filter((f) => !f.nudge).length >= 2);
+  assert.ok(coach.nudge.some((f) => f.decidedBy === "new"));
   for (const fx of coach.nudge) {
     const facts = await hintAt(START_FEN, fx.moves, fx.colour);
     const before = new Chess(START_FEN);
     for (const m of fx.moves.slice(0, -1)) before.move(moveOf(m));
     const would = facts.hint.kind === "capture" && Boolean(facts.capture) && isNewCapture(before.fen(), facts.capture);
     assert.equal(would, fx.nudge, fx.why);
+    // where only the "just left" check decides, the free capture itself must be confirmed
+    if (fx.decidedBy === "new") assert.equal(facts.hint.kind, "capture", fx.why);
   }
 });
 

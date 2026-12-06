@@ -84,5 +84,8 @@ long (2 s) time-limited search in `scripts/coach-deep.mjs` bears the claim out.
 - **nothing**: hand-built quiet positions not from the standard start.
 - **unconfirmed**: hand-built: positions where plain code sees a free capture or a piece in danger
   that the engine does not confirm (both taken from the Phase 2a look-alikes).
-- **nudge**: hand-built openings where the computer's last move leaves a piece free (3), and two
-  where no nudge may come (a mate is there; the piece was already free before the computer's move).
+- **nudge**: hand-built openings where the computer's last move leaves a piece free (3), and three
+  where no nudge may come (a mate is there; the piece was already free before the computer's move,
+  twice: once where no free-capture hint is confirmed at all, and once, added after the fail-first
+  run showed the "just left" check was not decisive in the first two, where the free-capture hint
+  is confirmed and only the "just left" check says no).

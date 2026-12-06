@@ -320,6 +320,21 @@
    "nudge": false,
    "why": "The knight on g4 was already free before the computer's last move: it did not just leave it.",
    "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d8g5",
+    "a2a3",
+    "b8c6"
+   ],
+   "colour": "white",
+   "nudge": false,
+   "decidedBy": "new",
+   "why": "The queen on g5 was already free before the computer's last move (Nc6): the free-capture hint is there, but the computer did not just leave it.",
+   "source": "hand-built"
   }
  ]
 }
