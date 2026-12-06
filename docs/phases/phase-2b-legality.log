@@ -1,0 +1,35 @@
+
+> family-chess@0.1.0 test:legality
+> node --test --test-timeout=3600000 test/engine/legality.test.mjs
+
+TAP version 13
+# legality beginner: 20 games, about 858 computer moves, all legal. {"engine:checkmate":17,"draw:insufficient":1,"draw:threefold":2}
+# Subtest: C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+ok 1 - C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 100990.975169
+  type: 'test'
+  ...
+# legality improver: 20 games, about 371 computer moves, all legal. {"engine:checkmate":19,"draw:threefold":1}
+# Subtest: C7 legality: improver plays only legal moves over 20 complete games against a random mover
+ok 2 - C7 legality: improver plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 90955.549413
+  type: 'test'
+  ...
+# legality club: 20 games, about 327 computer moves, all legal. {"engine:checkmate":20}
+# Subtest: C7 legality: club plays only legal moves over 20 complete games against a random mover
+ok 3 - C7 legality: club plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 157187.276907
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 349417.841751

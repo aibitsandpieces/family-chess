@@ -114,7 +114,7 @@ const MUTATIONS = [
     run: engineTest("coach.test.mjs", "C3 coach hints"), fails: ["C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint"] },
   { id: "B34", what: "Every free capture counts as just left (real engine)", edits: [NEW_CAPTURE_ALWAYS],
     run: engineTest("coach.test.mjs", "C7 coach nudge"), fails: ["C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)"] },
-  { id: "B35", what: "Searches run for a slightly different number of nodes each time", edits: [{ file: "public/js/coach.js", find: "      const result = await engine.search(fen, level);", replace: "      const result = await engine.search(fen, { ...level, nodes: level.nodes + Math.floor(Math.random() * 60000) });" }],
+  { id: "B35", what: "Searches run for a slightly different number of nodes each time", edits: [{ file: "public/js/coach.js", find: "        const result = await fresh(fen, level);", replace: "        const result = await fresh(fen, { ...level, nodes: level.nodes + Math.floor(Math.random() * 60000) });" }],
     run: engineTest("coach.test.mjs", "C12 coach"), fails: ["C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy"] },
 
   // ---- browser: the lesson (coach-lesson.spec.mjs, and the changed Phase 2a lesson tests) ----
@@ -184,6 +184,17 @@ const MUTATIONS = [
     run: browser("z-coach-speed.spec.mjs", "five times slower"), fails: ["C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s"] },
   { id: "B63", what: "No extra room under the board for the coach", edits: [{ file: "public/css/app.css", find: "  --panel: 296px;", replace: "  --panel: 248px;" }],
     run: browser("z-coach-layout.spec.mjs", "nothing found\\) with a wide font at 320x568"), fails: ["C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 320x568"] },
+  // ---- unit: the faster capture checks give the Phase 2a answers (patterns-speed.test.mjs) ----
+  { id: "B66", what: "Attackers are tried in the opposite board order (another capture on a tie)", edits: [{ file: "public/js/patterns.js", find: "  for (const from of chess.attackers(square)) {\n    for (const m of chess.moves({ square: from, verbose: true })) {", replace: "  for (const from of chess.attackers(square).reverse()) {\n    for (const m of chess.moves({ square: from, verbose: true })) {" }],
+    run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
+  { id: "B67", what: "En passant captures are left out of the capture search", edits: [{ file: "public/js/patterns.js", find: '    for (const m of chess.moves({ piece: "p", verbose: true })) if (m.flags.includes("e")) out.push(m);\n', replace: "" }],
+    run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
+  { id: "B68", what: "A remembered answer is handed out itself, so a caller can change it", edits: [{ file: "public/js/patterns.js", find: "  return found.map((l) => ({ ...l }));", replace: "  return found;" }],
+    run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
+  // ---- engine: the two coach engines side by side ----
+  { id: "B69", what: "The pool sends every search to the first engine", edits: [{ file: "public/js/coach.js", find: "      const i = queued.indexOf(Math.min(...queued));", replace: "      const i = 0;" }],
+    run: engineTest("coach.test.mjs", "C4 coach warning: shown for every|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
+
   { id: "B64", what: "The warning asks another site for something", edits: [{ file: "public/js/coach-screen.js", find: '    message = { kind: "warning", text: COACH.warning };', replace: '    message = { kind: "warning", text: COACH.warning };\n    fetch("https://example.invalid/coach").catch(() => {});' }],
     run: browser("z-coach-security.spec.mjs", "asks no other site"), fails: ["security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule"] },
 ];
