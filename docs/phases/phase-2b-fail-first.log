@@ -1,0 +1,940 @@
+# Phase 2b fail-first evidence (docs/phases/phase-2b-fail-first.mjs). Raw output of each run, in the order made.
+# Runs 3 and 5 repeat mutations that did not fail as expected the first time: B27 and B34 then got a stronger mutation and a stronger fixture, B69 was dropped (see the script), B62 had stale test names. The first runs are kept as they were.
+
+################ ff-unit
+
+===== B01: The pass keeps the en passant square
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+not ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B02: The pass is made even when the side to move is in check
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+not ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+not ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 7
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: Fast moves count for the reminder from the 3rd move
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+not ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The reminder may come on two turns in a row
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+not ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: An only legal move counts as a fast move
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+not ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: Every free capture counts as just left by the computer
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+not ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B07: The warning budget looks at the last six games
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+not ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B08: A move of exactly 3 seconds counts as fast
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+not ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B09: A nothing-found hint does not count as help
+command: node --test test/unit/coach-rules.test.mjs
+exit code: 1
+ok 1 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 2 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 3 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 4 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 5 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 6 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 7 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 8 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+not ok 9 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B10: Club has the coach on by default
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+not ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B11: Coach settings for unknown levels are kept
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+not ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B12: A coached game is saved as version 1, losing its coach data
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+not ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+not ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B13: Move times are not checked
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+not ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B14: Take it back counts as an undo
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+not ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B15: Saved mistakes are not checked against the position
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+not ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B16: The computer's move choice reads the coach
+command: node --test test/unit/coach-state.test.mjs
+exit code: 1
+ok 1 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 2 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 3 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 4 - C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 5 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 6 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+not ok 7 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B17: A free capture is hinted without the engine's rating
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+not ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B18: The engine's word for a mate is trusted without proof
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+not ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B19: Any take counts as winning the piece in danger
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+not ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B20: A warning needs no better move rated 200 cp higher
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+not ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B21: The engine is asked even when nothing is loose
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+not ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B22: Nothing is remembered
+command: node --test test/unit/coach-confirm.test.mjs
+exit code: 1
+ok 1 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 2 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 3 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 4 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 5 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+not ok 6 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B23: A coach sentence uses an em dash
+command: node --test test/unit/coach-text.test.mjs
+exit code: 1
+not ok 1 - C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 2 - C13 coach templates: silence is never presented as safety; the nudge never names a square
+ok 3 - C13 coach templates: the coach code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B24: Nothing found is presented as safety
+command: node --test test/unit/coach-text.test.mjs
+exit code: 1
+not ok 1 - C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+not ok 2 - C13 coach templates: silence is never presented as safety; the nudge never names a square
+ok 3 - C13 coach templates: the coach code and page hold no words of their own
+# tests 3
+# pass 1
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B25: The coach code holds words of its own
+command: node --test test/unit/coach-text.test.mjs
+exit code: 1
+ok 1 - C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 2 - C13 coach templates: silence is never presented as safety; the nudge never names a square
+not ok 3 - C13 coach templates: the coach code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+B08: FAILED AS EXPECTED
+B09: FAILED AS EXPECTED
+B10: FAILED AS EXPECTED
+B11: FAILED AS EXPECTED
+B12: FAILED AS EXPECTED
+B13: FAILED AS EXPECTED
+B14: FAILED AS EXPECTED
+B15: FAILED AS EXPECTED
+B16: FAILED AS EXPECTED
+B17: FAILED AS EXPECTED
+B18: FAILED AS EXPECTED
+B19: FAILED AS EXPECTED
+B20: FAILED AS EXPECTED
+B21: FAILED AS EXPECTED
+B22: FAILED AS EXPECTED
+B23: FAILED AS EXPECTED
+B24: FAILED AS EXPECTED
+B25: FAILED AS EXPECTED
+all 25 mutations failed as expected
+
+################ ff-unit2
+
+===== B66: Attackers are tried in the opposite board order (another capture on a tie)
+command: node --test test/unit/patterns-speed.test.mjs
+exit code: 1
+not ok 1 - C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B67: En passant captures are left out of the capture search
+command: node --test test/unit/patterns-speed.test.mjs
+exit code: 1
+not ok 1 - C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B68: A remembered answer is handed out itself, so a caller can change it
+command: node --test test/unit/patterns-speed.test.mjs
+exit code: 1
+not ok 1 - C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B66: FAILED AS EXPECTED
+B67: FAILED AS EXPECTED
+B68: FAILED AS EXPECTED
+all 3 mutations failed as expected
+
+################ ff-engine
+
+===== B26: The warning check never warns
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: shown for every test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B27: A warning needs no better move rated 200 cp higher (real engine)
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: never shown test/engine/coach.test.mjs
+exit code: 0
+ok 1 - C4 coach warning: never shown for the Phase 2a look-alike positions
+# tests 1
+# pass 1
+# fail 0
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C4 coach warning: never shown for the Phase 2a look-alike positions
+
+===== B28: The budget after the move is 300 ms
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: shown for every|C11 coach warning test/engine/coach.test.mjs
+exit code: 1
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+not ok 2 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B29: Mate in two is not proved, so not hinted
+command: node --test --test-timeout=2400000 --test-name-pattern=C2 coach hints: mate test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C2 coach hints: mate fixtures give the mate hint with a proved mating move
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B30: Step 2 marks the target instead of the capturing piece
+command: node --test --test-timeout=2400000 --test-name-pattern=C2 coach hints: free-capture test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B31: Step 2 of a danger hint marks the moving piece
+command: node --test --test-timeout=2400000 --test-name-pattern=C2 coach hints: danger test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+    +   '001u3 after c7b6, passed back: danger c8 c4d6',
+    +   '00mST after e4e5, passed back: danger h2 d6b5',
+    +   '016yu after f5d3, passed back: danger f4 d3d2',
+    +   '01YXn after c3e4, passed back: danger e4 g5f6',
+    +   '01eYJ after b1c3, passed back: danger f2 c2f5',
+    +   '001u3, passed to the other side: danger c8 c4d6',
+    +   '00Cqg, passed to the other side: danger e6 c1d1',
+    +   '00HEx, passed to the other side: danger d1 d4e6'
+    0: '001u3 after c7b6, passed back: danger c8 c4d6'
+    1: '00mST after e4e5, passed back: danger h2 d6b5'
+    2: '016yu after f5d3, passed back: danger f4 d3d2'
+    3: '01YXn after c3e4, passed back: danger e4 g5f6'
+    4: '01eYJ after b1c3, passed back: danger f2 c2f5'
+    5: '001u3, passed to the other side: danger c8 c4d6'
+    6: '00Cqg, passed to the other side: danger e6 c1d1'
+    7: '00HEx, passed to the other side: danger d1 d4e6'
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B32: Opening reminders also from positions not from the standard start
+command: node --test --test-timeout=2400000 --test-name-pattern=C2 coach hints: opening test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B33: A free capture is hinted without the engine's rating (real engine)
+command: node --test --test-timeout=2400000 --test-name-pattern=C3 coach hints test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B34: Every free capture counts as just left (real engine)
+command: node --test --test-timeout=2400000 --test-name-pattern=C7 coach nudge test/engine/coach.test.mjs
+exit code: 0
+ok 1 - C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+# tests 1
+# pass 1
+# fail 0
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+
+===== B35: Searches run for a slightly different number of nodes each time
+command: node --test --test-timeout=2400000 --test-name-pattern=C12 coach test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B69: The pool sends every search to the first engine
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: shown for every|C11 coach warning test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 2 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+
+===== SUMMARY
+B26: FAILED AS EXPECTED
+B27: DID NOT FAIL AS EXPECTED
+B28: FAILED AS EXPECTED
+B29: FAILED AS EXPECTED
+B30: FAILED AS EXPECTED
+B31: FAILED AS EXPECTED
+B32: FAILED AS EXPECTED
+B33: FAILED AS EXPECTED
+B34: DID NOT FAIL AS EXPECTED
+B35: FAILED AS EXPECTED
+B69: DID NOT FAIL AS EXPECTED
+3 mutation(s) did not fail as expected
+done
+
+################ ff-engine2
+
+===== B27: A warning needs neither a 3-point loss nor a better move rated 200 cp higher (real engine)
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: never shown test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C4 coach warning: never shown for the Phase 2a look-alike positions
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B34: Every free capture counts as just left (real engine)
+command: node --test --test-timeout=2400000 --test-name-pattern=C7 coach nudge test/engine/coach.test.mjs
+exit code: 1
+not ok 1 - C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B69: The pool sends every search to the first engine
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning: shown for every|C11 coach warning test/engine/coach.test.mjs
+exit code: 0
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 2 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+# tests 2
+# pass 2
+# fail 0
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+
+===== B70: Searches on one engine may run into each other (a clean memory split from its search)
+command: node --test test/unit/coach-pool.test.mjs
+exit code: 1
+not ok 1 - C12 coach engines: searches asked for at once never split a clean memory from its search
+not ok 2 - C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another
+# tests 2
+# pass 0
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B27: FAILED AS EXPECTED
+B34: FAILED AS EXPECTED
+B69: DID NOT FAIL AS EXPECTED
+B70: FAILED AS EXPECTED
+1 mutation(s) did not fail as expected
+
+################ ff-browser
+
+===== B36: The better move is drawn as soon as a moment opens
+command: npx playwright test test/browser/z-coach-lesson.spec.mjs --reporter=list --no-deps -g C1 coach lesson
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-lesson.spec.mjs:28:1 › C1 coach lesson: a moment asks for the better move first; a wrong first try reveals nothing; the second shows the answer (7.7s)
+  ✘  2 [game] › test/browser/z-coach-lesson.spec.mjs:55:1 › C1 coach lesson: finding the better move shows the arrow at once; "Show me" after a wrong try shows it too (7.9s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B37: A wrong first try draws the better move
+command: npx playwright test test/browser/z-coach-lesson.spec.mjs --reporter=list --no-deps -g C1 coach lesson
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-lesson.spec.mjs:28:1 › C1 coach lesson: a moment asks for the better move first; a wrong first try reveals nothing; the second shows the answer (8.7s)
+  ✘  2 [game] › test/browser/z-coach-lesson.spec.mjs:55:1 › C1 coach lesson: finding the better move shows the arrow at once; "Show me" after a wrong try shows it too (8.9s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B38: Any move under 10 seconds counts as fast in the lesson
+command: npx playwright test test/browser/z-coach-lesson.spec.mjs --reporter=list --no-deps -g C9 coach lesson
+exit code: 1
+  ✓  1 [game] › test/browser/z-coach-lesson.spec.mjs:79:3 › C9 coach lesson: the fast-move note appears after a move under 3 seconds (3.7s)
+  ✘  2 [game] › test/browser/z-coach-lesson.spec.mjs:79:3 › C9 coach lesson: the fast-move note appears not after a slower move (8.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+  1 passed (13.3s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B39: Show me does nothing (changed Phase 2a test C5 C6)
+command: npx playwright test test/browser/review.spec.mjs --reporter=list --no-deps -g C5 C6
+exit code: 1
+  ✘  1 [game] › test/browser/review.spec.mjs:65:1 › C5 C6 the lesson shows one named lesson and at most three moments in priority order, each with the position, both moves and a filled sentence (8.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B40: The better move is drawn when a moment opens (changed Phase 2a tests)
+command: npx playwright test test/browser/review.spec.mjs test/browser/security-lesson.spec.mjs --reporter=list --no-deps -g C7 Try again|the lesson asks no other site
+exit code: 1
+  ✘  1 [game] › test/browser/security-lesson.spec.mjs:10:1 › security: the lesson asks no other site for anything and breaks no Content Security Policy rule (8.5s)
+  ✘  2 [game] › test/browser/review.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (8.7s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B41: A moment does not wait for a try (changed Phase 2a tests)
+command: npx playwright test test/browser/review-engine.spec.mjs --reporter=list --no-deps -g offers no more tries
+exit code: 1
+  ✘  1 [game] › test/browser/review-engine.spec.mjs:38:1 › C7 if the engine stops answering during a try, the lesson says so and offers no more tries (7.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B42: A moment opens with no prompt in the feedback line (changed Phase 2a layout tests)
+command: npx playwright test test/browser/layout-lesson.spec.mjs --reporter=list --no-deps -g the lesson screen fits without scrolling at 390x844
+exit code: 1
+  ✘  1 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 390x844 (7.7s)
+    Error: expect(locator).not.toBeEmpty() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B43: Same, for the wide-font lesson layout test
+command: npx playwright test test/browser/layout-fonts.spec.mjs --reporter=list --no-deps -g with a wide font, the lesson screen fits with the storage note showing at 390x844
+exit code: 1
+  ✘  1 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 390x844 (7.8s)
+    Error: expect(locator).not.toBeEmpty() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B44: The pause before the move is half a second
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g C2 coach hint \(
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (mate): the idea, then the piece, then after the pause the move (9.3s)
+  ✘  2 [game] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (free capture): the idea, then the piece, then after the pause the move (10.3s)
+  ✘  3 [game] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (danger): the idea, then the piece, then after the pause the move (9.7s)
+  ✘  4 [game] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (opening reminder): the idea, then the piece, then after the pause the move (9.2s)
+    Error: expect(locator).toBeDisabled() failed
+    Error: expect(locator).toBeDisabled() failed
+    Error: expect(locator).toBeDisabled() failed
+    Error: expect(locator).toBeDisabled() failed
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B45: A nothing-found hint uses the budget
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g nothing confirmed
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-hints.spec.mjs:58:1 › C2 coach hint: with nothing confirmed, the hint says so plainly, shows nothing more and uses no budget (6.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B46: A hint already paid for on this turn is charged again
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g per-game budget
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-hints.spec.mjs:73:1 › C2 coach hint: the per-game budget is enforced, and a hint already paid for on this turn is not charged again (9.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B47: The nudge marks the free piece
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g C7 coach nudge: shown
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-hints.spec.mjs:96:1 › C7 coach nudge: shown when the computer's move left a confirmed free piece, without naming the square (7.2s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B48: The nudge ignores its budget
+command: npx playwright test test/browser/z-coach-hints.spec.mjs --reporter=list --no-deps -g C7 coach nudge: not when
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-hints.spec.mjs:111:1 › C7 coach nudge: not when its budget is used, not when a mate is there, not for a piece that was already free (7.9s)
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B49: The warning names the piece at once
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g names it only after Show me
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:24:1 › C4 coach warning: shown after a move that leaves a piece to be won; names it only after Show me; the computer waits (7.6s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B50: The computer replies while the warning shows
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g names it only after Show me
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:24:1 › C4 coach warning: shown after a move that leaves a piece to be won; names it only after Show me; the computer waits (5.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B51: Take it back does not record the take-back in the mistakes
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g names it only after Show me
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:24:1 › C4 coach warning: shown after a move that leaves a piece to be won; names it only after Show me; the computer waits (6.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B52: Play on does not let the computer reply
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g Play on
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:62:1 › C4 coach warning: "Play on" lets the computer reply, and the mistake is still recorded (7.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B53: The warning comes from plain code alone
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g look-alike
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:77:1 › C4 coach warning: never shown for a Phase 2a look-alike; the computer simply replies (7.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B54: The check runs with no budget left
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g budget is used up
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:86:1 › C5 coach warning: when the game's warning budget is used up, no warning is shown and nothing is checked (7.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B55: The warning budget never shrinks
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g budget shrinks
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:96:1 › C5 coach warning: the budget shrinks with each clean recent game at the level, and grows back (6.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B56: The reminder may come on two turns in a row (browser)
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g C6 coach reminder
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-warning.spec.mjs:122:1 › C6 coach reminder: shown after a very fast move, never on the next turn too, and never from a timer (11.5s)
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B57: Club has the coach on by default (browser)
+command: npx playwright test test/browser/z-coach-settings.spec.mjs --reporter=list --no-deps -g shows each level's default
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-settings.spec.mjs:9:1 › C10 coach settings: the Coach switch shows each level's default, and the game gets that level's coach (5.6s)
+    Error: expect(locator).not.toBeChecked() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B58: A changed switch is not remembered
+command: npx playwright test test/browser/z-coach-settings.spec.mjs --reporter=list --no-deps -g remembered for its level
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-settings.spec.mjs:27:1 › C10 coach settings: a changed switch is remembered for its level after a reload; with the coach off nothing coaches (5.9s)
+    Error: expect(locator).not.toBeChecked() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B59: A nudge does not count as help
+command: npx playwright test test/browser/z-coach-settings.spec.mjs --reporter=list --no-deps -g on your own
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-settings.spec.mjs:56:1 › C8 coach record: a finished game says "on your own" or "with help", with its counts saved (9.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B60: Saved coach data is not checked
+command: npx playwright test test/browser/z-coach-settings.spec.mjs test/browser/z-coach-security.spec.mjs --reporter=list --no-deps -g corrupt saved coach data|markup hidden
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-security.spec.mjs:30:1 › security: markup hidden in saved coach data, the record or the mistakes is never shown as page content (6.1s)
+  ✘  2 [game] › test/browser/z-coach-settings.spec.mjs:77:1 › C8 coach record: corrupt saved coach data is thrown away and a fresh start is shown (6.2s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B61: The check after a move has no time limit
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g five times slower
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:94:1 › C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s (15.2s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B62: The check after a move gets only 200 ms
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g finishes within the budget
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:65:1 › C11 coach speed: here the check after a move finishes within the budget, 30 per cent to spare, and the warning shows (7.6s)
+  ✘  2 [coach timing] › test/browser/z-coach-speed.spec.mjs:77:1 › C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget, 30 per cent to spare, and the warning shows (7.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); DID NOT FAIL AS EXPECTED; did not fail: C11 coach speed: here the check after a move finishes within the budget and the warning shows | C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget and the warning shows
+
+===== B65: The check may use up the whole 2 s reply limit
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g five times slower
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:94:1 › C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s (14.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B63: No extra room under the board for the coach
+command: npx playwright test test/browser/z-coach-layout.spec.mjs --reporter=list --no-deps -g nothing found\) with a wide font at 320x568
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 320x568 (1.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B69: The pool sends every search to the first engine
+command: node --test --test-timeout=2400000 --test-name-pattern=C4 coach warning|C11 coach warning test/engine/coach.test.mjs
+exit code: 0
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 2 - C4 coach warning: never shown for the Phase 2a look-alike positions
+ok 3 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+# tests 3
+# pass 3
+# fail 0
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+
+===== B64: The warning asks another site for something
+command: npx playwright test test/browser/z-coach-security.spec.mjs --reporter=list --no-deps -g asks no other site
+exit code: 1
+  ✘  1 [game] › test/browser/z-coach-security.spec.mjs:9:1 › security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule (2.8s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B36: FAILED AS EXPECTED
+B37: FAILED AS EXPECTED
+B38: FAILED AS EXPECTED
+B39: FAILED AS EXPECTED
+B40: FAILED AS EXPECTED
+B41: FAILED AS EXPECTED
+B42: FAILED AS EXPECTED
+B43: FAILED AS EXPECTED
+B44: FAILED AS EXPECTED
+B45: FAILED AS EXPECTED
+B46: FAILED AS EXPECTED
+B47: FAILED AS EXPECTED
+B48: FAILED AS EXPECTED
+B49: FAILED AS EXPECTED
+B50: FAILED AS EXPECTED
+B51: FAILED AS EXPECTED
+B52: FAILED AS EXPECTED
+B53: FAILED AS EXPECTED
+B54: FAILED AS EXPECTED
+B55: FAILED AS EXPECTED
+B56: FAILED AS EXPECTED
+B57: FAILED AS EXPECTED
+B58: FAILED AS EXPECTED
+B59: FAILED AS EXPECTED
+B60: FAILED AS EXPECTED
+B61: FAILED AS EXPECTED
+B62: DID NOT FAIL AS EXPECTED
+B65: FAILED AS EXPECTED
+B63: FAILED AS EXPECTED
+B69: DID NOT FAIL AS EXPECTED
+B64: FAILED AS EXPECTED
+2 mutation(s) did not fail as expected
+
+################ ff-b62
+
+===== B62: The check after a move gets only 200 ms
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g finishes within the budget
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:65:1 › C11 coach speed: here the check after a move finishes within the budget, 30 per cent to spare, and the warning shows (8.1s)
+  ✘  2 [coach timing] › test/browser/z-coach-speed.spec.mjs:77:1 › C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget, 30 per cent to spare, and the warning shows (8.4s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B62: FAILED AS EXPECTED
+all 1 mutations failed as expected

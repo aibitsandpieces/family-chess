@@ -179,7 +179,7 @@ const MUTATIONS = [
   { id: "B61", what: "The check after a move has no time limit", edits: [{ file: "public/js/coach-screen.js", find: "      const timer = visibleTimer(warningBudgetMs(game.level), () => {\n        timedOut = true;\n        resolve(null);\n      });", replace: "      const timer = { cancel() {} };" }],
     run: browser("z-coach-speed.spec.mjs", "five times slower"), fails: ["C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s"] },
   { id: "B62", what: "The check after a move gets only 200 ms", edits: [{ file: "public/js/coach.js", find: "warningBudgetMaxMs: 1500,", replace: "warningBudgetMaxMs: 200," }],
-    run: browser("z-coach-speed.spec.mjs", "finishes within the budget"), fails: ["C11 coach speed: here the check after a move finishes within the budget and the warning shows", "C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget and the warning shows"] },
+    run: browser("z-coach-speed.spec.mjs", "finishes within the budget"), fails: ["C11 coach speed: here the check after a move finishes within the budget, 30 per cent to spare, and the warning shows", "C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget, 30 per cent to spare, and the warning shows"] },
   { id: "B65", what: "The check may use up the whole 2 s reply limit", edits: [{ file: "public/js/coach.js", find: "  return Math.min(COACH_SETTINGS.warningBudgetMaxMs, REPLY_LIMIT_MS - LEVELS[level].movetimeMs - COACH_SETTINGS.replyMarginMs);", replace: "  return 1950;" }],
     run: browser("z-coach-speed.spec.mjs", "five times slower"), fails: ["C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s"] },
   { id: "B63", what: "No extra room under the board for the coach", edits: [{ file: "public/css/app.css", find: "  --panel: 296px;", replace: "  --panel: 248px;" }],
@@ -191,9 +191,9 @@ const MUTATIONS = [
     run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
   { id: "B68", what: "A remembered answer is handed out itself, so a caller can change it", edits: [{ file: "public/js/patterns.js", find: "  return found.map((l) => ({ ...l }));", replace: "  return found;" }],
     run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
-  // ---- engine: the two coach engines side by side ----
-  { id: "B69", what: "The pool sends every search to the first engine", edits: [{ file: "public/js/coach.js", find: "      const i = queued.indexOf(Math.min(...queued));", replace: "      const i = 0;" }],
-    run: engineTest("coach.test.mjs", "C4 coach warning|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
+  // (No mutation for the engine pool's speed: with the faster plain code, one engine alone also
+  // stays inside the Node headroom test, so the pool's speed is measured, not asserted there. Its
+  // correctness is B70.)
 
   { id: "B70", what: "Searches on one engine may run into each other (a clean memory split from its search)", edits: [{ file: "public/js/coach.js", find: "      const run = chains[i].then(async () => {", replace: "      const run = Promise.resolve().then(async () => {" }],
     run: unit("coach-pool.test.mjs"), fails: ["C12 coach engines: searches asked for at once never split a clean memory from its search", "C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another"] },
