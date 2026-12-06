@@ -181,3 +181,38 @@ test("C1 practice: the first time, warnings kept since Phase 2b become cards", a
   expect(s.cards).toHaveLength(1);
   expect(s.cards[0]).toMatchObject({ source: "warning", made: TODAY, due: "2026-12-11" });
 });
+
+test("C2 practice: when the computer is not working, the better move is still right and other moves are not judged", async ({ page }) => {
+  // the engine's Web Worker fails as it starts (nothing is added to the game: the test replaces Worker)
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        setTimeout(() => this.onerror?.({ preventDefault() {} }), 0);
+      }
+      postMessage() {}
+      terminate() {}
+    };
+  });
+  await setDate(page);
+  await page.goto("licences.html");
+  await page.evaluate(([key, value]) => {
+    localStorage.clear();
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [CARDS_KEY, cards()]);
+  await page.goto("./");
+  await expect(page.locator("body")).toHaveAttribute("data-engine", "failed", { timeout: 20_000 });
+  await page.locator("#practice-start").click();
+  await expect(practice(page)).toHaveAttribute("data-try", "waiting");
+  const before = await stored(page, CARDS_KEY);
+  await drag(page, "e1", "e2");
+  await expect(page.locator("#practice-feedback")).toHaveText("The computer could not check that move.");
+  await expect(practice(page)).toHaveAttribute("data-try", "unchecked");
+  await expect(practice(page)).toHaveAttribute("data-better", "");
+  expect(await stored(page, CARDS_KEY)).toEqual(before);
+  await page.locator("#practice-next").click();
+  await expect(page.locator("#practice-heading")).toHaveText("Your mistakes: 2 of 2");
+  await expect(practice(page)).toHaveAttribute("data-try", "waiting");
+  await drag(page, "c7", "c6");
+  await expect(page.locator("#practice-feedback")).toHaveText("That's it!");
+  expect((await stored(page, CARDS_KEY)).cards[1]).toMatchObject({ gap: 3 });
+});

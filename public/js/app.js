@@ -666,7 +666,19 @@ const extraBoard = {
   addMarker: (...args) => board.addMarker(...args),
   removeMarkers: () => board.removeMarkers(),
 };
-const extraArgs = { board: extraBoard, engine: lessonEngine, engineFailed: () => engineFailed, storage, onBack: () => closeExtra() };
+// Their searches wait until the engine has loaded, so a move made while it loads is never taken for
+// an engine that stopped working.
+const extraEngine = {
+  newGame: async () => {
+    await engineReady;
+    return lessonEngine.newGame();
+  },
+  search: async (fen, level) => {
+    await engineReady;
+    return lessonEngine.search(fen, level);
+  },
+};
+const extraArgs = { board: extraBoard, engine: extraEngine, engineFailed: () => engineFailed, storage, onBack: () => closeExtra() };
 const extras = {
   practice: createPracticeScreen(extraArgs),
   puzzles: createPuzzlesScreen(extraArgs),

@@ -172,6 +172,9 @@ const MUTATIONS = [
   { id: "BP09", what: "A finished game is not added to the history", edits: [{ file: APP, find: "  saveHistory(storage, addHistoryGame(history, {", replace: "  void (history, {" }],
     run: browser("practice.spec.mjs", "lesson moments become cards"), fails: ["C1 practice: a finished game's lesson moments become cards, and the game goes into the history"] },
 
+  { id: "BP10", what: "Without the engine another move is called wrong", edits: [{ file: PR, find: '  if (!engineOk) return "unchecked";', replace: '  if (!engineOk) return "wrong";' }],
+    run: browser("practice.spec.mjs", "not working"), fails: ["C2 practice: when the computer is not working, the better move is still right and other moves are not judged"] },
+
   // ---- browser: puzzles (puzzles.spec.mjs) ----
   { id: "BQ01", what: "The opponent's first move is not played", edits: [{ file: PZ, find: "  chess.move(moveOf(moves[0]));\n  return { fen: chess.fen(), step: 1, free: false, last: moves[0] };", replace: "  return { fen: chess.fen(), step: 1, free: false, last: moves[0] };" }],
     run: browser("puzzles.spec.mjs", "first puzzle comes from the file"), fails: ["C3 puzzles: the day's first puzzle comes from the file, after the opponent's move"] },
