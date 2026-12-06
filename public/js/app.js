@@ -456,12 +456,13 @@ const screen = createReviewScreen({
   onReview: (finished, review) => noteLesson(finished, review),
 });
 
-// The coach's own engine: a second copy of the same engine file in its own Web Worker, started
-// once the game's engine is ready. The coach's background work runs there, so it never queues in
-// front of the computer's moves, and the check after a move uses both engines side by side. If it
-// fails or stops answering, it is dropped and the coach uses the game's engine alone; the game
-// carries on as before. It never plays the computer's moves.
-let coachHelper = null;
+// The coach's own engines: two more copies of the same engine file, each in its own Web Worker,
+// started once the game's engine is ready. All the coach's searches run there (the background on
+// the first, the check after a move on both side by side), so the game's engine stays free for
+// the computer and the lesson. One that fails or stops answering is dropped; with none, the coach
+// uses the game's engine as before. They never play the computer's moves.
+const COACH_ENGINES = 2;
+const coachHelpers = [];
 function startCoachEngine() {
   let helperWorker;
   try {
@@ -473,7 +474,8 @@ function startCoachEngine() {
   const helper = new Engine({ send: (command) => helperWorker.postMessage(command), onLine: (f) => (onLine = f) });
   helperWorker.onmessage = (event) => onLine(event.data);
   const drop = () => {
-    if (coachHelper === wrapped) coachHelper = null;
+    const at = coachHelpers.indexOf(wrapped);
+    if (at >= 0) coachHelpers.splice(at, 1);
     helperWorker.terminate();
   };
   helperWorker.onerror = (event) => {
@@ -492,11 +494,11 @@ function startCoachEngine() {
     stop: () => helper.stop(),
   };
   withVisibleTimeout(helper.init(), ENGINE_LOAD_TIMEOUT_MS).then(() => {
-    coachHelper = wrapped;
+    coachHelpers.push(wrapped);
   }, drop);
 }
 engineReady.then(() => {
-  if (!engineFailed) startCoachEngine();
+  if (!engineFailed) for (let i = 0; i < COACH_ENGINES; i++) startCoachEngine();
 });
 
 const coach = createCoach({
@@ -508,7 +510,7 @@ const coach = createCoach({
       search: (fen, level) => lessonEngine.search(fen, level),
       stop: () => engine.stop(),
     },
-    helpers: coachHelper ? [coachHelper] : [],
+    helpers: [...coachHelpers],
   }),
   storage,
   getGame: () => game,

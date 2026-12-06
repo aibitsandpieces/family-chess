@@ -16,8 +16,10 @@ const CACHE_LIMIT = 400;
 
 // engines(): { main, helpers }: the game's engine (shared with the computer and the lesson) and the
 // coach's own engines in their own Web Workers (none while they load, or if they failed). Each
-// has newGame, search and stop. The coach's background work uses only its own engines when it has
-// them, so it never queues in front of the computer; the check after a move uses them all at once.
+// has newGame, search and stop. When the coach has its own engines it uses only them (the
+// background on the first, the check after a move on all side by side), so it never queues in
+// front of the computer, and the computer can start its reply at once when the check runs out of
+// time. Without them it uses the game's engine, as before.
 export function createCoach({ ui, board, engines, storage, getGame, saveGame, render }) {
   let gen = 0; // bumps whenever background work must stop
   const running = new Map(); // engine -> { count, gen }: coach searches running on it now
@@ -40,13 +42,13 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
   const on = (feature) => Boolean(coachOf()?.features[feature]);
 
   // The engine for coach searches: remembered results, refused once the work is not wanted.
-  // after: the check after a move (all engines); otherwise background work (the coach's own).
+  // after: the check after a move; otherwise background work.
   function engineFor(myGen, after = false) {
     if (cache.size > CACHE_LIMIT) cache.clear();
     // never once the game is over: the lesson then has the engine to itself
     const live = () => myGen === gen && !getGame()?.isOver();
     const { main, helpers } = engines();
-    const list = after ? [main, ...helpers] : helpers.length ? helpers : [main];
+    const list = !helpers.length ? [main] : after ? helpers : [helpers[0]];
     const counted = list.map((e) => ({
       newGame: () => e.newGame(),
       search: async (fen, level) => {
