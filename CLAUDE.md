@@ -230,7 +230,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   search are untouched). Exact rules: `docs/phases/phase-2b-clarify.md`.
   - Turn check: at the start of each player turn, in the background on the shared engine, the
     warning's searches (the look and each candidate's own search) and then the hint's facts. It is
-    stopped (its answer ignored) when the player moves. Results are remembered per position and
+    stopped (its answer ignored) when the player moves, and no coach search runs once the game is
+    over (the lesson then has the engine to itself). Results are remembered per position and
     settings, which gives the same answers as new searches.
   - Hints: mate in one or two (proved by plain code), a piece in danger (if the player passed, the
     opponent wins it for 3 or more, the take within 150 cp of the opponent's best; the engine's
@@ -242,9 +243,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     coach has nothing to point out here...", which counts as help but uses no budget. Hints per
     game: Beginner 5, Improver 3, Club 3 when on.
   - Warning: exactly the lesson's (a) for the move just played, checked before the computer
-    replies, within 1.2 s of visible time after the move, or nothing is shown. "Look again. Is
-    everything safe?" with "Take it back", "Play on" and "Show me" (which names the piece and
-    square). Take it back undoes only the player's move and counts as a take-back, not an undo.
+    replies, within a per-level time budget of visible time after the move (as much as the 2 s
+    reply limit allows after the level's search and a 600 ms margin: Beginner 1.3 s, Improver
+    1.15 s, Club 0.9 s), or nothing is shown. "Look again. Is everything safe?" with "Take it
+    back", "Play on" and "Show me" ("Your {piece} on {square} can be taken."). Take it back undoes only the player's move and counts as a take-back, not an undo.
     Every warning shown is recorded in `family-chess:mistakes` (version 1, newest 100) for Phase
     2c. Budget per game: Beginner 3, Improver 2, Club 1, less one for each clean game among the
     last five finished games at that level with warnings on (at least 10 player moves, no warning,
@@ -277,7 +279,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `scripts/pick-coach-fixtures.mjs` (danger positions derived from the Phase 2a puzzle fixtures,
   the rest hand-built; each kept one confirmed by a 2 s search). `npm run test:coach` checks the
   coach with the real engine, including 3 idle and 3 busy-CPU repeat runs, and runs in CI on every
-  push and pull request. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
+  push and pull request. The coach's browser tests are named `z-coach-*.spec.mjs` so they run
+  after the earlier phases' tests, which keep their old order and pairing on the two workers. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
   human-like play.
 
 ## Conventions
