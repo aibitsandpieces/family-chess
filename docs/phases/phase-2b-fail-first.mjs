@@ -205,6 +205,9 @@ const MUTATIONS = [
   { id: "B73", what: "The behind rule also silences a capture at 499 cp behind", edits: [{ file: "public/js/coach.js", find: "behindCp: 500,", replace: "behindCp: 400," }],
     run: unit("coach-confirm.test.mjs"), fails: ["C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes"] },
 
+  { id: "B74", what: "The coach's engines start for every page and never shut down", edits: [{ file: "public/js/app.js", find: "  const wanted = engineIsReady && !engineFailed && Boolean(game?.coach?.on) && !game.isOver();", replace: "  const wanted = engineIsReady && !engineFailed;" }],
+    run: browser("z-coach-engines.spec.mjs"), fails: ["C11 coach engines: three engines during a coached game, back to one once it ends; one only for a finished game's lesson", "C11 coach engines: a game with the coach off never starts them"] },
+
   { id: "B64", what: "The warning asks another site for something", edits: [{ file: "public/js/coach-screen.js", find: '    message = { kind: "warning", text: COACH.warning };', replace: '    message = { kind: "warning", text: COACH.warning };\n    fetch("https://example.invalid/coach").catch(() => {});' }],
     run: browser("z-coach-security.spec.mjs", "asks no other site"), fails: ["security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule"] },
 ];
