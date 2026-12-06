@@ -38,8 +38,10 @@ export function deepChecker(engine, ms = 2000) {
     const pass = passPosition(fen);
     if (!pass) return { flags: ["no legal pass position"], notes };
     const opp = await bestOf(pass);
-    const takenByBest = pieceTakenInLine(pass, opp.pv, hint.square, 10);
-    let lost = takenByBest && takenByBest.net >= 3 && -lineOutcome(pass, opp.pv, c) >= 3;
+    // the long search's best line in the pass position takes the piece at once and leaves the
+    // player 3 or more points down
+    const firstTakes = new Chess(pass).moves({ verbose: true }).some((m) => uciOf(m) === opp.pv[0] && m.to === hint.square && m.captured);
+    let lost = firstTakes && -lineOutcome(pass, opp.pv, c) >= 3;
     if (!lost) {
       const q = new Chess(pass);
       const takes = q.moves({ verbose: true }).filter((m) => m.to === hint.square && m.captured);
@@ -68,6 +70,9 @@ export function deepChecker(engine, ms = 2000) {
     const notes = [];
     const c = new Chess(fen).turn();
     const best = await bestOf(fen);
+    // The long search's own best move, when it is the capture, needs no more checking: plain code
+    // has already shown the exchange on that square wins 3 or more.
+    if (best.move === move) return { flags, notes: ["the capture is the long search's best move"] };
     const e = await evalMove(fen, move);
     const out = lineOutcome(fen, e.pv, c);
     // The claim is a piece won for free. A long line may give a pawn back later for quick

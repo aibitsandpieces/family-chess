@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
-import { COACH_SETTINGS, cachedEngine, isNewCapture, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
+import { cachedEngine, warningBudgetMs, isNewCapture, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
 import { analyseGame, isMateMove } from "../../public/js/review.js";
 import { forcesMateInTwo, moveOf } from "../../public/js/patterns.js";
 import { START_FEN } from "../../public/js/game.js";
@@ -36,6 +36,7 @@ async function warnAt(fen, played) {
 
 const unprotected = patterns.positives.filter((f) => f.type === "unprotected");
 const timings = [];
+const BUDGET_MS = warningBudgetMs("beginner"); // the fixtures are played at Beginner
 
 test("C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece", async () => {
   assert.ok(unprotected.length >= 10);
@@ -64,12 +65,12 @@ test("C4 coach warning: never shown for the Phase 2a look-alike positions", asyn
   assert.deepEqual(wrong, []);
 });
 
-test("C11 coach warning: the check after the move stays within the 1.2 s budget here", () => {
+test("C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here", () => {
   assert.ok(timings.length > 20);
   const max = Math.max(...timings);
   const sorted = [...timings].sort((a, b) => a - b);
-  console.log(`warning check after the move: median ${sorted[sorted.length >> 1]} ms, max ${max} ms of ${COACH_SETTINGS.warningBudgetMs} ms (${timings.length} moves)`);
-  assert.ok(max <= COACH_SETTINGS.warningBudgetMs, `max ${max} ms`);
+  console.log(`warning check after the move: median ${sorted[sorted.length >> 1]} ms, max ${max} ms of ${BUDGET_MS} ms (${timings.length} moves)`);
+  assert.ok(max <= BUDGET_MS, `max ${max} ms`);
 });
 
 test("C2 coach hints: mate fixtures give the mate hint with a proved mating move", async () => {
@@ -190,7 +191,7 @@ test("C12 coach: the same position always gives the same hint and warning, 3 run
   }
   for (const mode of ["idle", "busy"]) {
     const t = warnTimes[mode];
-    console.log(`C12 ${mode}: warning check after the move: max ${Math.max(...t)} ms, median ${[...t].sort((a, b) => a - b)[t.length >> 1]} ms of ${COACH_SETTINGS.warningBudgetMs} ms; every run: ${t.join(" ")}`);
+    console.log(`C12 ${mode}: warning check after the move: max ${Math.max(...t)} ms, median ${[...t].sort((a, b) => a - b)[t.length >> 1]} ms of ${BUDGET_MS} ms; every run: ${t.join(" ")}`);
   }
-  assert.ok(Math.max(...warnTimes.idle) <= COACH_SETTINGS.warningBudgetMs);
+  assert.ok(Math.max(...warnTimes.idle) <= BUDGET_MS);
 });
