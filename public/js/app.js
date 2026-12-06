@@ -536,10 +536,10 @@ function openExtra(name) {
 
 function closeExtra() {
   if (!extra) return;
-  extraGen++;
+  const closing = extra;
+  extra = null; // from now on practice searches are refused
   engine.stop();
-  extras[extra].close();
-  extra = null;
+  extras[closing].close();
   board.removeArrows();
   board.removeMarkers();
   board.setOrientation(COLOR.white);
@@ -673,22 +673,21 @@ const extraBoard = {
   removeMarkers: () => board.removeMarkers(),
 };
 // Their searches wait until the engine has loaded, so a move made while it loads is never taken for
-// an engine that stopped working. Leaving a practice screen stops the search running and refuses
-// any search asked for after that (extraGen), so a game started straight after never waits
-// behind practice work (after the Phase 2c fresh review).
-let extraGen = 0;
+// an engine that stopped working. Leaving a practice screen stops the search running, and any
+// search asked for while no practice screen is open is refused, so a game started straight after
+// never waits behind practice work (after the Phase 2c fresh review).
 const LEFT = "left-practice";
 const extraEngine = {
   newGame: async () => {
-    const gen = extraGen;
+    if (!extra) throw new Error(LEFT);
     await engineReady;
-    if (gen !== extraGen) throw new Error(LEFT);
+    if (!extra) throw new Error(LEFT);
     return lessonEngine.newGame();
   },
   search: async (fen, level) => {
-    const gen = extraGen;
+    if (!extra) throw new Error(LEFT);
     await engineReady;
-    if (gen !== extraGen) throw new Error(LEFT);
+    if (!extra) throw new Error(LEFT);
     return lessonEngine.search(fen, level);
   },
 };
