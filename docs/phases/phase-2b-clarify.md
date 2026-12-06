@@ -214,3 +214,31 @@ Each is reversible by changing one setting or a few lines.
    although each was the long search's best move at +570 to +630 cp.
 10. Danger hint (answer 12): like the lesson's (a), no danger hint while the player is already
     1000 cp or more ahead.
+11. Warning wording (answer 18): "Show me" says "Your {piece} on {square} can be taken." (not "can
+    be won"). The truth check found warnings where the piece is taken but something comes back
+    later in the long line, leaving the player less than 3 points down overall. "Can be taken" is
+    true every time the warning shows; the trigger (the lesson's (a)) is unchanged.
+12. While the warning shows, only its three buttons show (Resign and New game come back after a
+    choice), so the panel does not grow.
+13. Time budget after a move (answers 2 and 9; after the overseer's CI report): worked out per
+    level from the 2 s reply limit, less the level's search and a 600 ms margin (Beginner 1.3 s,
+    Improver 1.15 s, Club 0.9 s), instead of 1.2 s everywhere.
+14. Engines (answers 8 and 9; after the overseer's CI report): the coach has two engines of its
+    own in their own Web Workers. The background work runs on the first; after a move every search
+    the check can need (the played move, each take, any candidate not yet searched) starts at
+    once on both. The game's engine stays free, so when the check runs out of time the computer
+    starts its reply at once. Answers are unchanged (node counts; remembered results do not depend
+    on which engine or in which order). Measured here: the check after a move on the 46 warning
+    fixtures had a median of 263 ms and a maximum of 626 ms in Node (was 390 and 1230), and with
+    Chromium slowed 4x, 12 lost-piece fixtures had a median of 496 to 526 ms and a maximum of 765
+    to 818 ms (at least 37 per cent of the 1.3 s budget to spare).
+15. The pattern finder's capture checks (Phase 2a code) were made faster without changing any
+    answer: only the attackers of a square are asked for their moves, all captures are found the
+    same way, and slower results are remembered by position. A unit test compares every answer
+    with the Phase 2a code on more than 700 positions. The plain-code part of the check after a
+    move fell from at most about 313 ms to about 100 ms.
+16. Playwright (protected config, flagged): the coach's browser tests are renamed z-coach-* so the
+    earlier tests keep their Phase 2a order (on CI the Phase 2a C8 lesson test had taken 22 s), and
+    the coach timing tests run last on their own as a second project.
+17. The engine coach test asks for at least 30 per cent of the budget to spare at the maximum, and
+    the browser timing tests too (including 12 fixtures with Chromium slowed 4x).

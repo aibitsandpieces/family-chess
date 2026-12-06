@@ -228,11 +228,17 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   clean engine memory before each), and when nothing is confirmed the coach says nothing. The
   coach never changes how the computer plays (levels, move choice and the computer's time-limited
   search are untouched). Exact rules: `docs/phases/phase-2b-clarify.md`.
-  - Turn check: at the start of each player turn, in the background on the shared engine, the
-    warning's searches (the look and each candidate's own search) and then the hint's facts. It is
-    stopped (its answer ignored) when the player moves, and no coach search runs once the game is
-    over (the lesson then has the engine to itself). Results are remembered per position and
-    settings, which gives the same answers as new searches.
+  - Engines: the coach has two engines of its own (two more copies of the same engine file, each
+    in its own Web Worker, started once the game's engine is ready). Its background work runs on
+    the first, its check after a move on both side by side; the game's engine stays free for the
+    computer and the lesson. One that fails is dropped; with none, the coach uses the game's
+    engine. Which engine makes a search never changes its answer (node counts, a clean memory).
+  - Turn check: at the start of each player turn, in the background, the warning's searches (the
+    look and each candidate's own search) and then the hint's facts. It is stopped (its answer
+    ignored) when the player moves, and no coach search runs once the game is over (the lesson
+    then has the engine to itself). After a move every search the check can need starts at once.
+    Results are remembered per position and settings, which gives the same answers as new
+    searches.
   - Hints: mate in one or two (proved by plain code), a piece in danger (if the player passed, the
     opponent wins it for 3 or more, the take within 150 cp of the opponent's best; the engine's
     best move keeps it), a free piece (as the lesson's (b) without a played move), or an opening
@@ -280,7 +286,11 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   the rest hand-built; each kept one confirmed by a 2 s search). `npm run test:coach` checks the
   coach with the real engine, including 3 idle and 3 busy-CPU repeat runs, and runs in CI on every
   push and pull request. The coach's browser tests are named `z-coach-*.spec.mjs` so they run
-  after the earlier phases' tests, which keep their old order and pairing on the two workers. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
+  after the earlier phases' tests, and its timing tests (`z-coach-speed.spec.mjs`) run last on
+  their own (a second Playwright project that depends on the first), so no other engine competes
+  with what they measure. The pattern finder's capture checks were made faster for the coach
+  (attackers only, results remembered by position); `test/unit/patterns-speed.test.mjs` proves
+  the answers are exactly the Phase 2a ones. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
   human-like play.
 
 ## Conventions
