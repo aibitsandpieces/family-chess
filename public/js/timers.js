@@ -58,3 +58,28 @@ export function withVisibleTimeout(promise, ms, env) {
   });
   return Promise.race([promise, timeout]).finally(() => timer.cancel());
 }
+
+// Counts visible time from now: elapsed() is the visible milliseconds so far. Used for the time
+// each move takes, so a phone put away mid-move does not count as thinking time.
+export function visibleStopwatch(env = browserEnv()) {
+  const { doc, now } = env;
+  let total = 0;
+  let since = doc?.visibilityState === "hidden" ? null : now();
+  function onChange() {
+    if (doc.visibilityState === "hidden") {
+      if (since !== null) total += now() - since;
+      since = null;
+    } else if (since === null) since = now();
+  }
+  doc?.addEventListener("visibilitychange", onChange);
+  return {
+    elapsed: () => total + (since === null ? 0 : now() - since),
+    stop() {
+      doc?.removeEventListener("visibilitychange", onChange);
+      const t = total + (since === null ? 0 : now() - since);
+      since = null;
+      total = t;
+      return t;
+    },
+  };
+}

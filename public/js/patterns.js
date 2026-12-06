@@ -17,6 +17,35 @@ export function withTurn(fen, turn) {
   return f.join(" ");
 }
 
+// The coach's "pass": the same position with the other side to move, as if the side to move
+// had passed, so the coach can ask what the opponent threatens. Returns null when that position
+// would not be legal: the side to move is in check (passing would leave its king in check).
+// En passant is cleared (the double pawn push is no longer the last move), castling rights stay
+// exactly as they are, and the move counters follow the new side to move.
+export function passPosition(fen) {
+  let chess;
+  try {
+    chess = new Chess(fen);
+  } catch {
+    return null;
+  }
+  if (chess.inCheck()) return null;
+  const f = fen.split(" ");
+  const turn = f[1];
+  f[1] = turn === "w" ? "b" : "w";
+  f[3] = "-";
+  if (turn === "b") f[5] = String(Number(f[5]) + 1);
+  const out = f.join(" ");
+  try {
+    const check = new Chess(out);
+    // the side that passed must not be in check; the side now to move may be
+    if (check.fen() !== out) return null;
+  } catch {
+    return null;
+  }
+  return out;
+}
+
 // Material for colour ("w" or "b") minus the other side's material, in points.
 export function materialBalance(chess, colour) {
   let sum = 0;

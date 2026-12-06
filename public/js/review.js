@@ -37,7 +37,7 @@ export const TYPES = ["unprotected", "capture", "mate", "opening"]; // teaching 
 // Each analysis search is limited by a node count (about movetimeMs of searching on a computer),
 // so the same position gives the same answer every run. movetimeMs is kept as the time budget the
 // app's timeout is based on. (The computer's own moves always use a time limit: see levels.js.)
-const searchLevel = (multiPv, movetimeMs) => ({
+export const searchLevel = (multiPv, movetimeMs) => ({
   skillLevel: ANALYSIS.skillLevel, multiPv, movetimeMs, nodes: Math.round(movetimeMs * ANALYSIS.nodesPerMs), withPv: true,
 });
 
@@ -57,7 +57,7 @@ const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // Evaluates one move from fenBefore: { score, pv (starting with the move), mateIn }.
 // mateIn is the number of the player's moves to mate (counting this one), or null.
-async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
+export async function evaluateMove(engine, fenBefore, uci, lines, movetimeMs) {
   const found = lines.find((l) => l.move === uci);
   if (found) {
     return { score: lineScore(found), pv: found.pv?.length ? found.pv : [uci], mateIn: found.mate > 0 ? found.mate : null };
@@ -119,7 +119,7 @@ export function wonBack(fen, line, c, piece, square, net) {
 
 // True when a candidate line keeps the piece that stood on `square`: the line does not win it,
 // and straight after the candidate's first move it is not left where it can be won either.
-function savesPiece(fen, line, square, c) {
+export function savesPiece(fen, line, square, c) {
   const taken = pieceTakenInLine(fen, line.pv?.length ? line.pv : [line.move], square);
   if (taken && taken.net >= ANALYSIS.minPoints) return false;
   const chess = new Chess(fen);
@@ -178,7 +178,9 @@ export async function analyseGame({ engine, game, onProgress = () => {}, cancell
 }
 
 // The checks for one player move, in priority order; the first confirmed one is returned.
-export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, played, legal, openings, confirmedRules }) {
+// With only "unprotected" (the coach's warning during play), only (a) is checked, by exactly the
+// same steps and searches, and null is returned when (a) is not confirmed.
+export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, played, legal, openings, confirmedRules, only = null }) {
   const legalSet = new Set(legal.map(uciOf));
   const after = new Chess(fenBefore);
   after.move(moveOf(played));
@@ -189,6 +191,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
     ...base, better, betterPiece: pieceOn(fenBefore, better.slice(0, 2)), betterScore: score, betterOutcome: outcome,
   });
   const loose = after.isGameOver() ? [] : loosePieces(after.fen(), c, ANALYSIS.minPoints);
+  if (only === "unprotected" && loose.length === 0) return null;
   // A free capture the player did not make. Not when the played move took on the same square, or
   // itself won nearly as much (within 2 points) once the exchange plays out.
   const playedMove = new Chess(fenBefore).moves({ verbose: true }).find((m) => uciOf(m) === played);
@@ -299,7 +302,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
         };
       }
     }
-    if (free.length && !mateThere) {
+    if (free.length && !mateThere && only !== "unprotected") {
       // The capture itself wins at least minPoints once the exchange on its square plays out
       // (plain code, the same every time), and the engine must rate it as one of its best moves
       // (within captureCp of the best) and at least captureCp above the played move: so a
@@ -334,6 +337,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   const found = suspect ? await material(first, movetimeMs) : {};
   // Only (a) can come before (c); a (b) finding waits until the mate check below.
   if (found.finding?.type === "unprotected") return found.finding;
+  if (only === "unprotected") return null;
   const materialFinding = found.finding ?? null;
 
   const { lines, best, bestScore, bestOutcome, mine } = first;
@@ -380,7 +384,7 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   return null;
 }
 
-function isMateMove(fen, uci) {
+export function isMateMove(fen, uci) {
   const chess = new Chess(fen);
   try {
     chess.move(moveOf(uci));
