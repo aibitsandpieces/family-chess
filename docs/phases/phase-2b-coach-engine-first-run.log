@@ -1,0 +1,73 @@
+TAP version 13
+# Subtest: C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+  ---
+  duration_ms: 64943.398629
+  type: 'test'
+  ...
+# warning check after the move: median 391 ms, max 1018 ms of 1200 ms (46 moves)
+# Subtest: C4 coach warning: never shown for the Phase 2a look-alike positions
+ok 2 - C4 coach warning: never shown for the Phase 2a look-alike positions
+  ---
+  duration_ms: 30323.145625
+  type: 'test'
+  ...
+# Subtest: C11 coach warning: the check after the move stays within the 1.2 s budget here
+ok 3 - C11 coach warning: the check after the move stays within the 1.2 s budget here
+  ---
+  duration_ms: 0.478974
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: mate fixtures give the mate hint with a proved mating move
+ok 4 - C2 coach hints: mate fixtures give the mate hint with a proved mating move
+  ---
+  duration_ms: 3069.031022
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+ok 5 - C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+  ---
+  duration_ms: 5857.242515
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+ok 6 - C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+  ---
+  duration_ms: 14124.112986
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+ok 7 - C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+  ---
+  duration_ms: 2348.501072
+  type: 'test'
+  ...
+# Subtest: C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+ok 8 - C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+  ---
+  duration_ms: 1395.170966
+  type: 'test'
+  ...
+# Subtest: C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+ok 9 - C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+  ---
+  duration_ms: 2307.592539
+  type: 'test'
+  ...
+# C12 idle: warning check after the move: max 1022 ms, median 429 ms of 1200 ms; every run: 495 429 393 390 290 553 1007 507 435 426 395 310 566 999 495 423 395 389 285 552 1022
+# C12 busy: warning check after the move: max 1608 ms, median 744 ms of 1200 ms; every run: 790 649 656 664 397 817 1593 944 679 848 632 494 829 1606 744 857 668 592 442 991 1608
+# Subtest: C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+ok 10 - C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+  ---
+  duration_ms: 157899.672222
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282448.602721

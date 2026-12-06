@@ -34,6 +34,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 .panel p { margin: 0; }
 .status { font-weight: 600; min-height: 1.3em; }
 .opening { min-height: 1.3em; color: #4a4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The coach's message takes the opening name's place while it shows. */
+.opening.covered { display: none; }
+.coach { min-height: 1.3em; color: #2f5d50; font-weight: 600; line-height: 1.3; }
+.coach[hidden] { display: none; }
+.switch { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.buttons .hint { flex: 1 1 100%; }
+.warning button { white-space: nowrap; }
 
 fieldset { border: 0; margin: 0; padding: 0; }
 legend { padding: 0; font-size: 13px; color: #4a4a4a; margin-bottom: 2px; }
@@ -75,6 +82,13 @@ button.primary { background: #2f5d50; color: #fff; border-color: #2f5d50; }
 .note[hidden] { display: none; }
 .footer a { color: #2f5d50; }
 
+/* A game with the coach on keeps more room under the board in portrait, for the coach's message
+   and the hint button (on most phones the board is limited by the width, so it stays the same). */
+body[data-coach-on="true"] {
+  --panel: 296px;
+  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+}
+
 /* The lesson after a game. */
 .review { display: flex; flex-direction: column; gap: 6px; }
 .review[hidden], .review [hidden] { display: none; }
@@ -103,7 +117,7 @@ body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1
 
 /* Computer screens and landscape: board on the left, panel on the right. */
 @media (min-aspect-ratio: 1/1) {
-  :root, body[data-screen="lesson"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
+  :root, body[data-screen="lesson"], body[data-coach-on="true"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
   .layout { flex-direction: row; justify-content: center; align-items: flex-start; }
   .panel { width: 300px; }
   body[data-screen="lesson"] .panel { flex: none; }

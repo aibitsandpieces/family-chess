@@ -64,3 +64,32 @@ Every game URL is in `patterns.json`.
 
 An 80 half-move game made once for the timing test: Stockfish (Skill Level 3, 40 ms a move, a
 seeded random pick among its top three moves) playing both sides from the start.
+
+## coach.json (Phase 2b)
+
+Picked by `scripts/pick-coach-fixtures.mjs` (log: `docs/phases/phase-2b-pick-coach-fixtures.log`).
+Every kept position was checked twice: the coach's own turn check gives the expected answer, and a
+long (2 s) time-limited search in `scripts/coach-deep.mjs` bears the claim out.
+
+- **danger**: derived from the positive positions in `patterns.json` (so from the Lichess puzzle
+  database, CC0; each entry keeps the puzzle's game URL). Two ways: the position after a confirmed
+  lost-piece move with the move passed back to its player (that piece is now in danger), and a
+  free-capture position passed to the other side. A pass clears en passant and keeps castling
+  rights; it is never made when the side to move is in check. 15 kept of 28 candidates; the others
+  gave another hint (capture or mate, which come first) or none. 001u3 gives the same position both
+  ways, so it appears twice.
+- **opening**: hand-built game openings from the standard start (7 kept of 10 candidates; the
+  others gave no reminder because the engine's best move was not a developing move, castling or a
+  centre pawn push).
+- **nothing**: hand-built quiet positions not from the standard start.
+- **unconfirmed**: hand-built: positions where plain code sees a free capture or a piece in danger
+  that the engine does not confirm (both taken from the Phase 2a look-alikes).
+- **nudge**: hand-built openings where the computer's last move leaves a piece free (3), and three
+  where no nudge may come (a mate is there; the piece was already free before the computer's move,
+  twice: once where no free-capture hint is confirmed at all, and once, added after the fail-first
+  run showed the "just left" check was not decisive in the first two, where the free-capture hint
+  is confirmed and only the "just left" check says no).
+- **behind**: the four positions the Phase 2b truth check flagged (from
+  `docs/phases/phase-2b-truth-games.json`, games of the Beginner settings against each other),
+  each 580 to 690 cp behind for the player; under the behind rule (2026-12-06) they must give no
+  capture or danger hint and no nudge.

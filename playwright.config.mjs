@@ -20,4 +20,16 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 800 },
   },
+  // Phase 2b: the two lesson timing tests of Phase 2a (a 40-move lesson within 20 seconds) each
+  // run on their own, after the other earlier tests, so no other engine competes with them (on a
+  // two-CPU runner, running them side by side took them past 20 s). Then the coach's tests, so
+  // their engines never compete with those, and last the coach's own timing tests, on their own.
+  // No test is changed; only the order.
+  projects: [
+    { name: "game", testIgnore: [/z-coach-/, /review-messy\.spec\.mjs/, /review\.spec\.mjs/] },
+    { name: "lesson timing 1", testMatch: /review-messy\.spec\.mjs/, dependencies: ["game"] },
+    { name: "lesson timing 2", testMatch: /\/review\.spec\.mjs/, dependencies: ["lesson timing 1"] },
+    { name: "coach", testMatch: /z-coach-(?!speed).*\.spec\.mjs/, dependencies: ["lesson timing 2"] },
+    { name: "coach timing", testMatch: /z-coach-speed\.spec\.mjs/, dependencies: ["coach"] },
+  ],
 });

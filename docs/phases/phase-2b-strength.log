@@ -1,0 +1,35 @@
+
+> family-chess@0.1.0 test:strength
+> node --test --test-timeout=7200000 test/engine/strength.test.mjs
+
+TAP version 13
+# strength beginner: {"games":50,"wins":8,"draws":36,"losses":6,"score":0.52} {"draw:move cap":9,"bot:checkmate":6,"draw:stalemate":17,"draw:insufficient":6,"draw:fifty":3,"engine:checkmate":8,"draw:threefold":1} in 528s
+# Subtest: C8 strength: beginner scores between 30% and 70% over 50 games against the greedy bot
+ok 1 - C8 strength: beginner scores between 30% and 70% over 50 games against the greedy bot
+  ---
+  duration_ms: 527501.048114
+  type: 'test'
+  ...
+# strength improver: {"games":50,"wins":49,"draws":1,"losses":0,"score":0.99} {"engine:checkmate":49,"draw:threefold":1} in 237s
+# Subtest: C8 strength: improver scores between 80% and 100% over 50 games against the greedy bot
+ok 2 - C8 strength: improver scores between 80% and 100% over 50 games against the greedy bot
+  ---
+  duration_ms: 236721.482345
+  type: 'test'
+  ...
+# strength club: {"games":50,"wins":49,"draws":1,"losses":0,"score":0.99} {"engine:checkmate":49,"draw:threefold":1} in 424s
+# Subtest: C8 strength: club scores between 95% and 100% over 50 games against the greedy bot
+ok 3 - C8 strength: club scores between 95% and 100% over 50 games against the greedy bot
+  ---
+  duration_ms: 423699.637232
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1188228.316548

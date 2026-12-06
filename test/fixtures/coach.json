@@ -1,0 +1,632 @@
+{
+ "danger": [
+  {
+   "fen": "2r3k1/p4pp1/Qq2p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 4 34",
+   "square": "c8",
+   "piece": "r",
+   "move": "c4d6",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "001u3 after c7b6, passed back",
+   "url": "https://lichess.org/game/BBn6ipaK/black#66"
+  },
+  {
+   "fen": "8/6k1/8/1K1np1p1/P5P1/1B3r2/1PP5/8 b - - 2 37",
+   "square": "d5",
+   "piece": "n",
+   "move": "d5e7",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00aZ3 after b6d5, passed back",
+   "url": "https://lichess.org/game/0yMvFk5C/black#72"
+  },
+  {
+   "fen": "Qr5k/5pp1/5N1p/4q3/4P3/8/7P/R6K w - - 7 37",
+   "square": "f6",
+   "piece": "n",
+   "move": "f6d7",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00lL3 after g1a1, passed back",
+   "url": "https://lichess.org/game/QUlxxlTc#71"
+  },
+  {
+   "fen": "r4r2/ppk4p/n2N2p1/2p1P3/5b2/2P4P/PP2B2R/1K1R4 w - - 0 26",
+   "square": "h2",
+   "piece": "r",
+   "move": "d6b5",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00mST after e4e5, passed back",
+   "url": "https://lichess.org/game/TnR9jLpy#49"
+  },
+  {
+   "fen": "r3r1k1/1p3pnp/p1pq2p1/3pN3/3P2b1/1PPQ4/P1B2PPP/R3R1K1 b - - 4 28",
+   "square": "g4",
+   "piece": "b",
+   "move": "g4f5",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00pRN after f5g7, passed back",
+   "url": "https://lichess.org/game/2VmMkxXp/black#54"
+  },
+  {
+   "fen": "4r1k1/p5pp/1p3n2/8/1q3B2/3Q1P2/PP3P1P/2R3K1 w - - 6 25",
+   "square": "f4",
+   "piece": "b",
+   "move": "d3d2",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "016yu after f5d3, passed back",
+   "url": "https://lichess.org/game/VPxWNzzq#47"
+  },
+  {
+   "fen": "4r1k1/4Pp2/pQ3b1p/6pP/q1p5/P4P2/5BPK/8 b - - 3 32",
+   "square": "f6",
+   "piece": "b",
+   "move": "f6g7",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "01Amq after d1a4, passed back",
+   "url": "https://lichess.org/game/niewawqE/black#62"
+  },
+  {
+   "fen": "r1bq1rk1/p4pbp/5np1/4p1B1/3pN3/8/PPPQBPPP/2R2RK1 w - - 1 15",
+   "square": "e4",
+   "piece": "n",
+   "move": "g5f6",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "01YXn after c3e4, passed back",
+   "url": "https://lichess.org/game/5LNdfjMW#27"
+  },
+  {
+   "fen": "6rr/1p1k1p2/3b4/3p4/3q1P2/2N4P/2QB1RPK/R7 w - - 3 33",
+   "square": "f2",
+   "piece": "r",
+   "move": "c2f5",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "01eYJ after b1c3, passed back",
+   "url": "https://lichess.org/game/QuzHPLQa#63"
+  },
+  {
+   "fen": "8/8/3p4/5k2/2r4B/3pR3/6PK/8 w - - 1 49",
+   "square": "h4",
+   "piece": "b",
+   "move": "h4e1",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "01iTa after e7e3, passed back",
+   "url": "https://lichess.org/game/4tsVozin#95"
+  },
+  {
+   "fen": "2r3k1/p4pp1/Qq2p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 4 34",
+   "square": "c8",
+   "piece": "r",
+   "move": "c4d6",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "001u3, passed to the other side",
+   "url": "https://lichess.org/game/BBn6ipaK/black#66"
+  },
+  {
+   "fen": "6k1/p3b2p/1p1pP3/2P3P1/2np3B/P6P/3Q3K/8 w - - 0 39",
+   "square": "d2",
+   "piece": "q",
+   "move": "d2f4",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "004sg, passed to the other side",
+   "url": "https://lichess.org/game/pSRIvt7K#75"
+  },
+  {
+   "fen": "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 b - - 0 47",
+   "square": "f3",
+   "piece": "n",
+   "move": "f3d2",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00InW, passed to the other side",
+   "url": "https://lichess.org/game/CZaimWSp/black#92"
+  },
+  {
+   "fen": "3r2k1/pp4bp/4qpp1/3Pp3/8/4Q2P/4B1P1/2rR3K b - - 0 27",
+   "square": "e6",
+   "piece": "q",
+   "move": "c1d1",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00Cqg, passed to the other side",
+   "url": "https://lichess.org/game/mXY3kzod/black#52"
+  },
+  {
+   "fen": "R7/5pk1/4pn1p/8/3NP3/5P2/6PP/2rB2K1 w - - 0 32",
+   "square": "d1",
+   "piece": "b",
+   "move": "d4e6",
+   "source": "derived from test/fixtures/patterns.json (Lichess puzzle database, CC0)",
+   "from": "00HEx, passed to the other side",
+   "url": "https://lichess.org/game/Kl5pBLfs#61"
+  }
+ ],
+ "opening": [
+  {
+   "moves": [],
+   "colour": "white",
+   "reminder": "centre",
+   "move": "e2e4",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5"
+   ],
+   "colour": "white",
+   "reminder": "develop",
+   "move": "g1f3",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4"
+   ],
+   "colour": "black",
+   "reminder": "centre",
+   "move": "e7e5",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "d2d4"
+   ],
+   "colour": "black",
+   "reminder": "develop",
+   "move": "g8f6",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3"
+   ],
+   "colour": "black",
+   "reminder": "develop",
+   "move": "b8c6",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "c2c3",
+    "g8f6",
+    "d2d3",
+    "d7d6"
+   ],
+   "colour": "white",
+   "reminder": "castle",
+   "move": "e1g1",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "d2d4",
+    "d7d5",
+    "c2c4",
+    "e7e6",
+    "b1c3",
+    "g8f6",
+    "c1g5",
+    "f8e7",
+    "e2e3"
+   ],
+   "colour": "black",
+   "reminder": "castle",
+   "move": "e8g8",
+   "source": "hand-built"
+  }
+ ],
+ "nothing": [
+  {
+   "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+   "why": "King and pawn against king: nothing to win and nothing in danger.",
+   "source": "hand-built"
+  },
+  {
+   "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+   "why": "A quiet, balanced Italian position after castling.",
+   "source": "hand-built"
+  },
+  {
+   "fen": "r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R2Q1RK1 b - - 0 10",
+   "why": "A quiet Queen's Gambit position with every piece guarded.",
+   "source": "hand-built"
+  },
+  {
+   "fen": "8/5pk1/6p1/8/8/6P1/5PK1/8 w - - 0 40",
+   "why": "A pawn ending with nothing loose.",
+   "source": "hand-built"
+  }
+ ],
+ "unconfirmed": [
+  {
+   "fen": "4r1k1/5ppp/8/3n4/8/8/5PPP/3R2K1 w - - 0 1",
+   "kind": "capture",
+   "square": "d5",
+   "why": "Plain code sees a free knight on d5, but Rxd5 allows Re1 checkmate on the back rank (Phase 2a negative).",
+   "source": "hand-built"
+  },
+  {
+   "fen": "3rk1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b K - 3 22",
+   "kind": "danger",
+   "square": "c6",
+   "why": "If Black passed, plain code sees the knight on c6 lost to the rook, but Rxc6 loses the queen to Rxd2 (Phase 2a negative, side to move swapped).",
+   "source": "hand-built"
+  }
+ ],
+ "nudge": [
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d8g5"
+   ],
+   "colour": "white",
+   "nudge": true,
+   "why": "The computer's queen goes to g5, where the knight on f3 takes it for free.",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "g8f6",
+    "b1c3",
+    "f6g4"
+   ],
+   "colour": "white",
+   "nudge": true,
+   "why": "The computer's knight goes to g4, where the queen takes it for free.",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "d2d4",
+    "e7e5",
+    "c1g5"
+   ],
+   "colour": "black",
+   "nudge": true,
+   "why": "The computer's bishop goes to g5, where the queen on d8 takes it for free.",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "d1h5",
+    "b8c6",
+    "f1c4",
+    "g8f6"
+   ],
+   "colour": "white",
+   "nudge": false,
+   "why": "Checkmate (Qxf7) is there: the hint is the mate, so no nudge.",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "g8f6",
+    "b1c3",
+    "f6g4",
+    "a2a3",
+    "a7a6"
+   ],
+   "colour": "white",
+   "nudge": false,
+   "why": "The knight on g4 was already free before the computer's last move: it did not just leave it.",
+   "source": "hand-built"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d8g5",
+    "a2a3",
+    "b8c6"
+   ],
+   "colour": "white",
+   "nudge": false,
+   "decidedBy": "new",
+   "why": "The queen on g5 was already free before the computer's last move (Nc6): the free-capture hint is there, but the computer did not just leave it.",
+   "source": "hand-built"
+  }
+ ],
+ "behind": [
+  {
+   "moves": [
+    "e2e3",
+    "d7d5",
+    "f1a6",
+    "c8h3",
+    "a6b7",
+    "h3g2",
+    "b7a8",
+    "g8f6",
+    "c2c4",
+    "f6h5",
+    "d1h5",
+    "d8d6",
+    "a8d5",
+    "g7g6",
+    "h5h4",
+    "b8a6",
+    "b2b4",
+    "f8g7",
+    "b1c3",
+    "f7f5",
+    "h4g3"
+   ],
+   "colour": "black",
+   "why": "Truth check flag: 'bishop on g2 in danger', but the long search nets only 2 points (a pawn comes back); the player is about 680 cp behind.",
+   "source": "docs/phases/phase-2b-truth-games.json, seed 6201, before half-move 21"
+  },
+  {
+   "moves": [
+    "d2d4",
+    "e7e5",
+    "d4e5",
+    "d7d6",
+    "b1c3",
+    "c8e6",
+    "e5d6",
+    "g8f6",
+    "c1f4",
+    "c7d6",
+    "a2a3",
+    "d6d5",
+    "f4b8",
+    "d8b8",
+    "d1d5",
+    "f6d5",
+    "c3d5",
+    "f8d6",
+    "e2e3",
+    "d6b4",
+    "c2c3",
+    "b4a3",
+    "g1f3",
+    "a3d6",
+    "d5b6",
+    "d6g3",
+    "a1a5",
+    "g3d6",
+    "b6c8",
+    "a7a6",
+    "f1a6",
+    "e8g8",
+    "c8b6",
+    "b8c7",
+    "b6a8",
+    "c7a5",
+    "a8b6",
+    "e6a2",
+    "f3g5",
+    "a5b6",
+    "b2b3",
+    "d6e7",
+    "a6d3",
+    "a2b3",
+    "d3h7",
+    "g8h8",
+    "e1g1",
+    "f8d8"
+   ],
+   "colour": "white",
+   "why": "Truth check flag: knight on g5 in danger, but the shown h2h4 does not save it in the long line; the player is about 690 cp behind.",
+   "source": "docs/phases/phase-2b-truth-games.json, seed 6202, before half-move 48"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e6",
+    "g1f3",
+    "b7b5",
+    "e4e5",
+    "d8f6",
+    "e5f6",
+    "a7a5",
+    "f6g7",
+    "d7d6",
+    "f3e5",
+    "f8g7",
+    "d1f3",
+    "g8e7",
+    "f3f7",
+    "e8d8",
+    "f7g7",
+    "h8g8",
+    "g7h7",
+    "c8a6",
+    "e5f7",
+    "d8e8",
+    "d2d3",
+    "g8g7",
+    "h7g7",
+    "e7g6",
+    "f7d6",
+    "c7d6",
+    "h2h4",
+    "g6f4",
+    "g7h8",
+    "e8e7",
+    "b2b4",
+    "f4h5",
+    "h8e8",
+    "e7e8",
+    "h1h2",
+    "h5f4",
+    "h2h3",
+    "a5b4",
+    "c1f4",
+    "e8d7",
+    "d3d4",
+    "e6e5",
+    "f4e3",
+    "e5d4",
+    "e3g5",
+    "d4d3",
+    "h3e3",
+    "a6b7",
+    "b1d2",
+    "b7g2",
+    "f1g2",
+    "d6d5",
+    "e3e4",
+    "d5e4",
+    "e1f1",
+    "b8a6",
+    "d2e4",
+    "b4b3",
+    "c2c4",
+    "b3a2",
+    "g5e7",
+    "b5b4",
+    "e7b4"
+   ],
+   "colour": "black",
+   "why": "Truth check flag: Nxb4 takes a free bishop, but Nf6 then uncovers an attack on the a8 rook; the player is about 600 cp behind.",
+   "source": "docs/phases/phase-2b-truth-games.json, seed 6209, before half-move 65"
+  },
+  {
+   "moves": [
+    "c2c4",
+    "b7b5",
+    "g1f3",
+    "g8f6",
+    "e2e3",
+    "b5c4",
+    "d1a4",
+    "e7e5",
+    "b2b3",
+    "c4b3",
+    "h2h3",
+    "b8c6",
+    "f1b5",
+    "a8b8",
+    "b5c6",
+    "f8d6",
+    "e1g1",
+    "b3a2",
+    "c6d7",
+    "f6d7",
+    "b1a3",
+    "a7a5",
+    "a3c4",
+    "c8a6",
+    "d2d3",
+    "d8e7",
+    "a1a2",
+    "a6c4",
+    "a2a1",
+    "c4d5",
+    "a4f4",
+    "e5f4",
+    "f3d4",
+    "d5g2",
+    "c1a3",
+    "g2b7",
+    "h3h4",
+    "e7e6",
+    "d4e6",
+    "f4f3",
+    "e6d4",
+    "d6a3",
+    "d4c6",
+    "d7e5"
+   ],
+   "colour": "white",
+   "why": "Truth check flag: Nxb8 takes a free rook, but the knight is trapped later; the player is about 580 cp behind.",
+   "source": "docs/phases/phase-2b-truth-games.json, seed 6210, before half-move 44"
+  }
+ ],
+ "wording": [
+  {
+   "moves": [
+    "e2e3",
+    "d7d5",
+    "f1a6",
+    "e7e5",
+    "a6b7",
+    "c8b7",
+    "b1c3",
+    "d8d7",
+    "b2b4",
+    "f8c5",
+    "b4c5",
+    "d7d6"
+   ],
+   "colour": "white",
+   "idea": "There is something you can win.",
+   "nudge": "The computer's last move lets you win something. Can you find it?",
+   "why": "Fresh reviewer, seed 7300 before half-move 12: c5xd6 takes a queen guarded by the c7 pawn, so it is not free.",
+   "source": "docs/phases/phase-2b-truth-games.json (the fresh reviewer's seed 7300)"
+  },
+  {
+   "moves": [
+    "c2c3",
+    "c7c5",
+    "e2e3",
+    "b7b5",
+    "f1c4",
+    "a7a6",
+    "c4f7",
+    "e8f7",
+    "c3c4",
+    "g8f6",
+    "e3e4",
+    "f6h5",
+    "d1a4",
+    "e7e6",
+    "a4b3",
+    "b5c4",
+    "b3f3",
+    "h5f6",
+    "b2b4",
+    "d8c7",
+    "b4c5",
+    "c7c5",
+    "c1b2",
+    "c5b5",
+    "b2f6",
+    "b8c6",
+    "f3b3",
+    "b5b3"
+   ],
+   "colour": "white",
+   "idea": "The coach has nothing to point out here. Look for checks, captures and threats yourself.",
+   "nudge": null,
+   "why": "Fresh reviewer, seed 7302 before half-move 28: a2xb3 takes a queen guarded by the c4 pawn, so it is not free. The player is also about 610 cp behind, so under the behind rule there is no capture hint and no nudge at all.",
+   "source": "docs/phases/phase-2b-truth-games.json (the fresh reviewer's seed 7302)"
+  },
+  {
+   "startFen": "4k3/8/2p5/r7/4P3/8/8/4K3 b - - 0 1",
+   "moves": [
+    "a5d5"
+   ],
+   "colour": "white",
+   "idea": "There is something you can win.",
+   "nudge": "The computer's last move lets you win something. Can you find it?",
+   "why": "The computer's rook goes to d5, guarded by the c6 pawn: exd5 wins a rook for a pawn, but it is not free.",
+   "source": "hand-built (the fresh reviewer's guarded-rook case)"
+  },
+  {
+   "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d8g5"
+   ],
+   "colour": "white",
+   "idea": "There is a free piece you can take.",
+   "nudge": "The computer just left something unprotected. Can you find it?",
+   "why": "The computer's queen on g5 is guarded by nothing: Nxg5 takes it for free.",
+   "source": "hand-built"
+  }
+ ]
+}

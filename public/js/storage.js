@@ -2,6 +2,9 @@
 import { Game } from "./game.js";
 import { LEVELS } from "./levels.js";
 import { fingerprint, validReview } from "./review.js";
+import {
+  COACH_DATA_VERSION, COACH_KEY, MISTAKES_KEY, RECORD_KEY, emptyMistakes, emptyRecord, validCoachSettings, validMistakes, validRecord,
+} from "./coach.js";
 
 export const GAME_KEY = "family-chess:game";
 export const PREFS_KEY = "family-chess:prefs";
@@ -94,4 +97,49 @@ export function loadReview(storage, game) {
 
 export function clearReview(storage) {
   storage.removeItem(REVIEW_KEY);
+}
+
+// ---- The coach (Phase 2b): the Coach switch per level, the record of recent games, and the
+// mistakes kept for later practice. Each is versioned JSON, checked field by field; anything
+// corrupt or unknown is thrown away.
+
+function loadChecked(storage, key, check, empty) {
+  const text = storage.getItem(key);
+  if (text === null) return empty();
+  let data = null;
+  try {
+    data = check(JSON.parse(text));
+  } catch {
+    data = null;
+  }
+  if (!data) {
+    storage.removeItem(key);
+    return empty();
+  }
+  return data;
+}
+
+export function loadCoachSettings(storage) {
+  return loadChecked(storage, COACH_KEY, validCoachSettings, () => null);
+}
+
+export function saveCoachSetting(storage, level, on) {
+  const current = loadCoachSettings(storage) ?? { version: COACH_DATA_VERSION, on: {} };
+  storage.setItem(COACH_KEY, JSON.stringify({ version: COACH_DATA_VERSION, on: { ...current.on, [level]: Boolean(on) } }));
+}
+
+export function loadRecord(storage) {
+  return loadChecked(storage, RECORD_KEY, validRecord, emptyRecord);
+}
+
+export function saveRecord(storage, record) {
+  storage.setItem(RECORD_KEY, JSON.stringify(record));
+}
+
+export function loadMistakes(storage) {
+  return loadChecked(storage, MISTAKES_KEY, validMistakes, emptyMistakes);
+}
+
+export function saveMistakes(storage, mistakes) {
+  storage.setItem(MISTAKES_KEY, JSON.stringify(mistakes));
 }

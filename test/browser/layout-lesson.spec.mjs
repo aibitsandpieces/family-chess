@@ -66,7 +66,6 @@ for (const size of SIZES) {
       await page.locator("#lesson-next").click();
       await expect(page.locator("#review")).toHaveAttribute("data-step", "moment");
       await fitsWithoutScrolling(page); // a moment, with the longest sentences
-      await page.locator("#try-again").click();
       await expect(page.locator("#try-feedback")).not.toBeEmpty();
       await fitsWithoutScrolling(page); // a try, with its feedback line
     });

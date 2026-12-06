@@ -44,7 +44,6 @@ test("C7 if the engine stops answering during a try, the lesson says so and offe
   await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
   await page.locator("#see-lesson").click();
   await page.locator("#lesson-next").click();
-  await page.locator("#try-again").click();
   await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
   await page.evaluate(() => {
     window.__holdGo = true;
