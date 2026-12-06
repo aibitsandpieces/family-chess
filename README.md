@@ -44,5 +44,5 @@ Check a deployed copy with `npm run post-deploy-check -- https://your-address/`.
 
 The game uses Stockfish (GPL-3), chess.js (BSD-2), cm-chessboard (MIT) and the Lichess
 opening names (CC0). Each licence is kept beside its files in `public/vendor/`, and the
-game's Licences page lists them. The licence for this project's own code has not been
-chosen yet.
+game's Licences page lists them. This project's own code is licensed under the GNU General
+Public License, version 3 or (at your option) any later version: see `LICENSE`.

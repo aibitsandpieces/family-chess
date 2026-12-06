@@ -176,9 +176,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   projects. The game is at an unlisted address with no sign-in for this phase.
 - 2026-12-04: **Licences.** The game's Licences page lists each third-party part, its licence
   and Stockfish's corresponding source (nmrugg/stockfish.js tag v19.0.1). Licence files stay
-  beside vendored files. There is no LICENSE file for this project's own code yet: the owner
-  will decide (recommended: a public repo under GPL-3). The Phase 0 open-source question is
-  still open.
+  beside vendored files. Changed 2026-12-06 (owner's decision, through the overseer): this
+  project's own code is licensed under the GNU GPL version 3 or later (`LICENSE`, the same text
+  as Stockfish's `Copying.txt`), and the repo is public. This closes the Phase 0 open-source
+  question.
 - 2026-12-04: **Node 22**, set in `.nvmrc` and `engines`, matching the build sandbox so local
   proof equals CI. Node 22 reaches end of life in April 2027: move to the current LTS before then.
 - 2026-12-04: **Playwright 1.65.2 with Chromium** for browser tests.
