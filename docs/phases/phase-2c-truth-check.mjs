@@ -160,7 +160,9 @@ async function checkPuzzles() {
         if (!solMate && !(theme === "mate2" && i === 1 && forcesMateInTwo(fen, solution))) {
           sol = await deepMove(fen, solution);
           const bestLine = await deep(fen);
-          if (sol.score < lineScore(bestLine) - 50) flag(`puzzle ${p.id} step ${i}: ${solution} rated ${sol.score}, the long search's best ${bestLine.move} ${lineScore(bestLine)}`);
+          // the solution move must be the long search's best, or within 50 cp of it (the move's own
+          // search, after the move, against the best line from the position)
+          if (bestLine.move !== solution && sol.score < lineScore(bestLine) - 50) flag(`puzzle ${p.id} step ${i}: ${solution} rated ${sol.score}, the long search's best ${bestLine.move} ${lineScore(bestLine)}`);
         }
         for (const uci of new Chess(fen).moves({ verbose: true }).map(uciOf)) {
           if (uci === solution) continue;
