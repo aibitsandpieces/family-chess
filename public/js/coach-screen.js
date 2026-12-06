@@ -132,16 +132,22 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     const ply = game.moves.length;
     const eng = engineFor(myGen);
     const snapshot = { startFen: game.startFen, moves: [...game.moves], colour: game.colour };
-    const t = { ply, done: false, facts: null, promise: null };
+    const t = { ply, done: false, prepared: false, facts: null, promise: null };
     turn = t;
+    // The warning's searches first (a quick move needs them most), then the hint's facts.
+    const fenNow = game.fen();
     t.promise = (async () => {
+      if (warningsLeft() > 0) {
+        await prepareWarning({ engine: eng, fen: fenNow });
+        t.prepared = true;
+        if (myGen === gen) draw();
+      }
       const facts = await turnCheck({ engine: eng, ...snapshot });
       t.facts = facts;
       t.done = true;
       if (myGen !== gen) return facts;
       afterTurnCheck(facts);
       draw();
-      if (warningsLeft() > 0 && facts) await prepareWarning({ engine: eng, fen: facts.fen });
       return facts;
     })().catch(() => {
       t.done = true;
@@ -365,6 +371,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     el.dataset.check = checkState;
     el.dataset.checkMs = checkMs === null ? "" : String(checkMs);
     el.dataset.turnCheck = turn ? (turn.done ? "done" : "running") : "";
+    el.dataset.prepared = String(Boolean(turn?.prepared || (turn?.done && warningsLeft() <= 0)));
     if (turn?.done && turn.facts) {
       el.dataset.factKind = turn.facts.hint.kind;
       el.dataset.factMove = turn.facts.hint.move ?? "";

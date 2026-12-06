@@ -224,7 +224,7 @@ async function computerTurn({ startedAt = performance.now(), check = false } = {
     return;
   }
   if (token !== searchToken) return;
-  if (check && coach.warningsLeft() > 0) {
+  if (check) {
     let finding = null;
     try {
       finding = await coach.checkMove();
