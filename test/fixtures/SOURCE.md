@@ -89,3 +89,7 @@ long (2 s) time-limited search in `scripts/coach-deep.mjs` bears the claim out.
   twice: once where no free-capture hint is confirmed at all, and once, added after the fail-first
   run showed the "just left" check was not decisive in the first two, where the free-capture hint
   is confirmed and only the "just left" check says no).
+- **behind**: the four positions the Phase 2b truth check flagged (from
+  `docs/phases/phase-2b-truth-games.json`, games of the Beginner settings against each other),
+  each 580 to 690 cp behind for the player; under the behind rule (2026-12-06) they must give no
+  capture or danger hint and no nudge.

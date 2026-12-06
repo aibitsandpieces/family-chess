@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { cachedEngine, turnCheck, warningCheck } from "../../public/js/coach.js";
 import { freeCaptures, loosePieces, uciOf } from "../../public/js/patterns.js";
+import { START_FEN } from "../../public/js/game.js";
 
 // A pretend engine: answers(fen) gives the lines for a position (side to move's view); any other
 // position gets its first legal move scored 0.
@@ -91,4 +92,20 @@ test("C12 coach: the remembered-results engine refuses work once it is cancelled
   live = false;
   await assert.rejects(cached.search("4k3/8/8/8/8/8/8/4K2R w K - 0 1", level), /cancelled/);
   await assert.rejects(cached.search(FREE_KNIGHT, { ...level, nodes: 0 }), /nodes/);
+});
+
+test("C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes", async () => {
+  const after = new Chess(FREE_KNIGHT);
+  after.move("Rxd5");
+  const lines = (cp) => ({ [FREE_KNIGHT]: [{ move: "d1d5", cp }, { move: "e1e2", cp: cp - 50 }], [after.fen()]: [{ move: "e8e7", cp: -cp }] });
+  const behind = await turnCheck({ engine: cachedEngine(fakeEngine(lines(-600))), startFen: FREE_KNIGHT, moves: [], colour: "white" });
+  assert.equal(behind.hint.kind, "none");
+  assert.equal(behind.capture, null);
+  const justBehind = await turnCheck({ engine: cachedEngine(fakeEngine(lines(-499))), startFen: FREE_KNIGHT, moves: [], colour: "white" });
+  assert.equal(justBehind.hint.kind, "capture", "499 cp behind still gets the capture hint");
+  const opening = await turnCheck({ engine: cachedEngine(fakeEngine({ [START_FEN]: [{ move: "e2e4", cp: -700 }] })), startFen: START_FEN, moves: [], colour: "white" });
+  assert.equal(opening.hint.kind, "opening");
+  const mateFen = "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1";
+  const mate = await turnCheck({ engine: cachedEngine(fakeEngine({ [mateFen]: [{ move: "d1d8", mate: 1 }] })), startFen: mateFen, moves: [], colour: "white" });
+  assert.equal(mate.hint.kind, "mate");
 });

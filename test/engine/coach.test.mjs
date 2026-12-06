@@ -163,6 +163,15 @@ test("C7 coach nudge: only when the computer's last move left a confirmed free c
   }
 });
 
+test("C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge", async () => {
+  assert.equal(coach.behind.length, 4);
+  for (const fx of coach.behind) {
+    const facts = await hintAt(START_FEN, fx.moves, fx.colour);
+    assert.ok(!["capture", "danger"].includes(facts.hint.kind), `${fx.why}: got ${facts.hint.kind}`);
+    assert.equal(facts.capture, null, fx.why);
+  }
+});
+
 // ---- C12: the same answers on every run, idle and with both CPUs busy ----
 
 const REPEAT = [
