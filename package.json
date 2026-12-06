@@ -26,6 +26,8 @@
     "url": "git+https://github.com/aibitsandpieces/family-chess.git"
   },
   "devDependencies": {
+    "@fontsource/fraunces": "5.3.1",
+    "@fontsource/inter": "5.3.1",
     "@playwright/test": "1.65.2",
     "chess.js": "1.4.0",
     "cm-chessboard": "8.15.8"

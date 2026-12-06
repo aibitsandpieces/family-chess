@@ -1,3 +1,10 @@
+/* Phase 2d: the self-hosted fonts (OFL, see the Licences page). Latin only; anything else falls back
+   to the system font. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/inter@5.3.1/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/inter@5.3.1/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../vendor/inter@5.3.1/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fraunces@5.3.1/fraunces-latin-600-normal.woff2") format("woff2"); }
+
 :root {
   --gap: 8px;
   --panel: 248px; /* room kept for the panel under the board in portrait */

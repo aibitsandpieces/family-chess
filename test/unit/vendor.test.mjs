@@ -56,7 +56,8 @@ test("vendor: every third-party part keeps its licence file beside it", () => {
   assert.ok(existsSync(join(vendor, "cm-chessboard@8.15.8", "LICENSE")));
   assert.match(readFileSync(join(vendor, "stockfish@19.0.1", "Copying.txt"), "utf8"), /GNU GENERAL PUBLIC LICENSE\s+Version 3/);
   assert.match(readFileSync(join(root, "public", "data", "openings-LICENCE.txt"), "utf8"), /CC0/);
-  assert.deepEqual(readdirSync(vendor).sort(), ["chess.js@1.4.0", "cm-chessboard@8.15.8", "stockfish@19.0.1"]);
+  // Phase 2d (agreed at the clarify gate): the two self-hosted font folders are vendored too.
+  assert.deepEqual(readdirSync(vendor).sort(), ["chess.js@1.4.0", "cm-chessboard@8.15.8", "fraunces@5.3.1", "inter@5.3.1", "stockfish@19.0.1"]);
 });
 
 test("vendor: Chessground is not used", () => {

@@ -21,6 +21,7 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
   ".ico": "image/x-icon",
+  ".woff2": "font/woff2", // Phase 2d: the self-hosted fonts
 };
 
 // Turns vercel.json "source" patterns such as "/vendor/(.*)" into regular expressions.
