@@ -1,3 +1,5 @@
+# Truth check, run 4 (after the behind rule), 18 games in two halves run side by side
+######## seeds 6200-6208
 6200 ply 0 [opening] ok | centre: e2e4
 6200 ply 2 [opening] ok | develop: g1f3
 6200 ply 2 [warning] ok | after f1a6: b on a6 can be taken (by p on b7)
@@ -16,7 +18,7 @@
 6200 ply 26 [danger] ok | q on e2 in danger, move e2d1
 6200 ply 28 [capture] ok (note: the capture is the long search's best move) | free piece: d3c2
 6200 ply 28 [nudge] ok (note: the capture is the long search's best move) | the computer left d3c2
-6200 ply 30 [capture] ok (note: the long line gives back material later (2 points) but rates the player 626 cp up) | free piece: d3c2
+6200 ply 30 [capture] ok (note: the long line gives back material later (2 points) but rates the player 671 cp up) | free piece: d3c2
 6200 ply 32 [none] ok | nothing to point out
 6200 ply 34 [none] ok | nothing to point out
 6200 ply 36 [capture] ok (note: the capture is the long search's best move) | free piece: e3g5
@@ -58,18 +60,16 @@
 6201 ply 5 [danger] ok | b on h3 in danger, move h3g2
 6201 ply 7 [capture] ok (note: the capture is the long search's best move) | free piece: g2h1
 6201 ply 9 [capture] ok | free piece: g2h1
-6201 ply 11 [capture] ok | free piece: g2h1
+6201 ply 11 [none] ok | nothing to point out
 6201 ply 13 [none] ok | nothing to point out
 6201 ply 15 [none] ok | nothing to point out
 6201 ply 17 [none] ok | nothing to point out
 6201 ply 19 [none] ok | nothing to point out
-6201 ply 21 [danger] FLAG the long search does not win the piece on g2 if the player passes | b on g2 in danger, move d6g3
-6201 ply 23 [danger] ok | q on b6 in danger, move b6b4
+6201 ply 21 [none] ok | nothing to point out
+6201 ply 23 [none] ok | nothing to point out
 6201 ply 25 [none] ok | nothing to point out
-6201 ply 27 [capture] ok (note: the capture is the long search's best move) | free piece: a6b4
-6201 ply 27 [nudge] ok (note: the capture is the long search's best move) | the computer left a6b4
-6201 ply 29 [capture] ok (note: the capture is the long search's best move) | free piece: a6b8
-6201 ply 29 [nudge] ok (note: the capture is the long search's best move) | the computer left a6b8
+6201 ply 27 [none] ok | nothing to point out
+6201 ply 29 [none] ok | nothing to point out
 6201 ply 31 [none] ok | nothing to point out
 6201 ply 33 [none] ok | nothing to point out
 6201 ply 35 [none] ok | nothing to point out
@@ -82,13 +82,13 @@
 6201 ply 45 [warning] ok (note: the long take line leaves the player 2 points down overall (the piece is taken, something comes back later)) | after b8d7: n on d7 can be taken (by p on c6)
 6201 ply 47 [none] ok | nothing to point out
 6201 ply 49 [none] ok | nothing to point out
-6201 ply 51 [danger] ok | n on d7 in danger, move d7f6
+6201 ply 51 [none] ok | nothing to point out
 6201 ply 53 [capture] ok (note: the capture is the long search's best move) | free piece: f7b3
 6201 ply 53 [nudge] ok (note: the capture is the long search's best move) | the computer left f7b3
 6201 ply 55 [none] ok | nothing to point out
 6201 ply 57 [none] ok | nothing to point out
 6201 ply 59 [none] ok | nothing to point out
-6201 ply 61 [danger] ok | n on d7 in danger, move d7e5
+6201 ply 61 [danger] FLAG the long search does not win the piece on d7 if the player passes | n on d7 in danger, move d7e5
 6201 ply 63 [none] ok | nothing to point out
 6201 ply 65 [capture] ok (note: the capture is the long search's best move) | free piece: f8e7
 6201 ply 65 [nudge] ok (note: the capture is the long search's best move) | the computer left f8e7
@@ -118,25 +118,24 @@
 6202 ply 28 [none] ok | nothing to point out
 6202 ply 30 [none] ok | nothing to point out
 6202 ply 32 [none] ok | nothing to point out
-6202 ply 34 [danger] ok | b on a6 in danger, move b6a8
-6202 ply 36 [danger] ok | b on a6 in danger, move a6d3
+6202 ply 34 [none] ok | nothing to point out
+6202 ply 36 [none] ok | nothing to point out
 6202 ply 36 [warning] ok | after a8b6: b on a6 can be taken (by p on b7)
-6202 ply 38 [danger] ok | b on a6 in danger, move a6c4
+6202 ply 38 [none] ok | nothing to point out
 6202 ply 38 [warning] ok | after f3g5: b on a6 can be taken (by q on a5)
-6202 ply 40 [danger] ok | b on a6 in danger, move a6d3
+6202 ply 40 [none] ok | nothing to point out
 6202 ply 40 [warning] ok (note: the long take line leaves the player 1 points down overall (the piece is taken, something comes back later)) | after b2b3: b on a6 can be taken (by q on b6)
 6202 ply 42 [none] ok | nothing to point out
-6202 ply 44 [danger] ok | n on g5 in danger, move g5f3
+6202 ply 44 [none] ok | nothing to point out
 6202 ply 46 [none] ok | nothing to point out
-6202 ply 48 [danger] FLAG the shown move's long line loses the piece anyway | n on g5 in danger, move h2h4
+6202 ply 48 [none] ok | nothing to point out
 6202 ply 50 [none] ok | nothing to point out
 6202 ply 52 [none] ok | nothing to point out
 6202 ply 54 [none] ok | nothing to point out
 6202 ply 56 [none] ok | nothing to point out
 6202 ply 58 [none] ok | nothing to point out
 6202 ply 60 [none] ok | nothing to point out
-6202 ply 62 [capture] ok (note: the capture is the long search's best move) | free piece: f1d1
-6202 ply 62 [nudge] ok (note: the capture is the long search's best move) | the computer left f1d1
+6202 ply 62 [none] ok | nothing to point out
 6202 ply 64 [none] ok | nothing to point out
 6202 ply 66 [none] ok | nothing to point out
 6202 ply 68 [none] ok | nothing to point out
@@ -164,7 +163,7 @@
 6203 ply 29 [none] ok | nothing to point out
 6203 ply 31 [none] ok | nothing to point out
 6203 ply 33 [none] ok | nothing to point out
-6203 ply 35 [danger] ok | r on h8 in danger, move e7f5
+6203 ply 35 [danger] FLAG the long search does not win the piece on h8 if the player passes | r on h8 in danger, move e7f5
 6203 ply 37 [capture] ok (note: the capture is the long search's best move) | free piece: f7g6
 6203 ply 39 [none] ok | nothing to point out
 6203 ply 41 [none] ok | nothing to point out
@@ -174,9 +173,8 @@
 6203 ply 49 [none] ok | nothing to point out
 6203 ply 51 [none] ok | nothing to point out
 6203 ply 53 [none] ok | nothing to point out
-6203 ply 55 [capture] ok (note: the capture is the long search's best move) | free piece: e7f7
-6203 ply 57 [capture] ok (note: the capture is the long search's best move) | free piece: h7h4
-6203 ply 57 [nudge] ok (note: the capture is the long search's best move) | the computer left h7h4
+6203 ply 55 [none] ok | nothing to point out
+6203 ply 57 [none] ok | nothing to point out
 6203 ply 59 [none] ok | nothing to point out
 6203 ply 61 [none] ok | nothing to point out
 6203 ply 63 [capture] ok (note: the capture is the long search's best move) | free piece: h4h3
@@ -196,17 +194,16 @@
 6204 ply 4 [opening] ok | centre: d5c6
 6204 ply 6 [none] ok | nothing to point out
 6204 ply 8 [opening] ok | develop: b1c3
-6204 ply 10 [danger] ok | r on a1 in danger, move b1d2
-6204 ply 12 [danger] ok | r on a1 in danger, move b1d2
+6204 ply 10 [opening] ok | develop: b1d2
+6204 ply 12 [opening] ok | develop: b1d2
 6204 ply 14 [none] ok | nothing to point out
-6204 ply 16 [danger] ok | r on a1 in danger, move b1d2
+6204 ply 16 [opening] ok | develop: b1d2
 6204 ply 18 [none] ok | nothing to point out
 6204 ply 20 [none] ok | nothing to point out
 6204 ply 22 [none] ok | nothing to point out
 6204 ply 22 [warning] ok | after d1d2: q on d2 can be taken (by b on c3)
-6204 ply 24 [danger] ok | q on d2 in danger, move d2c3
-6204 ply 26 [capture] ok (note: the capture is the long search's best move) | free piece: b1c3
-6204 ply 26 [nudge] ok (note: the capture is the long search's best move) | the computer left b1c3
+6204 ply 24 [none] ok | nothing to point out
+6204 ply 26 [none] ok | nothing to point out
 6204 ply 28 [none] ok | nothing to point out
 6204 ply 30 [capture] ok | free piece: f3d2
 6204 ply 30 [nudge] ok | the computer left f3d2
@@ -297,7 +294,7 @@
 6206 ply 38 [capture] ok (note: the capture is the long search's best move) | free piece: a2g8
 6206 ply 40 [none] ok | nothing to point out
 6206 ply 42 [capture] ok (note: the capture is the long search's best move) | free piece: f1b5
-6206 ply 44 [danger] ok | b on c4 in danger, move c4e6
+6206 ply 44 [none] ok | nothing to point out
 6206 ply 44 [warning] ok | after b2f6: b on c4 can be taken (by b on e6)
 6206 ply 46 [none] ok | nothing to point out
 6206 ply 48 [danger] ok | b on c4 in danger, move c4e6
@@ -315,8 +312,7 @@
 6206 ply 68 [none] ok | nothing to point out
 6206 ply 70 [none] ok | nothing to point out
 6206 ply 72 [none] ok | nothing to point out
-6206 ply 74 [capture] ok (note: the capture is the long search's best move) | free piece: b8d6
-6206 ply 74 [nudge] ok (note: the capture is the long search's best move) | the computer left b8d6
+6206 ply 74 [none] ok | nothing to point out
 6206 ply 76 [none] ok | nothing to point out
 6206 ply 78 [none] ok | nothing to point out
 6207 ply 1 [opening] ok | centre: e7e5
@@ -339,7 +335,7 @@
 6207 ply 31 [none] ok | nothing to point out
 6207 ply 33 [none] ok | nothing to point out
 6207 ply 35 [none] ok | nothing to point out
-6207 ply 37 [danger] ok | n on a6 in danger, move f3g2
+6207 ply 37 [none] ok | nothing to point out
 6207 ply 39 [none] ok | nothing to point out
 6207 ply 41 [none] ok | nothing to point out
 6207 ply 43 [none] ok | nothing to point out
@@ -373,19 +369,32 @@
 6208 ply 42 [none] ok | nothing to point out
 6208 ply 44 [none] ok | nothing to point out
 6208 ply 46 [mate] ok | mate in 1: b6f6
+
+Claims checked, by kind (flagged by the long search):
+  danger     20 checked, 2 flagged
+  capture    35 checked, 0 flagged
+  mate        8 checked, 0 flagged
+  opening    32 checked, 0 flagged
+  nudge      23 checked, 0 flagged
+  warning    27 checked, 0 flagged
+  none      224 checked, 0 flagged (no claim made)
+
+Flagged:
+6201 ply 61 [danger] n on d7 in danger, move d7e5: the long search does not win the piece on d7 if the player passes
+6203 ply 35 [danger] r on h8 in danger, move e7f5: the long search does not win the piece on h8 if the player passes
+######## seeds 6209-6217
 6209 ply 1 [opening] ok | centre: e7e5
 6209 ply 3 [opening] ok | centre: d7d5
 6209 ply 5 [none] ok | nothing to point out
 6209 ply 5 [warning] ok | after d8f6: q on f6 can be taken (by p on e5)
 6209 ply 7 [opening] ok | develop: g8f6
-6209 ply 9 [danger] ok | r on h8 in danger, move f8g7
+6209 ply 9 [opening] ok | develop: f8g7
 6209 ply 9 [warning] ok | after d7d6: r on h8 can be taken (by p on g7)
-6209 ply 11 [danger] ok | r on h8 in danger, move f8g7
+6209 ply 11 [opening] ok | develop: f8g7
 6209 ply 13 [none] ok | nothing to point out
 6209 ply 15 [none] ok | nothing to point out
 6209 ply 17 [none] ok | nothing to point out
-6209 ply 19 [capture] ok (note: the capture is the long search's best move) | free piece: d6e5
-6209 ply 19 [nudge] ok (note: the capture is the long search's best move) | the computer left d6e5
+6209 ply 19 [none] ok | nothing to point out
 6209 ply 21 [none] ok | nothing to point out
 6209 ply 23 [none] ok | nothing to point out
 6209 ply 23 [warning] ok | after g8g7: r on g7 can be taken (by q on h7)
@@ -396,8 +405,7 @@
 6209 ply 29 [warning] ok | after g6f4: n on f4 can be taken (by b on c1)
 6209 ply 31 [none] ok | nothing to point out
 6209 ply 33 [none] ok | nothing to point out
-6209 ply 35 [capture] ok (note: the capture is the long search's best move) | free piece: e7e8
-6209 ply 35 [nudge] ok (note: the capture is the long search's best move) | the computer left e7e8
+6209 ply 35 [none] ok | nothing to point out
 6209 ply 37 [none] ok | nothing to point out
 6209 ply 37 [warning] ok | after h5f4: n on f4 can be taken (by b on c1)
 6209 ply 39 [none] ok | nothing to point out
@@ -409,15 +417,12 @@
 6209 ply 51 [none] ok | nothing to point out
 6209 ply 51 [warning] ok | after b7g2: b on g2 can be taken (by b on f1)
 6209 ply 53 [none] ok | nothing to point out
-6209 ply 55 [capture] ok (note: the capture is the long search's best move) | free piece: d5e4
-6209 ply 55 [nudge] ok (note: the capture is the long search's best move) | the computer left d5e4
+6209 ply 55 [none] ok | nothing to point out
 6209 ply 57 [none] ok | nothing to point out
 6209 ply 59 [none] ok | nothing to point out
 6209 ply 61 [none] ok | nothing to point out
-6209 ply 63 [capture] ok (note: the capture is the long search's best move) | free piece: d7e7
-6209 ply 63 [nudge] ok (note: the capture is the long search's best move) | the computer left d7e7
-6209 ply 65 [capture] FLAG the long line for the capture wins only 1 points (-792 cp) | free piece: a6b4
-6209 ply 65 [nudge] FLAG the long line for the capture wins only 1 points (-792 cp) | the computer left a6b4
+6209 ply 63 [none] ok | nothing to point out
+6209 ply 65 [none] ok | nothing to point out
 6209 ply 65 [warning] ok | after a8f8: r on f8 can be taken (by b on b4)
 6209 ply 67 [none] ok | nothing to point out
 6209 ply 69 [none] ok | nothing to point out
@@ -446,19 +451,15 @@
 6210 ply 30 [none] ok | nothing to point out
 6210 ply 30 [warning] ok | after a4f4: q on f4 can be taken (by p on e5)
 6210 ply 32 [none] ok | nothing to point out
-6210 ply 34 [capture] ok (note: the capture is the long search's best move) | free piece: g1g2
-6210 ply 34 [nudge] ok (note: the capture is the long search's best move) | the computer left g1g2
+6210 ply 34 [none] ok | nothing to point out
 6210 ply 36 [none] ok | nothing to point out
-6210 ply 38 [capture] ok (note: the capture is the long search's best move) | free piece: d4e6
-6210 ply 38 [nudge] ok (note: the capture is the long search's best move) | the computer left d4e6
+6210 ply 38 [none] ok | nothing to point out
 6210 ply 40 [none] ok | nothing to point out
-6210 ply 42 [capture] ok (note: the capture is the long search's best move) | free piece: a1a3
-6210 ply 42 [nudge] ok (note: the capture is the long search's best move) | the computer left a1a3
-6210 ply 44 [capture] FLAG the long line for the capture wins only 1 points (-650 cp) | free piece: c6b8
-6210 ply 44 [nudge] FLAG the long line for the capture wins only 1 points (-650 cp) | the computer left c6b8
+6210 ply 42 [none] ok | nothing to point out
+6210 ply 44 [none] ok | nothing to point out
 6210 ply 46 [capture] ok (note: the capture is the long search's best move) | free piece: a1a3
 6210 ply 48 [capture] ok (note: the capture is the long search's best move) | free piece: f7h8
-6210 ply 50 [capture] ok (note: the capture is the long search's best move) | free piece: f7h8
+6210 ply 50 [none] ok | nothing to point out
 6210 ply 52 [none] ok | nothing to point out
 6210 ply 54 [none] ok | nothing to point out
 6210 ply 56 [none] ok | nothing to point out
@@ -493,7 +494,7 @@
 6211 ply 29 [none] ok | nothing to point out
 6211 ply 31 [none] ok | nothing to point out
 6211 ply 33 [none] ok | nothing to point out
-6211 ply 35 [capture] ok (note: the long search finds something stronger (a4b5), but the capture keeps the player 5155 cp up) | free piece: e5a1
+6211 ply 35 [capture] ok (note: the long search finds something stronger (a4b5), but the capture keeps the player 5127 cp up) | free piece: e5a1
 6211 ply 37 [none] ok | nothing to point out
 6211 ply 39 [none] ok | nothing to point out
 6211 ply 41 [none] ok | nothing to point out
@@ -523,20 +524,269 @@
 6211 ply 77 [mate] ok | mate in 2: g4g3
 6211 ply 79 [none] ok | nothing to point out
 6211 ply 79 [warning] ok | after f3g3: r on g3 can be taken (by k on g4)
+6212 ply 0 [opening] ok | centre: e2e4
+6212 ply 2 [opening] ok | centre: d2d4
+6212 ply 2 [warning] ok | after c3d5: n on d5 can be taken (by p on e6)
+6212 ply 4 [danger] ok | n on d5 in danger, move d5e3
+6212 ply 6 [capture] ok (note: the capture is the long search's best move) | free piece: c7a8
+6212 ply 8 [capture] ok (note: the capture is the long search's best move) | free piece: e6d8
+6212 ply 10 [none] ok | nothing to point out
+6212 ply 12 [capture] ok (note: the capture is the long search's best move) | free piece: d4f5
+6212 ply 12 [nudge] ok (note: the capture is the long search's best move) | the computer left d4f5
+6212 ply 14 [none] ok | nothing to point out
+6212 ply 16 [none] ok | nothing to point out
+6212 ply 18 [capture] ok | free piece: e3d4
+6212 ply 18 [nudge] ok | the computer left e3d4
+6212 ply 20 [none] ok | nothing to point out
+6212 ply 22 [capture] ok (note: the capture is the long search's best move) | free piece: c6d8
+6212 ply 24 [none] ok | nothing to point out
+6212 ply 26 [none] ok | nothing to point out
+6212 ply 28 [none] ok | nothing to point out
+6212 ply 30 [none] ok | nothing to point out
+6212 ply 32 [none] ok | nothing to point out
+6212 ply 34 [capture] ok (note: the capture is the long search's best move) | free piece: f2g3
+6212 ply 34 [warning] ok (note: the long take line leaves the player 0 points down overall (the piece is taken, something comes back later)) | after b4b5: r on h1 can be taken (by n on g3)
+6212 ply 36 [none] ok | nothing to point out
+6212 ply 38 [none] ok | nothing to point out
+6212 ply 40 [none] ok | nothing to point out
+6212 ply 42 [none] ok | nothing to point out
+6212 ply 44 [capture] ok (note: the capture is the long search's best move) | free piece: c1d2
+6212 ply 44 [nudge] ok (note: the capture is the long search's best move) | the computer left c1d2
+6212 ply 46 [capture] ok (note: the capture is the long search's best move) | free piece: e2f1
+6212 ply 48 [none] ok | nothing to point out
+6212 ply 50 [none] ok | nothing to point out
+6212 ply 52 [mate] ok | mate in 2: b8f4
+6213 ply 1 [opening] ok | centre: e7e5
+6213 ply 3 [none] ok | nothing to point out
+6213 ply 5 [none] ok | nothing to point out
+6213 ply 7 [capture] ok (note: the capture is the long search's best move) | free piece: c8f5
+6213 ply 7 [nudge] ok (note: the capture is the long search's best move) | the computer left c8f5
+6213 ply 9 [none] ok | nothing to point out
+6213 ply 11 [none] ok | nothing to point out
+6213 ply 13 [none] ok | nothing to point out
+6213 ply 15 [opening] ok | develop: f8g7
+6213 ply 17 [none] ok | nothing to point out
+6213 ply 19 [none] ok | nothing to point out
+6213 ply 21 [none] ok | nothing to point out
+6213 ply 23 [none] ok | nothing to point out
+6213 ply 25 [none] ok | nothing to point out
+6213 ply 27 [none] ok | nothing to point out
+6213 ply 29 [none] ok | nothing to point out
+6213 ply 31 [danger] ok | q on d8 in danger, move f7e6
+6213 ply 33 [danger] ok | q on d8 in danger, move f7e6
+6213 ply 35 [none] ok | nothing to point out
+6213 ply 35 [warning] ok | after f6g5: q on g5 can be taken (by n on e6)
+6213 ply 37 [none] ok | nothing to point out
+6213 ply 39 [none] ok | nothing to point out
+6213 ply 41 [none] ok | nothing to point out
+6213 ply 43 [none] ok | nothing to point out
+6213 ply 43 [warning] ok | after a8a6: b on d6 can be taken (by p on e5)
+6213 ply 45 [none] ok | nothing to point out
+6213 ply 47 [none] ok | nothing to point out
+6213 ply 49 [none] ok | nothing to point out
+6213 ply 49 [warning] ok | after f8e8: r on e8 can be taken (by n on d6)
+6213 ply 51 [none] ok | nothing to point out
+6213 ply 53 [none] ok | nothing to point out
+6213 ply 55 [none] ok | nothing to point out
+6213 ply 57 [none] ok | nothing to point out
+6213 ply 59 [none] ok | nothing to point out
+6213 ply 61 [none] ok | nothing to point out
+6214 ply 0 [opening] ok | centre: e2e4
+6214 ply 2 [none] ok | nothing to point out
+6214 ply 4 [none] ok | nothing to point out
+6214 ply 4 [warning] ok | after f1a6: b on a6 can be taken (by n on b8)
+6214 ply 6 [none] ok | nothing to point out
+6214 ply 8 [none] ok | nothing to point out
+6214 ply 10 [capture] ok (note: the capture is the long search's best move) | free piece: c4b5
+6214 ply 10 [nudge] ok (note: the capture is the long search's best move) | the computer left c4b5
+6214 ply 12 [capture] ok (note: the capture is the long search's best move) | free piece: c4b5
+6214 ply 14 [none] ok | nothing to point out
+6214 ply 16 [opening] ok | develop: g1f3
+6214 ply 18 [opening] ok | develop: g1f3
+6214 ply 20 [none] ok | nothing to point out
+6214 ply 22 [none] ok | nothing to point out
+6214 ply 24 [none] ok | nothing to point out
+6214 ply 26 [none] ok | nothing to point out
+6214 ply 28 [none] ok | nothing to point out
+6214 ply 30 [none] ok | nothing to point out
+6214 ply 32 [none] ok | nothing to point out
+6214 ply 34 [none] ok | nothing to point out
+6214 ply 36 [none] ok | nothing to point out
+6214 ply 38 [none] ok | nothing to point out
+6214 ply 40 [none] ok | nothing to point out
+6214 ply 42 [none] ok | nothing to point out
+6214 ply 44 [capture] ok (note: the capture is the long search's best move) | free piece: c5d6
+6214 ply 44 [nudge] ok (note: the capture is the long search's best move) | the computer left c5d6
+6214 ply 46 [capture] ok (note: the capture is the long search's best move) | free piece: c5d6
+6214 ply 48 [none] ok | nothing to point out
+6214 ply 50 [none] ok | nothing to point out
+6214 ply 52 [none] ok | nothing to point out
+6214 ply 54 [danger] ok | n on b4 in danger, move b4d3
+6214 ply 56 [none] ok | nothing to point out
+6214 ply 58 [none] ok | nothing to point out
+6214 ply 60 [none] ok | nothing to point out
+6214 ply 62 [none] ok | nothing to point out
+6214 ply 64 [none] ok | nothing to point out
+6214 ply 66 [none] ok | nothing to point out
+6214 ply 68 [none] ok | nothing to point out
+6214 ply 70 [none] ok | nothing to point out
+6214 ply 72 [mate] ok | mate in 2: e7e8q
+6214 ply 74 [capture] ok (note: the capture is the long search's best move) | free piece: c4b5
+6214 ply 76 [capture] ok | free piece: c5b5
+6214 ply 78 [capture] ok | free piece: c5b5
+6215 ply 1 [opening] ok | develop: g8f6
+6215 ply 3 [opening] ok | develop: g8f6
+6215 ply 5 [capture] ok (note: the capture is the long search's best move) | free piece: c5d4
+6215 ply 5 [nudge] ok (note: the capture is the long search's best move) | the computer left c5d4
+6215 ply 5 [warning] ok | after b8c6: r on h8 can be taken (by q on d4)
+6215 ply 7 [capture] ok (note: the capture is the long search's best move) | free piece: f8g7
+6215 ply 7 [nudge] ok (note: the capture is the long search's best move) | the computer left f8g7
+6215 ply 7 [warning] ok | after d7d6: r on h8 can be taken (by q on g7)
+6215 ply 9 [none] ok | nothing to point out
+6215 ply 11 [opening] ok | develop: c8f5
+6215 ply 13 [none] ok | nothing to point out
+6215 ply 15 [opening] ok | develop: g8f6
+6215 ply 17 [none] ok | nothing to point out
+6215 ply 19 [none] ok | nothing to point out
+6215 ply 21 [none] ok | nothing to point out
+6215 ply 23 [none] ok | nothing to point out
+6215 ply 25 [none] ok | nothing to point out
+6215 ply 27 [none] ok | nothing to point out
+6215 ply 29 [none] ok | nothing to point out
+6215 ply 31 [none] ok | nothing to point out
+6215 ply 33 [none] ok | nothing to point out
+6215 ply 35 [none] ok | nothing to point out
+6215 ply 37 [none] ok | nothing to point out
+6215 ply 39 [none] ok | nothing to point out
+6215 ply 41 [none] ok | nothing to point out
+6215 ply 43 [none] ok | nothing to point out
+6215 ply 45 [none] ok | nothing to point out
+6215 ply 47 [none] ok | nothing to point out
+6215 ply 49 [none] ok | nothing to point out
+6215 ply 51 [none] ok | nothing to point out
+6215 ply 51 [warning] ok | after d6d3: r on d3 can be taken (by b on c4)
+6215 ply 53 [none] ok | nothing to point out
+6215 ply 55 [none] ok | nothing to point out
+6215 ply 57 [none] ok | nothing to point out
+6215 ply 59 [none] ok | nothing to point out
+6215 ply 59 [warning] ok | after b8b5: q on b5 can be taken (by b on c4)
+6215 ply 61 [none] ok | nothing to point out
+6215 ply 61 [warning] ok | after g6g5: q on b5 can be taken (by b on c4)
+6215 ply 63 [none] ok | nothing to point out
+6215 ply 65 [none] ok | nothing to point out
+6215 ply 67 [none] ok | nothing to point out
+6215 ply 69 [none] ok | nothing to point out
+6215 ply 71 [none] ok | nothing to point out
+6215 ply 73 [none] ok | nothing to point out
+6215 ply 75 [none] ok | nothing to point out
+6215 ply 77 [none] ok | nothing to point out
+6215 ply 79 [none] ok | nothing to point out
+6216 ply 0 [opening] ok | centre: e2e4
+6216 ply 2 [opening] ok | centre: e2e4
+6216 ply 4 [none] ok | nothing to point out
+6216 ply 6 [none] ok | nothing to point out
+6216 ply 8 [none] ok | nothing to point out
+6216 ply 10 [none] ok | nothing to point out
+6216 ply 12 [none] ok | nothing to point out
+6216 ply 14 [none] ok | nothing to point out
+6216 ply 16 [none] ok | nothing to point out
+6216 ply 18 [capture] ok (note: the capture is the long search's best move) | free piece: f3a8
+6216 ply 20 [none] ok | nothing to point out
+6216 ply 22 [none] ok | nothing to point out
+6216 ply 24 [capture] ok (note: the capture is the long search's best move) | free piece: f2g3
+6216 ply 24 [nudge] ok (note: the capture is the long search's best move) | the computer left f2g3
+6216 ply 26 [none] ok | nothing to point out
+6216 ply 28 [none] ok | nothing to point out
+6216 ply 30 [none] ok | nothing to point out
+6216 ply 32 [danger] ok | q on c2 in danger, move e6c7
+6216 ply 32 [warning] ok | after e1d2: q on c2 can be taken (by n on e3)
+6216 ply 34 [none] ok | nothing to point out
+6216 ply 36 [none] ok | nothing to point out
+6216 ply 36 [warning] ok | after e6g7: n on g7 can be taken (by b on f8)
+6216 ply 38 [none] ok | nothing to point out
+6216 ply 40 [danger] ok | n on g7 in danger, move b3f7
+6216 ply 42 [danger] ok | n on g7 in danger, move g7h5
+6216 ply 44 [none] ok | nothing to point out
+6216 ply 46 [none] ok | nothing to point out
+6216 ply 48 [none] ok | nothing to point out
+6216 ply 50 [capture] ok (note: the capture is the long search's best move) | free piece: f7f6
+6216 ply 52 [capture] ok (note: the capture is the long search's best move) | free piece: f7g7
+6216 ply 52 [nudge] ok (note: the capture is the long search's best move) | the computer left f7g7
+6216 ply 54 [none] ok | nothing to point out
+6216 ply 56 [capture] ok (note: the capture is the long search's best move) | free piece: a1h1
+6216 ply 56 [nudge] ok (note: the capture is the long search's best move) | the computer left a1h1
+6216 ply 58 [capture] ok (note: the capture is the long search's best move) | free piece: b2a1
+6216 ply 58 [nudge] ok (note: the capture is the long search's best move) | the computer left b2a1
+6216 ply 60 [none] ok | nothing to point out
+6216 ply 62 [mate] ok | mate in 1: f7d7
+6216 ply 64 [mate] ok | mate in 1: f7e7
+6216 ply 66 [capture] ok (note: the capture is the long search's best move) | free piece: b2c1
+6216 ply 66 [nudge] ok (note: the capture is the long search's best move) | the computer left b2c1
+6216 ply 68 [mate] ok | mate in 1: b7a8q
+6216 ply 70 [mate] ok | mate in 1: b7a8q
+6216 ply 72 [mate] ok | mate in 1: b7a8q
+6216 ply 74 [mate] ok | mate in 1: b7a8q
+6216 ply 76 [mate] ok | mate in 1: b7a8q
+6216 ply 78 [mate] ok | mate in 1: b7a8q
+6217 ply 1 [opening] ok | centre: d7d5
+6217 ply 3 [none] ok | nothing to point out
+6217 ply 5 [capture] ok (note: the capture is the long search's best move) | free piece: b5a4
+6217 ply 7 [capture] ok (note: the capture is the long search's best move) | free piece: f6h5
+6217 ply 7 [nudge] ok (note: the capture is the long search's best move) | the computer left f6h5
+6217 ply 9 [opening] ok | develop: b8c6
+6217 ply 11 [none] ok | nothing to point out
+6217 ply 13 [capture] ok | free piece: e7f6
+6217 ply 15 [none] ok | nothing to point out
+6217 ply 17 [none] ok | nothing to point out
+6217 ply 17 [warning] ok | after g8g3: r on g3 can be taken (by p on h2)
+6217 ply 19 [none] ok | nothing to point out
+6217 ply 19 [warning] ok | after g3e3: r on e3 can be taken (by p on f2)
+6217 ply 21 [none] ok | nothing to point out
+6217 ply 23 [capture] ok (note: the capture is the long search's best move) | free piece: e8d8
+6217 ply 23 [nudge] ok (note: the capture is the long search's best move) | the computer left e8d8
+6217 ply 25 [none] ok | nothing to point out
+6217 ply 25 [warning] ok | after e6e3: r on e3 can be taken (by p on f2)
+6217 ply 27 [danger] ok | r on e3 in danger, move e3e8
+6217 ply 29 [danger] ok | r on e2 in danger, move e2e6
+6217 ply 31 [none] ok | nothing to point out
+6217 ply 33 [none] ok | nothing to point out
+6217 ply 35 [danger] ok | r on f4 in danger, move f4d4
+6217 ply 37 [none] ok | nothing to point out
+6217 ply 37 [warning] ok | after d4f4: r on f4 can be taken (by p on g3)
+6217 ply 39 [none] ok | nothing to point out
+6217 ply 39 [warning] ok | after c8b7: b on b7 can be taken (by r on b1)
+6217 ply 41 [danger] ok | b on b7 in danger, move f8c5
+6217 ply 43 [danger] ok | b on b7 in danger, move b7h1
+6217 ply 45 [none] ok | nothing to point out
+6217 ply 47 [none] ok | nothing to point out
+6217 ply 47 [warning] ok | after c5g1: b on g1 can be taken (by r on b1)
+6217 ply 49 [danger] ok | b on g1 in danger, move g1f2
+6217 ply 51 [capture] ok | free piece: d7e6
+6217 ply 51 [nudge] ok | the computer left d7e6
+6217 ply 53 [none] ok | nothing to point out
+6217 ply 55 [none] ok | nothing to point out
+6217 ply 57 [none] ok | nothing to point out
+6217 ply 59 [none] ok | nothing to point out
+6217 ply 61 [none] ok | nothing to point out
+6217 ply 63 [none] ok | nothing to point out
+6217 ply 65 [danger] ok | b on e4 in danger, move a6d6
+6217 ply 65 [warning] ok | after e4d3: b on d3 can be taken (by p on c2)
+6217 ply 67 [none] ok | nothing to point out
+6217 ply 69 [none] ok | nothing to point out
+6217 ply 71 [none] ok | nothing to point out
+6217 ply 73 [none] ok | nothing to point out
+6217 ply 75 [none] ok | nothing to point out
+6217 ply 77 [none] ok | nothing to point out
+6217 ply 79 [none] ok | nothing to point out
+6217 ply 79 [warning] ok | after c6c4: r on c4 can be taken (by q on d5)
 
 Claims checked, by kind (flagged by the long search):
-  danger     41 checked, 2 flagged
-  capture    67 checked, 2 flagged
-  mate       10 checked, 0 flagged
-  opening    35 checked, 0 flagged
-  nudge      44 checked, 2 flagged
-  warning    42 checked, 0 flagged
-  none      286 checked, 0 flagged (no claim made)
+  danger     18 checked, 0 flagged
+  capture    44 checked, 0 flagged
+  mate       12 checked, 0 flagged
+  opening    23 checked, 0 flagged
+  nudge      22 checked, 0 flagged
+  warning    36 checked, 0 flagged
+  none      241 checked, 0 flagged (no claim made)
 
-Flagged:
-6201 ply 21 [danger] b on g2 in danger, move d6g3: the long search does not win the piece on g2 if the player passes
-6202 ply 48 [danger] n on g5 in danger, move h2h4: the shown move's long line loses the piece anyway
-6209 ply 65 [capture] free piece: a6b4: the long line for the capture wins only 1 points (-792 cp)
-6209 ply 65 [nudge] the computer left a6b4: the long line for the capture wins only 1 points (-792 cp)
-6210 ply 44 [capture] free piece: c6b8: the long line for the capture wins only 1 points (-650 cp)
-6210 ply 44 [nudge] the computer left c6b8: the long line for the capture wins only 1 points (-650 cp)
+Nothing flagged.
