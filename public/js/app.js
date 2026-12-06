@@ -397,6 +397,7 @@ function render() {
   ui.controls.hidden = !game || screen.isOpen();
   if (pendingConfirm) ui.warningButtons.hidden = true;
   noteGameEnd();
+  matchCoachEngines();
   coach.draw();
   ui.coach.hidden = ui.coach.hidden || screen.isOpen();
   screen.sync();
@@ -456,13 +457,16 @@ const screen = createReviewScreen({
   onReview: (finished, review) => noteLesson(finished, review),
 });
 
-// The coach's own engines: two more copies of the same engine file, each in its own Web Worker,
-// started once the game's engine is ready. All the coach's searches run there (the background on
-// the first, the check after a move on both side by side), so the game's engine stays free for
-// the computer and the lesson. One that fails or stops answering is dropped; with none, the coach
-// uses the game's engine as before. They never play the computer's moves.
+// The coach's own engines: two more copies of the same engine file, each in its own Web Worker.
+// They are started only while a game with the coach on is in progress (never for a finished game
+// or the lesson, which then has the computer to itself) and shut down when the game ends. All the
+// coach's searches run there (the background on the first, the check after a move on both side
+// by side), so the game's engine stays free for the computer and the lesson. One that fails or
+// stops answering is dropped; with none (also while they load), the coach uses the game's engine
+// as before. They never play the computer's moves.
 const COACH_ENGINES = 2;
-const coachHelpers = [];
+const coachHelpers = []; // ready to use
+const coachWorkers = []; // every coach worker started, loading or ready
 function startCoachEngine() {
   let helperWorker;
   try {
@@ -476,6 +480,8 @@ function startCoachEngine() {
   const drop = () => {
     const at = coachHelpers.indexOf(wrapped);
     if (at >= 0) coachHelpers.splice(at, 1);
+    const w = coachWorkers.indexOf(helperWorker);
+    if (w >= 0) coachWorkers.splice(w, 1);
     helperWorker.terminate();
   };
   helperWorker.onerror = (event) => {
@@ -493,13 +499,22 @@ function startCoachEngine() {
     }),
     stop: () => helper.stop(),
   };
+  coachWorkers.push(helperWorker);
   withVisibleTimeout(helper.init(), ENGINE_LOAD_TIMEOUT_MS).then(() => {
-    coachHelpers.push(wrapped);
+    if (coachWorkers.includes(helperWorker)) coachHelpers.push(wrapped);
   }, drop);
 }
-engineReady.then(() => {
-  if (!engineFailed) for (let i = 0; i < COACH_ENGINES; i++) startCoachEngine();
-});
+
+// Starts or shuts down the coach's engines to match the game (called whenever the screen is drawn).
+function matchCoachEngines() {
+  const wanted = engineIsReady && !engineFailed && Boolean(game?.coach?.on) && !game.isOver();
+  if (wanted && coachWorkers.length === 0) {
+    for (let i = 0; i < COACH_ENGINES; i++) startCoachEngine();
+  } else if (!wanted && coachWorkers.length > 0) {
+    for (const w of coachWorkers.splice(0)) w.terminate();
+    coachHelpers.splice(0);
+  }
+}
 
 const coach = createCoach({
   ui,
