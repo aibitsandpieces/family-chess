@@ -253,10 +253,27 @@ export async function turnCheck({ engine, startFen, moves, colour }) {
 // candidate's own search (the better move it may name). Run while the player thinks, so that
 // after the move only the played move's own search and the take are left. (A first try that
 // prepared only the best candidate left up to 1.2 s of searching after some moves here.)
+// Then, still while the player thinks, the plain-code checks that depend only on the position
+// are made once (their results are remembered by position in patterns.js): which of the player's
+// moves would leave a piece loose, and the counts the check makes for each candidate. This only
+// moves work earlier, so less is left after the move; no answer changes.
 export async function prepareWarning({ engine, fen }) {
-  const legal = new Chess(fen).moves({ verbose: true });
+  const chess = new Chess(fen);
+  const c = chess.turn();
+  const legal = chess.moves({ verbose: true });
   const lines = await lookAt(engine, fen, new Set(legal.map(uciOf)));
-  for (const l of lines) await evaluateMove(engine, fen, l.move, [], ANALYSIS.altMs);
+  for (const l of lines) {
+    const own = await evaluateMove(engine, fen, l.move, [], ANALYSIS.altMs);
+    lineOutcome(fen, own.pv, c);
+    lineOutcome(fen, l.pv?.length ? l.pv : [l.move], c);
+    const after = new Chess(fen);
+    after.move(moveOf(l.move));
+    if (!after.isGameOver()) loosePieces(after.fen(), c, ANALYSIS.minPoints);
+  }
+  for (let i = 0; i < legal.length; i++) {
+    warningPossible(fen, uciOf(legal[i]), c);
+    if (i % 4 === 3) await new Promise((resolve) => setTimeout(resolve, 0)); // keep the page answering
+  }
 }
 
 // True when the warning check could find something for this move (plain code, no engine): it
