@@ -9,14 +9,21 @@ import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { openingName } from "./openings.js";
 import {
-  clearGame, loadCoachSettings, loadGame, loadPrefs, loadRecord, safeStorage, saveCoachSetting, saveGame, savePrefs, saveRecord,
+  clearGame, hasCards, loadCards, loadCoachSettings, loadGame, loadHistory, loadMistakes, loadPrefs, loadRecord, safeStorage, saveCards,
+  saveCoachSetting, saveGame, saveHistory, savePrefs, saveRecord, savedLessonMoments,
 } from "./storage.js";
 import { createReviewScreen } from "./review-screen.js";
-import { COACH, TEXT } from "./review-text.js";
+import { COACH, LEVEL_HINT, START, TEXT, fill } from "./review-text.js";
 import { visibleStopwatch, visibleTimer, withVisibleTimeout } from "./timers.js";
 import { createCoach } from "./coach-screen.js";
 import { addGame, coachOnFor, gameId, markLesson, today, warningBudget } from "./coach.js";
 import { newCoachData, onYourOwn } from "./coach-state.js";
+import { addCard, addLessonCards, cardFromWarning, dueCards } from "./practice.js";
+import { addHistoryGame, addLessonCounts, resultFor, suggestion } from "./history.js";
+import { createPracticeScreen } from "./practice-screen.js";
+import { createPuzzlesScreen } from "./puzzles-screen.js";
+import { createMatesScreen } from "./mates-screen.js";
+import { createProgressScreen } from "./progress-screen.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -71,6 +78,16 @@ const ui = {
   showMe: $("show-me"),
   coachSwitch: $("coach-switch"),
   coachSwitchLabel: $("coach-switch-label"),
+  levelHint: $("level-hint"),
+  levelHintText: $("level-hint-text"),
+  levelHintChoose: $("level-hint-choose"),
+  startExtras: $("start-extras"),
+  practiceOffer: $("practice-offer"),
+  practiceOfferText: $("practice-offer-text"),
+  practiceStart: $("practice-start"),
+  openPuzzles: $("open-puzzles"),
+  openMates: $("open-mates"),
+  openProgress: $("open-progress"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -88,6 +105,7 @@ let engineFailed = false;
 let engineIsReady = false;
 let stillLoading = false;
 let turnWatch = null; // visible time since the player's turn began
+let extra = null; // the practice screen open instead of the setup: practice | puzzles | mates | progress
 
 // ---- Engine (Stockfish in a Web Worker, so the page stays responsive) ----
 
@@ -238,6 +256,7 @@ async function computerTurn({ startedAt = performance.now(), check = false } = {
         onTakeBack: () => takeBack(),
         onPlayOn: () => computerTurn({ startedAt: performance.now() }),
       });
+      addWarningCard(finding);
       render();
       return;
     }
@@ -313,6 +332,7 @@ function showSetup() {
   game = null;
   clearGame(storage);
   showPosition();
+  refreshStart();
   render();
 }
 
@@ -377,7 +397,9 @@ function render() {
   ui.board.dataset.level = game?.level ?? "";
   ui.board.dataset.thinking = String(thinking);
 
-  ui.setup.hidden = Boolean(game);
+  ui.setup.hidden = Boolean(game) || Boolean(extra);
+  ui.startExtras.hidden = Boolean(game) || Boolean(extra);
+  ui.status.hidden = Boolean(extra);
   ui.controls.hidden = !game;
   if (game) {
     const over = game.isOver();
@@ -396,10 +418,13 @@ function render() {
   ui.opening.hidden = screen.isOpen();
   ui.controls.hidden = !game || screen.isOpen();
   noteGameEnd();
+  noteHistory();
   matchCoachEngines();
   coach.draw();
   ui.coach.hidden = ui.coach.hidden || screen.isOpen();
   screen.sync();
+  if (extra) document.body.dataset.screen = extra;
+  else if (!game) document.body.dataset.screen = "setup";
 }
 
 // ---- The player's record (for the warning budget) ----
@@ -418,12 +443,101 @@ function noteGameEnd() {
   }));
 }
 
-// The lesson is ready: note whether it found a lost piece.
+// The lesson is ready: note whether it found a lost piece, add its counts to the history, and
+// turn its moments into practice cards (once per game).
 function noteLesson(finished, review) {
-  if (!finished?.coach) return;
-  noteGameEnd();
+  if (!finished) return;
   const id = gameId(finished.startFen, finished.moves);
+  noteHistory();
+  saveHistory(storage, addLessonCounts(loadHistory(storage), id, review.counts));
+  saveCards(storage, addLessonCards(loadCards(storage), id, review.moments, today()));
+  if (!finished.coach) return;
+  noteGameEnd();
   saveRecord(storage, markLesson(loadRecord(storage), id, review.counts.unprotected > 0));
+}
+
+// ---- Practice spread over days (Phase 2c) ----
+
+// A finished game with at least one player move goes into the history once.
+let historyNoted = null;
+function noteHistory() {
+  if (!game?.isOver()) return;
+  const id = gameId(game.startFen, game.moves);
+  if (historyNoted === id) return;
+  historyNoted = id;
+  let playerMoves = 0;
+  for (let ply = 0; ply < game.moves.length; ply++) if (game.isPlayerPly(ply)) playerMoves++;
+  if (playerMoves === 0) return;
+  const history = loadHistory(storage);
+  if (history.games.some((g) => g.id === id)) return;
+  saveHistory(storage, addHistoryGame(history, {
+    id, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
+    coach: Boolean(game.coach?.on), playerMoves, counts: null,
+  }));
+}
+
+// Every warning shown becomes a practice card.
+function addWarningCard(finding) {
+  if (!game) return;
+  const item = {
+    date: today(), level: game.level, fenBefore: finding.fenBefore, played: finding.played, better: finding.better,
+    lostPiece: finding.lostPiece, lostSquare: finding.lostSquare, takenBack: false,
+  };
+  saveCards(storage, addCard(loadCards(storage), cardFromWarning(item, today())));
+}
+
+// The first time there are no practice cards saved, the warnings kept since Phase 2b and the
+// last game's lesson become cards.
+function importCards() {
+  if (hasCards(storage)) return;
+  const date = today();
+  let cards = loadCards(storage);
+  for (const item of loadMistakes(storage).items) cards = addCard(cards, cardFromWarning(item, date));
+  const lesson = savedLessonMoments(storage);
+  if (lesson) cards = addLessonCards(cards, lesson.id, lesson.moments, date);
+  saveCards(storage, cards);
+}
+
+// The start screen's offer of practice and the level suggestion.
+function refreshStart() {
+  const due = dueCards(loadCards(storage), today()).length;
+  ui.practiceOffer.hidden = due === 0;
+  ui.practiceOffer.dataset.due = String(due);
+  ui.practiceOfferText.textContent = due === 1 ? START.offerOne : fill(START.offerMany, { count: due });
+  showLevelHint();
+}
+
+// Suggests moving up or down for the level picked. Its button only picks that level; the player
+// still presses Start.
+function showLevelHint() {
+  const level = ui.setup.elements.level.value;
+  const s = Object.hasOwn(LEVELS, level) ? suggestion(loadHistory(storage), level) : null;
+  ui.levelHint.hidden = !s;
+  ui.levelHint.dataset.suggest = s ? `${s.direction}:${s.to}` : "";
+  if (!s) return;
+  ui.levelHintText.textContent = fill(LEVEL_HINT[s.direction], { level: LEVELS[level].label, to: LEVELS[s.to].label, wins: s.wins, draws: s.draws, losses: s.losses });
+  ui.levelHintChoose.textContent = fill(LEVEL_HINT.choose, { to: LEVELS[s.to].label });
+  ui.levelHintChoose.dataset.to = s.to;
+}
+
+function openExtra(name) {
+  if (game || extra) return;
+  closePromotion();
+  extra = name;
+  render();
+  extras[name].open();
+}
+
+function closeExtra() {
+  if (!extra) return;
+  extras[extra].close();
+  extra = null;
+  board.removeArrows();
+  board.removeMarkers();
+  board.setOrientation(COLOR.white);
+  showPosition();
+  refreshStart();
+  render();
 }
 
 // ---- The lesson after a game ----
@@ -533,6 +647,16 @@ const coach = createCoach({
   blocked: () => Boolean(pendingConfirm), // a Resign or New game confirm shows instead of the warning
 });
 
+// The practice screens use the game's one engine, through the lesson's engine wrapper (every
+// search races the engine failing and a visible-time limit).
+const extraArgs = { board, engine: lessonEngine, engineFailed: () => engineFailed, storage, onBack: () => closeExtra() };
+const extras = {
+  practice: createPracticeScreen(extraArgs),
+  puzzles: createPuzzlesScreen(extraArgs),
+  mates: createMatesScreen(extraArgs),
+  progress: createProgressScreen(extraArgs),
+};
+
 // ---- Wiring ----
 
 for (const id of LEVEL_IDS) {
@@ -555,7 +679,25 @@ const showCoachSwitch = () => {
   ui.coachSwitch.checked = coachOnFor(loadCoachSettings(storage), ui.setup.elements.level.value);
 };
 showCoachSwitch();
-ui.levelChoices.addEventListener("change", showCoachSwitch);
+ui.levelChoices.addEventListener("change", () => {
+  showCoachSwitch();
+  showLevelHint();
+});
+ui.levelHintChoose.addEventListener("click", () => {
+  const to = ui.levelHintChoose.dataset.to;
+  if (!Object.hasOwn(LEVELS, to)) return;
+  ui.setup.elements.level.value = to;
+  showCoachSwitch();
+  showLevelHint();
+});
+ui.practiceStart.textContent = START.practise;
+ui.openPuzzles.textContent = START.puzzles;
+ui.openMates.textContent = START.mates;
+ui.openProgress.textContent = START.progress;
+ui.practiceStart.addEventListener("click", () => openExtra("practice"));
+ui.openPuzzles.addEventListener("click", () => openExtra("puzzles"));
+ui.openMates.addEventListener("click", () => openExtra("mates"));
+ui.openProgress.addEventListener("click", () => openExtra("progress"));
 ui.coachSwitch.addEventListener("change", () => saveCoachSetting(storage, ui.setup.elements.level.value, ui.coachSwitch.checked));
 ui.coachSwitchLabel.addEventListener("click", () => ui.coachSwitch.click());
 
@@ -584,6 +726,8 @@ fetch("data/openings.json")
     render();
   });
 
+importCards();
+refreshStart();
 game = loadGame(storage);
 if (game) {
   board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);

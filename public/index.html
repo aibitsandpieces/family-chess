@@ -33,8 +33,65 @@
           <div class="choices" id="level-choices"></div>
         </fieldset>
         <div class="switch"><input type="checkbox" id="coach-switch" aria-labelledby="coach-switch-label"> <span id="coach-switch-label"></span></div>
+        <div id="level-hint" class="level-hint" data-suggest="" hidden><span id="level-hint-text"></span> <button type="button" id="level-hint-choose"></button></div>
         <button type="submit" id="start" class="primary">Start</button>
       </form>
+
+      <div id="start-extras" class="start-extras" hidden>
+        <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
+        <div class="buttons nav">
+          <button type="button" id="open-puzzles"></button>
+          <button type="button" id="open-mates"></button>
+          <button type="button" id="open-progress"></button>
+        </div>
+      </div>
+
+      <section id="practice" class="extra" data-state="none" aria-label="Practice" hidden>
+        <h2 id="practice-heading"></h2>
+        <p id="practice-text" class="extra-text"></p>
+        <p id="practice-feedback" class="feedback" role="status" aria-live="polite"></p>
+        <div class="buttons">
+          <button type="button" id="practice-show-me" hidden></button>
+          <button type="button" id="practice-next" class="primary" hidden></button>
+          <button type="button" id="practice-back"></button>
+        </div>
+      </section>
+
+      <section id="puzzles" class="extra" data-state="none" aria-label="Puzzles" hidden>
+        <h2 id="puzzles-heading"></h2>
+        <p id="puzzles-text" class="extra-text"></p>
+        <p id="puzzles-feedback" class="feedback" role="status" aria-live="polite"></p>
+        <div class="buttons">
+          <button type="button" id="puzzles-show-me" hidden></button>
+          <button type="button" id="puzzles-next" class="primary" hidden></button>
+          <button type="button" id="puzzles-back"></button>
+        </div>
+      </section>
+
+      <section id="mates" class="extra" data-state="none" aria-label="Checkmate practice" hidden>
+        <h2 id="mates-heading"></h2>
+        <div id="mates-choices" class="buttons choices-list"></div>
+        <p id="mates-text" class="extra-text"></p>
+        <p id="mates-feedback" class="feedback" role="status" aria-live="polite"></p>
+        <div class="buttons warning" id="mates-warning" hidden>
+          <button type="button" id="mates-another" class="primary"></button>
+          <button type="button" id="mates-anyway"></button>
+        </div>
+        <div class="buttons" id="mates-buttons">
+          <button type="button" id="mates-how"></button>
+          <button type="button" id="mates-take-back"></button>
+          <button type="button" id="mates-again" class="primary"></button>
+          <button type="button" id="mates-back"></button>
+        </div>
+      </section>
+
+      <section id="progress" class="extra" data-state="none" aria-label="Progress" hidden>
+        <h2 id="progress-heading"></h2>
+        <div id="progress-body" class="progress-body"></div>
+        <div class="buttons">
+          <button type="button" id="progress-back"></button>
+        </div>
+      </section>
 
       <div id="controls" class="controls" hidden>
         <div class="buttons" id="game-buttons">
