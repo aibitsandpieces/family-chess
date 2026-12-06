@@ -11,13 +11,15 @@ beat. Phase 2a adds a short lesson after every finished game, built in plain cod
 engine confirming every claim (no AI), and human-style mistakes for Beginner. Phase 2b adds a
 coach during the game (hints in three steps, a fading blunder warning, a behaviour-triggered
 reminder and a nudge), on the same pattern finder with the engine confirming every claim, and
-makes each lesson moment ask for the better move first. The game must never use Chess.com's
-name or feature names.
+makes each lesson moment ask for the better move first. Phase 2c adds practice spread over
+days: "Your mistakes" cards from lesson moments and warnings (back at 1, 3, 7 and 14 days),
+ten starter puzzles a day, checkmate practice against a lone king, a progress view, the Learner
+level, and move up or down suggestions. The game must never use Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
-a puzzles mode, the mistakes practice screen and progress view (Phase 2c), opening repertoire
-and drills, pins, skewers, forks and endgame patterns, sound, themes, clocks, streaks, bot
-personalities, online play.
+the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
+skewers and other endgame patterns, sound, themes, clocks, timers, streaks, bot personalities,
+online play.
 
 ## Where things are
 
@@ -37,6 +39,11 @@ personalities, online play.
     record, the warning budget and the mistakes kept for practice.
   - `public/js/coach-state.js`: the coach data saved with a game (no engine, no drawing).
   - `public/js/coach-screen.js`: the coach on the game screen.
+  - `public/js/practice.js`, `puzzles.js`, `mates.js`, `history.js`: Phase 2c's practice cards,
+    puzzles, checkmate practice and game history, in plain code; `practice-screen.js`,
+    `puzzles-screen.js`, `mates-screen.js`, `progress-screen.js`: their screens.
+  - `public/data/puzzles.json`: the starter puzzles, picked by `scripts/pick-puzzles.mjs`
+    (sources in `data/puzzles/`).
   - `public/vendor/<name>@<version>/`: third-party files with their licences.
   - `public/data/openings.json`: opening names, generated (see below).
 - `scripts/`: local server, vendoring, openings generator, post-deploy check, fixture pickers
@@ -103,7 +110,9 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   lives in `public/js/levels.js`.
 - 2026-12-04: **Strength targets are the owner's decision.** Against the greedy bot over at
   least 50 games, a draw counting half: Beginner 30 to 70 per cent, Improver at least 80 per
-  cent, Club at least 95 per cent. They live in `levels.js`. If a target cannot be met, report
+  cent, Club at least 95 per cent. Added 2026-12-06 (owner-set at the Phase 2c clarify gate):
+  Learner 50 to 80 per cent, and its score must sit between Beginner's and Improver's in the
+  same run. They live in `levels.js`. If a target cannot be met, report
   it; never change the targets to pass.
 - 2026-12-04: **The greedy bot.** It takes the most valuable undefended piece (undefended: after
   the capture, no legal reply captures on that square; values P 1, N 3, B 3, R 5, Q 9; ties at
@@ -139,7 +148,18 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   last warning check), `data-turn-check`, `data-prepared` and the turn check's `data-fact-kind`,
   `data-fact-move` and `data-fact-capture`; `#game-info` has `data-help`; `body` has
   `data-warning` and `data-coach-on`. Tests may also wrap the browser's Worker to hold back the
-  engine's answers (as the Phase 2a engine-failure tests do).
+  engine's answers (as the Phase 2a engine-failure tests do). Extended 2026-12-06 (Phase 2c):
+  tests set the date with Playwright's clock (`page.clock`) and a fixed time zone; `#practice`
+  exposes `data-state`, `data-count`, `data-index`, `data-key`, `data-fen`, `data-played`,
+  `data-try`, `data-revealed`, `data-last-try`, `data-input` and `data-better` (empty until the
+  answer is revealed); `#puzzles` exposes `data-state`, `data-index`, `data-puzzle`, `data-theme`,
+  `data-date`, `data-step`, `data-fen`, `data-result`, `data-solved-today`, `data-last-try` and
+  `data-input`; `#mates` exposes `data-state`, `data-drill`, `data-start`, `data-fen`,
+  `data-pending`, `data-last-reply` and `data-input`; `#progress` exposes `data-enough` and
+  `data-need`, and each row `data-row`, `data-last` and `data-before`; `#practice-offer` has
+  `data-due`, `#level-hint` `data-suggest`; `body` has `data-screen` (`setup`, `practice`,
+  `puzzles`, `mates`, `progress`, as well as `game` and `lesson`) and `data-start-extra`. The new
+  screens also set `data-board` on `#board`.
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
@@ -314,6 +334,73 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   (attackers only, results remembered by position); `test/unit/patterns-speed.test.mjs` proves
   the answers are exactly the Phase 2a ones. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
   human-like play.
+
+- 2026-12-06: **Practice spread over days (Phase 2c).** Rules agreed at the clarify gate:
+  `docs/phases/phase-2c-clarify.md`. Everything runs on the device; no engine search ever changes
+  how the computer plays.
+  - Start screen: the setup form stays the start screen. Under it, "You have N mistakes to
+    practise" with "Practise" when cards are due, and buttons for "Puzzles", "Checkmate practice"
+    and "How you are doing". They open sections of `index.html` that reuse `#board` and the game's
+    one engine (the lesson's engine wrapper: node-limited searches, a clean memory, every search
+    racing the engine failing and a visible-time limit). Only from the setup screen, never in a
+    game. On a phone held upright under 760 px tall, when the start screen also shows the offer or
+    a suggestion, the picture of the starting board is left out there to make room.
+  - Practice cards: every moment of type a, b or c that a finished lesson shows (at most 3 a game,
+    no opening moments) and every warning shown become cards in `family-chess:cards` (version 1,
+    at most 200, checked field by field, with a cleared count and the last 20 game ids already
+    turned into cards). Key: the first four FEN fields and the played move, so no duplicates; a
+    lesson moment replaces a warning's facts for the same move; a cleared card comes back at the
+    1-day gap. A new card is due the next local day; gaps 1, 3, 7, 14 days from the day of the
+    answer; only the first try of a showing counts (right: next gap, or cleared after 14; wrong:
+    back to 1 day). Sessions: up to 5 due cards, most overdue first. The first time there is no
+    cards key, `family-chess:mistakes` and the saved lesson are imported.
+  - A card opens on the position before the mistake with only the played move drawn; the better
+    move and the explanation only after a right try, two wrong tries or "Show me" (offered only
+    after a wrong try). Judged by the Phase 2a Try again rules (`judgeTry`); the played move is
+    always refused. A warning card's better move gets its score from one fresh node-limited search
+    (the one difference from the lesson, accepted at the clarify gate). Without the engine only the
+    better move (or a plain-code mate on a mate card) is accepted; anything else is "The computer
+    could not check that move" and the card does not move.
+  - Puzzles: `public/data/puzzles.json`, 120 mate in one, 120 hanging piece, 60 mate in two from
+    the Lichess puzzle database (CC0), picked by `scripts/pick-puzzles.mjs` (rating 1000 or less,
+    deviation 100 or less, popularity 80 or more, 500 or more plays; mates proved by plain code; each
+    hanging-piece solution move the 2 s search's best), sources in `data/puzzles/`, a CC0 entry on
+    the Licences page, SHA-256 checked by `test/unit/puzzles-file.test.mjs`. Ten a day (4 mate in
+    one, 4 hanging piece, 2 mate in two, easiest first), set (days since 2026-01-01) mod 30. Judged
+    by the puzzle's own moves; another move is accepted only if it mates (plain code), or in a mate
+    in two forces mate next move (plain code; then the engine defends), or in a hanging-piece puzzle
+    wins as much by plain code and is rated within 50 cp of the solution by a node-limited search.
+    Two tries a step, "Show me" after a wrong one. Results in `family-chess:puzzles` (version 1,
+    30 days, total solved). No timer, no count of days in a row.
+  - Checkmate practice (never called drills on screen): queen and king, rook and king, two rooks,
+    three start positions each, the player White. The defence is the engine's best move (full
+    strength, 300 ms worth of nodes, clean memory), at least 400 ms. A move that would be
+    stalemate is held back with "Choose another move" and "Play it anyway"; only checkmate counts
+    as done; stalemate, a lost piece, the fifty-move rule or repetition end it not won. Unlimited
+    take-backs. The method for each in `review-text.js`. `family-chess:drills` (version 1) keeps
+    the wins (a small "Done" mark, agreed) and the next start position.
+  - History and progress: `family-chess:history` (version 1, the last 60 finished games with at
+    least one player move: id, date, level, result, on your own, coach on, player moves, the
+    lesson's counts of a, b and c once it finishes). The record of Phase 2b is unchanged. The
+    progress view: the last 10 games against the 10 before (pieces given away, free pieces missed,
+    checkmates missed, games with a lesson, games on your own, results per level), numbers and
+    simple bars, no verdict words; under 10 games only "Play N more games..."; lesson rows only
+    when at least 5 games in a group have a lesson; plus mistakes cleared and puzzles solved.
+  - Levels: Learner between Beginner and Improver (human-style slips at 0.35, skill 2, 5
+    candidates, a 120 cp window, 150 ms); its coach defaults: on, hints, warning and reminder, 4
+    hints, 2 warnings (so the Phase 2b reminder, "Beginner only", now also comes at Learner).
+    The suggestion: over the last 10 games at a level played on your own, a
+    draw counting half, 70 per cent or more suggests the next level up, under 30 per cent the next
+    level down, shown on the start screen for the level picked; its button only picks that level.
+    It never changes the level by itself.
+  - Words: every new word in `review-text.js` (`START`, `PRACTICE`, `PUZZLES`, `MATES`,
+    `PROGRESS`, `LEVEL_HINT`); `test/unit/practice-text.test.mjs` checks the new code and page
+    hold no words of their own and set text with textContent only; `test/unit/names-2c.test.mjs`
+    also bans "daily puzzle" and "insights".
+  - Protected edits for the Learner level (agreed): the level lists in `test/unit/levels.test.mjs`
+    and `test/browser/setup.spec.mjs` and the level matrices in `ci.yml` and `strength.yml`.
+  - `docs/phases/phase-2c-truth-check.mjs` re-checks every card, puzzle and checkmate practice
+    judgement with 2 s searches.
 
 ## Conventions
 
