@@ -1,0 +1,6 @@
+puzzles mate1: done (120 so far, 0 flags, 0 notes)
+puzzles hanging: done (240 so far, 0 flags, 0 notes)
+puzzles mate2: done (300 so far, 0 flags, 0 notes)
+
+SUMMARY {"cards":0,"cardTries":0,"puzzles":300,"puzzleMoves":12625,"positions":0,"stalemateChecks":0,"flags":0,"notes":0}
+exit 0

@@ -1,0 +1,84 @@
+game messy 3000: 3 moments, 6 cards
+game messy 3001: 2 moments, 3 cards
+game messy 3002: 3 moments, 4 cards
+game messy 3003: 3 moments, 6 cards
+game messy 3004: 3 moments, 6 cards
+game messy 3005: 3 moments, 4 cards
+game messy 3006: 3 moments, 6 cards
+game messy 3007: 1 moments, 1 cards
+game messy 3008: 3 moments, 5 cards
+game 2b 6200: 3 moments, 6 cards
+game 2b 6201: 3 moments, 5 cards
+game 2b 6202: 3 moments, 6 cards
+game 2b 6203: 3 moments, 5 cards
+game 2b 6204: 3 moments, 4 cards
+game 2b 6205: 3 moments, 6 cards
+FLAG 2b 6205 ply 37 lesson unprotected c6a5->b5c4: e8d8 accepted, long search 703 against the better move 914
+FLAG 2b 6205 ply ? warning unprotected c6a5->b5c4: e8d8 accepted, long search 703 against the better move 914
+game 2b 6206: 3 moments, 6 cards
+game 2b 6207: 1 moments, 2 cards
+game 2b 6208: 3 moments, 3 cards
+game 2b 6209: 3 moments, 6 cards
+FLAG 2b 6209 ply 23 lesson unprotected g8g7->b8c6: b8d7 accepted, long search -2312 against the better move -1705
+game 2b 6210: 3 moments, 4 cards
+game 2b 6211: 3 moments, 6 cards
+game 2b 6212: 3 moments, 5 cards
+game 2b 6213: 3 moments, 6 cards
+game 2b 6214: 3 moments, 4 cards
+game 2b 6215: 3 moments, 6 cards
+game 2b 6216: 3 moments, 5 cards
+game 2b 6217: 3 moments, 6 cards
+FLAG 2b 6217 ply 17 lesson unprotected g8g3->e7e6: e7e5 accepted, long search 1463 against the better move 1745
+game 2b 7300: 3 moments, 6 cards
+game 2b 7301: 3 moments, 5 cards
+game 2b 7302: 3 moments, 5 cards
+game 2b 7303: 3 moments, 4 cards
+FLAG 2b 7303 ply 67 lesson capture e1e8->d8d3: the long search rates the better move 9997 against the played move 9994
+game 2b 7304: 3 moments, 6 cards
+game 2b 7305: 3 moments, 6 cards
+NOTE 2b 7305 ply 45 lesson unprotected e5f3->b7c6: e6g7 refused, long search -3353 against the better move -3457
+NOTE 2b 7305 ply ? warning unprotected e5f3->b7c6: e6g7 refused, long search -3353 against the better move -3457
+game 2b 7306: 3 moments, 6 cards
+game 2b 7307: 3 moments, 6 cards
+FLAG 2b 7307 ply 27 lesson unprotected c8b8->g8f6: e8f8 accepted, long search -1755 against the better move -1544
+FLAG 2b 7307 ply ? warning unprotected c8b8->g8f6: e8f8 accepted, long search -1755 against the better move -1506
+puzzles mate1: done (120 so far, 7 flags, 2 notes)
+FLAG puzzle 0Bv81 step 3: e1g1 rated 761, the long search's best e1g1 813
+FLAG puzzle 0HbK1 step 3: e1f1 rated 882, the long search's best e1f1 948
+FLAG puzzle 0HbK1 step 5: f1f8 rated 880, the long search's best f1f8 946
+FLAG puzzle 0QTfA step 1: b6c4 rated 429, the long search's best b6c4 492
+FLAG puzzle 0TqI8 step 1: e3d4 rated 258, the long search's best e3d4 324
+FLAG puzzle 0Tweo step 1: f6e5 rated 365, the long search's best f6e5 458
+FLAG puzzle 0Tweo step 3: e8d7 rated 350, the long search's best e8d7 465
+FLAG puzzle 0UtxR step 3: f4e2 rated 245, the long search's best f4e2 296
+FLAG puzzle 0c0TQ step 1: e7c5 rated 360, the long search's best e7c5 429
+FLAG puzzle 0c4Ds step 1: d6e5 rated 1245, the long search's best d6e5 1326
+FLAG puzzle 0iLV5 step 1: d7b5 rated 272, the long search's best d7b5 330
+FLAG puzzle 0uXv1 step 1: a3b2 rated 660, the long search's best a3b2 737
+FLAG puzzle 0wIPf step 3: c6d8 rated 325, the long search's best c6d8 415
+FLAG puzzle 0yZgJ step 3: e3a7 rated 1201, the long search's best e3a7 9988
+FLAG puzzle 0zs91 step 1: f3d4 rated 468, the long search's best f3d4 530
+FLAG puzzle 1120T step 5: c2a1 rated 981, the long search's best c2a1 1260
+FLAG puzzle 14M8d step 3: f8h8 rated 524, the long search's best f8h8 579
+FLAG puzzle 19xkK step 1: e8f7 rated 279, the long search's best e8f7 334
+FLAG puzzle 1GnAZ step 1: b8e5 rated 1011, the long search's best b8e5 1125
+FLAG puzzle 1IGWC step 3: d3c3 rated 828, the long search's best d3c3 1358
+FLAG puzzle 1JIrv step 1: f3g4 rated 824, the long search's best f3g4 1083
+FLAG puzzle 1Mkzu step 1: e7f6 rated 579, the long search's best e7f6 634
+FLAG puzzle 1Nw8u step 1: g3b8 rated 720, the long search's best g3b8 789
+FLAG puzzle 1Nw8u step 3: b8c8 rated 724, the long search's best b8c8 821
+puzzles hanging: done (240 so far, 31 flags, 2 notes)
+puzzles mate2: done (300 so far, 31 flags, 2 notes)
+mates kq 8/8/8/4k3/8/8/8/3QK3 w - - 0 1: checkmate in 13 half-moves
+mates kq 8/8/3k4/8/8/8/6Q1/6K1 w - - 0 1: checkmate in 17 half-moves
+mates kq 8/8/8/8/4k3/8/Q7/K7 w - - 0 1: checkmate in 17 half-moves
+mates kr 8/8/8/4k3/8/8/8/R3K3 w - - 0 1: checkmate in 29 half-moves
+mates kr 8/8/3k4/8/8/8/8/5RK1 w - - 0 1: checkmate in 29 half-moves
+NOTE kr 8/8/8/7R/3k4/8/6K1/8 b - - 3 2: defence d4c3 allows mate in 11, the best defence mate in 14
+mates kr 8/8/8/3k4/8/8/7R/7K w - - 0 1: checkmate in 23 half-moves
+mates rr 8/8/8/4k3/8/8/8/R3K2R w - - 0 1: checkmate in 9 half-moves
+mates rr 8/8/3k4/8/8/8/8/1R2K1R1 w - - 0 1: checkmate in 9 half-moves
+mates rr 8/8/8/8/3k4/8/R7/R3K3 w - - 0 1: checkmate in 9 half-moves
+
+SUMMARY {"cards":176,"cardTries":1259,"puzzles":300,"puzzleMoves":12625,"positions":155,"stalemateChecks":1961,"flags":31,"notes":3}
+exit 0
