@@ -8,12 +8,16 @@ questions, and opening training.
 
 Phase 1 built this: a player plays a full game against the computer at a strength they can
 beat. Phase 2a adds a short lesson after every finished game, built in plain code with the
-engine confirming every claim (no AI), and human-style mistakes for Beginner. The game must
-never use Chess.com's name or feature names.
+engine confirming every claim (no AI), and human-style mistakes for Beginner. Phase 2b adds a
+coach during the game (hints in three steps, a fading blunder warning, a behaviour-triggered
+reminder and a nudge), on the same pattern finder with the engine confirming every claim, and
+makes each lesson moment ask for the better move first. The game must never use Chess.com's
+name or feature names.
 
-Out of scope until a later phase says otherwise: coaching during the game, hints, AI calls,
-server functions, sign-in, databases, a puzzles mode, opening repertoire and drills, pins,
-skewers, forks and endgame patterns, sound, themes, clocks, bot personalities, online play.
+Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
+a puzzles mode, the mistakes practice screen and progress view (Phase 2c), opening repertoire
+and drills, pins, skewers, forks and endgame patterns, sound, themes, clocks, streaks, bot
+personalities, online play.
 
 ## Where things are
 
@@ -28,10 +32,15 @@ skewers, forks and endgame patterns, sound, themes, clocks, bot personalities, o
   - `public/js/review.js`: the after-game analysis, its settings, moments, lesson and tries.
   - `public/js/review-text.js`: every word of the lesson screen. One file only.
   - `public/js/review-screen.js`: the lesson screen.
-  - `public/js/timers.js`: timeouts that count only while the page is visible.
+  - `public/js/timers.js`: timeouts and a stopwatch that count only while the page is visible.
+  - `public/js/coach.js`: the coach's checks during play (engine confirmed), its settings, the
+    record, the warning budget and the mistakes kept for practice.
+  - `public/js/coach-state.js`: the coach data saved with a game (no engine, no drawing).
+  - `public/js/coach-screen.js`: the coach on the game screen.
   - `public/vendor/<name>@<version>/`: third-party files with their licences.
   - `public/data/openings.json`: opening names, generated (see below).
-- `scripts/`: local server, vendoring, openings generator, post-deploy check.
+- `scripts/`: local server, vendoring, openings generator, post-deploy check, fixture pickers
+  and the coach's long-search checks (`coach-deep.mjs`, never shipped).
 - `test/unit/`, `test/engine/`, `test/browser/`: Node unit tests, engine games and pattern
   checks, Playwright. `test/fixtures/`: fixture positions and games, with `SOURCE.md`.
 - `docs/phases/`: each phase's brief, clarify answers and fail-first evidence.
@@ -113,13 +122,24 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
 - 2026-12-04: **Saving.** One game in `localStorage` key `family-chess:game`, as versioned JSON
   (version 1: start FEN, moves, colour, level, undo count, resigned). Anything corrupt or
   unknown is thrown away and a fresh start is shown. Last colour and level choices are kept in
-  `family-chess:prefs`.
+  `family-chess:prefs`. Changed 2026-12-06 (Phase 2b, agreed at the clarify gate): a game started
+  since Phase 2b is saved as version 2, the version 1 fields plus `coach` (the Coach settings the
+  game started with, its budgets, counts of hints, nothing-found hints, warnings, take-backs,
+  nudges and reminders, the visible time of each player move, and the reminder and hint state),
+  checked field by field in `public/js/coach-state.js`. Version 1 still loads, with the coach off
+  for that game.
 - 2026-12-04: **Test hooks.** Browser tests reach special positions by writing a saved game into
   `localStorage` before loading, and read state from data attributes on `#board` and
   `#status`. No debug switches or test-only code in the shipped game. Extended 2026-12-05:
   the lesson also exposes `data-review`, `data-progress`, `data-step`, `data-lesson`,
   `data-moments`, `data-try`, and for a moment `data-moment-type`, `data-fen`, `data-played` and
-  `data-better`, on `#review`.
+  `data-better`, on `#review`. Extended 2026-12-06 (Phase 2b): `#review` adds `data-revealed` and
+  `data-fast-note`; `#coach` exposes `data-coach` (the message showing), `data-hint-step`,
+  `data-hint-kind`, `data-hints-left`, `data-warnings-left`, `data-check` and `data-check-ms` (the
+  last warning check), `data-turn-check`, `data-prepared` and the turn check's `data-fact-kind`,
+  `data-fact-move` and `data-fact-capture`; `#game-info` has `data-help`; `body` has
+  `data-warning` and `data-coach-on`. Tests may also wrap the browser's Worker to hold back the
+  engine's answers (as the Phase 2a engine-failure tests do).
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
@@ -202,6 +222,63 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `test/fixtures/patterns.json`, with sources in `test/fixtures/SOURCE.md`. Negative positions are
   hand-built. `npm run test:patterns` checks them with the real engine and the browser's settings,
   and runs in CI on every push and pull request.
+
+- 2026-12-06: **The coach during play (Phase 2b).** Built in plain code on the Phase 2a pattern
+  finder; every claim is confirmed with the lesson's node-limited searches (same node counts, a
+  clean engine memory before each), and when nothing is confirmed the coach says nothing. The
+  coach never changes how the computer plays (levels, move choice and the computer's time-limited
+  search are untouched). Exact rules: `docs/phases/phase-2b-clarify.md`.
+  - Turn check: at the start of each player turn, in the background on the shared engine, the
+    warning's searches (the look and each candidate's own search) and then the hint's facts. It is
+    stopped (its answer ignored) when the player moves. Results are remembered per position and
+    settings, which gives the same answers as new searches.
+  - Hints: mate in one or two (proved by plain code), a piece in danger (if the player passed, the
+    opponent wins it for 3 or more, the take within 150 cp of the opponent's best; the engine's
+    best move keeps it), a free piece (as the lesson's (b) without a played move), or an opening
+    reminder (first ten moves, standard start, from the best move's kind); priority mate, then
+    danger or capture (whichever the best move matches; danger if neither), then opening. Step 1
+    the idea, step 2 marks a square (the piece in danger, otherwise the player's piece that moves,
+    never the target), step 3 shows the move after 3 s of visible time. Nothing confirmed: "The
+    coach has nothing to point out here...", which counts as help but uses no budget. Hints per
+    game: Beginner 5, Improver 3, Club 3 when on.
+  - Warning: exactly the lesson's (a) for the move just played, checked before the computer
+    replies, within 1.2 s of visible time after the move, or nothing is shown. "Look again. Is
+    everything safe?" with "Take it back", "Play on" and "Show me" (which names the piece and
+    square). Take it back undoes only the player's move and counts as a take-back, not an undo.
+    Every warning shown is recorded in `family-chess:mistakes` (version 1, newest 100) for Phase
+    2c. Budget per game: Beginner 3, Improver 2, Club 1, less one for each clean game among the
+    last five finished games at that level with warnings on (at least 10 player moves, no warning,
+    a finished lesson with no (a) finding), never below none; kept in `family-chess:record`
+    (version 1, last 10 games). With no budget left no check runs.
+  - Reminder ("Before you move, look for checks, captures and threats."): after a move under 3 s
+    of visible time from the player's 5th move (not an only move), or just after a warning; never
+    on two turns in a row; at most 4 a game; Beginner only; not help.
+  - Nudge: the computer's last move left a confirmed free capture (new by plain code), nothing more
+    urgent, never naming the square; 2 a game, Beginner only; counts as help.
+  - One coach message at a time: warning, then nudge, then reminder (a hint the player asks for
+    replaces them).
+  - "On your own" means no hints (nothing-found included), warnings, nudges, take-backs or undos;
+    the game info line says which after a game with coach data.
+  - The Coach switch on the setup screen follows the level and is remembered per level in
+    `family-chess:coach` (version 1). Defaults: Beginner on (all four), Improver on (warning and
+    hints), Club off (warning and hints when on). Fixed for a game once it starts.
+  - The 2 s reply limit and `minReplyMs` count from the player's move, the coach's check included.
+  - Settings at the top of `public/js/coach.js` (`COACH_SETTINGS`) and per level in
+    `COACH_LEVELS` in `public/js/levels.js`.
+- 2026-12-06: **Guess first in the lesson.** Each moment opens on the position before the move
+  with only the played move drawn and asks for a better move. The arrow and the explanation come
+  only after a right try, two wrong tries, or "Show me" (offered only after a wrong try). A wrong
+  first try draws nothing of the answer. When the moment's move took under 3 s, the explanation
+  adds a fast-move note (lost piece, free capture or mate only); it never changes a finding.
+- 2026-12-06: **Coach templates.** Every word the coach shows lives in `public/js/review-text.js`
+  under `COACH` (the one templates file); a test checks the coach code and page hold no words of
+  their own. Silence is never presented as safety.
+- 2026-12-06: **Coach fixtures and tests.** `test/fixtures/coach.json` is picked by
+  `scripts/pick-coach-fixtures.mjs` (danger positions derived from the Phase 2a puzzle fixtures,
+  the rest hand-built; each kept one confirmed by a 2 s search). `npm run test:coach` checks the
+  coach with the real engine, including 3 idle and 3 busy-CPU repeat runs, and runs in CI on every
+  push and pull request. `docs/phases/phase-2b-truth-check.mjs` re-checks every claim on games of
+  human-like play.
 
 ## Conventions
 
