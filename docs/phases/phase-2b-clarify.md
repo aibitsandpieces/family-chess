@@ -1,0 +1,181 @@
+# Phase 2b clarify gate
+
+The builder's questions (with the default it proposed in brackets), then the overseer's answers.
+The overseer said: build to the bracketed defaults for all 36, with the notes recorded below.
+
+## What the builder found first
+
+- origin/main was 1ec7379 (the Phase 2a merge). Node 22.23.5, 2 CPUs in the build sandbox.
+- The engine in Node here: 600k nodes take about 1.06 s (about 565k nodes a second).
+- Phase 2a's findAt run from scratch on the 75 pattern fixtures: a confirmed (a) took a median of
+  1.05 s and at most 1.9 s; (b) median 0.43 s, at most 0.73 s; (c) median 0.18 s, at most 0.6 s;
+  non-findings up to 1.4 s. So the (a) checks run after a move do not fit 1.5 s, even here.
+- Most of the (a) work depends only on the position (the MultiPV look and each candidate's own
+  search) and can be done while the player thinks. Only the played move's own search and the
+  take search (about 300k nodes, 0.55 s here) must follow the move. Every search starts after
+  ucinewgame with a node count, so the order does not change any result.
+- One Stockfish worker serves the computer and the lesson, through a queue that runs one task at
+  a time.
+- Guess-first clashes with Phase 2a's review.spec "C5 C6" (it expects both arrows when a moment
+  opens) and with the try flows that start by clicking #try-again (review.spec "C7",
+  review-engine.spec "C7", layout-lesson.spec "C15").
+- Phase 1 computer.spec "C6 C7" checks a reply within 2 s of the player's drag at each level.
+- Many browser tests start Beginner games from the setup screen and wait for #status to read
+  /^Your move/; others write version 1 saved games.
+
+## Questions and answers
+
+A. Conflicts and protected changes
+
+1. Guess-first breaks Phase 2a tests. [Edit only the clashing assertions (C5 C6 expects the arrows
+   after the reveal; C7 in both files and layout-lesson C15 start a try with a move on the board)
+   and list each under flagged changes. "Try again" stays, after the reveal.]
+   **Answer:** Yes. Edit only the clashing Phase 2a assertions, list each one under flagged
+   changes (protected; the overseer takes the pull request to the owner).
+2. Reply time. [The 2 s limit and minReplyMs count from the player's move, coach check included;
+   so the post-move check gets at most 1.2 s at every level.]
+   **Answer:** Agree. Phase 1 C6 C7 must stay unedited and green.
+3. Save format. [Game save version 2 adds the coach settings for the game, counts and move times;
+   version 1 still loads, with the coach off for that game and counts at 0; dated change to the
+   "Saving" decision.] **Answer:** Agree.
+4. Old tests that start Beginner games from the setup screen get the coach on. [Coach messages go
+   in a new #coach element, never in #status; while the post-move check runs the page shows
+   data-thinking="true" and "The computer is thinking.", and Undo works as it does while the
+   computer thinks. If an old test still fails only because coaching appears, stop and report.]
+   **Answer:** Agree. If an old test fails only because coaching appears, stop and report; do not
+   edit it.
+5. Engine tests. [New npm script test:coach (Node, real engine), in npm test and in ci.yml,
+   flagged as protected.] **Answer:** Agree.
+6. Templates. [Coach words go in review-text.js under a new COACH export; a new test checks the
+   coach code and #coach markup hold no words, and the house style of the new strings; the old
+   test stays as it is.] **Answer:** Agree.
+
+B. Engine work and speed
+
+7. [In play the coach uses exactly the Phase 2a fixed-work searches (same node counts, ucinewgame
+   before each). A warning is exactly the (a) finding the lesson would make for that move.]
+8. [With the coach on, each player turn starts a background turn check: the MultiPV-3 look, then
+   each candidate's own search, then the hint facts. When the player moves the running search is
+   stopped and its result ignored; only the warning searches still needed run after the move.]
+9. [Warning check: 1.2 s of visible time from the move, or no warning and the computer replies.
+   Hint: shown when the turn check is ready, at most 3 s after the tap, else "The coach could not
+   look in time." with no budget used. Nudge: only if confirmed before the player moves. Proof:
+   timings here plus a browser test with Chromium slowed 4x.]
+10. [Criterion 12 under load: what is said never differs; the test runs each fixture 3 times idle
+    and 3 times with both CPUs busy, asserts identical output and that the budget never ran out.]
+11. [The computer's settings and move choice are untouched. Its search may follow coach searches
+    (the engine memory cleared); no extra ucinewgame before its moves. The strength suite runs in
+    Node with no coach; rerun it all.]
+    **Answer (7 to 11):** Agree. For 10, also report how close each run came to the budget, not
+    just whether it ran out.
+
+C. Hints
+
+12. Kinds, on the position before the player moves. [Mate: engine mate in 1 or 2, proved by plain
+    code, as (c). Free capture: (b) without the played move (plain-code gain at least 3, the
+    capture within 100 cp of the best, its line stays 3 or more up). Danger: with the opponent to
+    move (a pass, never when in check), a player piece other than the king can be won for 3 or
+    more; the engine confirms the cheapest attacker's take is within 150 cp of the opponent's best
+    and the player ends 3 or more down; the engine's best move keeps the piece. Opening reminder:
+    first 10 player moves from the standard start, nothing above, and the best move develops a
+    knight or bishop, castles, or pushes a d- or e-pawn in the first three moves. Priority: mate;
+    danger or free capture, whichever the best move matches (danger if neither); then opening.]
+    **Answer:** Agree. Build the pass position carefully (clear en passant, never when in check,
+    keep castling rights as they are) and cover it with unit tests, including a case where
+    swapping the side to move would be illegal.
+13. [Step 1 the idea; step 2 marks one square (the piece in danger, otherwise the player's own
+    piece that makes the move, never the target); step 3 an arrow for the confirmed move, its
+    button disabled for a 3 s visible-time pause. A hint never moves a piece.]
+14. [Step 3 always shows the confirmed best move; for danger it keeps the piece.]
+15. [Nothing confirmed: "The coach has nothing to point out here. Look for checks, captures and
+    threats yourself." No steps 2 and 3. Never says "safe". Counts for "with help", uses no
+    budget.]
+16. [One hint = opening step 1 on a turn. Beginner 5, Improver 3, Club 3 if on. "Hint (n left)".
+    Saved with the game.]
+    **Answer (13 to 16):** Agree.
+
+D. Warning
+
+17. [Exactly Phase 2a's (a) on the move just played, with its exceptions (lets the opponent force
+    mate; still 1000 cp or more ahead; no move 200 cp better keeps the piece). Player moves only.]
+18. ["Look again. Is everything safe?" with Take it back, Play on and Show me (last). Show me says
+    "Your {piece} on {square} can be won.", marks the square, then goes away. Undo hidden while it
+    shows; Resign and New game keep their confirm taps. The computer does not search until Play
+    on.]
+19. [Take it back takes back only the player's move, adds to takeBacks (not undoCount), records
+    the mistake, reuses the position's turn check. Play on: the computer replies, minReplyMs and
+    the 2 s limit counted from the tap. A reload during the warning lets the computer reply.]
+20. [family-chess:mistakes, version 1, newest 100: date, level, fenBefore, played, better,
+    lostPiece, lostSquare, takenBack. Every warning shown is recorded.]
+21. [Starting budget per game: Beginner 3, Improver 2, Club 1. Budget = max(0, start less the
+    clean games among the last 5 finished games at that level with warnings on). Clean: at least
+    10 player moves, no warning, a finished lesson with no (a) finding; an unfinished lesson is
+    skipped. Kept in family-chess:record, version 1, the last 10 games.]
+22. [A warning is used once shown. With the budget at 0 no check runs during play.]
+    **Answer (17 to 22):** Agree.
+
+E. Reminder and nudge
+
+23. ["Before you move, look for checks, captures and threats." At the start of a player turn when
+    the previous move took under 3 s of visible time (from his 5th move, with more than one legal
+    move), or the previous turn showed a warning. Never two turns in a row, at most 4 a game, gone
+    once he moves, not counted as help. One coach message at a time: warning, nudge, reminder.]
+24. [After the computer's move, a confirmed free capture (rule 12) that plain code shows did not
+    exist before that move, so "just left" is true; not when the top hint is mate or danger; never
+    names the square; 2 a game, Beginner only; counts as help.]
+    **Answer (23, 24):** Agree. Only one coach message at a time, in the stated order.
+
+F. Recording and settings
+
+25. [On your own: no hints (including "nothing found"), warnings, nudges, take-backs or Undos.
+    Reminders do not count. A line after the game says which. Saved in the game and the record.]
+    **Answer:** Agree, including Undo counting as help.
+26. [Move times: visible time from the start of the player's turn to his move, in ms rounded to
+    100, per half-move (null for the computer), removed by undo; the timer restarts after a
+    reload.]
+27. [Fast: under 3 s of visible time, for the reminder and the lesson note.]
+28. [Lesson note after a moment's reveal when its move was fast: (a) "...might have saved your
+    {lostPiece}."; (b) "...might have helped you spot the free {captured}."; (c) "...might have
+    helped you spot the checkmate."; (d) none. Worked out from the saved game's times; the saved
+    lesson does not change.]
+29. [One Coach switch on the setup screen, following the chosen level, remembered per level in
+    family-chess:coach, version 1. Beginner on (all), Improver on (warning and hints), Club off
+    (warning and hints if turned on). Fixed once the game starts. Guess-first and the fast note
+    are always on.]
+30. [#coach under the status; the opening name hides while it holds a message; the warning's
+    buttons take the place of the game buttons row; the Hint button joins that row.]
+
+G. Lesson
+
+31. [A moment opens on the position before the move, the played move as a red arrow, "You moved
+    your X from a to b. Can you find a better move?", the board ready for a move. Right: "That's
+    it!", then the arrow and explanation. Wrong: "Not quite. Have one more go." and Show me
+    appears. Second wrong or Show me: the answer as now. Then Try again. data-try gets
+    "revealed".]
+    **Answer (26 to 31):** Agree. For 31, make sure a wrong first try never reveals the answer by
+    accident (no arrow, no highlighted square).
+
+H. Fixtures, tests, truth check
+
+32. [test/fixtures/coach.json: free capture and mate from the Phase 2a positives; danger from the
+    free-capture positives with the side to move flipped; opening reminders hand-built; negatives
+    the Phase 2a look-alikes and hand-built.]
+33. [The Phase 2a (a) positives the lesson confirms must warn; the negatives never.]
+34. [docs/phases/phase-2b-truth-check.mjs: 12 or more seeded games in Node, the player on Beginner
+    settings with human slips against the Beginner computer, every feature on with no budgets,
+    every claim re-checked with 2 s searches.]
+35. [New layout tests with a hint (step 3) and a warning (after Show me) at the four Phase 1 sizes
+    and 320x568, normal and wide fonts.]
+    **Answer (32 to 35):** Agree. In the truth check, include warnings and hints in positions from
+    human-like play, and report every claim checked by kind with the number flagged.
+
+I. Security
+
+36. [No money, sign-in or keys. Personal data: a child's play record on the device only, never
+    sent, capped. Tests: no requests to other sites and no policy violations; corrupt coach,
+    record and mistakes data thrown away; markup in saved fields rejected, text set with
+    textContent.] **Answer:** Agree.
+
+## Changes made during the build (flagged in the report, for the overseer to agree)
+
+(None yet.)
