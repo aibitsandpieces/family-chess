@@ -30,7 +30,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   ui.lessonBack.textContent = TEXT.back;
   ui.lessonNext.textContent = TEXT.next;
   ui.tryAgain.textContent = TEXT.tryAgain;
-  ui.lessonExit.textContent = TEXT.exit;
+  ui.lessonExit.setAttribute("aria-label", TEXT.exit); // the back arrow at the top (Phase 2d)
   ui.lessonNew.textContent = TEXT.newGame;
   ui.lessonShowMe.textContent = TEXT.showMe;
 
@@ -368,5 +368,17 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     newGame();
   });
 
-  return { sync, reset, isOpen: () => open };
+  // Phase 2d: the player went to the start screen from a finished game. Stop any analysis and close
+  // the lesson, but keep the saved lesson (sync starts again from it, or from the start).
+  function leave() {
+    token++;
+    if (open) close(false);
+    state = "none";
+    review = null;
+    forGame = null;
+    delete ui.review.dataset.game;
+    draw();
+  }
+
+  return { sync, reset, leave, isOpen: () => open };
 }

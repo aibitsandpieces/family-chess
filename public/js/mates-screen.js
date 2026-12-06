@@ -5,7 +5,7 @@ import { COLOR, INPUT_EVENT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/Ches
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { moveOf, uciOf } from "./patterns.js";
 import { DRILL_IDS, MATE_SETTINGS, defendingMove, drillState, markWon, takeStart, wouldStalemate } from "./mates.js";
-import { MATES, START } from "./review-text.js";
+import { MATES } from "./review-text.js";
 import { loadDrillRecord, saveDrillRecord } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
   el.how.textContent = MATES.how;
   el.takeBack.textContent = MATES.takeBack;
   el.again.textContent = MATES.again;
-  el.back.textContent = START.back;
+  // the back arrow shows an icon; its label is set by app.js (Phase 2d)
   const choiceButtons = {};
   for (const id of DRILL_IDS) {
     const b = document.createElement("button");

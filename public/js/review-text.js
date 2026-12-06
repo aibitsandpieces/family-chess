@@ -259,3 +259,113 @@ export function fill(template, values = {}) {
     return String(values[key]);
   });
 }
+
+// ---- Phase 2d: the look, and the "Before you move" checklist ----
+
+// The tab bar under the start screen, the Practise screen, Puzzles and Progress.
+export const TABS = {
+  label: "Main",
+  play: "Play",
+  practise: "Practise",
+  puzzles: "Puzzles",
+  progress: "Progress",
+};
+
+// The start screen and the Practise screen.
+export const HOME = {
+  greeting: "Hello",
+  heading: "Ready for a game?",
+  last: { win: "Last game: you won.", loss: "Last game: you lost.", draw: "Last game: it was a draw." },
+  practiseHeading: "Practise",
+  mistakes: "Your mistakes",
+  noneDue: "No mistakes are due today.",
+  schedule: "A mistake comes back after 1, 3, 7 and 14 days. A wrong first try starts it again at 1 day.",
+  startPractising: "Start practising",
+  startOf: "Start position {n} of {count}",
+};
+
+// The game screen: its title, the two name bars and the button row.
+export const BOARD_BARS = {
+  title: "Family chess",
+  computer: "Computer",
+  you: "You",
+  ahead: "+{n}",
+  computerTaken: "Pieces the computer has taken: {list}.",
+  youTaken: "Pieces you have taken: {list}.",
+  noneTaken: "none",
+  computerAhead: "The computer is {n} points ahead.",
+  computerAheadOne: "The computer is 1 point ahead.",
+  youAhead: "You are {n} points ahead.",
+  youAheadOne: "You are 1 point ahead.",
+  checklist: "Checklist",
+  more: "More",
+  close: "Close",
+  backConfirm: "Go back to the start screen? This game will be lost.",
+  backYes: "Yes, go back",
+};
+
+// Labels for buttons that show only an icon, and for groups of controls (read out by screen readers).
+export const A11Y = {
+  backToStart: "Back to the start screen",
+  backToPractise: "Back to Practise",
+  backToGame: "Back to the game",
+  closeChecklist: "Close the checklist and go back to the game",
+  more: "More: resign or new game",
+  gameActions: "Game actions",
+  steps: "The six steps",
+};
+
+// The "Before you move" checklist. The questions are the owner's checklist; the facts are worked out
+// in plain code from the position (public/js/checklist.js) and never say which move is best.
+export const CHECKLIST = {
+  title: "Before you move",
+  stepOf: "Step {n} of {count}",
+  labels: { move: "Their move", attacked: "Attacked", checks: "Checks", captures: "Captures", threats: "Threats", safe: "Safe?" },
+  questions: {
+    move: "What did the computer's last move do?",
+    attacked: "Which of my pieces are attacked?",
+    checks: "Which moves give check?",
+    captures: "Which captures can I make, and is the piece defended?",
+    threats: "Which moves attack one of their pieces?",
+    safe: "Pick your move, then picture the board after it: can they check me? Can they take something for free? If both answers are no, play it.",
+  },
+  think: "Think about it first. Then press Show me.",
+  thinkLast: "Think it through, then go back and play your move.",
+  showMe: "Show me",
+  previous: "Previous step",
+  next: "Next: {label}",
+  done: "Back to the game",
+  pieces: { one: "1 piece", many: "{n} pieces", none: "no pieces" },
+  join: { comma: ", ", and: " and " },
+  facts: {
+    none: "The computer has not made a move yet.",
+    moved: "The computer moved its {piece} from {from} to {to}.",
+    promoted: "The computer moved its pawn from {from} to {to}, and it became a {promotion}.",
+    castledKing: "The computer castled on the king's side. Its king moved from {from} to {to} and its rook from {rookFrom} to {rookTo}.",
+    castledQueen: "The computer castled on the queen's side. Its king moved from {from} to {to} and its rook from {rookFrom} to {rookTo}.",
+    took: "It took your {captured} on {square}.",
+    gaveCheck: "It gives check.",
+    attacks: "The lit squares are the squares it attacks now.",
+    attacksCastle: "The lit squares are the squares its king and rook attack now.",
+    attacksNone: "It attacks no squares now.",
+    inCheck: "Your king is in check.",
+    attacked: "Your {piece} on {square} is attacked by {attackers} and defended by {defenders}.",
+    noneAttacked: "None of your pieces are attacked.",
+    check: "Your {piece} from {from} to {to} gives check.",
+    checkPromotion: "Your pawn from {from} to {to}, becoming a {promotion}, gives check.",
+    checkCastleKing: "Castling on the king's side gives check.",
+    checkCastleQueen: "Castling on the queen's side gives check.",
+    noChecks: "No move gives check.",
+    capture: "Your {piece} on {from} can take the {captured} on {to}. The {captured} is defended by {defenders}.",
+    capturePromotion: "Your pawn on {from} can take the {captured} on {to} and become a {promotion}. The {captured} is defended by {defenders}.",
+    captureEnPassant: "Your pawn on {from} can take the pawn on {square} by moving to {to} (en passant). The square {to} is defended by {defenders}.",
+    noCaptures: "You cannot take anything.",
+    threatsIntro: "Moves where the piece you move attacks a piece it did not attack before:",
+    threat: "Your {piece} from {from} to {to} attacks {targets}.",
+    threatPromotion: "Your pawn from {from} to {to}, becoming a {promotion}, attacks {targets}.",
+    threatCastleKing: "Castling on the king's side: your {piece} on {square} attacks {targets}.",
+    threatCastleQueen: "Castling on the queen's side: your {piece} on {square} attacks {targets}.",
+    target: "the {piece} on {square}",
+    noThreats: "No move makes the piece you move attack a piece of theirs that it did not attack before.",
+  },
+};

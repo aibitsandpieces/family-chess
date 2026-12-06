@@ -20,7 +20,8 @@ const CACHE_LIMIT = 400;
 // background on the first, the check after a move on all side by side), so it never queues in
 // front of the computer, and the computer can start its reply at once when the check runs out of
 // time. Without them it uses the game's engine, as before.
-// blocked(): true while another row of buttons (the Resign or New game confirm) must show instead.
+// blocked(): true while another row of buttons (the Resign or New game confirm, or the More row) must
+// show instead.
 export function createCoach({ ui, board, engines, storage, getGame, saveGame, render, blocked = () => false }) {
   let gen = 0; // bumps whenever background work must stop
   const running = new Map(); // engine -> { count, gen }: coach searches running on it now
@@ -400,7 +401,6 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
       delete el.dataset.factMove;
       delete el.dataset.factCapture;
     }
-    ui.opening.classList.toggle("covered", Boolean(text));
 
     // the hint button
     const showHint = Boolean(game && coach?.features.hints && !game.isOver());
@@ -410,13 +410,13 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
       if (hint.step === 0) {
         const again = coach.hintPly === game.moves.length;
         const left = hintsLeft(coach);
-        ui.hint.textContent = left > 0 || again ? fill(COACH.hint, { left: Math.max(left, 0) }) : COACH.noHintsLeft;
+        ui.hintLabel.textContent = left > 0 || again ? fill(COACH.hint, { left: Math.max(left, 0) }) : COACH.noHintsLeft;
         ui.hint.disabled = !playerTurn || (left <= 0 && !again) || hint.kind === "wait";
       } else if (hint.step === 1) {
-        ui.hint.textContent = COACH.showPiece;
+        ui.hintLabel.textContent = COACH.showPiece;
         ui.hint.disabled = !playerTurn || hint.kind === "none";
       } else {
-        ui.hint.textContent = COACH.showMove;
+        ui.hintLabel.textContent = COACH.showMove;
         ui.hint.disabled = !playerTurn || hint.step === 3 || !pauseOver;
       }
     }

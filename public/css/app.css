@@ -5,182 +5,345 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../vendor/inter@5.3.1/inter-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fraunces@5.3.1/fraunces-latin-600-normal.woff2") format("woff2"); }
 
+/* Phase 2d: the look ("warm club"). Calm and the same every time: one column on a phone held
+   upright (header, name bar, board, name bar, card, buttons, tab bar), board and panel side by side
+   on wide screens. The board takes the room the rest of the screen leaves. */
 :root {
-  --gap: 8px;
-  --panel: 248px; /* room kept for the panel under the board in portrait */
-  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1d1d1f;
-  background: #f4f1ea;
+  --bg: #f4efe6;
+  --card: #ffffff;
+  --ink: #2b2a26;
+  --muted: #6b6458;
+  --green: #2f6b4f;
+  --green-dark: #1f4a37;
+  --green-pale: #dcebe2;
+  --grey: #ebe3d4;
+  --border: #d8cfbf;
+  --border-2: #e3d9c6;
+  --gold: #f2c14e;
+  --gold-pale: #fff4dd;
+  --gold-border: #f0d9a8;
+  --gold-ink: #6b5a33;
+  --red: #b5452a;
+  --step: #f1ebe0;
+  --pad-x: 16px;
+  --pad-y: 12px;
+  --gap: 10px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
 }
 
 * { box-sizing: border-box; }
-
 html, body { margin: 0; height: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+p, h1, h2 { margin: 0; }
+a { color: var(--green); }
+a:hover { color: var(--green-dark); }
+:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
 
 .layout {
   height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--gap);
-  padding: var(--gap);
+  padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + env(safe-area-inset-bottom));
 }
 
-.board { width: var(--board); height: var(--board); flex: none; touch-action: none; }
+/* ---- Header ---- */
+.head { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.icon-button {
+  flex: none; width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-button svg { width: 22px; height: 22px; }
+.head svg, .avatar svg, .card-icon svg, .tool svg, .tab svg, .row-link svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.head-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.head-title { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.greeting { font-size: 14px; color: var(--muted); }
+body[data-screen="setup"] .head-title { font-size: 28px; }
+.head-note { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
 
-.panel {
-  width: var(--board);
-  min-width: 0;
+/* ---- Name bars ---- */
+.above, .below { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.name-bar { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.avatar svg { width: 22px; height: 22px; }
+.avatar.computer { background: var(--border-2); color: #5b4f3e; }
+.avatar.you { background: var(--green); color: #ffffff; }
+.who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.who-name { font-weight: 600; font-size: 15px; }
+.who-sub { font-size: 12px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+.who-sub:empty { display: none; }
+.taken { flex: 0 1 auto; max-width: 55%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; row-gap: 2px; }
+.taken-piece { width: 20px; height: 20px; margin-left: -5px; }
+.taken-piece:first-child { margin-left: 0; }
+.ahead { margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-pale); border-radius: 10px; padding: 2px 8px; }
+
+/* ---- Board ---- */
+/* In one column the board is as wide as the screen allows; when the screen is short it shrinks first
+   (down to about half the screen), before any text box has to scroll. */
+.board-area {
+  flex: 0 1000 auto; /* shrinks long before the panel does */
+  height: min(calc(100vw - 2 * var(--pad-x)), 720px);
+  min-height: calc(min(100vw, 100dvh) * 0.52);
+  container-type: size;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 15px;
+  align-items: center;
+  justify-content: center;
 }
-
-.panel p { margin: 0; }
-.status { font-weight: 600; min-height: 1.3em; }
-.opening { min-height: 1.3em; color: #4a4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The coach's message takes the opening name's place while it shows. */
-.opening.covered { display: none; }
-.coach { min-height: 1.3em; color: #2f5d50; font-weight: 600; line-height: 1.3; }
-.coach[hidden] { display: none; }
-.switch { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.buttons .hint { flex: 1 1 100%; }
-.warning button { white-space: nowrap; }
-
-fieldset { border: 0; margin: 0; padding: 0; }
-legend { padding: 0; font-size: 13px; color: #4a4a4a; margin-bottom: 2px; }
-.setup { display: flex; flex-direction: column; gap: 6px; }
-.setup[hidden], .controls[hidden], .buttons[hidden] { display: none; }
-
-.choices { display: flex; gap: 4px; }
-.choices label {
-  flex: 1;
-  text-align: center;
-  padding: 7px 4px;
-  border: 1px solid #b9b2a3;
+.board {
+  width: min(100cqw, 100cqh, 720px);
+  height: min(100cqw, 100cqh, 720px);
+  flex: none;
+  touch-action: none;
   border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(60, 45, 20, 0.18);
 }
-.choices input { position: absolute; opacity: 0; pointer-events: none; }
-.choices label:has(input:checked) { background: #2f5d50; color: #fff; border-color: #2f5d50; }
-.choices label:has(input:focus-visible) { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.cm-chessboard.default .board .square.white { fill: #efe5cf; }
+.cm-chessboard.default .board .square.black { fill: #b08a62; }
+/* coordinates: dark enough to read on both squares (4.5:1 or more) */
+.cm-chessboard.default .coordinates .coordinate.white { fill: #6b4f33; }
+.cm-chessboard.default .coordinates .coordinate.black { fill: #2b2a26; }
+.fc-highlights { pointer-events: none; }
+.fc-last { fill: rgba(240, 196, 70, 0.55); }
+.fc-moved { fill: rgba(240, 196, 70, 0.65); }
+.fc-check { fill: rgba(214, 70, 50, 0.6); }
+.fc-lit { fill: rgba(214, 70, 50, 0.45); }
+.fc-dot { fill: rgba(40, 60, 40, 0.35); }
+.fc-ring { fill: none; stroke: rgba(40, 60, 40, 0.35); }
+body[data-layout="plain"] .board-area { display: none; }
+
+/* ---- The panel under the board ---- */
+.main-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); overflow: hidden; font-size: 15px; }
+.main-panel > * { flex: none; }
+body[data-layout="plain"] .main-panel { flex: 1 1 auto; }
+.card { background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(60, 45, 20, 0.10); }
+.card-label { font-size: 13px; font-weight: 600; color: var(--green); }
 
 button {
-  font: inherit;
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid #b9b2a3;
-  background: #fff;
-  cursor: pointer;
+  font: inherit; font-weight: 600; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 14px;
+  background: var(--grey); color: var(--ink); cursor: pointer;
 }
+button.primary { background: var(--green); color: #ffffff; }
 button:disabled { opacity: 0.45; cursor: default; }
-button.primary { background: #2f5d50; color: #fff; border-color: #2f5d50; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.buttons button { flex: 1 1 0; min-width: 0; line-height: 1.2; }
 
-.controls { display: flex; flex-direction: column; gap: 6px; }
-.buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.buttons button { flex: 1; }
-.confirm span { flex-basis: 100%; }
-.meta { font-size: 13px; color: #4a4a4a; display: flex; justify-content: space-between; gap: 8px; }
-.footer { font-size: 13px; }
-.note { font-size: 13px; color: #8a3b12; }
-.note[hidden] { display: none; }
-.footer a { color: #2f5d50; }
+/* The one card: status, then the coach's message, then the lesson's progress, then the foot line. */
+.game-card { display: flex; gap: 10px; align-items: flex-start; min-height: 0; }
+.card-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--green-pale); color: var(--green); display: flex; align-items: center; justify-content: center; }
+.card-icon svg { width: 18px; height: 18px; }
+.card-body { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; max-height: 100%; }
+.card-body > * { flex: none; }
+.status { font-size: 13px; font-weight: 600; color: var(--green); min-height: 1.3em; line-height: 1.3; }
+.coach { font-size: 15px; line-height: 1.35; }
+.meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+.note { font-size: 13px; color: var(--red); }
+body[data-screen="setup"] .game-card { background: none; box-shadow: none; padding: 0; }
+body[data-screen="setup"] .card-icon, body[data-screen="setup"] .meta { display: none; }
+body[data-screen="setup"] .status { font-size: 14px; font-weight: 400; color: var(--muted); }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"]) .game-card { display: none; }
 
-/* A game with the coach on keeps more room under the board in portrait, for the coach's message
-   and the hint button (on most phones the board is limited by the width, so it stays the same). */
-body[data-coach-on="true"] {
-  --panel: 296px;
-  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
-}
-
-/* The lesson after a game. */
-.review { display: flex; flex-direction: column; gap: 6px; }
-.review[hidden], .review [hidden] { display: none; }
+/* The lesson's progress and the lesson itself sit in the card. */
+.review { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .review-progress { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-.review-progress progress { width: 100%; height: 10px; }
-.lesson { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.3; }
+.review-progress progress { width: 100%; height: 10px; accent-color: var(--green); }
+#see-lesson { width: 100%; }
+.lesson { display: flex; flex-direction: column; gap: 6px; min-height: 0; font-size: 15px; line-height: 1.35; }
 .lesson > * { flex: none; }
-.lesson h2 { margin: 0; font-size: 13px; font-weight: 600; color: #4a4a4a; }
-.lesson-name { font-weight: 700; }
+.lesson h2 { font-size: 13px; font-weight: 600; color: var(--green); }
+.review[data-moment-type="unprotected"] .lesson h2 { color: var(--red); }
+.lesson-name { font-weight: 700; font-size: 16px; }
 .lesson-name:empty { display: none; }
-.feedback { font-weight: 600; color: #2f5d50; min-height: 1.3em; }
-.lesson button { padding: 6px 6px; font-size: 13px; white-space: nowrap; flex: 1 1 auto; }
-/* In portrait the lesson needs more room under the board, so the board is drawn smaller. */
-body[data-screen="lesson"] {
-  --panel: 352px;
-  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
-}
-/* On the lesson screen the panel takes exactly the room left on the screen. If a phone's font
-   makes the words take more room than planned, the lesson text scrolls inside its own box
-   (always showing at least three lines) instead of pushing the buttons off the screen. */
-body[data-screen="lesson"] .panel { flex: 1 1 auto; min-height: 0; max-height: calc(100dvh - 2 * var(--gap)); }
-body[data-screen="lesson"] .panel > * { flex: none; }
-body[data-screen="lesson"] .panel > .review { flex: 0 1 auto; min-height: 0; }
-body[data-screen="lesson"] .lesson { flex: 0 1 auto; min-height: 0; }
-body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1.3em); overflow-y: auto; }
+.feedback { font-weight: 600; color: var(--green); min-height: 1.35em; }
+.lesson button { white-space: nowrap; }
+body[data-screen="lesson"] .card-icon, body[data-screen="lesson"] .status, body[data-screen="lesson"] .meta { display: none; }
+body[data-screen="lesson"] .game-card { flex: 0 1 auto; }
+body[data-screen="lesson"] .card-body > .review { flex: 0 1 auto; }
+body[data-screen="lesson"] .lesson { flex: 0 1 auto; }
+body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1.35em); overflow-y: auto; }
 
-/* Phase 2c: the start screen's offers, and the practice screens. */
-.start-extras { display: flex; flex-direction: column; gap: 6px; }
-.start-extras[hidden], .offer[hidden], .level-hint[hidden] { display: none; }
-.offer { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #2f5d50; }
-.offer span { flex: 1 1 auto; min-width: 0; }
-.offer button { flex: none; padding: 6px 10px; }
-.nav button { font-size: 13px; padding: 6px 4px; flex: 1 1 0; min-width: 0; line-height: 1.2; }
-.level-hint { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.25; color: #2f5d50; }
+/* ---- The game's buttons ---- */
+.controls { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.row-buttons { margin-top: auto; }
+.game-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tool {
+  height: 60px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12px; line-height: 1.15; text-align: center; overflow-wrap: anywhere;
+}
+.tool svg { width: 20px; height: 20px; flex: none; }
+.tool.hint { background: var(--green); color: #ffffff; }
+.more-row button, .warning button, .confirm button, .row-buttons button { min-height: 52px; }
+.warning button { white-space: nowrap; }
+.confirm span { flex-basis: 100%; font-size: 14px; }
+
+/* ---- Start screen ---- */
+.setup { display: flex; flex-direction: column; gap: 10px; border-radius: 16px; padding: 14px 16px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.choices { display: grid; gap: 8px; }
+.colours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices label {
+  min-height: 44px; padding: 2px 4px; border: 1px solid var(--border); border-radius: 12px; background: #ffffff;
+  display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; font-size: 14px;
+  cursor: pointer; overflow-wrap: anywhere; min-width: 0;
+}
+.choices input { position: absolute; opacity: 0; pointer-events: none; }
+.choices label:has(input:checked) { border: 2px solid var(--green); background: var(--green-pale); color: var(--green-dark); }
+.choices label:has(input:focus-visible) { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+.switch { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; }
+#coach-switch { width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.big { min-height: 52px; font-size: 17px; font-weight: 700; }
+.level-hint { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; color: var(--green-dark); background: var(--green-pale); border-radius: 12px; padding: 6px 10px; }
 .level-hint span { flex: 1 1 auto; min-width: 0; }
-.level-hint button { flex: none; padding: 5px 8px; font-size: 13px; }
-#level-choices label { padding: 7px 1px; font-size: 13px; min-width: 0; }
-body[data-screen="setup"] {
-  --panel: 312px;
-  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
-}
-body[data-screen="setup"] .opening { display: none; }
-/* On a small phone held upright, when the start screen also offers practice or suggests a level,
-   the picture of the starting board is left out to make room (the game itself always has it). */
-@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
-  body[data-screen="setup"][data-start-extra="true"] .board { display: none; }
-  body[data-screen="setup"][data-start-extra="true"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
-}
+.level-hint button { flex: none; min-height: 36px; padding: 4px 10px; font-size: 13px; background: #ffffff; }
+.start-extras { display: flex; flex-direction: column; gap: 10px; }
+.offer { display: flex; align-items: center; gap: 12px; background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
+.offer > span:not(.badge) { flex: 1 1 auto; min-width: 0; }
+.offer button { flex: none; min-height: 40px; }
+.badge { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: #3d2a00; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.row-link { width: 100%; display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 14px; text-align: left; font-weight: 400; }
+.row-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green-pale); color: var(--green-dark); display: flex; align-items: center; justify-content: center; }
+.row-icon svg, .chevron { width: 18px; height: 18px; flex: none; }
+.row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-title { font-weight: 600; font-size: 15px; }
+.row-sub { font-size: 13px; color: var(--muted); }
 
-.extra { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.3; }
-.extra[hidden], .extra [hidden] { display: none; }
+/* ---- Practice screens ---- */
+.extra { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.35; min-height: 0; }
 .extra > * { flex: none; }
-.extra h2 { margin: 0; font-size: 13px; font-weight: 600; color: #4a4a4a; }
 .extra-text:empty { display: none; }
-.extra button { padding: 6px 6px; font-size: 13px; white-space: nowrap; flex: 1 1 auto; }
-.choices-list { flex-direction: column; align-items: stretch; }
-.choices-list button { white-space: normal; text-align: left; }
-.done-mark { color: #2f5d50; font-weight: 600; }
-body[data-screen="practice"], body[data-screen="puzzles"], body[data-screen="mates"] {
-  --panel: 352px;
-  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
-}
-/* As on the lesson screen, the panel takes the room left and the long text scrolls in its own box. */
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel { flex: 1 1 auto; min-height: 0; max-height: calc(100dvh - 2 * var(--gap)); }
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel > * { flex: none; }
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"]) .panel > .extra { flex: 0 1 auto; min-height: 0; }
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]) .extra-text { flex: 0 1 auto; min-height: calc(3 * 1.3em); overflow-y: auto; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"]) .main-panel > .extra { flex: 0 1 auto; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]) .extra-text { flex: 0 1 auto; min-height: calc(3 * 1.35em); overflow-y: auto; }
+.mates-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 0 1 auto; }
+#mates[data-state="choose"] .mates-card { background: none; box-shadow: none; padding: 0; }
+#mates[data-state="choose"] .extra-text { min-height: 0; color: var(--muted); font-size: 14px; }
+.choices-list { display: flex; flex-direction: column; gap: 8px; }
+.choices-list button { background: var(--card); text-align: left; min-height: 48px; padding: 10px 14px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.choices-list button > span:first-child { flex: 1; }
+.done-mark { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+.hub { display: flex; flex-direction: column; gap: 8px; border-radius: 16px; }
+.card.gold { background: var(--gold-pale); border: 1px solid var(--gold-border); box-shadow: none; }
+.gold .card-label, .hub-note { color: var(--gold-ink); }
+.hub-text { font-size: 17px; font-weight: 600; }
+.hub-note { font-size: 14px; }
+.dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.dot { height: 8px; border-radius: 4px; background: var(--border-2); }
+.dot.done { background: var(--green); }
+.dot.now { background: var(--gold); }
 
-/* The progress view needs no board. */
-body[data-screen="progress"] .board { display: none; }
-body[data-screen="progress"] { --board: min(calc(100vw - 2 * var(--gap)), 720px); }
-body[data-screen="progress"] .progress-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.progress-body { display: flex; flex-direction: column; gap: 6px; }
+/* The progress view. */
+.progress-body { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: 16px; padding: 12px 14px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#progress { flex: 1 1 auto; }
 .progress-body .row, .progress-body .row-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
-.progress-body .row-head { font-size: 12px; color: #4a4a4a; }
-.progress-body .label { font-size: 13px; }
-.progress-body .cell { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
-.progress-body .bar { display: block; height: 6px; background: #2f5d50; border-radius: 3px; }
-.progress-note { font-size: 13px; }
+.progress-body .row-head { font-size: 12px; color: var(--muted); }
+.progress-body .label { font-size: 14px; font-weight: 600; }
+.progress-body .cell { display: flex; flex-direction: column; gap: 3px; font-size: 13px; min-width: 0; }
+.progress-body .bar { display: block; height: 8px; border-radius: 4px; background: var(--green); min-width: 4px; }
+.progress-body .row > .cell:nth-child(3) .bar { background: #cfc4b0; }
+.progress-note { font-size: 14px; }
+.footer { text-align: center; font-size: 13px; }
+.footer a { display: inline-block; padding: 8px; }
 
-/* Computer screens and landscape: board on the left, panel on the right. */
+/* The checklist. */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.step-bar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.step-bar li { font-size: min(10px, 2.8vw); font-weight: 600; text-align: center; padding: 6px 1px; border-radius: 8px; background: var(--step); color: #5f584d; overflow-wrap: anywhere; line-height: 1.15; }
+.step-bar li.done { background: var(--green-pale); color: var(--green-dark); }
+.step-bar li.current { background: var(--green); color: #ffffff; }
+#checklist-question { font-size: 14px; line-height: 1.35; }
+.think { font-size: 14px; color: var(--muted); }
+.think:empty { display: none; }
+.facts { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.4; overflow-y: auto; flex: 0 1 auto !important; min-height: 0; }
+.facts:not(:empty) { min-height: calc(3 * 1.4em); }
+#checklist-show-me { background: var(--green-pale); color: var(--green-dark); }
+
+/* ---- Tab bar ---- */
+.tabs {
+  flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  margin: 0 calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y) - env(safe-area-inset-bottom));
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--border-2);
+}
+.tab {
+  min-height: 52px; padding: 4px 2px; border-radius: 12px; background: transparent; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 400;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current="page"] { font-weight: 700; color: var(--green-dark); background: var(--green-pale); }
+
+/* ---- Smaller phones ---- */
+@media (max-height: 700px) {
+  :root { --gap: 8px; --pad-y: 8px; }
+  .head { min-height: 40px; }
+  .head-title { font-size: 18px; }
+  body[data-screen="setup"] .head-title { font-size: 22px; }
+  .tool { height: 52px; }
+  .choices label { min-height: 38px; }
+  .big { min-height: 44px; }
+  .switch { min-height: 32px; }
+  .setup { gap: 8px; padding: 10px 12px; }
+  .offer, .row-link { padding: 6px 12px; }
+  .badge, .row-icon { width: 30px; height: 30px; }
+  .tab { min-height: 44px; }
+  .more-row button, .warning button, .confirm button, .row-buttons button { min-height: 44px; }
+}
+@media (max-height: 600px) {
+  :root { --gap: 6px; --pad-x: 12px; }
+  .head { min-height: 36px; }
+  .icon-button { height: 36px; }
+  .name-bar { min-height: 34px; }
+  .avatar { width: 30px; height: 30px; border-radius: 9px; }
+  .avatar svg { width: 18px; height: 18px; }
+  .tool { height: 46px; gap: 2px; }
+  .card { padding: 8px 12px; }
+  .greeting { display: none; } /* a very short screen keeps the heading only */
+  .choices label { min-height: 36px; }
+  .switch { min-height: 28px; }
+  .level-hint { font-size: 12px; padding: 4px 8px; }
+  .level-hint button { max-width: 45%; white-space: normal; }
+  body[data-screen="setup"] .head-title { font-size: 20px; }
+  body[data-screen="setup"] .status { font-size: 13px; }
+  /* the Coach switch and Start share one row */
+  .setup { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+  .setup > * { grid-column: 1 / -1; }
+  .setup > .switch { grid-column: 1; }
+  .setup > #start { grid-column: 2; }
+  .tabs { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .progress-body { gap: 4px; padding: 8px 10px; }
+  .progress-body .row, .progress-body .row-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  .progress-body .label, .progress-body .cell, .progress-note { font-size: 12px; line-height: 1.25; }
+  .progress-body .bar { height: 6px; }
+  .footer a { padding: 4px 8px; }
+  legend { margin-bottom: 4px; }
+  .tab { min-height: 40px; gap: 1px; }
+  .tab svg { width: 20px; height: 20px; }
+}
+
+/* ---- Computer screens and landscape: board on the left, panel on the right ---- */
 @media (min-aspect-ratio: 1/1) {
-  :root, body[data-screen="lesson"], body[data-coach-on="true"], body[data-screen="setup"], body[data-screen="practice"], body[data-screen="puzzles"], body[data-screen="mates"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
-  .layout { flex-direction: row; justify-content: center; align-items: flex-start; }
-  .panel { width: 300px; }
-  body[data-screen="lesson"] .panel { flex: none; }
-  body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]) .panel { flex: none; }
+  .layout {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "above head" "board panel" "below panel" "tabs tabs";
+    column-gap: 20px;
+  }
+  .head { grid-area: head; }
+  .above { grid-area: above; }
+  .board-area { grid-area: board; min-height: 0; height: auto; }
+  .below { grid-area: below; }
+  .main-panel { grid-area: panel; align-self: start; max-height: 100%; }
+  .tabs { grid-area: tabs; }
+  body[data-layout="plain"] .layout {
+    max-width: 520px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "panel" "tabs";
+  }
+  body[data-layout="plain"] .above, body[data-layout="plain"] .below { display: none; }
 }

@@ -4,7 +4,7 @@
 import { LEVELS, LEVEL_IDS } from "./levels.js";
 import { progress } from "./history.js";
 import { solvedThisWeek } from "./puzzles.js";
-import { PROGRESS, START, fill } from "./review-text.js";
+import { PROGRESS, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadCards, loadHistory, loadPuzzleRecord } from "./storage.js";
 
@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 export function createProgressScreen({ storage, onBack }) {
   const el = { root: $("progress"), heading: $("progress-heading"), body: $("progress-body"), back: $("progress-back") };
   el.heading.textContent = PROGRESS.heading;
-  el.back.textContent = START.back;
+  // the back arrow shows an icon; its label is set by app.js (Phase 2d)
 
   const make = (tag, className, text) => {
     const e = document.createElement(tag);

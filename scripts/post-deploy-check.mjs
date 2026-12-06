@@ -26,7 +26,8 @@ async function check() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(url, { waitUntil: "load", timeout: 30_000 });
-    await page.locator("#board rect[data-square]").first().waitFor({ timeout: 15_000 });
+    // the start screen shows no board (Phase 2d), so wait for the board to be drawn, not shown
+    await page.locator("#board rect[data-square]").first().waitFor({ state: "attached", timeout: 15_000 });
     await page.locator("body[data-engine=ready]").waitFor({ timeout: 30_000 });
     await page.locator("label:has(input[name=colour][value=white])").click();
     await page.locator("label:has(input[name=level][value=beginner])").click();
