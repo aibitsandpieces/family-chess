@@ -40,7 +40,7 @@ test("C4 coach warning: shown after a move that leaves a piece to be won; names 
   await expect(page.locator("#board")).toHaveAttribute("data-thinking", "false");
   // "Show me" names the piece and its square
   await page.locator("#show-me").click();
-  await expect(coachBox(page)).toHaveText("Your rook on c8 can be won.");
+  await expect(coachBox(page)).toHaveText("Your rook on c8 can be taken.");
   await expect(page.locator("#board g[data-square=c8] .marker")).toHaveCount(1);
   await expect(page.locator("#show-me")).toBeHidden();
   // "Take it back" restores the position and records the mistake

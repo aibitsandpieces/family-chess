@@ -102,7 +102,11 @@ export function deepChecker(engine, ms = 2000) {
     return { flags, notes: [] };
   }
 
-  // The warning's claim: after the played move the piece on lostSquare can be won (3 or more).
+  // The warning's words: after the played move the named piece, on the named square, "can be
+  // taken": the named taker can capture it, and plain code's exchange on that square wins the
+  // opponent 3 or more. Whether the long search's line after that capture still leaves the player
+  // 3 or more points down overall is reported as a note (the warning's trigger, the lesson's (a),
+  // asks that of the engine's shorter line).
   async function warning(f) {
     const flags = [];
     const notes = [];
@@ -120,7 +124,9 @@ export function deepChecker(engine, ms = 2000) {
         line.push(...(d.pv ?? [d.move]));
       }
       const net = -lineOutcome(f.fenBefore, line, c);
-      if (net < 3) flags.push(`the long take line loses only ${net} points`);
+      if (net < 3) notes.push(`the long take line leaves the player ${net} points down overall (the piece is taken, something comes back later)`);
+      const plain = loosePieces(after(f.fenBefore, f.played).fen(), c, 3).some((l) => l.square === f.lostSquare);
+      if (!plain) flags.push("plain code's exchange on the square does not win 3 points");
     }
     const p = await evalMove(f.fenBefore, f.played);
     const b = await evalMove(f.fenBefore, f.better);

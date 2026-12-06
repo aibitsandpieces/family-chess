@@ -110,7 +110,7 @@ export const COACH = {
   pieceStep: "Look at your {piece} on {square}.",
   moveStep: "Try your {piece} from {from} to {to}.",
   warning: "Look again. Is everything safe?",
-  warningNamed: "Your {piece} on {square} can be won.",
+  warningNamed: "Your {piece} on {square} can be taken.",
   takeBack: "Take it back",
   playOn: "Play on",
   showMe: "Show me",

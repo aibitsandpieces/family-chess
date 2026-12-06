@@ -17,8 +17,9 @@
 //    at least 300 cp up, and the capture is within 200 cp of the long search's best;
 //  mate: plain code proves the mate;
 //  opening: the move matches the reminder and is within 100 cp of the long search's best;
-//  warning: the named piece stands on the named square and the named taker's long line leaves the
-//    player 3 or more points down.
+//  warning ("Your ... on ... can be taken."): the named piece stands on the named square, the
+//    named taker can capture it and the exchange there wins 3 or more (plain code); a long take
+//    line leaving the player less than 3 points down overall is reported as a note.
 // "Nothing found" makes no claim; it is counted but not checked.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
@@ -108,7 +109,7 @@ for (const g of games) {
     // the warning for the move the player actually made
     await prepareWarning({ engine: eng, fen: chess.fen() });
     const finding = await warningCheck({ engine: eng, startFen: START_FEN, moves: g.moves.slice(0, ply + 1), colour: g.playerColour });
-    if (finding) await report("warning", `after ${finding.played}: ${finding.lostPiece} on ${finding.lostSquare} can be won (by ${finding.attacker} on ${finding.attackerSquare})`, () => deep.warning(finding));
+    if (finding) await report("warning", `after ${finding.played}: ${finding.lostPiece} on ${finding.lostSquare} can be taken (by ${finding.attacker} on ${finding.attackerSquare})`, () => deep.warning(finding));
     chess.move(moveOf(g.moves[ply]));
   }
 }

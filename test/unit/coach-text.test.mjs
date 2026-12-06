@@ -47,7 +47,7 @@ test("C13 coach templates: silence is never presented as safety; the nudge never
   assert.equal(hintWords(danger, 3), "Try your rook from c8 to b8.");
   assert.equal(hintWords({ kind: "mate", mateIn: 2 }, 1), "You can force checkmate in two moves.");
   assert.equal(hintWords({ kind: "opening", reminder: "castle" }, 1), "Remember: castle to keep your king safe.");
-  assert.equal(warningNamed({ lostPiece: "n", lostSquare: "f5" }), "Your knight on f5 can be won.");
+  assert.equal(warningNamed({ lostPiece: "n", lostSquare: "f5" }), "Your knight on f5 can be taken.");
 });
 
 test("C13 coach templates: the coach code and page hold no words of their own", () => {
