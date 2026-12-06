@@ -13,7 +13,7 @@ import { COACH, PIECE_NAME, fill } from "./review-text.js";
 
 // ---- Coach settings (not level settings: those are COACH_LEVELS in levels.js) ----
 export const COACH_SETTINGS = {
-  fastMs: 3000, // a move faster than this (visible time) is "very fast"
+  fastMs: 3000, // a move faster than this (visible time) is very fast
   hintPauseMs: 3000, // visible time before a hint's third step (the move) can be shown
   hintWaitMs: 3000, // the longest a hint waits for the turn check after the tap
   warningBudgetMs: 1200, // the longest the warning check may take after the move (visible time)
@@ -43,7 +43,7 @@ export function cachedEngine(engine, { live = () => true, cache = new Map() } = 
     has: (fen, level) => cache.has(keyOf(fen, level)),
     newGame: async () => {}, // each real search below starts with its own
     async search(fen, level) {
-      if (!level.nodes) throw new Error("coach searches always use a node count");
+      if (!level.nodes) throw new Error("nodes");
       const key = keyOf(fen, level);
       if (cache.has(key)) return cache.get(key);
       if (!live()) throw new Error("cancelled");
