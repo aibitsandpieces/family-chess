@@ -61,3 +61,15 @@ export const STRENGTH_TARGETS = {
 
 // Legality check (acceptance criterion 7): complete games per level against a random legal mover.
 export const LEGALITY_GAMES = 20;
+
+// The coach during play (Phase 2b). The coach never changes how the computer plays: nothing here
+// is read by choose-move.js or the engine settings above.
+//  on: the Coach switch's default for the level (the player's own choice is remembered).
+//  features: what the coach does when the switch is on.
+//  hints, warnings, nudges: the most of each in one game. The warning budget then shrinks as the
+//    player's unaided record improves (see coach.js).
+export const COACH_LEVELS = {
+  beginner: { on: true, features: ["hints", "warning", "reminder", "nudge"], hints: 5, warnings: 3, nudges: 2 },
+  improver: { on: true, features: ["hints", "warning"], hints: 3, warnings: 2, nudges: 0 },
+  club: { on: false, features: ["hints", "warning"], hints: 3, warnings: 1, nudges: 0 },
+};
