@@ -46,6 +46,15 @@ test("C1 practice review S1: a warning card whose fresh search shows the player 
   expect(texts.some((t) => t.includes("You moved"))).toBe(false);
 });
 
+test("C1 practice recheck R3: while a warning card's search runs, the text box says the card is being got ready", async ({ page }) => {
+  await slowEngine(page, 20); // the fresh search of the better move now takes several seconds
+  await openWith(page, { [CARDS_KEY]: addCard(emptyCards(), cardFromWarning(LOST_ROOK, "2026-12-08")) });
+  await page.locator("#practice-start").click();
+  await expect(page.locator("#practice-text")).toHaveText("Getting the card ready...");
+  await expect(practice(page)).toHaveAttribute("data-try", "idle");
+  await expect(page.locator("#practice-text")).toHaveText("You moved your queen from c7 to b6. Find a better move.", { timeout: 30_000 });
+});
+
 // ---- S2 ----
 
 test("C8 practice review S2: a damaged card store is thrown away and never imported again", async ({ page }) => {
@@ -89,23 +98,36 @@ test("C5 progress review S3: lesson counts say how many games they come from, an
 
 // ---- N1 ----
 
-test("C5 progress review N1: the same moves played in two games are two entries in the history", async ({ page }) => {
+test("C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history", async ({ page }) => {
   test.setTimeout(90_000);
-  const finished = { version: 1, startFen: START_FEN, moves: ["e2e4", "e7e5", "d1g4", "d7d5", "a2a3"], colour: "white", level: "beginner", undoCount: 0, resigned: true };
-  await openWith(page, { "family-chess:game": finished });
-  await expect.poll(async () => (await stored(page, HISTORY_KEY))?.games.length ?? 0).toBe(1);
-  await openGame(page); // a reload of the same finished game adds nothing
-  expect((await stored(page, HISTORY_KEY)).games).toHaveLength(1);
-  // a new game is started, and (as if played again) ends with the same moves
-  await page.locator("#new-game").click();
-  await choose(page, "level", "beginner");
-  await page.locator("#start").click();
-  await expect(page.locator("#controls")).toBeVisible();
-  await page.evaluate((g) => localStorage.setItem("family-chess:game", JSON.stringify(g)), finished);
-  await openGame(page);
-  await expect.poll(async () => (await stored(page, HISTORY_KEY)).games.length).toBe(2);
+  // the computer never answers (the test holds back every search), so each game is the same:
+  // e2e4, then the player resigns (changed after the re-check: no reload between the games)
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (typeof message === "string" && message.startsWith("go ")) return undefined;
+      return send.call(this, message, ...rest);
+    };
+  });
+  await openWith(page);
+  for (let n = 1; n <= 2; n++) {
+    await choose(page, "colour", "white");
+    await choose(page, "level", "club");
+    await page.locator("#start").click();
+    await expect(page.locator("#controls")).toBeVisible();
+    await drag(page, "e2", "e4");
+    await expect(page.locator("#board")).toHaveAttribute("data-thinking", "true");
+    await page.locator("#resign").click();
+    await page.locator("#confirm-yes").click();
+    await expect(page.locator("#status")).toHaveAttribute("data-outcome", "loss");
+    await expect.poll(async () => (await stored(page, HISTORY_KEY))?.games.length ?? 0).toBe(n);
+    if (n === 1) await page.locator("#new-game").click();
+  }
   const [a, b] = (await stored(page, HISTORY_KEY)).games;
   expect(a.id).not.toBe(b.id);
+  // a reload of the finished game adds nothing
+  await openGame(page);
+  expect((await stored(page, HISTORY_KEY)).games).toHaveLength(2);
 });
 
 // ---- N3 ----
@@ -136,7 +158,9 @@ test("C2 practice review N3: the end of a session says more are waiting when car
     await page.locator("#practice-next").click();
   }
   await expect(practice(page)).toHaveAttribute("data-state", "done");
-  await expect(page.locator("#practice-text")).toHaveText("Well done. More mistakes are waiting. Press Back, then Practise, to do the next ones.");
+  await expect(page.locator("#practice-heading")).toHaveText("Well done");
+  // "Well done" only once, in the heading (changed after the re-check)
+  await expect(page.locator("#practice-text")).toHaveText("More mistakes are waiting. Press Back, then Practise, to do the next ones.");
 });
 
 const data = JSON.parse(readFileSync(new URL("../../public/data/puzzles.json", import.meta.url), "utf8"));
