@@ -193,7 +193,7 @@ const MUTATIONS = [
     run: unit("patterns-speed.test.mjs"), fails: ["C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position"] },
   // ---- engine: the two coach engines side by side ----
   { id: "B69", what: "The pool sends every search to the first engine", edits: [{ file: "public/js/coach.js", find: "      const i = queued.indexOf(Math.min(...queued));", replace: "      const i = 0;" }],
-    run: engineTest("coach.test.mjs", "C4 coach warning: shown for every|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
+    run: engineTest("coach.test.mjs", "C4 coach warning|C11 coach warning"), fails: ["C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare"] },
 
   { id: "B70", what: "Searches on one engine may run into each other (a clean memory split from its search)", edits: [{ file: "public/js/coach.js", find: "      const run = chains[i].then(async () => {", replace: "      const run = Promise.resolve().then(async () => {" }],
     run: unit("coach-pool.test.mjs"), fails: ["C12 coach engines: searches asked for at once never split a clean memory from its search", "C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another"] },
