@@ -474,7 +474,8 @@ function noteHistory() {
   if (loadLast(storage)?.game === id) return; // this finished game is already in the history
   const history = loadHistory(storage);
   // each finished game gets its own entry, even with the same moves as an earlier one
-  const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now())]);
+  // (the time and a random number: a fixed clock alone, as in tests, would give the same id twice)
+  const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now()), String(Math.random())]);
   if (history.games.some((g) => g.id === entryId)) return;
   saveHistory(storage, addHistoryGame(history, {
     id: entryId, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
