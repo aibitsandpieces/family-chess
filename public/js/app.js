@@ -387,6 +387,9 @@ function render() {
     ui.gameButtons.hidden = Boolean(pendingConfirm) || coach.isWarning();
     ui.confirm.hidden = !pendingConfirm;
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
+    // after a game started with the coach's record, say whether it was played with help
+    ui.gameInfo.dataset.help = over && game.coach ? (onYourOwn(game) ? "own" : "help") : "";
+    if (over && game.coach) ui.gameInfo.textContent = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
     ui.undoCount.textContent = String(game.undoCount);
   }
   setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning());
@@ -491,6 +494,7 @@ const showCoachSwitch = () => {
 showCoachSwitch();
 ui.levelChoices.addEventListener("change", showCoachSwitch);
 ui.coachSwitch.addEventListener("change", () => saveCoachSetting(storage, ui.setup.elements.level.value, ui.coachSwitch.checked));
+ui.coachSwitchLabel.addEventListener("click", () => ui.coachSwitch.click());
 
 ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();

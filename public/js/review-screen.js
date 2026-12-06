@@ -230,7 +230,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
 
   function waitForTry(m) {
     tryState = "waiting";
-    ui.tryFeedback.textContent = tries === 0 ? (revealed ? TEXT.yourTry : "") : TEXT.notQuite;
+    ui.tryFeedback.textContent = tries === 0 ? TEXT.yourTry : TEXT.notQuite;
     const game = getGame();
     const colour = game.colour;
     const my = token;

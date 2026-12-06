@@ -8,7 +8,6 @@ import {
   COACH_SETTINGS, addMistake, cachedEngine, hintWords, isNewCapture, prepareWarning, reminderDue, today, turnCheck,
   warningCheck, warningNamed,
 } from "./coach.js";
-import { onYourOwn } from "./coach-state.js";
 import { COACH, fill } from "./review-text.js";
 import { loadMistakes, saveMistakes } from "./storage.js";
 import { visibleTimer } from "./timers.js";
@@ -354,15 +353,8 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     const game = getGame();
     const coach = coachOf();
     const el = ui.coach;
-    let text = message?.text ?? "";
-    let kind = message?.kind ?? "";
-    if (game?.isOver()) {
-      text = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
-      kind = "help";
-      el.dataset.help = onYourOwn(game) ? "own" : "help";
-    } else {
-      el.dataset.help = "";
-    }
+    const text = game?.isOver() ? "" : message?.text ?? "";
+    const kind = game?.isOver() ? "" : message?.kind ?? "";
     el.textContent = text;
     el.hidden = !text;
     el.dataset.coach = kind;
