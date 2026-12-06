@@ -1,0 +1,69 @@
+
+===== PB01: The cards' behind setting is not the coach's
+command: node --test test/unit/practice-behind.test.mjs
+exit code: 1
+not ok 1 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+not ok 2 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+not ok 3 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+ok 4 - C1 practice behind rule: a warning shown during play passes its score for the better move
+# tests 4
+# pass 1
+# fail 3
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== PB02: A lesson moment far behind still becomes a card
+command: node --test test/unit/practice-behind.test.mjs
+exit code: 1
+ok 1 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+not ok 2 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+ok 3 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+ok 4 - C1 practice behind rule: a warning shown during play passes its score for the better move
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== PB03: A warning far behind still becomes a card
+command: node --test test/unit/practice-behind.test.mjs
+exit code: 1
+ok 1 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+ok 2 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+not ok 3 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+not ok 4 - C1 practice behind rule: a warning shown during play passes its score for the better move
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== PB04: A warning shown during play does not pass its score
+command: node --test test/unit/practice-behind.test.mjs
+exit code: 1
+ok 1 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+ok 2 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+ok 3 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+not ok 4 - C1 practice behind rule: a warning shown during play passes its score for the better move
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== PB05: Exactly 500 cp behind still gets a card
+command: node --test test/unit/practice-behind.test.mjs
+exit code: 1
+ok 1 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+not ok 2 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+not ok 3 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+ok 4 - C1 practice behind rule: a warning shown during play passes its score for the better move
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+PB01: FAILED AS EXPECTED
+PB02: FAILED AS EXPECTED
+PB03: FAILED AS EXPECTED
+PB04: FAILED AS EXPECTED
+PB05: FAILED AS EXPECTED
+all 5 mutations failed as expected
+exit 0
