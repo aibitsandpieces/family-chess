@@ -5,8 +5,8 @@ import { fingerprint, validReview } from "./review.js";
 import {
   COACH_DATA_VERSION, COACH_KEY, MISTAKES_KEY, RECORD_KEY, emptyMistakes, emptyRecord, gameId, validCoachSettings, validMistakes, validRecord,
 } from "./coach.js";
-import { CARDS_KEY, emptyCards, validCards } from "./practice.js";
-import { HISTORY_KEY, emptyHistory, validHistory } from "./history.js";
+import { CARDS_KEY, IMPORT_KEY, checkCards, emptyCards } from "./practice.js";
+import { HISTORY_KEY, LAST_KEY, emptyHistory, validHistory, validLast } from "./history.js";
 import { PUZZLES_KEY, emptyPuzzleRecord, validPuzzleRecord } from "./puzzles.js";
 import { DRILLS_KEY, emptyDrillRecord, validDrillRecord } from "./mates.js";
 
@@ -152,16 +152,34 @@ export function saveMistakes(storage, mistakes) {
 // and the history of finished games. Each is versioned JSON, checked field by field; anything
 // corrupt or unknown is thrown away.
 
-export function hasCards(storage) {
-  return storage.getItem(CARDS_KEY) !== null;
+// True once the first-run import has been done: its own key, or a card store saved before that key
+// existed. A card store thrown away later does not make the import run again.
+export function importDone(storage) {
+  return storage.getItem(IMPORT_KEY) !== null || storage.getItem(CARDS_KEY) !== null;
 }
 
+// The saved cards, checked card by card: a bad card is dropped and the rest kept (the store is
+// saved again without it); a store that is not right as a whole is thrown away.
 export function loadCards(storage) {
-  return loadChecked(storage, CARDS_KEY, validCards, emptyCards);
+  const text = storage.getItem(CARDS_KEY);
+  if (text === null) return emptyCards();
+  let checked = null;
+  try {
+    checked = checkCards(JSON.parse(text));
+  } catch {
+    checked = null;
+  }
+  if (!checked) {
+    storage.removeItem(CARDS_KEY);
+    return emptyCards();
+  }
+  if (checked.dropped > 0) storage.setItem(CARDS_KEY, JSON.stringify(checked.store));
+  return checked.store;
 }
 
 export function saveCards(storage, cards) {
   storage.setItem(CARDS_KEY, JSON.stringify(cards));
+  if (storage.getItem(IMPORT_KEY) === null) storage.setItem(IMPORT_KEY, "1");
 }
 
 export function loadHistory(storage) {
@@ -170,6 +188,18 @@ export function loadHistory(storage) {
 
 export function saveHistory(storage, history) {
   storage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+export function loadLast(storage) {
+  return loadChecked(storage, LAST_KEY, validLast, () => null);
+}
+
+export function saveLast(storage, last) {
+  storage.setItem(LAST_KEY, JSON.stringify(last));
+}
+
+export function clearLast(storage) {
+  storage.removeItem(LAST_KEY);
 }
 
 export function loadPuzzleRecord(storage) {

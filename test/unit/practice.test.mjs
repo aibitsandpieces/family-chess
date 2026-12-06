@@ -117,7 +117,7 @@ test("C1 practice: a cleared card comes back at the 1-day gap when the same mist
 
 test("C1 practice: a session has at most five cards, the most overdue first, then the oldest", () => {
   let store = emptyCards();
-  const chess = new Chess("4k3/8/8/8/8/8/8/RNB1KBNR w - - 0 1");
+  const chess = new Chess("3qk3/8/8/8/8/8/8/RNB1KBNR w - - 0 1"); // a black queen, so no move here is a mate in two (changed after the Phase 2c fresh review)
   const moves = chess.moves({ verbose: true }).map(uciOf).slice(0, 8);
   const days = ["2026-12-03", "2026-12-01", "2026-12-05", "2026-12-01", "2026-12-02", "2026-12-04", "2026-12-06", "2026-12-07"];
   moves.forEach((mv, i) => {

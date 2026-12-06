@@ -3,12 +3,15 @@
 // 7 and 14 days (rules agreed at the Phase 2c clarify gate). No engine and no drawing here,
 // except judgeCard, which uses the lesson's Try again rules (review.js).
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
-import { lineOutcome, uciOf } from "./patterns.js";
+import { forcesMateInTwo, lineOutcome, uciOf } from "./patterns.js";
 import { ANALYSIS, evaluateMove, isMateMove, judgeTry, validMoment } from "./review.js";
 import { COACH_SETTINGS, validMistake } from "./coach.js";
 import { MOMENT, PIECE_NAME, PRACTICE, fill } from "./review-text.js";
 
 export const CARDS_KEY = "family-chess:cards";
+// Set once the first-run import has been done (or cards were first saved), kept apart from the cards
+// themselves so a thrown-away card store is never filled again from old warnings and lessons.
+export const IMPORT_KEY = "family-chess:cards-import";
 export const CARDS_VERSION = 1;
 export const GAPS = [1, 3, 7, 14]; // days
 export const PRACTICE_SETTINGS = {
@@ -46,7 +49,7 @@ export function addDays(date, days) {
 
 export const daysBetween = (from, to) => dayNumber(to) - dayNumber(from);
 
-function validDate(s) {
+export function validDate(s) {
   if (typeof s !== "string" || !ISO_DATE.test(s)) return false;
   return addDays(s, 0) === s;
 }
@@ -58,9 +61,22 @@ export function cardKey(fen, played) {
   return `${fen.split(" ").slice(0, 4).join(" ")}|${played}`;
 }
 
+// The plain-code checks every card must pass, when it is made and whenever it is loaded or shown
+// (agreed after the Phase 2c truth check and fresh review): no card when the better move is a
+// promotion to anything but a queen (the board promotes to a queen), when the played move is
+// itself a mate in one or two (proved by plain code), or when a saved score for the better move
+// leaves the player 500 cp or more behind.
+export function keepFacts(m, betterScore = null) {
+  if (m.better.length === 5 && m.better[4] !== "q") return false;
+  if (isMateMove(m.fenBefore, m.played) || forcesMateInTwo(m.fenBefore, m.played)) return false;
+  return !tooFarBehind(betterScore);
+}
+
+export const keepCard = (card) => keepFacts(card.m, card.source === "lesson" ? card.m.betterScore : null);
+
 // A card from a lesson moment (types a, b and c only), or null.
 export function cardFromMoment(moment, today) {
-  if (!CARD_TYPES.includes(moment.type) || tooFarBehind(moment.betterScore)) return null;
+  if (!CARD_TYPES.includes(moment.type) || !keepFacts(moment, moment.betterScore)) return null;
   return { key: cardKey(moment.fenBefore, moment.played), source: "lesson", made: today, due: addDays(today, 1), gap: 1, cleared: false, m: moment };
 }
 
@@ -68,7 +84,7 @@ export function cardFromMoment(moment, today) {
 // better move, when known (a warning kept since Phase 2b has none saved, so the behind rule cannot
 // be applied to it).
 export function cardFromWarning(item, today, betterScore = null) {
-  if (tooFarBehind(betterScore)) return null;
+  if (!keepFacts(item, betterScore)) return null;
   const m = {
     date: item.date, level: item.level, fenBefore: item.fenBefore, played: item.played, better: item.better,
     lostPiece: item.lostPiece, lostSquare: item.lostSquare, takenBack: item.takenBack,
@@ -172,6 +188,36 @@ function validCard(c) {
   return typeof c.key === "string" && c.key === cardKey(c.m.fenBefore, c.m.played);
 }
 
+// Removes a card without counting it as cleared (it was dropped by the checks, not learnt).
+export function dropCard(store, key) {
+  return { ...store, cards: store.cards.filter((c) => c.key !== key) };
+}
+
+// The saved cards, card by card: { store, dropped } where store keeps every card that is exactly
+// right and passes the checks (the first of any duplicate key), or null when the store itself
+// (version, counts, game list) is not right.
+export function checkCards(data) {
+  if (!exactKeys(data, ["version", "cards", "cleared", "games"]) || data.version !== CARDS_VERSION) return null;
+  if (!Array.isArray(data.cards)) return null;
+  if (!isInt(data.cleared) || data.cleared < 0 || data.cleared > 1e6) return null;
+  if (!Array.isArray(data.games) || data.games.length > PRACTICE_SETTINGS.gamesKept || !data.games.every((g) => typeof g === "string" && ID.test(g))) return null;
+  const seen = new Set();
+  const cards = [];
+  for (const c of data.cards) {
+    if (cards.length >= PRACTICE_SETTINGS.maxCards) break;
+    let ok = false;
+    try {
+      ok = validCard(c) && keepCard(c) && !seen.has(c.key);
+    } catch {
+      ok = false;
+    }
+    if (!ok) continue;
+    seen.add(c.key);
+    cards.push(c);
+  }
+  return { store: { ...data, cards }, dropped: data.cards.length - cards.length };
+}
+
 // The saved cards, or null if the data is not exactly right.
 export function validCards(data) {
   if (!exactKeys(data, ["version", "cards", "cleared", "games"]) || data.version !== CARDS_VERSION) return null;
@@ -193,10 +239,26 @@ async function momentFor(card, engine) {
   return { type: "unprotected", fenBefore: card.m.fenBefore, played: card.m.played, better: card.m.better, betterScore: e.score, betterOutcome: lineOutcome(card.m.fenBefore, e.pv, c) };
 }
 
+// Before a card is shown: { drop, moment }. drop is true when the card fails the plain-code checks,
+// or when a warning card's fresh search of the better move shows the player 500 cp or more behind
+// (then the card is removed quietly and nothing is said). moment is what the judge needs, or null
+// when it could not be worked out (then the judge says "unchecked" for anything but the better move).
+export async function prepareCard({ engine, card, engineOk = true }) {
+  if (!keepCard(card)) return { drop: true, moment: null };
+  if (card.source === "lesson") return { drop: false, moment: card.m };
+  if (!engineOk) return { drop: false, moment: null };
+  try {
+    const moment = await momentFor(card, engine);
+    return { drop: tooFarBehind(moment.betterScore), moment };
+  } catch {
+    return { drop: false, moment: null };
+  }
+}
+
 // "right", "wrong" or "unchecked" (the engine could not be asked, so nothing is said either way).
 // The played move is always refused. Without the engine only the better move itself (or a mate,
 // proved by plain code, on a mate card) is accepted.
-export async function judgeCard({ engine, card, uci, engineOk = true }) {
+export async function judgeCard({ engine, card, uci, engineOk = true, moment = null }) {
   const fen = card.m.fenBefore;
   const legal = new Chess(fen).moves({ verbose: true }).map(uciOf);
   if (!legal.includes(uci) || uci === card.m.played) return "wrong";
@@ -204,8 +266,9 @@ export async function judgeCard({ engine, card, uci, engineOk = true }) {
   if (card.source === "lesson" && card.m.type === "mate" && isMateMove(fen, uci)) return "right";
   if (!engineOk) return "unchecked";
   try {
-    const moment = await momentFor(card, engine);
-    return (await judgeTry({ engine, moment, uci })) ? "right" : "wrong";
+    const m = moment ?? (await momentFor(card, engine));
+    if (tooFarBehind(m.betterScore)) return "unchecked"; // never judged against a lost position
+    return (await judgeTry({ engine, moment: m, uci })) ? "right" : "wrong";
   } catch {
     return "unchecked";
   }

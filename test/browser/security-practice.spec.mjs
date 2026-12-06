@@ -36,7 +36,8 @@ test("C8 security: hostile saved data in every new key is thrown away and never 
   });
   await openWith(page, HOSTILE);
   // each key was refused: thrown away, or replaced by a fresh empty record
-  expect(await raw(page, CARDS_KEY)).toBeNull();
+  // the bad card is dropped and the rest of the store kept (changed after the Phase 2c fresh review)
+  expect(JSON.parse(await raw(page, CARDS_KEY))).toEqual({ version: 1, cards: [], cleared: 2, games: [] });
   await expect(page.locator("#practice-offer")).toBeHidden();
   for (const id of ["open-progress", "open-puzzles", "open-mates"]) {
     await page.locator(`#${id}`).click();

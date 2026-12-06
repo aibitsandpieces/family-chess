@@ -7,7 +7,7 @@ import { COLOR, INPUT_EVENT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/Ches
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { moveOf, uciOf } from "./patterns.js";
 import { momentSentences } from "./review.js";
-import { answerCard, explanation, judgeCard, playedSentence, sessionCards } from "./practice.js";
+import { answerCard, dropCard, dueCards, explanation, judgeCard, playedSentence, prepareCard, sessionCards } from "./practice.js";
 import { PRACTICE, START, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadCards, saveCards } from "./storage.js";
@@ -29,6 +29,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
   let revealed = false;
   let token = 0;
   let inputOn = false;
+  let moment = null; // what the judge needs for the card showing (prepareCard)
 
   function setInput(on, handler, colour) {
     if (inputOn) board.disableMoveInput();
@@ -71,9 +72,23 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     revealed = false;
     tryState = "idle";
     el.root.dataset.state = "card";
-    el.text.textContent = `${playedSentence(c)} ${PRACTICE.findBetter}`;
+    el.text.textContent = "";
     el.feedback.textContent = "";
     draw();
+    // a card that fails the checks (a warning card's fresh search may show the player far behind)
+    // is removed quietly and the next one shown: nothing is said about it
+    const prepared = await prepareCard({ engine, card: c, engineOk: !engineFailed() });
+    if (my !== token) return;
+    if (prepared.drop) {
+      saveCards(storage, dropCard(loadCards(storage), c.key));
+      cards = cards.filter((x) => x.key !== c.key);
+      if (index < cards.length) showCard();
+      else if (cards.length === 0) showDone(PRACTICE.noneDue);
+      else showDone(doneWords());
+      return;
+    }
+    moment = prepared.moment;
+    el.text.textContent = `${playedSentence(c)} ${PRACTICE.findBetter}`;
     const turn = c.m.fenBefore.split(" ")[1];
     board.setOrientation(turn === "w" ? COLOR.white : COLOR.black);
     await board.setPosition(c.m.fenBefore, false);
@@ -107,7 +122,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     el.feedback.textContent = PRACTICE.checking;
     el.root.dataset.lastTry = uci;
     draw();
-    const verdict = await judgeCard({ engine, card: c, uci, engineOk: !engineFailed() });
+    const verdict = await judgeCard({ engine, card: c, uci, engineOk: !engineFailed(), moment });
     if (my !== token) return;
     // only the first try of a showing moves the card
     if (tries === 0 && verdict !== "unchecked") saveCards(storage, answerCard(loadCards(storage), c.key, verdict === "right", today()));
@@ -173,7 +188,12 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
       showCard();
       return;
     }
-    showDone(PRACTICE.done);
+    showDone(doneWords());
+  }
+
+  // The end of a session: "all done for now" only when no card is left due today.
+  function doneWords() {
+    return dueCards(loadCards(storage), today()).length > 0 ? PRACTICE.moreWaiting : PRACTICE.done;
   }
 
   function showDone(text) {
