@@ -83,9 +83,9 @@ const MUTATIONS = [
   // ---- after the Phase 2c fresh review (practice-review.test.mjs, practice-fixes.spec.mjs) ----
   { id: "R01", what: "An under-promotion better move still makes a card", edits: [{ file: "public/js/practice.js", find: "  if (m.better.length === 5 && m.better[4] !== \"q\") return false;\n", replace: "" }],
     run: unit("practice-review.test.mjs"), fails: ["C1 practice review N2: no card when the better move promotes to anything but a queen"] },
-  { id: "R02", what: "A played move that mates still makes a card", edits: [{ file: "public/js/practice.js", find: "  if (isMateMove(m.fenBefore, m.played) || forcesMateInTwo(m.fenBefore, m.played)) return false;\n", replace: "" }],
+  { id: "R02", what: "A played move that mates still makes a card", edits: [{ file: "public/js/practice.js", find: "  return !(mateCheck && (isMateMove(m.fenBefore, m.played) || forcesMateInTwo(m.fenBefore, m.played)));", replace: "  return true;" }],
     run: unit("practice-review.test.mjs"), fails: ["C1 practice review S1: no card when the played move is itself a mate in one or two (plain code)"] },
-  { id: "R03", what: "A saved lesson card's score is not checked when loaded", edits: [{ file: "public/js/practice.js", find: "keepFacts(card.m, card.source === \"lesson\" ? card.m.betterScore : null)", replace: "keepFacts(card.m, null)" }],
+  { id: "R03", what: "A saved lesson card's score is not checked when loaded", edits: [{ file: "public/js/practice.js", find: "keepFacts(card.m, card.source === \"lesson\" ? card.m.betterScore : null, options)", replace: "keepFacts(card.m, null, options)" }],
     run: unit("practice-review.test.mjs"), fails: ["C1 practice review S1: a saved lesson card far behind fails the checks when loaded"] },
   { id: "R04", what: "A warning card far behind is never dropped", edits: [{ file: "public/js/practice.js", find: "    return { drop: tooFarBehind(moment.betterScore), moment };", replace: "    return { drop: false, moment };" }],
     run: [NODE, "--test", "test/unit/practice-review.test.mjs"], fails: ["C1 practice review S1: a warning card is dropped quietly when its fresh search shows the player 500 cp or more behind", "C1 practice review S1: fixture: an imported warning far behind is dropped by the real engine's fresh search"] },
