@@ -198,6 +198,13 @@ const MUTATIONS = [
   { id: "B70", what: "Searches on one engine may run into each other (a clean memory split from its search)", edits: [{ file: "public/js/coach.js", find: "      const run = chains[i].then(async () => {", replace: "      const run = Promise.resolve().then(async () => {" }],
     run: unit("coach-pool.test.mjs"), fails: ["C12 coach engines: searches asked for at once never split a clean memory from its search", "C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another"] },
 
+  { id: "B71", what: "Capture and danger hints also while 500 cp or more behind", edits: [{ file: "public/js/coach.js", find: "  const behind = lineScore(best) <= -COACH_SETTINGS.behindCp;", replace: "  const behind = false;" }],
+    run: unit("coach-confirm.test.mjs"), fails: ["C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes"] },
+  { id: "B72", what: "Capture and danger hints also while 500 cp or more behind (real engine, the four flagged positions)", edits: [{ file: "public/js/coach.js", find: "  const behind = lineScore(best) <= -COACH_SETTINGS.behindCp;", replace: "  const behind = false;" }],
+    run: engineTest("coach.test.mjs", "C3 coach hints: 500 cp"), fails: ["C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge"] },
+  { id: "B73", what: "The behind rule also silences a capture at 499 cp behind", edits: [{ file: "public/js/coach.js", find: "behindCp: 500,", replace: "behindCp: 400," }],
+    run: unit("coach-confirm.test.mjs"), fails: ["C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes"] },
+
   { id: "B64", what: "The warning asks another site for something", edits: [{ file: "public/js/coach-screen.js", find: '    message = { kind: "warning", text: COACH.warning };', replace: '    message = { kind: "warning", text: COACH.warning };\n    fetch("https://example.invalid/coach").catch(() => {});' }],
     run: browser("z-coach-security.spec.mjs", "asks no other site"), fails: ["security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule"] },
 ];

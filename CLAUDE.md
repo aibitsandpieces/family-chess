@@ -263,6 +263,17 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     on two turns in a row; at most 4 a game; Beginner only; not help.
   - Nudge: the computer's last move left a confirmed free capture (new by plain code), nothing more
     urgent, never naming the square; 2 a game, Beginner only; counts as help.
+  - Behind rule (agreed 2026-12-06 by the overseer after the truth check): no capture or danger
+    hint, and so no nudge, while the turn check's own look rates the player 500 cp or more
+    behind (`COACH_SETTINGS.behindCp`). In a lost position a "free piece" can be a trap the
+    agreed searches do not see; the four positions the truth check flagged were all 580 to 690 cp
+    behind and are fixtures (`behind` in `test/fixtures/coach.json`). Mate hints and opening
+    reminders still come; otherwise the hint is the plain "nothing to point out" (no budget used).
+  - Known limitation, accepted 2026-12-06: on a much slower phone, a blunder made before the
+    turn check's background searches have finished can get no warning (the check runs out of
+    its time budget). It is silent, never false, and the 2 s reply limit stays.
+  - Untested: the memory used by three engine copies (the game's and the coach's two) has not
+    been measured on a real phone; the owner will try it on his Pixel.
   - One coach message at a time: warning, then nudge, then reminder (a hint the player asks for
     replaces them).
   - "On your own" means no hints (nothing-found included), warnings, nudges, take-backs or undos;

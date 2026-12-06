@@ -242,3 +242,16 @@ Each is reversible by changing one setting or a few lines.
     the coach timing tests run last on their own as a second project.
 17. The engine coach test asks for at least 30 per cent of the budget to spare at the maximum, and
     the browser timing tests too (including 12 fixtures with Chromium slowed 4x).
+
+## Overseer's decisions after the report (2026-12-06)
+
+18. Behind rule (adopted): no capture or danger hint and no nudge when the player is 500 cp or
+    more behind by the turn check's own evaluation. Reason: Phase 2a's "far ahead" rule of thumb,
+    and "when not sure, say nothing": in a lost position a "free piece" can be a trap the agreed
+    searches do not see. The four truth-check flags (seeds 6201 ply 21, 6202 ply 48, 6209 ply 65,
+    6210 ply 44; 580 to 690 cp behind by the look) are fixtures that must now give no capture or
+    danger hint or nudge. Mate hints and opening reminders are unaffected; the hint otherwise
+    falls back to "nothing to point out" (no budget used).
+19. Accepted, no change: on a much slower phone, a blunder made before the background searches
+    finish can get no warning. Silent, never false; the reply limit stays.
+20. Memory with three engine copies: untested on a real phone; the owner will try it on his Pixel.

@@ -1,7 +1,8 @@
 // Phase 2b truth check: everything the coach would say during play, on games of human-like
 // play, re-checked with long time-limited searches (2 s by default; scripts/coach-deep.mjs).
 //
-//   node docs/phases/phase-2b-truth-check.mjs gen [games]   makes the games (written to
+//   node docs/phases/phase-2b-truth-check.mjs gen [games] [first seed]   makes the games (written to
+//       phase-2b-truth-games.json; with a first seed, added to the games already there)
 //       phase-2b-truth-games.json): the player's side plays with the Beginner settings, human-style
 //       slips included (overlooking a threat, missing a capture, leaving a piece to be won),
 //       against the Beginner computer; colours alternate; at most 80 half-moves a game.
@@ -38,12 +39,14 @@ const engine = await createNodeEngine();
 
 if (mode === "gen") {
   const count = Number(process.argv[3] ?? 12);
+  // with a first seed given, the new games are added to the games already in the file
+  const first = process.argv[4] ? Number(process.argv[4]) : 6200;
   const level = LEVELS.beginner;
-  const games = [];
+  const games = process.argv[4] ? JSON.parse(readFileSync(GAMES_FILE, "utf8")).games : [];
   for (let i = 0; i < count; i++) {
-    const seed = 6200 + i;
+    const seed = first + i;
     const random = seededRandom(seed);
-    const playerColour = i % 2 === 0 ? "white" : "black";
+    const playerColour = (seed - 6200) % 2 === 0 ? "white" : "black";
     const game = new Game({ colour: playerColour, level: "beginner" });
     await engine.newGame();
     while (!game.isOver() && game.moves.length < 80) {
