@@ -413,9 +413,11 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     warning card's fresh search of the better move (made before it is shown) that leaves the player
     500 cp or more behind drops the card quietly, with nothing said, and a try is never judged
     against such a score.
-  - Played move that mates (2026-12-06, after the Phase 2c fresh review): no card, when made,
-    loaded or shown, when plain code proves the played move is itself a mate in one or two, and no
-    card when the better move promotes to anything but a queen (the board promotes to a queen).
+  - Played move that mates (2026-12-06, after the Phase 2c fresh review): no card, when made or
+    shown, when plain code proves the played move is itself a mate in one or two (this check is
+    slow, so since the re-check it does not run when cards are loaded), and no card, when made,
+    loaded or shown, when the better move promotes to anything but a queen (the board promotes to
+    a queen).
     Not done (agreed by the overseer after the truth check): a played move that forces mate in
     more moves (seed 7303 was mate in six) is not caught; the saved facts carry no score for the
     played move and no new search is added for it.
