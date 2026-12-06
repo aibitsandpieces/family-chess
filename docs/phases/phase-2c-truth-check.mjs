@@ -211,14 +211,14 @@ async function checkMates() {
     for (const start of DRILLS[id]) {
       const chess = new Chess(start);
       let plies = 0;
-      while (drillState(chess) === "playing" && plies < 80) {
+      while (drillState(chess, start) === "playing" && plies < 80) {
         counts.positions++;
         const fen = chess.fen();
         if (chess.turn() === "w") {
           for (const uci of chess.moves({ verbose: true }).map(uciOf)) {
             counts.stalemateChecks++;
             if (wouldStalemate(fen, uci) !== trulyStalemate(fen, uci)) flag(`${id} ${fen}: stalemate warning wrong for ${uci}`);
-            const st = drillState(after(fen, uci));
+            const st = drillState(after(fen, uci), start);
             if ((st === "won") !== after(fen, uci).isCheckmate()) flag(`${id} ${fen}: ${uci} judged ${st}`);
           }
           const best = (await deep(fen)).move;
@@ -234,7 +234,7 @@ async function checkMates() {
         }
         plies++;
       }
-      const st = drillState(chess);
+      const st = drillState(chess, start);
       if (st !== "won" || !chess.isCheckmate()) flag(`${id} ${start}: ended ${st} after ${plies} half-moves`);
       else console.log(`mates ${id} ${start}: checkmate in ${plies} half-moves`);
     }

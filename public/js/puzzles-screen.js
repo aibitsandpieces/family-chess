@@ -182,13 +182,17 @@ export function createPuzzlesScreen({ board, engine, engineFailed, storage, onBa
       result = shown ? "shown" : "solved";
       await board.setPosition(state.fen, true);
       if (my !== token) return;
-      el.feedback.textContent = shown ? PUZZLES.shownDone : `${words === PUZZLES.alt ? `${PUZZLES.alt} ` : ""}${PUZZLES.solved}`;
+      const finishedWords = shown ? PUZZLES.shownDone : `${words === PUZZLES.alt ? `${PUZZLES.alt} ` : ""}${PUZZLES.solved}`;
+      // the tenth puzzle done today: say so at once
+      el.feedback.textContent = list.every((q) => doneToday(q.id)) ? `${finishedWords} ${PUZZLES.allDone}` : finishedWords;
       markLast(state.last);
       draw();
       return;
     }
     tries = 0;
     el.feedback.textContent = words;
+    // the first prompt ("Find the move that wins a piece.") is no longer true after the first move
+    el.text.textContent = `${PUZZLES.followUp[p.theme] ?? ""} ${PUZZLES.youPlay[playerColour(p)]}`.trim();
     draw();
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     if (my !== token) return;

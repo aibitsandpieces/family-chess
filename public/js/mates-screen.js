@@ -9,7 +9,7 @@ import { MATES, START } from "./review-text.js";
 import { loadDrillRecord, saveDrillRecord } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
-const END_WORDS = { won: MATES.won, stalemate: MATES.stalemate, nomate: MATES.nomate, draw: MATES.draw };
+const END_WORDS = { won: MATES.won, stalemate: MATES.stalemate, lost: MATES.lost, nomate: MATES.nomate, draw: MATES.draw };
 
 export function createMatesScreen({ board, engine, engineFailed, storage, onBack }) {
   const el = {
@@ -161,7 +161,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
 
   // Ends the drill if it is over. Only checkmate counts as done.
   function finished() {
-    const st = drillState(chess);
+    const st = drillState(chess, startFen);
     if (st === "playing") return false;
     mode = st;
     if (st === "won") saveDrillRecord(storage, markWon(loadDrillRecord(storage), drill));
@@ -172,7 +172,7 @@ export function createMatesScreen({ board, engine, engineFailed, storage, onBack
   }
 
   function takeBack() {
-    if (!["playing", "stalemate", "nomate", "draw"].includes(mode) || chess.history().length === 0) return;
+    if (!["playing", "stalemate", "lost", "nomate", "draw"].includes(mode) || chess.history().length === 0) return;
     token++;
     chess.undo();
     if (chess.turn() === "b") chess.undo(); // the reply of the king, then the move of the player

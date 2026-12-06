@@ -159,6 +159,7 @@ export const PRACTICE = {
   warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
   doneHeading: "Well done",
   done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
+  moreWaiting: "Well done. More mistakes are waiting. Press Back, then Practise, to do the next ones.",
   noneDue: "No mistakes to practise today.",
 };
 
@@ -183,9 +184,12 @@ export const PUZZLES = {
   shownDone: "That is the answer. Have a look at how it works.",
   showMe: "Show me",
   next: "Next puzzle",
-  again: "Start again",
   allDone: "That is all ten for today. New puzzles come tomorrow.",
-  solvedToday: "Solved today: {solved} of {count}",
+  // after the first move of a puzzle of more than one move
+  followUp: {
+    mate2: "Now give checkmate.",
+    hanging: "Keep going. Find the next move.",
+  },
 };
 
 // Checkmate practice.
@@ -211,7 +215,8 @@ export const MATES = {
   playAnyway: "Play it anyway",
   won: "Checkmate! You did it.",
   stalemate: "Stalemate. The king cannot move but is not in check, so it is a draw. Try again.",
-  nomate: "The king took a piece, so checkmate is not possible now. Try again.",
+  lost: "The king took one of your pieces. Try again, and keep your pieces away from the king.",
+  nomate: "Checkmate is not possible now. Try again.",
   draw: "That is a draw. Try again, and push the king to the edge a bit faster.",
   takeBack: "Take back",
   again: "Try again",
@@ -229,6 +234,7 @@ export const PROGRESS = {
   missed: "Free pieces missed",
   mates: "Checkmates missed",
   lessonGames: "Games with a lesson",
+  inGames: "{x} in {n} games",
   own: "Games on your own",
   ownValue: "{n} of {count}",
   results: "Results at {level}",

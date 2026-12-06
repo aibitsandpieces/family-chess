@@ -44,11 +44,16 @@ export function wouldStalemate(fen, uci) {
   return chess.isStalemate();
 }
 
-// How the drill stands: "playing", "won" (checkmate), "stalemate", "nomate" (a piece was taken
-// and mate is no longer possible), or "draw" (fifty-move rule or threefold repetition).
-export function drillState(chess) {
+const whitePieces = (chess) => chess.board().flat().filter((sq) => sq && sq.color === "w").length;
+
+// How the drill stands: "playing", "won" (checkmate), "stalemate", "lost" (the king took one of
+// the player's pieces: given the start position, this ends it, not won, even with two rooks where
+// one is left), "nomate" (mate is no longer possible), or "draw" (fifty-move rule or threefold
+// repetition).
+export function drillState(chess, startFen = null) {
   if (chess.isCheckmate()) return "won";
   if (chess.isStalemate()) return "stalemate";
+  if (startFen && whitePieces(chess) < whitePieces(new Chess(startFen))) return "lost";
   if (chess.isInsufficientMaterial()) return "nomate";
   if (chess.isDraw() || chess.isThreefoldRepetition()) return "draw";
   return "playing";

@@ -11,6 +11,7 @@
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { captureGain, forcesMateInTwo, mateInOne, moveOf, uciOf } from "./patterns.js";
 import { ANALYSIS, evaluateMove, searchLevel } from "./review.js";
+import { validDate } from "./practice.js";
 
 export const PUZZLES_KEY = "family-chess:puzzles";
 export const PUZZLES_VERSION = 1;
@@ -25,7 +26,6 @@ export const PUZZLE_SETTINGS = {
 };
 export const THEMES = Object.keys(PUZZLE_SETTINGS.perDay);
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PUZZLE_ID = /^[0-9A-Za-z]{5,8}$/;
 const exactKeys = (o, keys) => o && typeof o === "object" && !Array.isArray(o)
   && Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
@@ -178,7 +178,7 @@ export function validPuzzleRecord(data) {
   if (!exactKeys(data, ["version", "days", "total"]) || data.version !== PUZZLES_VERSION) return null;
   if (!data.days || typeof data.days !== "object" || Array.isArray(data.days)) return null;
   const dates = Object.keys(data.days);
-  if (dates.length > PUZZLE_SETTINGS.keepDays || !dates.every((d) => ISO_DATE.test(d) && validDay(data.days[d]))) return null;
+  if (dates.length > PUZZLE_SETTINGS.keepDays || !dates.every((d) => validDate(d) && validDay(data.days[d]))) return null;
   if (!Number.isInteger(data.total) || data.total < 0 || data.total > 1e6) return null;
   return data;
 }
@@ -186,7 +186,8 @@ export function validPuzzleRecord(data) {
 function withDay(record, date, change) {
   const day = record.days[date] ?? { solved: [], shown: [] };
   const days = { ...record.days, [date]: change(day) };
-  const keep = Object.keys(days).sort().slice(-PUZZLE_SETTINGS.keepDays);
+  // today's entry is always kept (even if the clock went back), so a replay is never counted again
+  const keep = [...Object.keys(days).filter((d) => d !== date).sort().slice(-(PUZZLE_SETTINGS.keepDays - 1)), date];
   return Object.fromEntries(keep.map((d) => [d, days[d]]));
 }
 
