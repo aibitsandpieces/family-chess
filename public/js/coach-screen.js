@@ -6,7 +6,7 @@ import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows
 import { MARKER_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
 import {
   COACH_SETTINGS, addMistake, cachedEngine, enginePool, hintWords, isNewCapture, prefetchWarning, prepareWarning, reminderDue,
-  today, turnCheck, warningBudgetMs, warningCheck, warningNamed,
+  nudgeWords, today, turnCheck, warningBudgetMs, warningCheck, warningNamed,
 } from "./coach.js";
 import { COACH, fill } from "./review-text.js";
 import { loadMistakes, saveMistakes } from "./storage.js";
@@ -20,7 +20,8 @@ const CACHE_LIMIT = 400;
 // background on the first, the check after a move on all side by side), so it never queues in
 // front of the computer, and the computer can start its reply at once when the check runs out of
 // time. Without them it uses the game's engine, as before.
-export function createCoach({ ui, board, engines, storage, getGame, saveGame, render }) {
+// blocked(): true while another row of buttons (the Resign or New game confirm) must show instead.
+export function createCoach({ ui, board, engines, storage, getGame, saveGame, render, blocked = () => false }) {
   let gen = 0; // bumps whenever background work must stop
   const running = new Map(); // engine -> { count, gen }: coach searches running on it now
   const cache = new Map();
@@ -32,7 +33,6 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
   let checkMs = null;
   let pauseTimer = null;
   let pauseOver = false;
-  let nudgedAt = -1;
 
   ui.takeBack.textContent = COACH.takeBack;
   ui.playOn.textContent = COACH.playOn;
@@ -108,7 +108,6 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
     warning = null;
     checkState = "none";
     checkMs = null;
-    nudgedAt = -1;
     cache.clear();
     draw();
   }
@@ -180,16 +179,16 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
     const coach = coachOf();
     if (!facts || !game || !coach || !game.isPlayerTurn()) return;
     if (!coach.features.nudge || coach.counts.nudges >= coach.budgets.nudges) return;
-    if (hint.step > 0 || coach.hintPly === game.moves.length || nudgedAt === game.moves.length) return;
+    if (hint.step > 0 || coach.hintPly === game.moves.length || coach.nudgedPly === game.moves.length) return;
     if (facts.hint.kind !== "capture" || !facts.capture) return;
     const last = game.moves.length - 1;
     if (last < 0 || game.isPlayerPly(last)) return;
     const before = last === 0 ? game.startFen : game.fens[last - 1];
     if (!isNewCapture(before, facts.capture)) return;
     coach.counts.nudges += 1;
-    nudgedAt = game.moves.length; // not again for the same move after a take-back
+    coach.nudgedPly = game.moves.length; // not again on this turn (after a take-back or a reload)
     saveGame();
-    message = { kind: "nudge", text: COACH.nudge };
+    message = { kind: "nudge", text: nudgeWords(facts.capture) };
     draw();
   }
 
@@ -423,7 +422,7 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
     }
 
     // the warning's buttons take the place of the game buttons
-    ui.warningButtons.hidden = !warning;
+    ui.warningButtons.hidden = !warning || blocked();
     ui.showMe.hidden = !warning || warning.named;
     document.body.dataset.warning = warning ? "true" : "false";
     document.body.dataset.coachOn = String(Boolean(coach?.on && game && !game.isOver()));

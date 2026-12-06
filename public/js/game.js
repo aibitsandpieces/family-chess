@@ -148,7 +148,13 @@ export class Game {
     this.chess.undo();
     this.moves.pop();
     this.fens.pop();
-    this.coach?.moveTimes.pop();
+    if (this.coach) {
+      this.coach.moveTimes.pop();
+      // a hint or nudge for a turn that has been taken back no longer counts for that half-move
+      // (the same half-move number may be reached again by other moves)
+      if (this.coach.hintPly > this.moves.length) this.coach.hintPly = -1;
+      if (this.coach.nudgedPly > this.moves.length) this.coach.nudgedPly = -1;
+    }
   }
 
   // The coach's "Take it back" after a warning: takes back only the player's move, before the

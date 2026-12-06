@@ -7,7 +7,7 @@ export const FEATURES = ["hints", "warning", "reminder", "nudge"];
 export const BUDGET_KEYS = ["hints", "warnings", "nudges"];
 // hints: hints that used the budget; nothingFound: hints that found nothing (help, but free).
 export const COUNT_KEYS = ["hints", "nothingFound", "warnings", "takeBacks", "nudges", "reminders"];
-const KEYS = ["on", "features", "budgets", "counts", "moveTimes", "lastReminder", "remindNext", "hintPly"];
+const KEYS = ["on", "features", "budgets", "counts", "moveTimes", "lastReminder", "remindNext", "hintPly", "nudgedPly"];
 const MAX_MS = 24 * 60 * 60 * 1000;
 
 const isInt = (x) => Number.isInteger(x);
@@ -31,7 +31,8 @@ export function newCoachData(level, on, warningBudget) {
     moveTimes: [],
     lastReminder: -1,
     remindNext: false,
-    hintPly: -1,
+    hintPly: -1, // the half-move whose turn already had its hint paid for (-1: none)
+    nudgedPly: -1, // the half-move whose turn already had its nudge (-1: none)
   };
 }
 
@@ -48,6 +49,7 @@ export function validCoachData(data, plies, level) {
   if (!data.moveTimes.every((t) => t === null || (isInt(t) && t >= 0 && t <= MAX_MS))) return false;
   if (!isInt(data.lastReminder) || data.lastReminder < -1 || data.lastReminder > 10000) return false;
   if (!isInt(data.hintPly) || data.hintPly < -1 || data.hintPly > plies) return false;
+  if (!isInt(data.nudgedPly) || data.nudgedPly < -1 || data.nudgedPly > plies) return false;
   return true;
 }
 
