@@ -106,7 +106,7 @@ const MUTATIONS = [
   { id: "R12", what: "Progress bars by totals, not per game", edits: [{ file: "public/js/progress-screen.js", find: "          barOf: (v) => (v.games > 0 ? v.value / v.games : 0),", replace: "          barOf: (v) => v.value," }],
     run: browser("practice-fixes.spec.mjs", "S3"), fails: ["C5 progress review S3: lesson counts say how many games they come from, and the bars are per game"] },
   { id: "R13", what: "A history entry's id is the game's moves alone", edits: [{ file: "public/js/app.js", find: "  const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now()), String(Math.random())]);", replace: "  const entryId = id;" }],
-    run: browser("practice-fixes.spec.mjs", "N1"), fails: ["C5 progress review N1: the same moves played in two games are two entries in the history"] },
+    run: browser("practice-fixes.spec.mjs", "N1"), fails: ["C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history"] },
   { id: "R14", what: "The end of a session never says more are waiting", edits: [{ file: "public/js/practice-screen.js", find: "    return dueCards(loadCards(storage), today()).length > 0 ? PRACTICE.moreWaiting : PRACTICE.done;", replace: "    return PRACTICE.done;" }],
     run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: ["C2 practice review N3: the end of a session says more are waiting when cards are still due"] },
   { id: "R15", what: "The first puzzle prompt stays after the first move", edits: [{ file: "public/js/puzzles-screen.js", find: "    el.text.textContent = `${PUZZLES.followUp[p.theme] ?? \"\"} ${PUZZLES.youPlay[playerColour(p)]}`.trim();\n", replace: "" }],
@@ -127,6 +127,16 @@ const MUTATIONS = [
     run: browser("practice-fixes.spec.mjs", "never imported again"), fails: ["C8 practice review S2: a damaged card store is thrown away and never imported again"] },
   { id: "R23", what: "One bad card throws away every card (browser)", edits: [{ file: "public/js/practice.js", find: "    if (!ok) continue;", replace: "    if (!ok) return null;" }],
     run: browser("practice-fixes.spec.mjs", "cleared count are kept"), fails: ["C8 practice review S2: one bad card is dropped and the other cards and the cleared count are kept"] },
+
+  // ---- after the re-check of the fresh review fixes ----
+  { id: "Q1", what: "The history memo is not reset when a new game starts", edits: [{ file: "public/js/app.js", find: "  historyNoted = null;\n", replace: "" }],
+    run: browser("practice-fixes.spec.mjs", "N1"), fails: ["C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history"] },
+  { id: "Q2", what: "Loading cards runs the slow mate check", edits: [{ file: "public/js/practice.js", find: "keepCard(c, { mateCheck: false })", replace: "keepCard(c)" }],
+    run: unit("practice-recheck.test.mjs"), fails: ["C8 practice recheck R2: loading cards does not run the played-move mate check; showing a card does"] },
+  { id: "Q3", what: "The text box stays blank while a card is got ready", edits: [{ file: "public/js/practice-screen.js", find: "    el.text.textContent = PRACTICE.preparing;", replace: "    el.text.textContent = \"\";" }],
+    run: browser("practice-fixes.spec.mjs", "R3"), fails: ["C1 practice recheck R3: while a warning card's search runs, the text box says the card is being got ready"] },
+  { id: "Q4", what: "Well done twice at the end of a session", edits: [{ file: "public/js/review-text.js", find: "  moreWaiting: \"More mistakes are waiting.", replace: "  moreWaiting: \"Well done. More mistakes are waiting." }],
+    run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: ["C2 practice review N3: the end of a session says more are waiting when cards are still due"] },
 
   // ---- unit: puzzles (puzzles.test.mjs, puzzles-file.test.mjs) ----
   { id: "Q01", what: "The sets repeat after 31 days", edits: [{ file: PZ, find: "cycleDays: 30,", replace: "cycleDays: 31," }],
