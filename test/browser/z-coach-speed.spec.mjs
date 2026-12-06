@@ -4,56 +4,12 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { drag, waitForPlayerTurn } from "./helpers.mjs";
-import { coachBox, openCoached } from "./coach-helpers.mjs";
+import { coachBox, openCoached, slowEngine } from "./coach-helpers.mjs";
 
 const LOST = "2r3k1/p1q2pp1/Q3p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 3 33"; // Qb6 leaves the rook on c8
 const BUDGET_MS = 1300; // warningBudgetMs("beginner") in public/js/coach.js
 const TARGET_MS = BUDGET_MS * 0.7; // the aim: at least 30 per cent of the budget to spare
 const patterns = JSON.parse(readFileSync(new URL("../fixtures/patterns.json", import.meta.url), "utf8"));
-
-// Makes the engine's node-limited searches (the coach's and the lesson's) take `factor` times as
-// long, as on a slower phone, by holding back each answer; a "stop" lets a held answer go at once,
-// as a real engine answers a stop at once. The computer's own moves (a time limit) are not
-// touched. Nothing is added to the game: the test wraps the browser's Worker.
-function slowEngine(page, factor) {
-  return page.addInitScript((f) => {
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (message, ...rest) {
-      if (typeof message === "string" && message.startsWith("go ")) {
-        this.__nodes = message.startsWith("go nodes");
-        this.__goAt = performance.now();
-        this.__stopped = false;
-      }
-      if (message === "stop") {
-        this.__stopped = true;
-        this.__release?.();
-      }
-      return send.call(this, message, ...rest);
-    };
-    const desc = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
-    Object.defineProperty(Worker.prototype, "onmessage", {
-      set(handler) {
-        const worker = this;
-        desc.set.call(this, (event) => {
-          if (worker.__nodes && !worker.__stopped && typeof event.data === "string" && event.data.startsWith("bestmove")) {
-            const took = performance.now() - worker.__goAt;
-            const timer = setTimeout(() => worker.__release(), took * (f - 1));
-            worker.__release = () => {
-              clearTimeout(timer);
-              worker.__release = null;
-              handler(event);
-            };
-            return;
-          }
-          handler(event);
-        });
-      },
-      get() {
-        return desc.get.call(this);
-      },
-    });
-  }, factor);
-}
 
 async function moveAndTime(page) {
   await drag(page, "c7", "b6");

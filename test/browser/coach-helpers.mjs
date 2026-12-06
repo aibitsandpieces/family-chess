@@ -23,6 +23,7 @@ export function coachData(moves, over = {}) {
     lastReminder: over.lastReminder ?? -1,
     remindNext: over.remindNext ?? false,
     hintPly: over.hintPly ?? -1,
+    nudgedPly: over.nudgedPly ?? -1,
   };
 }
 
@@ -30,7 +31,9 @@ export const sideOf = (fen) => (new Chess(fen).turn() === "w" ? "white" : "black
 
 // Opens the game screen on a saved coached game. game: { startFen, moves, colour, level, ... }.
 export async function openCoached(page, { startFen = START_FEN, moves = [], colour, level = "beginner", resigned = false, undoCount = 0, coach = {} } = {}) {
-  await openGame(page);
+  // Write the saved game from a page of the same site that runs no game, so that nothing (such as
+  // a late save from a game page opened before) can write over it before the game opens.
+  await page.goto("licences.html");
   const saved = {
     version: 2, startFen, moves, colour: colour ?? sideOf(startFen), level, undoCount, resigned, coach: coachData(moves, coach),
   };
@@ -48,3 +51,48 @@ export async function turnCheckDone(page) {
 export async function savedGame(page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), GAME_KEY);
 }
+
+// Makes the engine's node-limited searches (the coach's and the lesson's) take `factor` times as
+// long, as on a slower phone, by holding back each answer; a "stop" lets a held answer go at once,
+// as a real engine answers a stop at once. The computer's own moves (a time limit) are not
+// touched. Nothing is added to the game: the test wraps the browser's Worker.
+export function slowEngine(page, factor) {
+  return page.addInitScript((f) => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (typeof message === "string" && message.startsWith("go ")) {
+        this.__nodes = message.startsWith("go nodes");
+        this.__goAt = performance.now();
+        this.__stopped = false;
+      }
+      if (message === "stop") {
+        this.__stopped = true;
+        this.__release?.();
+      }
+      return send.call(this, message, ...rest);
+    };
+    const desc = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
+    Object.defineProperty(Worker.prototype, "onmessage", {
+      set(handler) {
+        const worker = this;
+        desc.set.call(this, (event) => {
+          if (worker.__nodes && !worker.__stopped && typeof event.data === "string" && event.data.startsWith("bestmove")) {
+            const took = performance.now() - worker.__goAt;
+            const timer = setTimeout(() => worker.__release(), took * (f - 1));
+            worker.__release = () => {
+              clearTimeout(timer);
+              worker.__release = null;
+              handler(event);
+            };
+            return;
+          }
+          handler(event);
+        });
+      },
+      get() {
+        return desc.get.call(this);
+      },
+    });
+  }, factor);
+}
+
