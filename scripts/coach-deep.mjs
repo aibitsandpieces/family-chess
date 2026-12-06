@@ -100,6 +100,8 @@ export function deepChecker(engine, ms = 2000) {
     const kind = !m ? null : isCastle(m) ? "castle" : m.piece === "n" || m.piece === "b" ? "develop" : m.piece === "p" && "de".includes(m.from[0]) ? "centre" : null;
     if (kind !== hint.reminder) flags.push(`the move ${hint.move} does not match the reminder ${hint.reminder}`);
     const best = await bestOf(fen);
+    // the long search's own best move needs no comparison (its two searches can disagree a little)
+    if (best.move === hint.move) return { flags, notes: ["the move is the long search's best move"] };
     const e = await evalMove(fen, hint.move);
     if (e.score < best.score - 100) flags.push(`the shown move is ${best.score - e.score} cp below the long search's best (${best.move})`);
     return { flags, notes: [] };
