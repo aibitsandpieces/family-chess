@@ -144,7 +144,11 @@ async function captureFact(engine, fen, lines, c) {
   if (cap.gain < ANALYSIS.minPoints) return null;
   if (e.score < lineScore(lines[0]) - ANALYSIS.captureCp) return null;
   if (lineOutcome(fen, e.pv, c) < ANALYSIS.minPoints) return null;
-  return { kind: "capture", move: cap.move, square: cap.square, captured: cap.captured, gain: cap.gain };
+  // "free" only when nothing at all can take back on that square after the capture
+  const after = new Chess(fen);
+  after.move(moveOf(cap.move));
+  const unguarded = !after.moves({ verbose: true }).some((m) => m.to === cap.square && m.captured);
+  return { kind: "capture", move: cap.move, square: cap.square, captured: cap.captured, gain: cap.gain, free: unguarded };
 }
 
 // A piece in danger: if the player passed, the opponent could win it for 3 or more. The engine
@@ -472,10 +476,16 @@ export function hintWords(hint, step) {
   if (step === 1) {
     if (hint.kind === "mate") return hint.mateIn === 1 ? COACH.idea.mate1 : COACH.idea.mate2;
     if (hint.kind === "opening") return COACH.idea[hint.reminder];
+    if (hint.kind === "capture") return hint.free ? COACH.idea.capture : COACH.idea.win;
     return COACH.idea[hint.kind];
   }
   if (step === 2) return fill(COACH.pieceStep, { piece: name(hint.focusPiece), square: hint.focus });
   return fill(COACH.moveStep, { piece: name(hint.movePiece), from: hint.from, to: hint.to });
+}
+
+// The nudge's words: "unprotected" only when nothing can take back the piece it names.
+export function nudgeWords(capture) {
+  return capture.free ? COACH.nudge : COACH.nudgeWin;
 }
 
 export function warningNamed(finding) {
@@ -486,7 +496,7 @@ export function warningNamed(finding) {
 export function fastNote(moment, ms) {
   if (ms === null || ms === undefined || ms >= COACH_SETTINGS.fastMs) return null;
   if (moment.type === "unprotected") return fill(COACH.fast.unprotected, { lostPiece: name(moment.lostPiece) });
-  if (moment.type === "capture") return fill(COACH.fast.capture, { captured: name(moment.captured) });
+  if (moment.type === "capture") return fill(moment.free ? COACH.fast.capture : COACH.fast.captureWin, { captured: name(moment.captured) });
   if (moment.type === "mate") return COACH.fast.mate;
   return null;
 }

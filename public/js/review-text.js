@@ -101,6 +101,7 @@ export const COACH = {
   idea: {
     danger: "One of your pieces is in danger.",
     capture: "There is a free piece you can take.",
+    win: "There is something you can win.",
     mate1: "You can give checkmate.",
     mate2: "You can force checkmate in two moves.",
     develop: "Remember: bring out your knights and bishops.",
@@ -117,11 +118,13 @@ export const COACH = {
   waiting: "The computer is waiting for you.",
   reminder: "Before you move, look for checks, captures and threats.",
   nudge: "The computer just left something unprotected. Can you find it?",
+  nudgeWin: "The computer's last move lets you win something. Can you find it?",
   onYourOwn: "You played this game on your own.",
   withHelp: "You played this game with help.",
   fast: {
     unprotected: "You moved quickly here. Taking a moment to check might have saved your {lostPiece}.",
     capture: "You moved quickly here. Taking a moment to check might have helped you spot the free {captured}.",
+    captureWin: "You moved quickly here. Taking a moment to check might have helped you spot the {captured} you could win.",
     mate: "You moved quickly here. Taking a moment to check might have helped you spot the checkmate.",
   },
 };
