@@ -401,6 +401,21 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     and `test/browser/setup.spec.mjs` and the level matrices in `ci.yml` and `strength.yml`.
   - `docs/phases/phase-2c-truth-check.mjs` re-checks every card, puzzle and checkmate practice
     judgement with 2 s searches.
+  - Behind rule for cards (2026-12-06, agreed by the overseer after the Phase 2c truth check): no
+    practice card is made, from a lesson moment or a warning, when the better move's saved score
+    still leaves the player 500 cp or more behind (`PRACTICE_SETTINGS.behindCp`, the coach's
+    `behindCp`; a test checks they match). The lesson itself is unchanged. A warning kept since
+    Phase 2b has no saved score, so the rule cannot apply to it when it is imported. Cards already
+    saved are left alone (no migration). The truth check's flags at seeds 6209 and 7307 were 1544
+    to 2312 cp behind.
+  - Not done (2026-12-06, agreed by the overseer after the Phase 2c truth check): "no card when the
+    played move is itself a forced mate" (seed 7303). The saved moment facts carry no score for the
+    played move, and no new search is added for it.
+  - Known, accepted behaviour (2026-12-06, agreed by the overseer after the Phase 2c truth check):
+    in a position already won, the Try again rule (within 150 cp at a 300 ms node search) can
+    accept a try that a 2 s search rates 200 to 300 cp below the better move (seeds 6205 and
+    6217, the player 900 to 1745 cp ahead). The accepted move keeps the win, and the lesson's Try
+    again behaves the same.
 
 ## Conventions
 

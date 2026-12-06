@@ -87,10 +87,13 @@ async function checkCards() {
       const card = cardFromMoment(m, "2026-12-06");
       if (card) cards.push(card);
       if (m.type === "unprotected") {
-        cards.push(cardFromWarning({ date: "2026-12-06", level: "beginner", fenBefore: m.fenBefore, played: m.played, better: m.better, lostPiece: m.lostPiece, lostSquare: m.lostSquare, takenBack: false }, "2026-12-06"));
+        // as a warning shown during play: with its score for the better move (the behind rule)
+        const w = cardFromWarning({ date: "2026-12-06", level: "beginner", fenBefore: m.fenBefore, played: m.played, better: m.better, lostPiece: m.lostPiece, lostSquare: m.lostSquare, takenBack: false }, "2026-12-06", m.betterScore);
+        if (w) cards.push(w);
       }
     }
-    console.log(`game ${g.from} ${g.seed}: ${review.moments.length} moments, ${cards.length} cards`);
+    const behind = review.moments.filter((m) => m.type !== "opening" && m.betterScore <= -500).map((m) => `${m.played}->${m.better} (${m.betterScore})`);
+    console.log(`game ${g.from} ${g.seed}: ${review.moments.length} moments, ${cards.length} cards${behind.length ? `; no card, too far behind: ${behind.join(", ")}` : ""}`);
     for (const card of cards) await checkCard(card, `${g.from} ${g.seed} ply ${card.m.ply ?? "?"} ${card.source} ${card.m.type ?? "unprotected"} ${card.m.played}->${card.m.better}`);
   }
 }

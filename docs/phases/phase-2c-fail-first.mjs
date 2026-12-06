@@ -68,6 +68,18 @@ const MUTATIONS = [
   { id: "P18", what: "Every saved card is refused", edits: [{ file: PR, find: 'return typeof c.key === "string" && c.key === cardKey(c.m.fenBefore, c.m.played);', replace: 'return typeof c.key === "string" && c.key !== cardKey(c.m.fenBefore, c.m.played);' }],
     run: unit("practice.test.mjs"), fails: ["C8 practice: well-formed saved cards are accepted"] },
 
+  // ---- unit: the behind rule for cards (practice-behind.test.mjs), after the truth check ----
+  { id: "PB01", what: "The cards' behind setting is not the coach's", edits: [{ file: PR, find: "  behindCp: COACH_SETTINGS.behindCp,", replace: "  behindCp: 600," }],
+    run: unit("practice-behind.test.mjs"), fails: ["C1 practice behind rule: the setting is the coach's behindCp (500 cp)", "C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind"] },
+  { id: "PB02", what: "A lesson moment far behind still becomes a card", edits: [{ file: PR, find: " || tooFarBehind(moment.betterScore)) return null;", replace: ") return null;" }],
+    run: unit("practice-behind.test.mjs"), fails: ["C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind"] },
+  { id: "PB03", what: "A warning far behind still becomes a card", edits: [{ file: PR, find: "  if (tooFarBehind(betterScore)) return null;\n", replace: "" }],
+    run: unit("practice-behind.test.mjs"), fails: ["C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind", "C1 practice behind rule: a warning shown during play passes its score for the better move"] },
+  { id: "PB04", what: "A warning shown during play does not pass its score", edits: [{ file: PR, find: "  return cardFromWarning(item, today, finding.betterScore);", replace: "  return cardFromWarning(item, today);" }],
+    run: unit("practice-behind.test.mjs"), fails: ["C1 practice behind rule: a warning shown during play passes its score for the better move"] },
+  { id: "PB05", what: "Exactly 500 cp behind still gets a card", edits: [{ file: PR, find: "betterScore <= -PRACTICE_SETTINGS.behindCp;", replace: "betterScore < -PRACTICE_SETTINGS.behindCp;" }],
+    run: unit("practice-behind.test.mjs"), fails: ["C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind", "C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind"] },
+
   // ---- unit: puzzles (puzzles.test.mjs, puzzles-file.test.mjs) ----
   { id: "Q01", what: "The sets repeat after 31 days", edits: [{ file: PZ, find: "cycleDays: 30,", replace: "cycleDays: 31," }],
     run: unit("puzzles.test.mjs"), fails: ["C3 puzzles: the day's set changes with the date and repeats after 30 days"] },
