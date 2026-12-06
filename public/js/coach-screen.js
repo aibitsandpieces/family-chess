@@ -27,6 +27,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
   let checkMs = null;
   let pauseTimer = null;
   let pauseOver = false;
+  let nudgedAt = -1;
 
   ui.takeBack.textContent = COACH.takeBack;
   ui.playOn.textContent = COACH.playOn;
@@ -91,6 +92,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     warning = null;
     checkState = "none";
     checkMs = null;
+    nudgedAt = -1;
     cache.clear();
     draw();
   }
@@ -162,13 +164,14 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     const coach = coachOf();
     if (!facts || !game || !coach || !game.isPlayerTurn()) return;
     if (!coach.features.nudge || coach.counts.nudges >= coach.budgets.nudges) return;
-    if (hint.step > 0 || coach.hintPly === game.moves.length) return;
+    if (hint.step > 0 || coach.hintPly === game.moves.length || nudgedAt === game.moves.length) return;
     if (facts.hint.kind !== "capture" || !facts.capture) return;
     const last = game.moves.length - 1;
     if (last < 0 || game.isPlayerPly(last)) return;
     const before = last === 0 ? game.startFen : game.fens[last - 1];
     if (!isNewCapture(before, facts.capture)) return;
     coach.counts.nudges += 1;
+    nudgedAt = game.moves.length; // not again for the same move after a take-back
     saveGame();
     message = { kind: "nudge", text: COACH.nudge };
     draw();

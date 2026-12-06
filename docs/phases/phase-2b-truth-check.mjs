@@ -5,7 +5,8 @@
 //       phase-2b-truth-games.json): the player's side plays with the Beginner settings, human-style
 //       slips included (overlooking a threat, missing a capture, leaving a piece to be won),
 //       against the Beginner computer; colours alternate; at most 80 half-moves a game.
-//   node docs/phases/phase-2b-truth-check.mjs check [ms]    checks every claim in those games.
+//   node docs/phases/phase-2b-truth-check.mjs check [ms] [seed ...]   checks every claim in those
+//       games (or only the games with the seeds given).
 //
 // At every player turn the coach (every feature on, no budgets) is asked for its hint; after the
 // computer's move, whether it would nudge; and after the player's actual move, whether it would
@@ -61,8 +62,10 @@ if (mode === "gen") {
 }
 
 const ms = Number(process.argv[3] ?? 2000);
+const only = process.argv.slice(4).map(Number); // optional: check only these seeds
 const deep = deepChecker(engine, ms);
-const { games } = JSON.parse(readFileSync(GAMES_FILE, "utf8"));
+const { games: allGames } = JSON.parse(readFileSync(GAMES_FILE, "utf8"));
+const games = only.length ? allGames.filter((g) => only.includes(g.seed)) : allGames;
 const kinds = ["danger", "capture", "mate", "opening", "nudge", "warning", "none"];
 const tally = Object.fromEntries(kinds.map((k) => [k, { claims: 0, flagged: 0 }]));
 const flaggedLines = [];
