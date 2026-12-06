@@ -49,13 +49,9 @@ export const COACH_DATA_VERSION = 1;
 export function cachedEngine(engine, { live = () => true, cache = new Map() } = {}) {
   const keyOf = (fen, level) => `${fen}|${level.multiPv}|${level.nodes}|${level.skillLevel}|${Boolean(level.withPv)}`;
   const pending = new Map();
-  const fresh = engine.searchFresh
-    ? (fen, level) => engine.searchFresh(fen, level, live)
-    : async (fen, level) => {
-      await engine.newGame();
-      if (!live()) throw new Error("cancelled");
-      return engine.search(fen, level);
-    };
+  // through a pool, so that a clean memory and its search are never split by another search
+  const pool = engine.searchFresh ? engine : enginePool([engine]);
+  const fresh = (fen, level) => pool.searchFresh(fen, level, live);
   return {
     cache,
     has: (fen, level) => cache.has(keyOf(fen, level)),
@@ -84,17 +80,25 @@ export function cachedEngine(engine, { live = () => true, cache = new Map() } = 
 
 // Several engines used as one: each fresh search (a clean memory, then the search) goes to the
 // engine with the least work queued, so independent searches run side by side on a phone's cores.
+// On one engine, fresh searches run strictly one after another: a clean memory and its search are
+// never split by another search, so every answer is exactly that of a search on its own.
 export function enginePool(engines) {
   const queued = engines.map(() => 0);
+  const chains = engines.map(() => Promise.resolve());
   return {
     engines,
     async searchFresh(fen, level, live = () => true) {
       const i = queued.indexOf(Math.min(...queued));
       queued[i]++;
-      try {
+      const run = chains[i].then(async () => {
+        if (!live()) throw new Error("cancelled");
         await engines[i].newGame();
         if (!live()) throw new Error("cancelled");
-        return await engines[i].search(fen, level);
+        return engines[i].search(fen, level);
+      });
+      chains[i] = run.catch(() => {});
+      try {
+        return await run;
       } finally {
         queued[i]--;
       }
