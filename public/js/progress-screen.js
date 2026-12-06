@@ -22,29 +22,28 @@ export function createProgressScreen({ storage, onBack }) {
     return e;
   };
 
-  // One cell: the number (or words) and, for counts, a bar as wide as the number allows.
-  function cell(value, max, text) {
+  // One cell: the number (or words) and, for counts, a bar: its width is the cell's bar value
+  // (the number, or for lesson counts the number per game) against the larger of the two.
+  function cell(barValue, max, text) {
     const c = make("div", "cell");
-    c.append(make("span", "value", text ?? String(value)));
+    c.append(make("span", "value", text));
     if (max !== null) {
       const bar = make("span", "bar");
-      bar.style.width = `${max > 0 ? Math.round((value / max) * 100) : 0}%`;
+      bar.style.width = `${max > 0 ? Math.round((barValue / max) * 100) : 0}%`;
       c.append(bar);
     }
     return c;
   }
 
-  function row(id, label, last, before, { bars = true, text = (v) => String(v) } = {}) {
+  function row(id, label, last, before, { bars = true, text = (v) => String(v.value ?? v), barOf = (v) => Number(v.value ?? v) || 0 } = {}) {
     const r = make("div", "row");
     r.dataset.row = id;
     r.dataset.last = last === null ? "" : String(last.value ?? last);
     r.dataset.before = before === null ? "" : String(before.value ?? before);
     r.append(make("div", "label", label));
-    const lv = last?.value ?? last;
-    const bv = before?.value ?? before;
-    const max = bars ? Math.max(Number(lv) || 0, Number(bv) || 0) : null;
-    r.append(last === null ? make("div", "cell") : cell(lv, max, text(last)));
-    r.append(before === null ? make("div", "cell") : cell(bv, max, text(before)));
+    const max = bars ? Math.max(last === null ? 0 : barOf(last), before === null ? 0 : barOf(before)) : null;
+    r.append(last === null ? make("div", "cell") : cell(barOf(last), max, text(last)));
+    r.append(before === null ? make("div", "cell") : cell(barOf(before), max, text(before)));
     return r;
   }
 
@@ -67,9 +66,18 @@ export function createProgressScreen({ storage, onBack }) {
       if (last.lessons || before?.lessons) {
         body.append(row("lessons", PROGRESS.lessonGames, lessons(last), before ? lessons(before) : null, { bars: false, text: outOf }));
       }
+      // lesson counts: "{x} in {n} games", and bars by the number per game, since the two groups
+      // can have lessons for different numbers of games (after the Phase 2c fresh review)
+      const lessonCount = (s, key) => (s?.lessons ? { value: s.lessons[key], games: s.lessonGames } : null);
       for (const [id, key, label] of [["given", "unprotected", PROGRESS.given], ["missed", "capture", PROGRESS.missed], ["mates", "mate", PROGRESS.mates]]) {
         if (!last.lessons && !before?.lessons) continue;
-        body.append(row(id, label, last.lessons ? last.lessons[key] : null, before?.lessons ? before.lessons[key] : null));
+        const r = row(id, label, lessonCount(last, key), lessonCount(before, key), {
+          text: (v) => fill(PROGRESS.inGames, { x: v.value, n: v.games }),
+          barOf: (v) => (v.games > 0 ? v.value / v.games : 0),
+        });
+        r.dataset.lastGames = last.lessons ? String(last.lessonGames) : "";
+        r.dataset.beforeGames = before?.lessons ? String(before.lessonGames) : "";
+        body.append(r);
       }
       body.append(row("own", PROGRESS.own, own(last), before ? own(before) : null, { text: outOf }));
       for (const level of LEVEL_IDS) {

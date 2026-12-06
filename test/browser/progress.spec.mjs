@@ -62,7 +62,7 @@ test("C5 progress: the last 10 games against the 10 before show the right counts
   await expect(page.locator("#progress-body [data-row=puzzles]")).toHaveText("Puzzles solved: 23 (this week: 3)");
   // simple bars, as wide as the numbers allow
   const widths = await row(page, "given").locator(".bar").evaluateAll((bars) => bars.map((b) => b.style.width));
-  expect(widths).toEqual(["25%", "100%"]);
+  expect(widths).toEqual(["15%", "100%"]); // per game: 3 in 10 against 12 in 6 (changed after the Phase 2c fresh review)
   // plain numbers, no verdict words
   const words = (await page.locator("#progress").innerText()).toLowerCase();
   for (const w of ["better", "worse", "improv", "great", "well done"]) expect(words).not.toContain(w);
