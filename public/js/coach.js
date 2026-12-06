@@ -199,15 +199,14 @@ export async function turnCheck({ engine, startFen, moves, colour }) {
   return { fen, hint, capture };
 }
 
-// The searches the warning check is most likely to need whatever the player plays: the look and
-// the best candidate's own search (the first one the check tries as the better move; the danger
-// hint needs it too). Run while the player thinks, so less is left after the move. Any other
-// candidate's search is made after the move only if the check needs it, to keep the background
-// work small.
+// The searches the warning check may need whatever the player plays: the look and each
+// candidate's own search (the better move it may name). Run while the player thinks, so that
+// after the move only the played move's own search and the take are left. (A first try that
+// prepared only the best candidate left up to 1.2 s of searching after some moves here.)
 export async function prepareWarning({ engine, fen }) {
   const legal = new Chess(fen).moves({ verbose: true });
   const lines = await lookAt(engine, fen, new Set(legal.map(uciOf)));
-  if (lines.length) await evaluateMove(engine, fen, lines[0].move, [], ANALYSIS.altMs);
+  for (const l of lines) await evaluateMove(engine, fen, l.move, [], ANALYSIS.altMs);
 }
 
 // True when the warning check could find something for this move (plain code, no engine): it
