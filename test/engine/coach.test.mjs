@@ -8,29 +8,39 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
-import { cachedEngine, warningBudgetMs, isNewCapture, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
+import { cachedEngine, enginePool, warningBudgetMs, isNewCapture, prefetchWarning, prepareWarning, turnCheck, warningCheck } from "../../public/js/coach.js";
 import { analyseGame, isMateMove } from "../../public/js/review.js";
 import { forcesMateInTwo, moveOf } from "../../public/js/patterns.js";
 import { START_FEN } from "../../public/js/game.js";
 import { createNodeEngine } from "./node-engine.mjs";
+import { createThreadEngine } from "./node-engine-thread.mjs";
 
 const patterns = JSON.parse(readFileSync(new URL("../fixtures/patterns.json", import.meta.url), "utf8"));
 const coach = JSON.parse(readFileSync(new URL("../fixtures/coach.json", import.meta.url), "utf8"));
-const engine = await createNodeEngine();
-after(() => engine.terminate());
+const engine = await createNodeEngine(); // the game's engine
+const helper = await createThreadEngine(); // the coach's own engine, as in the browser
+after(() => {
+  engine.terminate();
+  helper.terminate();
+});
 
 const colourOf = (fen) => (new Chess(fen).turn() === "w" ? "white" : "black");
 const hintAt = (startFen, moves, colour) => turnCheck({ engine: cachedEngine(engine), startFen, moves, colour });
 
-// The warning as in the browser: the turn check and the searches made while the player thinks,
-// then the check after the move (timed: the part the player waits for).
+// The warning as in the browser: the turn check and the searches made while the player thinks
+// (on the coach's own engine), then the check after the move with both engines side by side
+// (timed: the part the player waits for).
 async function warnAt(fen, played) {
-  const eng = cachedEngine(engine);
+  const cache = new Map();
+  const background = cachedEngine(helper, { cache });
   const colour = colourOf(fen);
-  await turnCheck({ engine: eng, startFen: fen, moves: [], colour });
-  await prepareWarning({ engine: eng, fen });
+  await turnCheck({ engine: background, startFen: fen, moves: [], colour });
+  await prepareWarning({ engine: background, fen });
+  const both = cachedEngine(enginePool([engine, helper]), { cache });
   const started = performance.now();
-  const finding = await warningCheck({ engine: eng, startFen: fen, moves: [played], colour });
+  const snapshot = { startFen: fen, moves: [played], colour };
+  await prefetchWarning({ engine: both, ...snapshot });
+  const finding = await warningCheck({ engine: both, ...snapshot });
   return { finding, ms: Math.round(performance.now() - started) };
 }
 
@@ -65,12 +75,12 @@ test("C4 coach warning: never shown for the Phase 2a look-alike positions", asyn
   assert.deepEqual(wrong, []);
 });
 
-test("C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here", () => {
+test("C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare", () => {
   assert.ok(timings.length > 20);
   const max = Math.max(...timings);
   const sorted = [...timings].sort((a, b) => a - b);
   console.log(`warning check after the move: median ${sorted[sorted.length >> 1]} ms, max ${max} ms of ${BUDGET_MS} ms (${timings.length} moves)`);
-  assert.ok(max <= BUDGET_MS, `max ${max} ms`);
+  assert.ok(max <= BUDGET_MS * 0.7, `max ${max} ms`);
 });
 
 test("C2 coach hints: mate fixtures give the mate hint with a proved mating move", async () => {
