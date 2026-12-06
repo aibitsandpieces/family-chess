@@ -4,7 +4,9 @@
 //  1. Stockfish searches for movetimeMs (a time limit, never a fixed depth),
 //     reporting its multiPv best candidate moves, at its own skillLevel (0 to 20).
 //  2. With chance slipChance the computer "slips": it plays a random move from
-//     slipFrom ("legal" = any legal move, "candidates" = any of the multiPv candidates).
+//     slipFrom ("legal" = any legal move, "candidates" = any of the multiPv candidates,
+//     "human" = a human-style slip from slips.js, one of the kinds in slipKinds, chosen by
+//     weight among the kinds that apply; if none applies there is no slip).
 //  3. Otherwise it picks at random among the candidates within windowCp centipawns of the best.
 //  4. The browser waits at least minReplyMs before showing a reply, so the
 //     computer never answers instantly. Reply time stays under REPLY_LIMIT_MS.
@@ -16,7 +18,8 @@ export const LEVELS = {
     skillLevel: 0,
     windowCp: 150,
     slipChance: 0.58,
-    slipFrom: "legal",
+    slipFrom: "human",
+    slipKinds: { overlookThreat: 1, missCapture: 1, hangPiece: 1 },
     minReplyMs: 400,
   },
   improver: {

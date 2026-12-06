@@ -1,0 +1,321 @@
+// The lesson screen after a game: progress while the engine looks at the game, then the
+// lesson and up to three moments, each with a "Try again" on the board.
+// Every word shown here comes from review-text.js.
+import { ARROW_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
+import { COLOR, INPUT_EVENT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/Chessboard.js";
+import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
+import { moveOf, ruleContext, uciOf } from "./patterns.js";
+import { analyseGame, buildReview, fingerprint, judgeTry, lessonWords, momentSentences } from "./review.js";
+import { TEXT, fill } from "./review-text.js";
+import { clearReview, loadReview, saveReview } from "./storage.js";
+
+const ANSWER_PAUSE_MS = 600;
+
+export function createReviewScreen({ ui, board, engine, engineReady, engineFailed, storage, getGame, showFinalPosition, newGame, render }) {
+  let state = "none"; // none | analysing | ready | failed
+  let review = null;
+  let forGame = null; // fingerprint of the game the state belongs to
+  let token = 0;
+  let open = false;
+  let step = 0; // 0 = the lesson, 1 to 3 = a moment
+  let tries = 0;
+  let tryState = "idle"; // idle | waiting | checking | right | wrong | answer
+  let inputOn = false;
+
+  // Labels that never change.
+  ui.seeLesson.textContent = TEXT.seeLesson;
+  ui.lessonBack.textContent = TEXT.back;
+  ui.lessonNext.textContent = TEXT.next;
+  ui.tryAgain.textContent = TEXT.tryAgain;
+  ui.lessonExit.textContent = TEXT.exit;
+  ui.lessonNew.textContent = TEXT.newGame;
+
+  function setInputOn(on, handler, colour) {
+    if (inputOn) board.disableMoveInput();
+    inputOn = false;
+    if (on) {
+      board.enableMoveInput(handler, colour === "white" ? COLOR.white : COLOR.black);
+      inputOn = true;
+    }
+  }
+
+  function clearArrows() {
+    board.removeArrows();
+  }
+
+  // Forget everything (a new game is starting, or the game screen is being cleared).
+  function reset() {
+    token++;
+    setInputOn(false);
+    if (open) clearArrows();
+    state = "none";
+    review = null;
+    forGame = null;
+    open = false;
+    clearReview(storage);
+    draw();
+  }
+
+  async function analyse(game, id) {
+    const my = ++token;
+    state = "analysing";
+    ui.review.dataset.progress = "0/0";
+    draw();
+    await engineReady;
+    if (my !== token) return;
+    if (engineFailed()) {
+      state = "failed";
+      draw();
+      return;
+    }
+    let findings;
+    try {
+      findings = await analyseGame({
+        engine,
+        game: { startFen: game.startFen, moves: [...game.moves], colour: game.colour },
+        cancelled: () => my !== token || engineFailed(),
+        onProgress: (done, total) => {
+          if (my !== token) return;
+          ui.review.dataset.progress = `${done}/${total}`;
+          ui.progressText.textContent = fill(TEXT.analysing, { done, total });
+          ui.progressBar.max = Math.max(total, 1);
+          ui.progressBar.value = done;
+        },
+      });
+    } catch {
+      findings = null;
+    }
+    if (my !== token) return;
+    if (!findings) {
+      state = "failed";
+      forGame = id;
+      draw();
+      return;
+    }
+    review = buildReview(game, findings, game.result());
+    saveReview(storage, review);
+    forGame = id;
+    state = "ready";
+    draw();
+  }
+
+  // Called whenever the game screen is drawn: starts the lesson for a finished game.
+  function sync() {
+    const game = getGame();
+    if (!game || !game.isOver()) {
+      if (state !== "none" || open) {
+        token++;
+        if (open) close(false);
+        state = "none";
+        review = null;
+        forGame = null;
+      }
+      draw();
+      return;
+    }
+    const id = fingerprint(game.startFen, game.moves);
+    if (forGame === id || (state === "analysing" && ui.review.dataset.game === id)) {
+      draw();
+      return;
+    }
+    ui.review.dataset.game = id;
+    const saved = loadReview(storage, game);
+    if (saved) {
+      review = saved;
+      forGame = id;
+      state = "ready";
+      draw();
+      return;
+    }
+    if (engineFailed()) {
+      state = "failed";
+      forGame = id;
+      draw();
+      return;
+    }
+    analyse(game, id);
+  }
+
+  function openLesson() {
+    if (state !== "ready") return;
+    open = true;
+    step = 0;
+    showStep();
+    render();
+  }
+
+  function close(redraw = true) {
+    setInputOn(false);
+    clearArrows();
+    open = false;
+    tryState = "idle";
+    if (redraw) {
+      showFinalPosition();
+      render();
+    }
+  }
+
+  function moments() {
+    return review ? review.moments : [];
+  }
+
+  function showStep() {
+    setInputOn(false);
+    clearArrows();
+    tries = 0;
+    tryState = "idle";
+    ui.tryFeedback.textContent = "";
+    if (step === 0) {
+      showFinalPosition();
+    } else {
+      const m = moments()[step - 1];
+      board.setPosition(m.fenBefore, false).then(() => {
+        ui.board.dataset.board = board.getPosition();
+      });
+      board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
+      board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
+    }
+    draw();
+  }
+
+  function startTry() {
+    const m = moments()[step - 1];
+    if (!m || engineFailed()) return; // tries need the engine
+    clearArrows();
+    board.setPosition(m.fenBefore, false);
+    tries = 0;
+    waitForTry(m);
+  }
+
+  function waitForTry(m) {
+    tryState = "waiting";
+    ui.tryFeedback.textContent = tries === 0 ? TEXT.yourTry : TEXT.notQuite;
+    const game = getGame();
+    const colour = game.colour;
+    const my = token;
+    const chess = new Chess(m.fenBefore);
+    setInputOn(true, (event) => {
+      if (event.type === INPUT_EVENT_TYPE.moveInputStarted) return Boolean(event.piece && event.piece[0] === colour[0]);
+      if (event.type !== INPUT_EVENT_TYPE.validateMoveInput) return undefined;
+      const move = chess.moves({ verbose: true }).find((x) => x.from === event.squareFrom && x.to === event.squareTo && (!x.promotion || x.promotion === "q"));
+      if (!move) return false;
+      setInputOn(false);
+      checkTry(m, uciOf(move), my);
+      return true;
+    }, colour);
+    draw();
+  }
+
+  async function checkTry(m, uci, my) {
+    tryState = "checking";
+    ui.tryFeedback.textContent = TEXT.checking;
+    draw();
+    const game = getGame();
+    const c = game.colour[0];
+    const ctx = m.type === "opening" ? ruleContext(game.startFen, game.moves, c, m.ply) : undefined;
+    let right = false;
+    try {
+      right = await judgeTry({ engine, moment: m, uci, ctx });
+    } catch {
+      // the engine stopped working: say so, and offer no more tries
+      if (my !== token || !open) return;
+      tryState = "failed";
+      ui.tryFeedback.textContent = TEXT.failed;
+      draw();
+      return;
+    }
+    if (my !== token || !open) return;
+    ui.review.dataset.lastTry = uci;
+    if (right) {
+      tryState = "right";
+      ui.tryFeedback.textContent = TEXT.right;
+      draw();
+      return;
+    }
+    tries++;
+    await new Promise((resolve) => setTimeout(resolve, ANSWER_PAUSE_MS));
+    if (my !== token || !open) return;
+    if (tries < 2) {
+      board.setPosition(m.fenBefore, false);
+      waitForTry(m);
+      return;
+    }
+    tryState = "answer";
+    ui.tryFeedback.textContent = TEXT.answer;
+    const after = new Chess(m.fenBefore);
+    after.move(moveOf(m.better));
+    await board.setPosition(m.fenBefore, false);
+    board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
+    board.setPosition(after.fen(), true);
+    draw();
+  }
+
+  // ---- drawing ----
+
+  function draw() {
+    const r = ui.review;
+    r.dataset.review = state;
+    r.hidden = state === "none";
+    ui.progress.hidden = state !== "analysing";
+    ui.reviewFailed.hidden = state !== "failed";
+    ui.reviewFailed.textContent = state === "failed" ? TEXT.failed : "";
+    ui.seeLesson.hidden = !(state === "ready" && !open);
+    ui.lesson.hidden = !open;
+    document.body.dataset.screen = open ? "lesson" : "game";
+    r.dataset.lesson = review ? review.lesson ?? "none" : "";
+    r.dataset.moments = review ? String(review.moments.length) : "";
+    r.dataset.try = tryState;
+    if (!open || !review) {
+      r.dataset.step = "";
+      return;
+    }
+    const list = moments();
+    ui.lessonBack.disabled = step === 0;
+    ui.lessonNext.disabled = step >= list.length;
+    if (step === 0) {
+      const words = lessonWords(review);
+      r.dataset.step = "lesson";
+      ui.lessonHeading.textContent = TEXT.heading;
+      ui.lessonName.textContent = words.name;
+      const text = review.noMoves ? TEXT.noMoves : [words.text, words.positive].filter(Boolean).join(" ");
+      ui.lessonText.textContent = text;
+      ui.tryAgain.hidden = true;
+      ui.tryFeedback.textContent = list.length ? TEXT.momentsIntro : "";
+      for (const key of ["momentType", "fen", "played", "better"]) delete r.dataset[key];
+    } else {
+      const m = list[step - 1];
+      r.dataset.step = "moment";
+      r.dataset.momentType = m.type;
+      r.dataset.fen = m.fenBefore;
+      r.dataset.played = m.played;
+      r.dataset.better = m.better;
+      ui.lessonHeading.textContent = fill(TEXT.momentHeading, { n: step, count: list.length });
+      ui.lessonName.textContent = "";
+      ui.lessonText.textContent = momentSentences(m).join(" ");
+      ui.tryAgain.hidden = false;
+      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed();
+    }
+  }
+
+  ui.seeLesson.addEventListener("click", openLesson);
+  ui.lessonBack.addEventListener("click", () => {
+    if (step > 0) {
+      step--;
+      showStep();
+    }
+  });
+  ui.lessonNext.addEventListener("click", () => {
+    if (step < moments().length) {
+      step++;
+      showStep();
+    }
+  });
+  ui.tryAgain.addEventListener("click", startTry);
+  ui.lessonExit.addEventListener("click", () => close(true));
+  ui.lessonNew.addEventListener("click", () => {
+    close(false);
+    newGame();
+  });
+
+  return { sync, reset, isOpen: () => open };
+}

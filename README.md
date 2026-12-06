@@ -3,15 +3,17 @@
 A chess game for one family, made to help a beginner improve. You play a full game
 against the computer at a level you can beat, on a phone (portrait) or a computer.
 
-This first version has:
+It has:
 
 - a board you can drag or tap to move on, with every rule of chess (castling, en passant, promotion);
 - three computer levels: Beginner, Improver and Club;
 - undo, resign and new game;
 - the name of the opening you are playing;
-- your game saved on your device, so a reload carries on where you were.
+- your game saved on your device, so a reload carries on where you were;
+- after every game, a short lesson: up to three moments that mattered, each with a better move
+  you can try on the board, worked out in plain code with the engine checking every claim.
 
-Later versions will add coaching.
+Later versions will add more coaching.
 
 ## Play it on your computer
 
@@ -30,6 +32,7 @@ static files in `public/`, and any static web server will do.
 ```sh
 npx playwright install chromium   # once, for the browser tests
 npm run test:unit                 # rules, saving, levels, openings, vendored files
+npm run test:patterns             # the lesson's pattern finder with the real engine
 npm run test:browser              # the game in Chromium
 npm run test:legality             # 20 full games per level: the computer only plays legal moves
 npm run test:strength             # 50 games per level against a simple bot (slow)

@@ -24,7 +24,7 @@ test("levels: weakening is done in plain code, not only through Skill Level", ()
     const level = LEVELS[id];
     assert.ok(level.multiPv >= 2, `${id} chooses among several candidates`);
     assert.ok(level.slipChance > 0 && level.slipChance < 1, `${id} has a set chance of a slip`);
-    assert.ok(["legal", "candidates"].includes(level.slipFrom), `${id} slipFrom`);
+    assert.ok(["legal", "candidates", "human"].includes(level.slipFrom), `${id} slipFrom`);
     assert.ok(Number.isInteger(level.skillLevel) && level.skillLevel >= 0 && level.skillLevel <= 20, `${id} skillLevel`);
   }
   // easier levels slip more often

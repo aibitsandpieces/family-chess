@@ -21,6 +21,13 @@ export function parseInfo(line) {
   return info.move ? info : null;
 }
 
+// The whole line of moves after " pv " (used by the after-game analysis, which needs to
+// follow a line to count material). Returns [] when the line has none.
+export function parsePv(line) {
+  const at = line.indexOf(" pv ");
+  return at < 0 ? [] : line.slice(at + 4).trim().split(/\s+/);
+}
+
 export class Engine {
   constructor(transport) {
     this.transport = transport;
@@ -44,7 +51,7 @@ export class Engine {
     const search = this.current;
     if (!search) return;
     const info = parseInfo(line);
-    if (info) search.lines.set(info.multipv, info);
+    if (info) search.lines.set(info.multipv, search.withPv ? { ...info, pv: parsePv(line) } : info);
     else if (line.startsWith("bestmove")) {
       this.current = null;
       search.resolve({ bestMove: line.split(/\s+/)[1], lines: [...search.lines.values()] });
@@ -83,15 +90,18 @@ export class Engine {
   }
 
   // Searches the position for level.movetimeMs milliseconds (a time limit, not a depth).
+  // With level.withPv each line also carries its whole move list as pv.
   search(fen, level) {
     return this.enqueue(async () => {
       this.send(`setoption name Skill Level value ${level.skillLevel}`);
       this.send(`setoption name MultiPV value ${level.multiPv}`);
       await this.ready();
       return new Promise((resolve) => {
-        this.current = { lines: new Map(), resolve };
+        this.current = { lines: new Map(), resolve, withPv: Boolean(level.withPv) };
         this.send(`position fen ${fen}`);
-        this.send(`go movetime ${level.movetimeMs}`);
+        // The after-game analysis may ask for a node count instead (the same result every run);
+        // the computer's moves always use a time limit.
+        this.send(level.nodes ? `go nodes ${level.nodes}` : `go movetime ${level.movetimeMs}`);
       });
     });
   }

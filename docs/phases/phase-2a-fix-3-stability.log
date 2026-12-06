@@ -1,0 +1,97 @@
+# Fix round 3 stability, CPUs idle, 2026-12-05T22:14:47Z, commit 4d58d31, 2 CPUs
+######## node docs/phases/phase-2a-fix-3-stability.mjs 3
+game 3000 run 1 (9643 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000 run 2 (9458 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000 run 3 (10017 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000: IDENTICAL on 3 runs (moments compared in full)
+game 3001 run 1 (6891 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001 run 2 (6675 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001 run 3 (6850 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001: IDENTICAL on 3 runs (moments compared in full)
+game 3002 run 1 (6668 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002 run 2 (6706 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002 run 3 (6967 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002: IDENTICAL on 3 runs (moments compared in full)
+game 3003 run 1 (7117 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003 run 2 (6759 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003 run 3 (6691 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003: IDENTICAL on 3 runs (moments compared in full)
+game 3004 run 1 (10964 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004 run 2 (10888 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004 run 3 (11196 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004: IDENTICAL on 3 runs (moments compared in full)
+game 3005 run 1 (6895 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005 run 2 (6866 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005 run 3 (6907 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005: IDENTICAL on 3 runs (moments compared in full)
+game 3006 run 1 (8124 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006 run 2 (7376 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006 run 3 (7601 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006: IDENTICAL on 3 runs (moments compared in full)
+game 3007 run 1 (7837 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007 run 2 (8041 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007 run 3 (8064 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007: IDENTICAL on 3 runs (moments compared in full)
+game 3008 run 1 (5879 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008 run 2 (5899 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008 run 3 (5842 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008: IDENTICAL on 3 runs (moments compared in full)
+9 of 9 games identical on every run
+exit code: 0
+
+# Fix round 3 stability, both CPUs busy (two node -e "for(;;){}" loops), 2026-12-05T22:18:39Z, commit 4d58d31
+######## node docs/phases/phase-2a-fix-3-stability.mjs 3
+game 3000 run 1 (15740 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000 run 2 (15451 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000 run 3 (14846 ms): lesson "Keep your pieces safe"; moments 13:unprotected,7:unprotected,12:unprotected; findings 6:opening:d1f3>d2d3 7:unprotected:f3e4>g2g4 12:unprotected:b6d4>a6b5 13:unprotected:b3b4>d4b2 18:unprotected:b6b7>b6e6 20:unprotected:a3b1>b7e7
+game 3000: IDENTICAL on 3 runs (moments compared in full)
+game 3001 run 1 (11700 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001 run 2 (12371 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001 run 3 (10639 ms): lesson "Keep your pieces safe"; moments 9:unprotected,19:unprotected,20:unprotected; findings 9:unprotected:b6b1>c5d4 19:unprotected:e3g3>e7e6 20:unprotected:g3h3>g3e3 32:mate:e2f1>h6g4
+game 3001: IDENTICAL on 3 runs (moments compared in full)
+game 3002 run 1 (10691 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002 run 2 (10274 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002 run 3 (10208 ms): lesson "Look for free pieces"; moments 20:unprotected,5:capture,6:capture; findings 5:capture:b1a3>e5f6 6:capture:e1e2>e5d6 7:capture:g2g4>e5d6 9:capture:e5e6>e5d6 20:unprotected:c2a3>g1f3 22:capture:f7g8b>f7g8q
+game 3002: IDENTICAL on 3 runs (moments compared in full)
+game 3003 run 1 (10728 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003 run 2 (10450 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003 run 3 (10711 ms): lesson "Keep your pieces safe"; moments 8:unprotected,9:unprotected,10:unprotected; findings 8:unprotected:c3d4>f4g3 9:unprotected:g8f6>h4f6 10:unprotected:f6d5>f4g3 14:capture:c3a1>b8c6
+game 3003: IDENTICAL on 3 runs (moments compared in full)
+game 3004 run 1 (17992 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004 run 2 (18069 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004 run 3 (18091 ms): lesson "Keep your pieces safe"; moments 11:unprotected,18:unprotected,10:unprotected; findings 8:opening:d2c3>b4a5 10:unprotected:g5g6>b4c3 11:unprotected:b1a3>g6f7 18:unprotected:d4g4>e2b5 24:capture:b5a6>f5f8
+game 3004: IDENTICAL on 3 runs (moments compared in full)
+game 3005 run 1 (12002 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005 run 2 (11818 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005 run 3 (11696 ms): lesson "Keep your pieces safe"; moments 18:unprotected,5:unprotected,25:mate; findings 5:unprotected:d8d4>f8g7 18:unprotected:a2a6>a2d5 25:mate:a7a1>h8h2 38:mate:d2e2>d7e5
+game 3005: IDENTICAL on 3 runs (moments compared in full)
+game 3006 run 1 (13560 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006 run 2 (12876 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006 run 3 (13638 ms): lesson "Look for checkmate"; moments 23:unprotected,16:unprotected,14:unprotected; findings 3:opening:f2f3>d2d4 14:unprotected:e2e3>g5f3 16:unprotected:e2d3>f1g2 18:unprotected:c4d3>c4d4 20:mate:d5e5>b5c7 23:unprotected:h8e5>h8d4 24:mate:e5g7>f1b5 31:mate:f5f7>f5c8 32:mate:f7e6>a7c6 33:mate:e6f7>e6c8 34:mate:e1e2>a7c6
+game 3006: IDENTICAL on 3 runs (moments compared in full)
+game 3007 run 1 (13443 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007 run 2 (12971 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007 run 3 (13020 ms): lesson "Keep your pieces safe"; moments 23:unprotected,40:mate; findings 23:unprotected:f8f7>d3b4 40:mate:f8g8>f6d6
+game 3007: IDENTICAL on 3 runs (moments compared in full)
+game 3008 run 1 (9449 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008 run 2 (10024 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008 run 3 (9582 ms): lesson "Look for checkmate"; moments 34:unprotected,10:unprotected,11:unprotected; findings 10:unprotected:a1a3>d3d4 11:unprotected:c2c4>d3d4 27:mate:b7g7>c2d2 28:mate:g7f8>c2d2 29:mate:e4f5>c2d2 33:mate:f7h5>c2d2 34:unprotected:h5e8>h1d1
+game 3008: IDENTICAL on 3 runs (moments compared in full)
+9 of 9 games identical on every run
+exit code: 0
+
+######## the fix round 3 review's positions, 3 runs each, CPUs idle, 2026-12-05T22:26:24Z, commit 64e89d2
+######## node docs/phases/phase-2a-fix-3-positions.mjs 3
+queen for rook and pawn run 1: unprotected: You moved your pawn from h5 to g4. That let the bishop on g5 take your queen on d8. You could lose a queen for a rook and a pawn. A better move was your queen from d8 to g5.
+queen for rook and pawn run 2: unprotected: You moved your pawn from h5 to g4. That let the bishop on g5 take your queen on d8. You could lose a queen for a rook and a pawn. A better move was your queen from d8 to g5.
+queen for rook and pawn run 3: unprotected: You moved your pawn from h5 to g4. That let the bishop on g5 take your queen on d8. You could lose a queen for a rook and a pawn. A better move was your queen from d8 to g5.
+taking would be a blunder run 1: no finding
+taking would be a blunder run 2: no finding
+taking would be a blunder run 3: no finding
+better move allows mate run 1: no finding
+better move allows mate run 2: no finding
+better move allows mate run 3: no finding
+capture several moves deep run 1: no finding
+capture several moves deep run 2: no finding
+capture several moves deep run 3: no finding
+exit code: 0

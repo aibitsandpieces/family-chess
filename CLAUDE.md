@@ -6,12 +6,14 @@ family-chess is a chess game that helps a beginner improve, for one family, on a
 browser in portrait and a computer browser. Later phases add coaching, a coach you can ask
 questions, and opening training.
 
-Phase 1 builds only this: a player plays a full game against the computer at a strength
-they can beat. The game must never use Chess.com's name or feature names.
+Phase 1 built this: a player plays a full game against the computer at a strength they can
+beat. Phase 2a adds a short lesson after every finished game, built in plain code with the
+engine confirming every claim (no AI), and human-style mistakes for Beginner. The game must
+never use Chess.com's name or feature names.
 
-Out of scope until a later phase says otherwise: move grading, hints, coaching of any kind,
-AI calls, server functions, sign-in, databases, puzzles, opening repertoire and drills,
-sound, themes, clocks, bot personalities, online play.
+Out of scope until a later phase says otherwise: coaching during the game, hints, AI calls,
+server functions, sign-in, databases, a puzzles mode, opening repertoire and drills, pins,
+skewers, forks and endgame patterns, sound, themes, clocks, bot personalities, online play.
 
 ## Where things are
 
@@ -21,10 +23,17 @@ sound, themes, clocks, bot personalities, online play.
   - `public/js/choose-move.js`: how the computer is weakened, in plain code.
   - `public/js/engine.js`: UCI talk with Stockfish, used by the browser and the tests.
   - `public/js/app.js`: the game screen.
+  - `public/js/slips.js`: Beginner's human-style slip kinds, in plain code.
+  - `public/js/patterns.js`: the pattern finder's plain-code checks (no engine).
+  - `public/js/review.js`: the after-game analysis, its settings, moments, lesson and tries.
+  - `public/js/review-text.js`: every word of the lesson screen. One file only.
+  - `public/js/review-screen.js`: the lesson screen.
+  - `public/js/timers.js`: timeouts that count only while the page is visible.
   - `public/vendor/<name>@<version>/`: third-party files with their licences.
   - `public/data/openings.json`: opening names, generated (see below).
 - `scripts/`: local server, vendoring, openings generator, post-deploy check.
-- `test/unit/`, `test/engine/`, `test/browser/`: Node unit tests, engine games, Playwright.
+- `test/unit/`, `test/engine/`, `test/browser/`: Node unit tests, engine games and pattern
+  checks, Playwright. `test/fixtures/`: fixture positions and games, with `SOURCE.md`.
 - `docs/phases/`: each phase's brief, clarify answers and fail-first evidence.
 
 ## Locked decisions
@@ -67,7 +76,19 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
 - 2026-12-04: **Engine and levels.** The engine always searches with a time limit
   (`go movetime`), never a fixed depth. The computer is weakened in plain code: several
   candidate moves (MultiPV), a random pick among those within a centipawn window of the best,
-  and a set chance of a slip (a random legal move at Beginner, a random candidate above that).
+  and a set chance of a slip (a human-style slip at Beginner, a random candidate above that).
+  Changed 2026-12-05 (owner's agreement, through the overseer, in the Phase 2a plan): Beginner's
+  slips were "a random legal move"; they are now human-style slips (`slipFrom: "human"`,
+  weighted by `slipKinds`) from the plain-code kinds in `public/js/slips.js`: overlooking the
+  threat made by the opponent's last move, missing a capture that wins material, and moving a
+  piece to a square where it can be won. If no kind applies there is no slip; Beginner never
+  falls back to a random legal move. One Phase 1 assertion in `test/unit/levels.test.mjs` was
+  changed to allow `"human"`.
+  Changed 2026-12-05, agreed by the owner on 2026-12-05 (fix round 3): the after-game analysis and the
+  lesson's try judging search with a node count (`go nodes`, about 600 nodes per millisecond of
+  the settings in `public/js/review.js`), each after `ucinewgame`, so the same game gives the same
+  lesson on every run and every device speed. The computer's own moves still always use
+  `go movetime`; no level sets a node count, and a test checks that.
   Stockfish's Skill Level is one input, never the only weakening. Each level waits at least
   `minReplyMs` (about 400 ms) before replying, and replies stay under 2 seconds. All of this
   lives in `public/js/levels.js`.
@@ -95,7 +116,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `family-chess:prefs`.
 - 2026-12-04: **Test hooks.** Browser tests reach special positions by writing a saved game into
   `localStorage` before loading, and read state from data attributes on `#board` and
-  `#status`. No debug switches or test-only code in the shipped game.
+  `#status`. No debug switches or test-only code in the shipped game. Extended 2026-12-05:
+  the lesson also exposes `data-review`, `data-progress`, `data-step`, `data-lesson`,
+  `data-moments`, `data-try`, and for a moment `data-moment-type`, `data-fen`, `data-played` and
+  `data-better`, on `#review`.
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
@@ -121,6 +145,63 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   licence secret is needed. Dependabot does not update it: bump the version and checksum by hand.
 - 2026-12-04: **GitHub Actions are pinned to commit SHAs**, with the version in a comment.
   Dependabot keeps them up to date.
+
+- 2026-12-05: **The lesson after a game.** After every finished game (resignation included) the
+  engine looks at each of the player's moves in its Web Worker and the plain-code checks in
+  `public/js/patterns.js` look for four patterns: (a) a piece left where the opponent wins 3 or
+  more points by a capture sequence on its square; (b) a missed capture that wins 3 or more;
+  (c) a missed mate in one or two (proved by plain code as well); (d) an opening rule broken in the
+  player's first ten moves (queen out early, the same knight or bishop moved twice, king left in
+  the centre, no centre pawn move in three moves; standard start only). A pattern is reported only
+  when the engine confirms it. (a): the opponent takes the piece on its first reply (the cheapest
+  attacker taking it is within 150 cp of the opponent's best reply, or else the engine's own line
+  takes it on that reply), and over that whole line the player ends at least 3 points down,
+  counting what is won back; what is won back is named only when it adds up to that loss ("a rook
+  for two pawns"), and "unprotected ... for free" is said only of an unguarded piece lost for
+  nothing; a capture the followed piece made on its way counts (a queen swap is not a loss); a better
+  move, checked with its own search, is at least 200 cp above the played move and keeps that piece
+  (its line does not take it and it is not left where it can be won); not checked when the played
+  move lets the opponent force mate, or still leaves the player 1000 cp or more ahead. (b): the capture wins at least 3 points once the exchange on
+  its square plays out (plain code) and over the engine's line for it, and the engine rates it
+  within 100 cp of its best move and at least 100 cp above the played move; not when the played move
+  took on the same square or won material within 2 points of the capture another way. (d): a rule-keeping move is rated at least 30 cp higher. One
+  finding per move at most, by priority a, b, c, d (a better move that mates in one or two makes it
+  c, not b). Allowing a mate is not reported. A move where plain code sees a pattern gets one
+  confirming search (about 250 ms worth) and that search decides; other moves get a short look
+  (about 60 ms worth) for a quick mate. With the node-limited searches (see "Engine and levels")
+  every search starts from a clean engine memory, and the nine messy test games in
+  `test/fixtures/messy-games.json` gave identical findings and moments on 3 back-to-back runs, with
+  the CPUs idle and with both CPUs busy (`docs/phases/phase-2a-fix-3-stability.log`). Without
+  node limits, results can differ between runs on messy games. These settings live at
+  the top of `public/js/review.js`, not in `levels.js`. Exact definitions:
+  `docs/phases/phase-2a-clarify.md`, including its list of changes made during the build.
+- 2026-12-05: **Lesson screen.** At most three moments, by priority, then material at stake, then
+  the earliest move; one lesson, the type found most often (priority breaks ties); no findings
+  gives an encouraging message and one good point (a softer message after a loss). The final
+  position and result stay on screen until the player presses "See your lesson". "Try again"
+  accepts the better move, any mate for a missed mate, or a move rated within 150 cp of the better
+  move whose material outcome is no more than 2 points below it (the better move is looked at
+  again with the same 300 ms search and the lower count is used); it allows two tries before
+  showing the answer. Every lesson search races the engine failing and a visible-time limit; if
+  the engine stops answering, the lesson shows "The computer could not look at this game." Moves
+  are drawn with the Arrows extension of the vendored cm-chessboard. On small screens the lesson
+  text scrolls inside its own box rather than push anything off the screen. Never call it a
+  "game review".
+- 2026-12-05: **One templates file.** Every word of the lesson screen, and "Still loading the
+  computer...", lives in `public/js/review-text.js` (UK English, plain words, no em dashes). A test
+  checks that the lesson code and page hold no words of their own.
+- 2026-12-05: **Saved lesson.** The last game's lesson is kept in `localStorage` key
+  `family-chess:review` as versioned JSON (version 1): a fingerprint of the game and the facts of
+  each moment, never sentences. It is checked field by field and thrown away if anything is
+  corrupt, unknown or for another game. A new game deletes it.
+- 2026-12-05: **Timeouts count visible time only.** The engine load (20 s) and search timeouts
+  pause while the page is hidden, because phones suspend background tabs. After 6 s of visible
+  loading the status says "Still loading the computer...".
+- 2026-12-05: **Pattern fixtures.** Positive positions for (a) to (c) come from the Lichess puzzle
+  database (CC0), picked by `scripts/pick-pattern-fixtures.mjs` and committed in
+  `test/fixtures/patterns.json`, with sources in `test/fixtures/SOURCE.md`. Negative positions are
+  hand-built. `npm run test:patterns` checks them with the real engine and the browser's settings,
+  and runs in CI on every push and pull request.
 
 ## Conventions
 

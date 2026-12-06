@@ -33,7 +33,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 
 .panel p { margin: 0; }
 .status { font-weight: 600; min-height: 1.3em; }
-.opening { min-height: 1.3em; color: #4a4a4a; }
+.opening { min-height: 1.3em; color: #4a4a4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 fieldset { border: 0; margin: 0; padding: 0; }
 legend { padding: 0; font-size: 13px; color: #4a4a4a; margin-bottom: 2px; }
@@ -75,9 +75,36 @@ button.primary { background: #2f5d50; color: #fff; border-color: #2f5d50; }
 .note[hidden] { display: none; }
 .footer a { color: #2f5d50; }
 
+/* The lesson after a game. */
+.review { display: flex; flex-direction: column; gap: 6px; }
+.review[hidden], .review [hidden] { display: none; }
+.review-progress { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.review-progress progress { width: 100%; height: 10px; }
+.lesson { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.3; }
+.lesson > * { flex: none; }
+.lesson h2 { margin: 0; font-size: 13px; font-weight: 600; color: #4a4a4a; }
+.lesson-name { font-weight: 700; }
+.lesson-name:empty { display: none; }
+.feedback { font-weight: 600; color: #2f5d50; min-height: 1.3em; }
+.lesson button { padding: 6px 6px; font-size: 13px; white-space: nowrap; flex: 1 1 auto; }
+/* In portrait the lesson needs more room under the board, so the board is drawn smaller. */
+body[data-screen="lesson"] {
+  --panel: 352px;
+  --board: min(calc(100vw - 2 * var(--gap)), calc(100dvh - var(--panel) - 3 * var(--gap)), 720px);
+}
+/* On the lesson screen the panel takes exactly the room left on the screen. If a phone's font
+   makes the words take more room than planned, the lesson text scrolls inside its own box
+   (always showing at least three lines) instead of pushing the buttons off the screen. */
+body[data-screen="lesson"] .panel { flex: 1 1 auto; min-height: 0; max-height: calc(100dvh - 2 * var(--gap)); }
+body[data-screen="lesson"] .panel > * { flex: none; }
+body[data-screen="lesson"] .panel > .review { flex: 0 1 auto; min-height: 0; }
+body[data-screen="lesson"] .lesson { flex: 0 1 auto; min-height: 0; }
+body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1.3em); overflow-y: auto; }
+
 /* Computer screens and landscape: board on the left, panel on the right. */
 @media (min-aspect-ratio: 1/1) {
-  :root { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
+  :root, body[data-screen="lesson"] { --board: min(calc(100dvh - 2 * var(--gap)), calc(100vw - 320px - 3 * var(--gap)), 760px); }
   .layout { flex-direction: row; justify-content: center; align-items: flex-start; }
   .panel { width: 300px; }
+  body[data-screen="lesson"] .panel { flex: none; }
 }

@@ -1,0 +1,1228 @@
+# Phase 2a fail-first run on the final code, 2026-12-05T17:37:16Z, commit 535467d, node v22.23.5
+######## node docs/phases/phase-2a-fail-first.mjs
+
+===== F01: parsePv never reads the line
+command: node --test test/unit/engine-pv.test.mjs
+exit code: 1
+not ok 1 - C1 review engine: parsePv reads the whole line of moves
+not ok 2 - C1 review engine: with withPv each line carries its whole move list; without it, lines are unchanged
+# tests 2
+# pass 0
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F02: withPv is ignored
+command: node --test test/unit/engine-pv.test.mjs
+exit code: 1
+ok 1 - C1 review engine: parsePv reads the whole line of moves
+not ok 2 - C1 review engine: with withPv each line carries its whole move list; without it, lines are unchanged
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F03: The timer fires at half its time
+command: node --test test/unit/timers.test.mjs
+exit code: 1
+not ok 1 - C14 timers: a visible-time timer fires after its time while the page stays visible
+not ok 2 - C14 timers: time while the page is hidden does not count
+ok 3 - C14 timers: a timer started while hidden waits for the page to be shown
+ok 4 - C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F04: Hiding the page does not pause the timer
+command: node --test test/unit/timers.test.mjs
+exit code: 1
+ok 1 - C14 timers: a visible-time timer fires after its time while the page stays visible
+not ok 2 - C14 timers: time while the page is hidden does not count
+ok 3 - C14 timers: a timer started while hidden waits for the page to be shown
+ok 4 - C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F05: A timer starts even while the page is hidden
+command: node --test test/unit/timers.test.mjs
+exit code: 1
+ok 1 - C14 timers: a visible-time timer fires after its time while the page stays visible
+ok 2 - C14 timers: time while the page is hidden does not count
+not ok 3 - C14 timers: a timer started while hidden waits for the page to be shown
+ok 4 - C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F06: Cancel does nothing
+command: node --test test/unit/timers.test.mjs
+exit code: 1
+ok 1 - C14 timers: a visible-time timer fires after its time while the page stays visible
+ok 2 - C14 timers: time while the page is hidden does not count
+ok 3 - C14 timers: a timer started while hidden waits for the page to be shown
+not ok 4 - C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F07: overlookThreat leaves out the saving check: every legal move counts
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+not ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F08: overlookThreat also counts threats that were already there
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+not ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F09: missCapture lets captures through
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+not ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F10: missCapture applies with no winning capture
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+not ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+not ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+not ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 7
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F12: hangPiece counts every move
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+not ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+not ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+not ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+not ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 6
+# fail 4
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F13: With no slip kind possible, a random legal move is played
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+not ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+not ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 8
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F14: A slip names the wrong kind
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+not ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F15: Weights of 0 are ignored
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+not ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F16: Engine candidates of the kind are not preferred
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+not ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F17: Beginner goes back to random legal slips
+command: node --test test/unit/slips.test.mjs
+exit code: 1
+ok 1 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 2 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 3 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 4 - C12 slip missCapture: does not apply when no capture wins material
+ok 5 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 6 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 7 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 8 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 9 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+not ok 10 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F18: Changed Phase 1 assertion: a slip setting that is not a known kind is refused
+command: node --test test/unit/levels.test.mjs
+exit code: 1
+ok 1 - C2 levels: exactly Beginner, Improver and Club, in that order
+ok 2 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+not ok 3 - levels: weakening is done in plain code, not only through Skill Level
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 4 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F19: The test harness does not pass the board to the move choice
+command: node --test --test-timeout=3600000 test/engine/legality.test.mjs  env {"LEGALITY_LEVELS":"beginner"}
+exit code: 1
+not ok 1 - C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F20: Static exchange ignores recaptures
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+not ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+not ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 4
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F21: Loose pieces count any gain
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+not ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F22: Free captures count any gain
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+not ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F23: Any check counts as mate in one
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+not ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F24: Lines are followed to the end, with no 6 half-move limit
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+not ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F25: No capture search at the end of a cut-short line
+command: node --test test/unit/patterns.test.mjs
+exit code: 1
+ok 1 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 2 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 3 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 4 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 5 - C1 patterns: material outcome follows the line and carries on through captures
+not ok 6 - C1 patterns: a line cut short still counts a capture left hanging at its end
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F26: queenEarly never fires
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+not ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F27: queenEarly has no exceptions
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+not ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F28: samePiece never fires
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+not ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F29: samePiece forgets that an attacked piece may move
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+not ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F30: kingCentre never fires
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+not ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F31: kingCentre fires even when castling was never legal
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+not ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F32: The c-pawn counts as a centre pawn
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+not ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F33: A centre pawn move is never noticed
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+not ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F34: Opening rules also run from other start positions
+command: node --test test/unit/opening-rules.test.mjs
+exit code: 1
+ok 1 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 2 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 3 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 4 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 5 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 6 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 7 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 8 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+not ok 9 - C3 opening rules apply only to games from the standard start
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F35: (a) is reported without the engine's confirmation
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+not ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F36: (b) is reported without the engine's confirmation
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+not ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F37: (c) is reported whenever plain code finds a mate, whatever the engine says
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+not ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+not ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F38: (c) trusts the engine's mate without plain-code proof
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+not ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F39: (d) is reported without the 30 cp confirmation
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+not ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F40: Progress is not reported after each move
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+not ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F41: Four moments are shown
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+not ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F42: Smaller material at stake comes first
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+not ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F43: Lesson ties go to the lower priority
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+not ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F44: The better move is left out of an (a) moment
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+not ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F45: A lost game gets the same message as a won one
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+not ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F46: Try again accepts any move for (a) and (b)
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+not ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+not ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 13
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F47: Try again on a mate accepts only the exact better move
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+not ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F61: Try again trusts the saved count for the better move
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+not ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F62: Try again forgives a lost piece
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+not ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F48: Saved moments with extra fields are accepted
+command: node --test test/unit/review.test.mjs
+exit code: 1
+ok 1 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 2 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 3 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 4 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 5 - C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 6 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 7 - C8 review: analysis reports progress for every player move and stops when cancelled
+ok 8 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 9 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 10 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 11 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 12 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 13 - C7 review: Try again on a missed mate accepts any mate
+not ok 14 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 15 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F49: The lesson is never written
+command: node --test test/unit/review-storage.test.mjs
+exit code: 1
+not ok 1 - C9 storage: the lesson is saved and loads back for the same finished game
+ok 2 - C9 storage: corrupt, unknown or another game's lesson is thrown away
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F50: Corrupt saved lessons are kept
+command: node --test test/unit/review-storage.test.mjs
+exit code: 1
+ok 1 - C9 storage: the lesson is saved and loads back for the same finished game
+not ok 2 - C9 storage: corrupt, unknown or another game's lesson is thrown away
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F51: An em dash in a template
+command: node --test test/unit/review-text.test.mjs
+exit code: 1
+not ok 1 - C11 templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 2 - C11 templates: fill puts in the real values and refuses to leave a gap
+ok 3 - C11 templates: the lesson screen code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F52: fill leaves gaps empty
+command: node --test test/unit/review-text.test.mjs
+exit code: 1
+ok 1 - C11 templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+not ok 2 - C11 templates: fill puts in the real values and refuses to leave a gap
+ok 3 - C11 templates: the lesson screen code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F53: The lesson screen writes its own words
+command: node --test test/unit/review-text.test.mjs
+exit code: 1
+ok 1 - C11 templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 2 - C11 templates: fill puts in the real values and refuses to leave a gap
+not ok 3 - C11 templates: the lesson screen code and page hold no words of their own
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F54: (a) is never found
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+not ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F55: (a) is reported without the engine's confirmation
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+not ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F56: (b) is never found
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+not ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F57: (b) counts captures of guarded pieces and skips the engine's confirmation
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+not ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+not ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F58: (c) is never found
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+not ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F59: (c) is reported even when the player found a mate
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+not ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F60: A fixture loses its source
+command: node --test --test-timeout=600000 test/engine/patterns.test.mjs
+exit code: 1
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 17 fixture positions (at least 10)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 5 look-alike positions (at least 5)
+ok 3 - C1 patterns (b) missed a free capture: finds all 13 fixture positions (at least 10)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 5 look-alike positions (at least 5)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+not ok 7 - C1 patterns: every positive fixture records its source
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+file:///home/claude/family-chess/docs/phases/phase-2a-fail-first.mjs:234
+  if (count !== 1) throw new Error(`${edit.file}: expected the text once, found it ${count} times: ${edit.find}`);
+                         ^
+
+Error: public/js/review.js: expected the text once, found it 0 times:   movetimeMs: 150, // per position
+    at applyEdit (file:///home/claude/family-chess/docs/phases/phase-2a-fail-first.mjs:234:26)
+    at file:///home/claude/family-chess/docs/phases/phase-2a-fail-first.mjs:281:33
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.5
+exit code: 1
+######## node docs/phases/phase-2a-fail-first.mjs --slow
+
+===== S1: Beginner never slips, so it is far too strong
+command: node --test --test-timeout=7200000 test/engine/strength.test.mjs  env {"STRENGTH_LEVELS":"beginner"}
+exit code: 1
+# strength beginner: {"games":50,"wins":50,"draws":0,"losses":0,"score":1} {"engine:checkmate":50} in 113s
+not ok 1 - C8 strength: beginner scores between 30% and 70% over 50 games against the greedy bot
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+S1: FAILED AS EXPECTED
+all 1 mutations failed as expected
+exit code: 0
+
+# Continuation, 2026-12-05T17:58:12Z, commit 2564c60: the run above stopped at G01, whose anchor still named the old 150 ms setting (fixed in the script); the browser mutations G01 to G16 run here.
+######## node docs/phases/phase-2a-fail-first.mjs G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 G11 G12 G13 G14 G15 G16
+
+===== G01: Analysis searches for 400 ms a position, too slow for 20 seconds
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g 40-move game
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:19:1 › C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes (25.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G02: The page is blocked for 300 ms after each move of the analysis
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g 40-move game
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:19:1 › C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes (24.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G03: The moves are not drawn on the board
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g one named lesson
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:58:1 › C5 C6 the lesson shows one named lesson and at most three moments in priority order, each with the position, both moves and a filled sentence (6.8s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G04: No second try: the answer comes after one wrong move
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g Try again
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:110:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (11.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G05: The saved lesson is ignored after a reload
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g kept after a reload
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:146:1 › C9 the lesson is kept after a reload without looking at the game again; corrupt saved lesson data is thrown away (3.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G06: No good point is given
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g no mistakes found shows
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:170:1 › C10 a game with no mistakes found shows the encouraging message and one good point (5.9s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G07: A lost game is treated as won
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g softer message
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:184:1 › C10 a lost game with no mistakes found gets the softer message (6.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G08: No lesson after a resignation
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g after a resignation
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:193:1 › C8 the lesson starts after a resignation in a game played on the board (31.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G09: A failed engine leaves the lesson waiting for ever
+command: npx playwright test test/browser/review.spec.mjs --reporter=list -g cannot load
+exit code: 1
+  ✘  1 test/browser/review.spec.mjs:205:1 › C8 if the engine cannot load, the lesson says the computer could not look at the game (31.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "failed"
+    > 212 |   await expect(review(page)).toHaveAttribute("data-review", "failed", { timeout: 30_000 });
+      213 |   await expect(page.locator("#review-failed")).toHaveText("The computer could not look at this game.");
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G10: The still-loading note waits 60 seconds
+command: npx playwright test test/browser/loading.spec.mjs --reporter=list -g slow engine download
+exit code: 1
+  ✘  1 test/browser/loading.spec.mjs:49:1 › C14 a slow engine download shows "Still loading the computer..." and then the game plays, with no false failure (8.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G11: Timers keep counting while the page is hidden
+command: npx playwright test test/browser/loading.spec.mjs --reporter=list -g hidden
+exit code: 1
+  ✘  1 test/browser/loading.spec.mjs:64:1 › C14 while the page is hidden, a stalled engine download does not count towards the load timeout (30.2s)
+  ✘  2 test/browser/loading.spec.mjs:83:1 › C14 while the page is hidden, a search that stops answering does not show "could not start" (18.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Received: "failed"
+        14 × locator resolved to <body data-screen="game" data-engine="failed">…</body>
+           - unexpected value "failed"
+    Error: expect(locator).toHaveText(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== G12: A stuck search is allowed 50 seconds
+command: npx playwright test test/browser/loading.spec.mjs --reporter=list -g visible still ends
+exit code: 1
+  ✘  1 test/browser/loading.spec.mjs:104:1 › C14 a search that stops answering while the page is visible still ends with the failure message (10.6s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G13: The storage note takes 900 px of height
+command: npx playwright test test/browser/layout-lesson.spec.mjs --reporter=list -g game screen fits
+exit code: 1
+  ✘  1 test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 360x640 (625ms)
+  ✘  2 test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 390x844 (611ms)
+  ✘  3 test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 412x915 (615ms)
+  ✘  4 test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 1280x800 (646ms)
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== G14: The lesson text is drawn in huge letters
+command: npx playwright test test/browser/layout-lesson.spec.mjs --reporter=list -g lesson screen fits
+exit code: 1
+  ✘  1 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 360x640 (1.8s)
+  ✘  2 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 360x640 (1.8s)
+  ✘  3 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 390x844 (1.6s)
+  ✘  4 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 390x844 (1.8s)
+  ✘  5 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 412x915 (1.7s)
+  ✘  6 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 412x915 (1.6s)
+  ✘  7 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 1280x800 (1.7s)
+  ✘  8 test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 1280x800 (1.9s)
+  8 failed
+expected to fail: 8 test(s); FAILED AS EXPECTED
+
+===== G15: Opening the lesson loads a picture from another site
+command: npx playwright test test/browser/security-lesson.spec.mjs --reporter=list -g asks no other site
+exit code: 1
+  ✘  1 test/browser/security-lesson.spec.mjs:10:1 › security: the lesson asks no other site for anything and breaks no Content Security Policy rule (2.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G16: Saved moments are not checked and their sentences are written as HTML
+command: npx playwright test test/browser/security-lesson.spec.mjs --reporter=list -g tampered
+exit code: 1
+  ✘  1 test/browser/security-lesson.spec.mjs:32:1 › security: tampered saved lesson data is thrown away, never shown as page content (5.9s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+G01: FAILED AS EXPECTED
+G02: FAILED AS EXPECTED
+G03: FAILED AS EXPECTED
+G04: FAILED AS EXPECTED
+G05: FAILED AS EXPECTED
+G06: FAILED AS EXPECTED
+G07: FAILED AS EXPECTED
+G08: FAILED AS EXPECTED
+G09: FAILED AS EXPECTED
+G10: FAILED AS EXPECTED
+G11: FAILED AS EXPECTED
+G12: FAILED AS EXPECTED
+G13: FAILED AS EXPECTED
+G14: FAILED AS EXPECTED
+G15: FAILED AS EXPECTED
+G16: FAILED AS EXPECTED
+all 16 mutations failed as expected
+exit code: 0

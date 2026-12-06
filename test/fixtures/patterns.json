@@ -1,0 +1,746 @@
+{
+  "positives": [
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001u3",
+      "url": "https://lichess.org/game/BBn6ipaK/black#66",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "2r3k1/p1q2pp1/Q3p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 3 33",
+      "played": "c7b6"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "002bK",
+      "url": "https://lichess.org/game/IFGj8W5s/black#84",
+      "themes": "advantage endgame hangingPiece short",
+      "fen": "8/7p/2b1k3/p2p1pPB/1n1P3P/N1p1P3/4K3/8 b - - 1 42",
+      "played": "c6b5"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "0071K",
+      "url": "https://lichess.org/game/gY0ZkxR4#75",
+      "themes": "crushing defensiveMove endgame hangingPiece short",
+      "fen": "3N1r2/6R1/kp6/p2pPp1Q/2pP2P1/2q5/2P5/2K5 w - - 0 38",
+      "played": "g7a7"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00aZ3",
+      "url": "https://lichess.org/game/0yMvFk5C/black#72",
+      "themes": "advancedPawn crushing endgame hangingPiece quietMove veryLong",
+      "fen": "8/6k1/1n6/1K2p1p1/P5P1/1B3r2/1PP5/8 b - - 1 36",
+      "played": "b6d5"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00hbV",
+      "url": "https://lichess.org/game/DL4VBFov/black#120",
+      "themes": "crushing endgame hangingPiece master short",
+      "fen": "8/pk1r1bR1/1p6/8/2P2N2/1P6/1K6/8 b - - 21 60",
+      "played": "f7e6"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00kS9",
+      "url": "https://lichess.org/game/EqdCxWr9#51",
+      "themes": "advantage hangingPiece long middlegame",
+      "fen": "4r1k1/1ppbrpp1/7p/p2P4/3q1P2/P2B1P2/1P1Q2PP/3RR2K w - - 5 26",
+      "played": "d3h7"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00lL3",
+      "url": "https://lichess.org/game/QUlxxlTc#71",
+      "themes": "crushing endgame hangingPiece short",
+      "fen": "Qr5k/5pp1/5N1p/4q3/4P3/8/7P/6RK w - - 6 36",
+      "played": "g1a1"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00mST",
+      "url": "https://lichess.org/game/TnR9jLpy#49",
+      "themes": "crushing defensiveMove hangingPiece middlegame veryLong",
+      "fen": "r4r2/ppk4p/n2N2p1/2p5/4Pb2/2P4P/PP2B2R/1K1R4 w - - 0 25",
+      "played": "e4e5"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00pRN",
+      "url": "https://lichess.org/game/2VmMkxXp/black#54",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "r3r1k1/1p3p1p/p1pq2p1/3pNn2/3P2b1/1PPQ4/P1B2PPP/R3R1K1 b - - 3 27",
+      "played": "f5g7"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00tN4",
+      "url": "https://lichess.org/game/aynNRdBA#47",
+      "themes": "crushing hangingPiece middlegame short",
+      "fen": "r3r1k1/pp3R2/3p1B1P/2pP1b2/1qn5/2N5/PP2QPP1/2K4R w - - 1 24",
+      "played": "f7f8"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00xyk",
+      "url": "https://lichess.org/game/tXpGxaU8/black#50",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "3r1rk1/1b1n1qn1/pp1Q2p1/2p3Pp/P1P1Pp1N/2P2B1P/5B1K/R4R2 b - - 1 25",
+      "played": "d7e5"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "0139J",
+      "url": "https://lichess.org/game/Yv8XOEuW/black#42",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "r2q2rk/pp3pbn/2p1b3/3p3P/3P1Q2/2NB1P2/PPP3P1/2KR3R b - - 2 21",
+      "played": "g7h6"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "016yu",
+      "url": "https://lichess.org/game/VPxWNzzq#47",
+      "themes": "advantage endgame hangingPiece master short",
+      "fen": "4r1k1/p5pp/1p3n2/5Q2/1q3B2/5P2/PP3P1P/2R3K1 w - - 5 24",
+      "played": "f5d3"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01Amq",
+      "url": "https://lichess.org/game/niewawqE/black#62",
+      "themes": "crushing endgame hangingPiece long",
+      "fen": "4r1k1/4Pp2/pQ3b1p/6pP/2p5/P4P2/5BPK/3q4 b - - 2 31",
+      "played": "d1a4"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01M89",
+      "url": "https://lichess.org/game/XOFOkMQr#117",
+      "themes": "advancedPawn crushing endgame hangingPiece long pin",
+      "fen": "8/2p5/1p2B3/p7/5r2/P4pN1/1PP4k/1K4R1 w - - 1 59",
+      "played": "g3e2"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01YXn",
+      "url": "https://lichess.org/game/5LNdfjMW#27",
+      "themes": "crushing hangingPiece middlegame short",
+      "fen": "r1bq1rk1/p4pbp/5np1/4p1B1/3p4/2N5/PPPQBPPP/2R2RK1 w - - 0 14",
+      "played": "c3e4"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01eYJ",
+      "url": "https://lichess.org/game/QuzHPLQa#63",
+      "themes": "crushing defensiveMove hangingPiece long middlegame",
+      "fen": "6rr/1p1k1p2/3b4/3p4/3q1P2/7P/2QB1RPK/RN6 w - - 2 32",
+      "played": "b1c3"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01fsb",
+      "url": "https://lichess.org/game/8n74QdMs#35",
+      "themes": "advantage hangingPiece long master middlegame",
+      "fen": "3q1rk1/1R3ppp/r5b1/p1bN4/6P1/5N1P/P1P2P2/3QR1K1 w - - 1 18",
+      "played": "b7d7"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01iTa",
+      "url": "https://lichess.org/game/4tsVozin#95",
+      "themes": "advancedPawn crushing defensiveMove endgame hangingPiece master masterVsMaster quietMove veryLong",
+      "fen": "8/4R3/3p4/5k2/2r4B/3p4/6PK/8 w - - 0 48",
+      "played": "e7e3"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "02AGl",
+      "url": "https://lichess.org/game/TjLwUaRU/black#58",
+      "themes": "advantage defensiveMove endgame hangingPiece short",
+      "fen": "4Q1k1/pp4p1/4br1p/4N3/1P3q2/P7/6PP/2R4K b - - 1 29",
+      "played": "f6f8"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "01tei",
+      "url": "https://lichess.org/game/DlcVV8pm#103",
+      "themes": "crushing defensiveMove endgame hangingPiece long quietMove rookEndgame",
+      "fen": "8/8/8/1kr2P1R/8/6K1/8/8 w - - 0 52",
+      "played": "f5f6"
+    },
+    {
+      "type": "unprotected",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "023oo",
+      "url": "https://lichess.org/game/6oHAJVCE/black#48",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "r5k1/pp5p/2pN2p1/2P1n3/5Pq1/1P5b/P4RB1/Q5K1 b - - 2 24",
+      "played": "a8f8"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00008",
+      "url": "https://lichess.org/game/787zsVup/black#48",
+      "themes": "crushing hangingPiece long middlegame",
+      "fen": "r6k/pp2r2p/4Rp1Q/3p4/8/1N1P2b1/PqP3PP/7K w - - 0 25",
+      "played": "e6e3",
+      "answer": "e6e7"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001aK",
+      "url": "https://lichess.org/game/Epr0AiEh/black#66",
+      "themes": "crushing endgame hangingPiece long quietMove",
+      "fen": "6k1/5p2/4p3/P1B5/2P4P/4Pnp1/Rb2r3/5K2 w - - 0 34",
+      "played": "a5a6",
+      "answer": "f1e2"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001u3",
+      "url": "https://lichess.org/game/BBn6ipaK/black#66",
+      "themes": "advantage hangingPiece middlegame short",
+      "fen": "2r3k1/p4pp1/Qq2p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 w - - 4 34",
+      "played": "a6b7",
+      "answer": "a6c8"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "002bK",
+      "url": "https://lichess.org/game/IFGj8W5s/black#84",
+      "themes": "advantage endgame hangingPiece short",
+      "fen": "8/7p/4k3/pb1p1pPB/1n1P3P/N1p1P3/4K3/8 w - - 2 43",
+      "played": "e2f3",
+      "answer": "a3b5"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "004sg",
+      "url": "https://lichess.org/game/pSRIvt7K#75",
+      "themes": "advantage clearance endgame hangingPiece long quietMove",
+      "fen": "6k1/p3b2p/1p1pP3/2P3P1/2np3B/P6P/3Q3K/8 b - - 0 38",
+      "played": "g8h8",
+      "answer": "c4d2"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00InW",
+      "url": "https://lichess.org/game/CZaimWSp/black#92",
+      "themes": "crushing defensiveMove endgame hangingPiece knightEndgame long",
+      "fen": "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 w - - 0 47",
+      "played": "f5e7",
+      "answer": "f2f3"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "007OE",
+      "url": "https://lichess.org/game/1c7uOUzp#57",
+      "themes": "advantage endgame hangingPiece long quietMove",
+      "fen": "8/pkp5/2p1p3/3p4/N2q4/1P4Q1/1PP3Pr/K2R4 b - - 0 29",
+      "played": "d4h8",
+      "answer": "d4d1"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "0095W",
+      "url": "https://lichess.org/game/CaL8Bl7F#63",
+      "themes": "advantage endgame hangingPiece short",
+      "fen": "8/pp1r2kp/q2P1ppb/4N3/4P3/1Q5P/PPR2PP1/6K1 b - - 0 32",
+      "played": "d7d8",
+      "answer": "f6e5"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00B8m",
+      "url": "https://lichess.org/game/FpH6PRMC#85",
+      "themes": "crushing endgame hangingPiece long",
+      "fen": "3b4/3P4/pp2Pk2/5Q2/P6p/8/8/7K b - - 0 43",
+      "played": "f6e7",
+      "answer": "f6f5"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00Cqg",
+      "url": "https://lichess.org/game/mXY3kzod/black#52",
+      "themes": "advantage defensiveMove hangingPiece long middlegame",
+      "fen": "3r2k1/pp4bp/4qpp1/3Pp3/8/4Q2P/4B1P1/2rR3K w - - 0 27",
+      "played": "d5d6",
+      "answer": "d5e6"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00Er4",
+      "url": "https://lichess.org/game/xukRQ21f#31",
+      "themes": "crushing hangingPiece middlegame short",
+      "fen": "r3k2r/p1bN2pp/2p1Rp2/3p3b/3P1q2/2N4P/PPPQ1PP1/R5K1 b kq - 0 16",
+      "played": "e8f7",
+      "answer": "e8d7"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00HEx",
+      "url": "https://lichess.org/game/Kl5pBLfs#61",
+      "themes": "crushing endgame fork hangingPiece master short",
+      "fen": "R7/5pk1/4pn1p/8/3NP3/5P2/6PP/2rB2K1 b - - 0 31",
+      "played": "g7h7",
+      "answer": "c1d1"
+    },
+    {
+      "type": "capture",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "00IF1",
+      "url": "https://lichess.org/game/bX3dAdx9/black#114",
+      "themes": "crushing defensiveMove endgame hangingPiece short",
+      "fen": "1k6/p1p5/P2p4/3P4/1PK2r1p/4P3/8/4B3 w - - 0 58",
+      "played": "c4b5",
+      "answer": "e3f4"
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "0000H",
+      "url": "https://lichess.org/game/EwHRkfas#29",
+      "themes": "mate mateIn1 middlegame oneMove",
+      "fen": "r4rk1/pp3ppp/8/2bqp2Q/3N4/P2Bn2P/1PPN1P2/R1B2RK1 b - - 0 15",
+      "played": "e3g2",
+      "answer": "d5g2",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "000Zo",
+      "url": "https://lichess.org/game/n8Ff742v#69",
+      "themes": "endgame mate mateIn2 operaMate short",
+      "fen": "4r3/1k6/pp3P2/1b5p/3R1p2/P1R2P2/1P4PP/6K1 b - - 0 35",
+      "played": "e8f8",
+      "answer": "e8e1",
+      "mateIn": 2
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "000hf",
+      "url": "https://lichess.org/game/71ygsFeE/black#38",
+      "themes": "mate mateIn2 middlegame short",
+      "fen": "r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20",
+      "played": "c4b5",
+      "answer": "e2e6",
+      "mateIn": 2
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "000pA",
+      "url": "https://lichess.org/game/3dA5upN3#47",
+      "themes": "endgame mate mateIn1 oneMove",
+      "fen": "5rk1/5pp1/7p/3p4/1KpPn3/4PPP1/1P2N1P1/r4R1R b - - 0 24",
+      "played": "a1a2",
+      "answer": "f8b8",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "000rZ",
+      "url": "https://lichess.org/game/seIMDWkD#25",
+      "themes": "kingsideAttack mate mateIn1 oneMove opening",
+      "fen": "2kr1b1r/p1p2pp1/2pqN3/7p/6n1/2NPB3/PPP2PPP/R2Q1RK1 b - - 0 13",
+      "played": "c8d7",
+      "answer": "d6h2",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001KR",
+      "url": "https://lichess.org/game/TaT1Zl7z/black#56",
+      "themes": "mate mateIn1 middlegame oneMove",
+      "fen": "6k1/p1p3pp/4N3/1p6/2q1r1n1/2B5/PP4PP/3R1R1K w - - 0 29",
+      "played": "e6d8",
+      "answer": "f1f8",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001Wz",
+      "url": "https://lichess.org/game/84RH3LaP/black#42",
+      "themes": "backRankMate endgame mate mateIn2 short",
+      "fen": "6k1/5ppp/r1p5/p1n1rP2/8/2P2N1P/2P3P1/3R2K1 w - - 0 22",
+      "played": "f5f6",
+      "answer": "d1d8",
+      "mateIn": 2
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001cr",
+      "url": "https://lichess.org/game/7FFNwibw/black#76",
+      "themes": "bishopEndgame endgame mate mateIn1 oneMove",
+      "fen": "8/3B2pp/p5k1/6P1/1ppp1K2/8/1P6/8 w - - 0 39",
+      "played": "d7c8",
+      "answer": "d7e8",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001gi",
+      "url": "https://lichess.org/game/1sV2Hr22#35",
+      "themes": "bodenMate hangingPiece mate mateIn1 middlegame oneMove",
+      "fen": "N6r/1p1k1ppp/2np4/b3p3/4P1b1/N1Q5/P4PPP/R3KB1R b KQ - 0 18",
+      "played": "h8g8",
+      "answer": "a5c3",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001om",
+      "url": "https://lichess.org/game/VWOIWtIh#51",
+      "themes": "mate mateIn2 middlegame morphysMate short",
+      "fen": "5r1k/pp4pp/5p2/1BbQp1r1/7K/7P/1PP3P1/3R3R b - - 3 26",
+      "played": "f8c8",
+      "answer": "c5f2",
+      "mateIn": 2
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001pC",
+      "url": "https://lichess.org/game/d04UP3XD#35",
+      "themes": "mate mateIn1 middlegame oneMove smotheredMate",
+      "fen": "r4rk1/pp3ppp/3b4/2p1pPB1/7N/2PP3n/PP4PP/R2Q2RK b - - 0 18",
+      "played": "h3f4",
+      "answer": "h3f2",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001w5",
+      "url": "https://lichess.org/game/0e1vxAEn/black#58",
+      "themes": "advancedPawn attraction mate mateIn2 middlegame promotion short",
+      "fen": "1rb3k1/q4rP1/4p2p/3p3p/3P1P2/2P5/2QK3P/3R2R1 w - - 1 30",
+      "played": "f4f5",
+      "answer": "c2h7",
+      "mateIn": 2
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "001wb",
+      "url": "https://lichess.org/game/hNzYRMWP#33",
+      "themes": "mate mateIn1 middlegame oneMove",
+      "fen": "r3k2r/pb1p1ppp/1b4q1/1Q2P3/8/2NP1PP1/PP4P1/R1B2R1K b kq - 0 17",
+      "played": "a8b8",
+      "answer": "g6h5",
+      "mateIn": 1
+    },
+    {
+      "type": "mate",
+      "source": "Lichess puzzle database (CC0)",
+      "id": "002CP",
+      "url": "https://lichess.org/game/pHZnIFdb#47",
+      "themes": "endgame mate mateIn1 oneMove queensideAttack",
+      "fen": "r5k1/pp4pp/4p1q1/4p3/3n4/P3Q1P1/1PP4P/2KR1R2 b - - 5 24",
+      "played": "a8b8",
+      "answer": "g6c2",
+      "mateIn": 1
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1",
+      "played": "d1d5",
+      "answer": "h4d8",
+      "why": "Found by the fix round 2 review: the player swaps queens, but the bishop on h4 could have taken the rook on d8 for free."
+    }
+  ],
+  "negatives": [
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "r1b1k2r/pppp1ppp/2n5/4P3/1b6/3KP1q1/PPP2PPP/RNBQ1BNR w kq - 3 8",
+      "played": "f2g3",
+      "why": "Fix round 4 review: the player took the queen on g3 with the f-pawn, so 'your pawn on h2 could have taken the queen' is false."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "rnbqk1nB/p6P/1p1p4/2P5/6p1/6P1/P1P1PP2/RN1QKBN1 w Qq - 0 14",
+      "played": "h7g8r",
+      "why": "Fix round 4 review (seed 4110, move 14): the player took the knight on g8 while promoting to a rook, so 'your pawn on h7 could have taken the knight' is false."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "r3k1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b Kq - 2 21",
+      "played": "a8d8",
+      "why": "Fix round 3 review: the rook on c3 can take the knight on c6, but Rxc6 loses the queen to Rxd2, so the knight is not lost."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "r3k1n1/p4p2/2n5/4B2p/6P1/2R5/PP1QPP1P/4KBNR b Kq - 2 21",
+      "played": "a8d8",
+      "why": "Fix round 3: Nxe5 looks like a free bishop, but the queen wins the knight back (Qd5 then Qxe5); a long search rates it no better than the move played."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "r3k1n1/p4p2/8/7p/1n3BP1/2R5/PP1QPP1P/4KBNR b Kq - 0 20",
+      "played": "b4c6",
+      "why": "Fix round 3 review: Na2 allows a forced mate, so no lost-piece lesson may name it as the better move. (Since fix round 4 the lesson names g8e7, which a 3 s search confirms keeps the knight and is about 340 cp better.)",
+      "notBetter": "b4a2"
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "1r1Bkb2/2pp1pp1/8/n6r/8/3QP3/Pp2BKb1/6R1 b - - 0 1",
+      "played": "b2b1b",
+      "why": "Fix round 3 review: the only 'take' is several moves deep in the engine's line, and Bxh5 loses the queen, so nothing is lost on the first reply."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "3r2k1/pp3ppp/8/3q4/7B/8/PP3PPP/3Q1RK1 w - - 0 1",
+      "played": "d1d5",
+      "why": "A fair queen swap (the queen takes a queen and is taken back); the real lesson is the free rook on d8 (fix round 2 review)."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "r2r2k1/pp3ppp/8/3n4/7B/4N3/PP3PPP/5RK1 w - - 0 1",
+      "played": "e3d5",
+      "why": "The knight takes a knight and is taken back: a fair trade, not a piece left unprotected (fix round 2 review)."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "4r1k1/1Q3rpp/p3b3/q4B2/3N4/2NP4/nP4PP/2KR3R w - - 1 28",
+      "played": "c1b1",
+      "why": "From test/fixtures/game-40-moves.json, White's move 28: the queen on b7 is lost after the suggested better move too (the rook takes it), so this move did not leave it unprotected (fix round 2 review)."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "1r1r2k1/3B2pp/p7/q4R2/3N4/2Nn4/bP4PP/2KR4 w - - 0 35",
+      "played": "c1c2",
+      "why": "From test/fixtures/game-40-moves.json, White's move 35: the bishop on d7 is just as loose after the better move; the real point was the free knight on d3 (fix round 2 review)."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "4k3/7p/8/3p4/8/2N2P2/7P/4K3 w - - 0 1",
+      "played": "c3e4",
+      "why": "The knight goes where a pawn attacks it, but the f3 pawn guards it: a knight for a pawn loses only 2 points."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "3k4/7p/3n4/8/8/2N5/7P/3RK3 w - - 0 1",
+      "played": "c3e4",
+      "why": "The black knight on d6 attacks e4 but is pinned to its king by the rook on d1, so it cannot take."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "4k3/7p/8/4p3/3p4/2N1B3/7P/4K3 w - - 0 1",
+      "played": "c3e4",
+      "why": "A guarded pawn attacks knight and bishop at once; the bishop is left, but no move saves both, so the best move loses material too."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "4k3/7p/4p3/3n4/8/2N5/7P/4K3 w - - 0 1",
+      "played": "c3d5",
+      "why": "A fair trade: the knight takes a knight and is taken back."
+    },
+    {
+      "type": "unprotected",
+      "source": "hand-built",
+      "fen": "4k3/7p/8/3p4/4P3/8/7P/4K3 w - - 0 1",
+      "played": "h2h3",
+      "why": "Only a pawn (1 point) is left where it can be taken."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "4k3/7p/2p5/3n4/8/8/7P/3RK3 w - - 0 1",
+      "played": "e1e2",
+      "why": "The knight on d5 is guarded by the c6 pawn, so taking it loses the rook for a knight."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "4r1k1/5ppp/8/3n4/8/8/5PPP/3R2K1 w - - 0 1",
+      "played": "h2h3",
+      "why": "The knight looks free, but taking it with the rook allows Re1 checkmate on the back rank."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "4k3/7p/8/q2n4/8/8/3B3P/3RK3 w - - 0 1",
+      "played": "d2a5",
+      "why": "The player took the queen instead of the free knight, which wins more."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "3rk3/7p/8/4n3/3B4/2P5/7P/3K4 w - - 0 1",
+      "played": "h2h3",
+      "why": "The only piece that could take the knight is the bishop on d4, which is pinned to the king on d1 by the rook on d8 (the c3 pawn guards the bishop)."
+    },
+    {
+      "type": "capture",
+      "source": "hand-built",
+      "fen": "4k3/7p/8/3n4/8/1B6/7P/3RK3 w - - 0 1",
+      "played": "b3d5",
+      "why": "The player took the free knight, with the bishop instead of the rook."
+    },
+    {
+      "type": "mate",
+      "source": "hand-built",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "played": "d1d8",
+      "why": "The player found the mate."
+    },
+    {
+      "type": "mate",
+      "source": "hand-built",
+      "fen": "6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "played": "g1f1",
+      "why": "Rd8 looks like a back-rank mate, but the king escapes to h7, so there is no mate to miss."
+    },
+    {
+      "type": "mate",
+      "source": "hand-built",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1",
+      "played": "e1e8",
+      "why": "The player gave mate with the other rook."
+    },
+    {
+      "type": "mate",
+      "source": "hand-built",
+      "fen": "7k/8/8/8/8/8/R7/1R4K1 w - - 0 1",
+      "played": "a2a7",
+      "why": "The player chose a different mate in two (Ra7, then Rb8)."
+    },
+    {
+      "type": "mate",
+      "source": "hand-built",
+      "fen": "8/8/8/8/8/2k5/8/K6Q w - - 0 1",
+      "played": "a1b1",
+      "why": "There is a mate, but not in one or two moves, so it is not this kind of finding."
+    }
+  ],
+  "excluded": [
+    {
+      "type": "unprotected",
+      "id": "00IpT",
+      "url": "https://lichess.org/game/pxYUaQJx/black#42",
+      "why": "The rook on h8 is lost whatever is played: the engine's best line loses it too, so the move did not cause the loss. (Still not found after fix round 2.)"
+    },
+    {
+      "type": "unprotected",
+      "id": "00dTd",
+      "url": "https://lichess.org/game/UVi7iEcB/black#62",
+      "why": "The engine rates the position as level whatever is played (a drawn ending), so it does not confirm a loss. (Still not found after fix round 2.)"
+    },
+    {
+      "type": "capture",
+      "id": "00BJm",
+      "url": "https://lichess.org/game/Umzi5RNZ/black#36",
+      "why": "The win comes from a knight fork (check on the king and an attack on the queen), which is out of scope; the knight it takes is guarded."
+    },
+    {
+      "type": "unprotected",
+      "id": "00BJm",
+      "url": "https://lichess.org/game/Umzi5RNZ/black#36",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "unprotected",
+      "id": "00u0R",
+      "url": "https://lichess.org/game/DiCdSvC5/black#64",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "unprotected",
+      "id": "00x47",
+      "url": "https://lichess.org/game/oExVQQ0V/black#50",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "unprotected",
+      "id": "01aC9",
+      "url": "https://lichess.org/game/iY0xf1rb#49",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "unprotected",
+      "id": "01lNV",
+      "url": "https://lichess.org/game/518Fxf12#47",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "unprotected",
+      "id": "021Ww",
+      "url": "https://lichess.org/game/KE8fuUBv#83",
+      "why": "Fix round 2 rule: the lesson names a piece only if the engine's line after the played move takes it and a move rated at least 200 cp better keeps it. Here every such move also leaves the piece where it can be won (or loses it), so the true lesson is not 'you left this piece unprotected'."
+    },
+    {
+      "type": "capture",
+      "id": "0071K",
+      "url": "https://lichess.org/game/gY0ZkxR4#75",
+      "why": "Marginal: under CPU load the short engine line after the king takes the rook sometimes shows the material won back, so it was found in only 2 of 10 loaded runs (fix round 2). Replaced by 00MTn, the next clear puzzle in file order (5 of 5 loaded runs, 11 points)."
+    },
+    {
+      "type": "unprotected",
+      "id": "01rfX",
+      "url": "https://lichess.org/game/uTUCvT9M/black#50",
+      "why": "Fix round 3 rule: over the confirming line the player wins material back (the knight is lost for a net 2 points only), so it is not this lesson. Replaced by 02AGl, the next puzzle in file order that is."
+    },
+    {
+      "type": "capture",
+      "id": "00MTn",
+      "url": "https://lichess.org/game/VeIaO2t7#43",
+      "why": "Fix round 3 rule: the engine's line for the capture wins material back for White (a check and a knight fork), so the player does not stay 3 points up. Replaced by 00InW, the next puzzle in file order (1 point clear of the rule with the node-limited search)."
+    }
+  ]
+}
