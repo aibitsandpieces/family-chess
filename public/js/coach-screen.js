@@ -406,6 +406,7 @@ export function createCoach({ ui, board, engine, storage, getGame, saveGame, ren
     ui.warningButtons.hidden = !warning;
     ui.showMe.hidden = !warning || warning.named;
     document.body.dataset.warning = warning ? "true" : "false";
+    document.body.dataset.coachOn = String(Boolean(coach?.on && game && !game.isOver()));
   }
 
   ui.hint.addEventListener("click", onHint);
