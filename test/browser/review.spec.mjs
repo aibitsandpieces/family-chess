@@ -15,6 +15,13 @@ async function openFinished(page, moves, extra = {}) {
 async function waitReady(page, timeout = 30_000) {
   await expect(review(page)).toHaveAttribute("data-review", "ready", { timeout });
 }
+// Phase 2b: a moment asks for the better move first; the played move again is a wrong try, and
+// "Show me" (offered after a wrong try) reveals the better move and the explanation.
+async function reveal(page, played) {
+  await drag(page, played.slice(0, 2), played.slice(2, 4));
+  await page.locator("#lesson-show-me").click({ timeout: 10_000 });
+  await expect(review(page)).toHaveAttribute("data-revealed", "true");
+}
 
 test("C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes", async ({ page }) => {
   test.setTimeout(90_000);
@@ -81,6 +88,7 @@ test("C5 C6 the lesson shows one named lesson and at most three moments in prior
     // the board shows the position before the move, with the played and the better move drawn
     await expect(page.locator("#board")).toHaveAttribute("data-board", fen.split(" ")[0]);
     await expect(page.locator(`#board .arrow-danger[data-arrow=${played.slice(0, 4)}]`)).toHaveCount(1);
+    await reveal(page, played);
     await expect(page.locator(`#board .arrow-success[data-arrow=${better.slice(0, 4)}]`)).toHaveCount(1);
     const chess = new Chess(fen);
     const name = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
@@ -97,6 +105,7 @@ test("C5 C6 the lesson shows one named lesson and at most three moments in prior
   // the first moment is the queen left for the c8 bishop
   for (let n = count; n > 1; n--) await page.locator("#lesson-back").click();
   await expect(review(page)).toHaveAttribute("data-played", "a2a3");
+  await reveal(page, "a2a3");
   await expect(page.locator("#lesson-text")).toContainText("That left your queen on g4 unprotected. The bishop on c8 could take it for free, so you could lose a queen.");
   // back to the game shows the final position again
   await page.locator("#lesson-exit").click();
@@ -116,9 +125,8 @@ test("C7 Try again: a wrong move gets one more try, then the answer; the better 
   await expect(review(page)).toHaveAttribute("data-played", "a2a3");
   const fen = await review(page).getAttribute("data-fen");
   const better = await review(page).getAttribute("data-better");
-  await page.locator("#try-again").click();
   await expect(review(page)).toHaveAttribute("data-try", "waiting");
-  await expect(page.locator(".arrow")).toHaveCount(0);
+  await expect(page.locator(".arrow-success")).toHaveCount(0);
   await expect(page.locator("#try-feedback")).toHaveText("Your turn. Find a better move on the board.");
   // first wrong try: the same mistake again
   await drag(page, "a2", "a3");

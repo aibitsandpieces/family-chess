@@ -21,8 +21,7 @@ test("security: the lesson asks no other site for anything and breaks no Content
   await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
   await page.locator("#see-lesson").click();
   await page.locator("#lesson-next").click();
-  await expect(page.locator("#board .arrow")).toHaveCount(2);
-  await page.locator("#try-again").click();
+  await expect(page.locator("#board .arrow")).toHaveCount(1);
   await drag(page, "a2", "a3");
   await expect(page.locator("#review")).toHaveAttribute("data-try", /waiting|answer/, { timeout: 10_000 });
   expect([...origins]).toEqual([new URL(baseURL).origin]);
