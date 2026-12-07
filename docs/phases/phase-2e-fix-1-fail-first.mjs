@@ -41,9 +41,9 @@ const MUTATIONS = [
   { id: "F01", what: "S1: Back and Next keep the token, and reveal takes any moment", edits: [
     { file: RS, find: "    token++; // a try or answer still on its way for the last step is dropped (after the Phase 2e fresh review)\n", replace: "" },
     { file: RS, find: "    if (!open || m !== moments()[step - 1]) return; // only the moment on show\n", replace: "" }],
-    run: browser("mate-line-review.spec.mjs", "S1"), fails: [T.s1] },
+    run: browser("mate-line-fixes.spec.mjs", "S1"), fails: [T.s1] },
   { id: "F02", what: "S4: the second half's waits never check whether their step has gone", edits: [{ file: MS, find: "  const gone = (my) => my !== token;", replace: "  const gone = () => false;" }],
-    run: browser("mate-line-review.spec.mjs", "S4"), fails: [leave("Next"), leave("Back"), leave("Try again"), leave("closing the lesson"), T.card] },
+    run: browser("mate-line-fixes.spec.mjs", "S4"), fails: [leave("Next"), leave("Back"), leave("Try again"), leave("closing the lesson"), T.card] },
   { id: "F03", what: "The legality check is given the old illegal position", edits: [{ file: UT, find: "  for (const fen of [\"k7/2P5/1K6/8/8/8/8/8 w - - 0 1\",", replace: "  for (const fen of [\"3k4/2PR4/3K4/8/8/8/8/8 w - - 0 1\", \"k7/2P5/1K6/8/8/8/8/8 w - - 0 1\"," }],
     run: unit("mate-line.test.mjs"), fails: [T.legal] },
   { id: "F04", what: "S2: en passant said as a plain move", edits: [{ file: ML, find: "    : enPassant ? \"enPassant\"", replace: "    : enPassant ? \"plain\"" }],
@@ -57,9 +57,9 @@ const MUTATIONS = [
   { id: "F08", what: "S4: the board takes moves while the line is shown", edits: [{ file: MS, find: "    button.disabled = true;\n    const my = token;\n    setInput(false);", replace: "    button.disabled = true;\n    const my = token;\n    setInput(true, (e) => e.type === \"moveInputStarted\" || e.type === \"validateMoveInput\", \"w\");" }],
     run: browser("mate-line.spec.mjs", "as often as wanted"), fails: [T.replay] },
   { id: "F09", what: "N3: the choosing line shows with the fallback too", edits: [{ file: MS, find: "    if (searching) feedback.textContent = MATE_LINE.choosing;", replace: "    feedback.textContent = MATE_LINE.choosing;" }],
-    run: browser("mate-line-review.spec.mjs", "N3"), fails: [T.n3] },
+    run: browser("mate-line-fixes.spec.mjs", "N3"), fails: [T.n3] },
   { id: "F10", what: "N5: Try again stays enabled while the checkmate is asked for", edits: [{ file: RS, find: " || engineFailed() || mateLine.asking();", replace: " || engineFailed();" }],
-    run: browser("mate-line-review.spec.mjs", "N5"), fails: [T.n5] },
+    run: browser("mate-line-fixes.spec.mjs", "N5"), fails: [T.n5] },
 ];
 
 // Throwaway copies live in the repo's scratch/ folder (never committed: listed in .git/info/exclude).

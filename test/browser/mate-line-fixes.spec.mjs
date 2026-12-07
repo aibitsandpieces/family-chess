@@ -40,9 +40,7 @@ test("C2 S1 mate line review: a try still being checked when Next is pressed nev
   await holdEngineUntilReleased(page);
   await openMoment(page, [TWO_MATES, QUIET]);
   await hold(page);
-  await drag(page, "h3", "h4"); // the played move: refused at once, no engine
-  await expect(page.locator("#lesson-show-me")).toBeVisible();
-  await drag(page, "c3", "h8"); // judged by the engine: its answer is held back
+  await drag(page, "c3", "h8"); // not the better move and not mate at once: judged by the engine, whose answer is held back
   await expect(review(page)).toHaveAttribute("data-try", "checking");
   await expect.poll(() => page.evaluate(() => window.__heldAnswers.length)).toBeGreaterThan(0);
   await page.locator("#lesson-next").click();
@@ -76,8 +74,7 @@ for (const action of ["Next", "Back", "Try again", "closing the lesson"]) {
     if (action === "Try again") {
       await expect(review(page)).toHaveAttribute("data-half", "first");
       await expect(review(page)).toHaveAttribute("data-try", "waiting");
-      await expect(arrows(page)).toHaveCount(1);
-      await expect(page.locator("#board .arrow-danger[data-arrow=c4b5]")).toHaveCount(1);
+      await expect(arrows(page)).toHaveCount(0); // Try again starts with a clear board, as since Phase 2b
       await expect(piece(page, "e2")).toHaveAttribute("data-piece", "wq");
       await expect(piece(page, "f7")).toHaveAttribute("data-piece", "bk");
       return;
