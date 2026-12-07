@@ -150,7 +150,9 @@ test("C2 mate line: the checkmate shown is the first in sorted order that the bo
   const two = fenAfter(fenAfter("R1b3k1/4pp2/3p2p1/2pP3p/2P1PP2/2Q2B1P/5qPK/1r6 w - - 0 28", "a8c8"), "g8h7");
   assert.deepEqual(matingMoves(two), ["c3h8", "c8h8"]);
   assert.deepEqual(answerMate(two), { move: "c3h8", skip: false });
-  assert.deepEqual(answerMate("3k4/2PR4/3K4/8/8/8/8/8 w - - 0 1"), { move: "c7d8q", skip: false }, "a queen promotion before an underpromotion");
+  // (after the Phase 2e fresh review: legal positions only)
+  assert.deepEqual(answerMate("k7/2P5/1K6/8/8/8/8/8 w - - 0 1"), { move: "c7c8q", skip: false }, "a queen promotion before an underpromotion");
+  assert.deepEqual(answerMate("rb6/kpP1N3/pp6/8/8/8/8/7K w - - 0 1"), { move: "e7c8", skip: false }, "a move the board can enter before a knight promotion sorted earlier");
   assert.deepEqual(answerMate("rb6/kpP5/pp6/8/8/8/8/7K w - - 0 1"), { move: "c7c8n", skip: true }, "only a knight promotion mates");
   assert.equal(answerMate("k7/8/2K5/8/8/8/8/7R w - - 0 1"), null, "no checkmate at all");
 });
@@ -170,7 +172,7 @@ test("C4 mate line: one plain sentence for each step of the line, and the senten
   const line = makeLine(fen, "e2e6", "f7f8", "e6f7");
   assert.equal(line.fens.length, 4);
   assert.ok(new Chess(line.fens[3]).isCheckmate());
-  assert.equal(stepSentence(line, 1), "You move your queen from e2 to e6. That is check.");
+  assert.equal(stepSentence(line, 1), "Your queen takes the pawn on e6. That is check.");
   assert.equal(stepSentence(line, 2), "The computer moves its king from f7 to f8.");
   assert.equal(stepSentence(line, 3), "Your queen moves from e6 to f7. That is checkmate.");
   assert.equal(firstSentence(QUIET[0].fen, "c6b6"), "You move your king from c6 to b6.", "a quiet move says nothing about check");
@@ -182,11 +184,9 @@ test("C4 mate line: one plain sentence for each step of the line, and the senten
   assert.equal(mateSentence("rb6/kpP5/pp6/8/8/8/8/7K w - - 0 1", "c7c8n"), "Your pawn moves from c7 to c8 and becomes a knight. That is checkmate.");
   assert.equal(mateSentence("n6k/1P4pp/8/8/8/8/8/K5R1 w - - 0 1", "b7a8q"), "Your pawn takes the knight on a8 and becomes a queen. That is checkmate.");
   assert.equal(replySentence("r3k3/8/8/8/8/8/8/4K3 b q - 0 1", "e8c8"), "The computer castles, moving its king from e8 to c8.");
-  assert.equal(replySentence("4k3/8/8/8/8/8/1p6/4K2R b - - 0 1", "b2b1q"), "The computer moves its pawn from b2 to b1 and makes a queen.");
-  assert.equal(replySentence("4k3/8/8/8/8/8/1p6/R3K3 b - - 0 1", "b2a1r"), "The computer's pawn takes your rook on a1 and makes a rook.");
+  assert.equal(replySentence("4k3/8/8/8/8/8/1p6/4K2R b - - 0 1", "b2b1q"), "The computer's pawn moves from b2 to b1 and becomes a queen.");
+  assert.equal(replySentence("4k3/8/8/8/8/8/1p6/R3K3 b - - 0 1", "b2a1r"), "The computer's pawn takes your rook on a1 and becomes a rook.");
   assert.equal(replySentence("4k3/8/8/8/8/8/8/R3K3 b - - 0 1", "e8d7"), "The computer moves its king from e8 to d7.");
-  // en passant is said as a move, so no square is named for a piece that was not on it
-  assert.equal(replySentence("4k3/8/8/8/2pP4/8/8/4K3 b - d3 0 1", "c4d3"), "The computer moves its pawn from c4 to d3.");
   assert.equal(replySentence("4k3/8/8/8/8/8/3r4/3QK3 b - - 0 1", "d2d1"), "The computer's rook takes your queen on d1.");
 });
 
@@ -242,4 +242,70 @@ test("C7 mate line: the new code holds no words of its own and sets text with te
     assert.ok(m, id);
     assert.equal(m[1].trim(), "", `#${id} starts empty and is filled from the templates`);
   }
+});
+
+// ---- after the Phase 2e fresh review ----
+
+// A position is legal for these tests: the side not to move is not in check.
+function legal(fen) {
+  const parts = fen.split(" ");
+  parts[1] = parts[1] === "w" ? "b" : "w";
+  parts[3] = "-";
+  return !new Chess(parts.join(" ")).inCheck();
+}
+
+test("C2 mate line review: every position the word and answer tests use is legal", () => {
+  for (const fen of ["k7/2P5/1K6/8/8/8/8/8 w - - 0 1", "rb6/kpP1N3/pp6/8/8/8/8/7K w - - 0 1", "rb6/kpP5/pp6/8/8/8/8/7K w - - 0 1", "k7/8/2K5/8/8/8/8/7R w - - 0 1",
+    "5k2/4R1R1/8/8/8/8/8/4K2R w K - 0 1", "4k3/8/8/8/2pP4/8/8/4K3 b - d3 0 1", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "2k5/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1", "4k2r/8/8/8/8/8/8/4K3 b k - 0 1", "4k3/8/8/8/8/8/3r4/3QK3 b - - 0 1", "n6k/1P4pp/8/8/8/8/8/K5R1 w - - 0 1"]) {
+    assert.ok(legal(fen), fen);
+  }
+  assert.equal(legal("3k4/2PR4/3K4/8/8/8/8/8 w - - 0 1"), false, "the old position had Black in check with White to move");
+});
+
+test("C4 S2 mate line review: en passant is named plainly and exactly in a reply, a checkmate, a first move and the switch line", () => {
+  // Black's c4 pawn takes White's d4 pawn, landing on d3
+  const black = "4k3/8/8/8/2pP4/8/8/4K3 b - d3 0 1";
+  assert.equal(replySentence(black, "c4d3"), "The computer's pawn takes your pawn on d4 by en passant and lands on d3.");
+  // White's e5 pawn takes Black's d5 pawn, landing on d6
+  const white = "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1";
+  assert.equal(firstSentence(white, "e5d6"), "Your pawn takes the pawn on d5 by en passant and lands on d6.");
+  assert.equal(mateSentence(white, "e5d6"), "Your pawn takes the pawn on d5 by en passant and lands on d6. That is checkmate.");
+  assert.equal(switchSentence(white, "e5d6"), "Here is how the checkmate goes after your pawn takes the pawn on d5 by en passant and lands on d6.");
+  // the same term as the checklist's capture sentence (Phase 2d)
+  assert.ok(MATE_LINE.replyEnPassant.includes("en passant"));
+});
+
+test("C4 S3 mate line review: the player's castling, captures and promotions have their own words, and so does a castling checkmate", () => {
+  const castleMate = "5k2/4R1R1/8/8/8/8/8/4K2R w K - 0 1";
+  assert.ok(new Chess(fenAfter(castleMate, "e1g1")).isCheckmate(), "castling is checkmate here");
+  assert.ok(matingMoves(castleMate).includes("e1g1"));
+  assert.equal(mateSentence(castleMate, "e1g1"), "You castle, moving your king from e1 to g1. That is checkmate.");
+  assert.equal(firstSentence(castleMate, "e1g1"), "You castle, moving your king from e1 to g1. That is check.");
+  assert.equal(switchSentence(castleMate, "e1g1"), "Here is how the checkmate goes after you castle, moving your king from e1 to g1.");
+  const fen = "r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20";
+  assert.equal(firstSentence(fen, "e2e6"), "Your queen takes the pawn on e6. That is check.");
+  assert.equal(switchSentence(fen, "e2e6"), "Here is how the checkmate goes after your queen takes the pawn on e6.");
+  const promote = "2k5/4P3/8/8/8/8/8/4K3 w - - 0 1";
+  assert.equal(firstSentence(promote, "e7e8q"), "Your pawn moves from e7 to e8 and becomes a queen. That is check.");
+  assert.equal(firstSentence(promote, "e7e8n"), "Your pawn moves from e7 to e8 and becomes a knight.");
+  assert.equal(switchSentence(promote, "e7e8q"), "Here is how the checkmate goes after your pawn moves from e7 to e8 and becomes a queen.");
+  assert.equal(firstSentence("3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7d8q"), "Your pawn takes the rook on d8 and becomes a queen. That is check.");
+  assert.equal(switchSentence("3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7d8q"), "Here is how the checkmate goes after your pawn takes the rook on d8 and becomes a queen.");
+  assert.equal(replySentence("4k2r/8/8/8/8/8/8/4K3 b k - 0 1", "e8g8"), "The computer castles, moving its king from e8 to g8.");
+  for (const f of [castleMate, fen, promote, "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1", "4k2r/8/8/8/8/8/8/4K3 b k - 0 1"]) assert.ok(legal(f), f);
+});
+
+test("C1 S3 mate line review: a mate-in-two moment whose first move promotes names the new piece", () => {
+  // a made-up moment, only for its words (a legal position: White Ka1, Rg1, pawn b7; Black Kh8)
+  const fen = "7k/1P6/8/8/8/8/8/K5R1 w - - 0 1";
+  assert.ok(legal(fen));
+  const m = mateMoment(fen, "b7b8q", "a1a2");
+  assert.equal(momentSentences(m)[1], "After your pawn goes from b7 to b8 and becomes a queen, whatever the computer replies, you can give checkmate on your next move.");
+  const plain = mateMoment(QUIET[0].fen, "c6b6", "h1h2");
+  assert.ok(!momentSentences(plain)[1].includes("becomes"));
+});
+
+test("C7 N4 mate line review: one verb for a promotion everywhere: becomes", () => {
+  for (const s of Object.values(MATE_LINE)) assert.ok(!/\bmakes? a\b/.test(s), s);
 });

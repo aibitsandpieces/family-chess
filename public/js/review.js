@@ -526,7 +526,10 @@ export function momentSentences(m) {
   } else if (m.type === "capture") {
     out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
   } else if (m.type === "mate") {
-    out.push(fill(m.mateIn === 1 ? MOMENT.mate1 : MOMENT.mate2, values));
+    // a first move that promotes names the new piece (after the Phase 2e fresh review)
+    const promotes = m.mateIn === 2 && m.better.length === 5;
+    const template = m.mateIn === 1 ? MOMENT.mate1 : promotes ? MOMENT.mate2Promote : MOMENT.mate2;
+    out.push(fill(template, { ...values, promo: promotes ? name(m.better[4]) : "" }));
   } else {
     out.push(fill(MOMENT[m.rule], values), fill(MOMENT.better, values));
   }

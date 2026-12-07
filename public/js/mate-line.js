@@ -92,44 +92,50 @@ export function makeLine(fenBefore, first, reply, mate) {
 
 // ---- Words ----
 
+// The facts of a move, and its kind: castle, enPassant, capturePromote, promote, capture or plain.
 function moveFacts(fen, uci) {
   const chess = new Chess(fen);
   const m = chess.move(moveOf(uci));
+  const enPassant = m.flags.includes("e");
+  const kind = m.flags.includes("k") || m.flags.includes("q") ? "castle"
+    : enPassant ? "enPassant"
+      : m.promotion ? (m.captured ? "capturePromote" : "promote")
+        : m.captured ? "capture" : "plain";
   return {
-    piece: PIECE_NAME[m.piece], from: m.from, to: m.to,
-    captured: m.captured && !m.flags.includes("e") ? PIECE_NAME[m.captured] : null, // en passant: said as a move
+    kind, piece: PIECE_NAME[m.piece], from: m.from, to: m.to,
+    captured: m.captured ? PIECE_NAME[m.captured] : null,
     promo: m.promotion ? PIECE_NAME[m.promotion] : null,
-    castle: m.flags.includes("k") || m.flags.includes("q"),
+    square: enPassant ? `${m.to[0]}${m.from[1]}` : null, // where the pawn taken by en passant stood
     check: chess.inCheck(),
   };
 }
 
-// The computer's reply.
-export function replySentence(fen, uci) {
+// The template for a move of each kind, for each part of the line (all in review-text.js).
+const FORMS = {
+  first: { plain: "first", capture: "firstCapture", castle: "firstCastle", promote: "firstPromote", capturePromote: "firstCapturePromote", enPassant: "firstEnPassant" },
+  switch: { plain: "switchNote", capture: "switchCapture", castle: "switchCastle", promote: "switchPromote", capturePromote: "switchCapturePromote", enPassant: "switchEnPassant" },
+  reply: { plain: "reply", capture: "replyCapture", castle: "replyCastle", promote: "replyPromote", capturePromote: "replyCapturePromote", enPassant: "replyEnPassant" },
+  mate: { plain: "mate", capture: "mateCapture", castle: "mateCastle", promote: "matePromote", capturePromote: "mateCapturePromote", enPassant: "mateEnPassant" },
+};
+function sentence(part, fen, uci) {
   const f = moveFacts(fen, uci);
-  if (f.castle) return fill(MATE_LINE.replyCastle, f);
-  if (f.promo) return fill(f.captured ? MATE_LINE.replyCapturePromote : MATE_LINE.replyPromote, f);
-  return fill(f.captured ? MATE_LINE.replyCapture : MATE_LINE.reply, f);
+  return { text: fill(MATE_LINE[FORMS[part][f.kind]], f), check: f.check };
 }
 
+// The computer's reply.
+export const replySentence = (fen, uci) => sentence("reply", fen, uci).text;
+
 // The mating move, in two short sentences.
-export function mateSentence(fen, uci) {
-  const f = moveFacts(fen, uci);
-  if (f.promo) return fill(f.captured ? MATE_LINE.mateCapturePromote : MATE_LINE.matePromote, f);
-  return fill(f.captured ? MATE_LINE.mateCapture : MATE_LINE.mate, f);
-}
+export const mateSentence = (fen, uci) => sentence("mate", fen, uci).text;
 
 // The first move, in the replay.
 export function firstSentence(fen, uci) {
-  const f = moveFacts(fen, uci);
-  const text = fill(MATE_LINE.first, f);
-  return f.check ? `${text} ${MATE_LINE.check}` : text;
+  const { text, check } = sentence("first", fen, uci);
+  return check ? `${text} ${MATE_LINE.check}` : text;
 }
 
 // Said before the board leaves the player's own right try for the moment's better move.
-export function switchSentence(fen, uci) {
-  return fill(MATE_LINE.switchNote, moveFacts(fen, uci));
-}
+export const switchSentence = (fen, uci) => sentence("switch", fen, uci).text;
 
 // The sentence for each step of the replay (1: the first move, 2: the reply, 3: the mate).
 export function stepSentence(line, step) {

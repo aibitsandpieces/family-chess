@@ -38,12 +38,14 @@ export function controlSearches(page, holdFromStart) {
 
 const QUEEN_LOST = ["e2e4", "e7e5", "d1g4", "d7d5", "a2a3"];
 
-// Opens the lesson of a finished game on its first moment.
+// Opens the lesson of a finished game on its first moment. position: one position, or a list of them
+// (one moment each, in that order).
 export async function openMoment(page, position) {
   await openGame(page);
+  const positions = Array.isArray(position) ? position : [position];
   const review = {
     version: 1, game: fingerprint(START_FEN, QUEEN_LOST), noMoves: false, lost: true, lesson: "mate",
-    counts: { unprotected: 0, capture: 0, mate: 1, opening: 0 }, positive: null, moments: [mateMoment(position)],
+    counts: { unprotected: 0, capture: 0, mate: positions.length, opening: 0 }, positive: null, moments: positions.map(mateMoment),
   };
   await page.evaluate(([gk, game, review]) => {
     localStorage.clear();

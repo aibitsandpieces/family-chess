@@ -91,7 +91,7 @@ test("C4 mate line: Show the checkmate steps through the whole line with an arro
   await expect(review(page)).toHaveAttribute("data-mate-state", "right");
   const button = page.locator("#show-line");
   const steps = [
-    { text: "You move your rook from a8 to c8. That is check.", kind: "success", uci: "a8c8", square: "c8", piece: "wr", label: "Next step" },
+    { text: "Your rook takes the bishop on c8. That is check.", kind: "success", uci: "a8c8", square: "c8", piece: "wr", label: "Next step" },
     { text: "The computer moves its king from g8 to h7.", kind: "info", uci: "g8h7", square: "h7", piece: "bk", label: "Next step" },
     { text: "Your queen moves from c3 to h8. That is checkmate.", kind: "success", uci: "c3h8", square: "h8", piece: "wq", label: "Watch again" },
   ];
@@ -107,8 +107,19 @@ test("C4 mate line: Show the checkmate steps through the whole line with an arro
       await expect(button).toHaveText(s.label);
     }
   }
-  // the board takes no moves while the line is shown
+  // the board takes no moves while the line is shown (after the Phase 2e fresh review: a real drag)
+  await button.click();
+  await expect(review(page)).toHaveAttribute("data-line-step", "1");
+  await drag(page, "c3", "h8");
+  await drag(page, "c8", "c1");
+  await page.waitForTimeout(800);
+  await expect(review(page)).toHaveAttribute("data-mate-try", "c3h8");
+  await expect(review(page)).toHaveAttribute("data-line-step", "1");
   await expect(review(page)).toHaveAttribute("data-mate-state", "right");
+  await expect(piece(page, "c3")).toHaveAttribute("data-piece", "wq");
+  await expect(piece(page, "c8")).toHaveAttribute("data-piece", "wr");
+  await expect(page.locator("#board g[data-piece][data-square=h8]")).toHaveCount(0);
+  await expect(page.locator("#board g[data-piece][data-square=c1]")).toHaveCount(0);
 });
 
 test("C1 C2 mate line: a quiet first move gets the same second half, and the replay says nothing about check", async ({ page }) => {
@@ -194,6 +205,10 @@ test("C2 mate line: Back, Next and Try again leave a second half cleanly; the sa
   await drag(page, "e2", "e6");
   await expect(review(page)).toHaveAttribute("data-mate-state", "waiting", { timeout: 15_000 });
   await expect(review(page)).toHaveAttribute("data-defence", first);
+  // Try again waits while the checkmate is asked for (N5, after the Phase 2e fresh review), so the
+  // second half is finished first
+  await drag(page, "e6", "f7");
+  await expect(review(page)).toHaveAttribute("data-mate-state", "right");
   await page.locator("#try-again").click();
   await expect(review(page)).toHaveAttribute("data-half", "first");
   await expect(review(page)).toHaveAttribute("data-try", "waiting");

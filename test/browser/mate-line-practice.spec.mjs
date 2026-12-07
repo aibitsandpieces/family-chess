@@ -38,7 +38,7 @@ test("C5 mate line cards: a right first try moves the card on; two wrong checkma
   // Show the checkmate, through every step
   const button = page.locator("#practice-show-line");
   await button.click();
-  await expect(feedback(page)).toHaveText("You move your rook from a8 to c8. That is check.");
+  await expect(feedback(page)).toHaveText("Your rook takes the bishop on c8. That is check.");
   await button.click();
   await expect(feedback(page)).toHaveText("The computer moves its king from g8 to h7.");
   await button.click();

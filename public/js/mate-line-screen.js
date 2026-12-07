@@ -34,6 +34,11 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
   let answer = null;
   let busy = false;
   let ready = false; // the board takes a try at the checkmate now
+  let lineReady = false; // the whole line is known and its last move has finished playing
+  let moment = null; // the moment or card begin() was given: only its first half goes on
+  // True once the moment, card or step this work began for has gone (after the Phase 2e fresh
+  // review, every wait checks it).
+  const gone = (my) => my !== token;
 
   function resetState() {
     token++;
@@ -50,12 +55,15 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     answer = null;
     busy = false;
     ready = false;
+    lineReady = false;
+    moment = null;
     button.disabled = false;
   }
 
   // A new moment or card is shown: a mate in two starts its first half; anything else has none.
   function begin(m) {
     resetState();
+    moment = m ?? null;
     half = m && m.type === "mate" && m.mateIn === 2 ? "first" : "";
     draw();
   }
@@ -68,8 +76,9 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
   const isMateInTwo = () => half !== "";
 
   // The first half has ended. tried: the player's right try, or null when the answer was shown.
+  // Only the moment begin() was given goes on (after the Phase 2e fresh review).
   async function afterFirst(m, tried) {
-    if (half !== "first") return;
+    if (half !== "first" || m !== moment) return;
     const my = token;
     setInput(false);
     if (tried && isMateMove(m.fenBefore, tried)) {
@@ -79,40 +88,43 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       feedback.textContent = MATE_LINE.mateAtOnce;
       draw();
       const { reply } = await chooseDefence(engine(), fenAfter(m.fenBefore, m.better));
-      if (my !== token) return;
+      if (gone(my)) return;
       const shown = answerMate(fenAfter(fenAfter(m.fenBefore, m.better), reply));
       line = shown ? makeLine(m.fenBefore, m.better, reply, shown.move) : null;
+      lineReady = Boolean(line);
       draw();
       return;
     }
     half = "second";
     const { first, switched } = firstMoveFor(m.fenBefore, m.better, tried);
     if (tried) await wait(PAUSE_MS); // time to read "That's it!"
-    if (my !== token) return;
+    if (gone(my)) return;
     if (switched) {
       feedback.textContent = switchSentence(m.fenBefore, m.better);
       draw();
       await wait(PAUSE_MS * 2);
-      if (my !== token) return;
+      if (gone(my)) return;
     }
     const afterFirstFen = fenAfter(m.fenBefore, first);
     board.removeArrows();
     if (placement(board.getPosition()) !== placement(afterFirstFen)) {
       await board.setPosition(m.fenBefore, false);
-      if (my !== token) return;
+      if (gone(my)) return;
       await board.setPosition(afterFirstFen, true);
-      if (my !== token) return;
+      if (gone(my)) return;
     }
     board.addArrow(ARROW_TYPE.success, first.slice(0, 2), first.slice(2, 4));
-    feedback.textContent = MATE_LINE.choosing;
+    // "choosing" only while a search really runs; the fallback keeps the pause without it
+    const searching = engine();
+    if (searching) feedback.textContent = MATE_LINE.choosing;
     draw();
-    const chosen = await chooseDefence(engine(), afterFirstFen);
-    if (my !== token) return;
+    const chosen = await chooseDefence(searching, afterFirstFen);
+    if (gone(my)) return;
     await wait(PAUSE_MS);
-    if (my !== token) return;
+    if (gone(my)) return;
     afterReply = fenAfter(afterFirstFen, chosen.reply);
     await board.setPosition(afterReply, true);
-    if (my !== token) return;
+    if (gone(my)) return;
     board.addArrow(ARROW_TYPE.info, chosen.reply.slice(0, 2), chosen.reply.slice(2, 4));
     defence = chosen.reply;
     defenceBy = chosen.by;
@@ -131,7 +143,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       feedback.textContent = `${replyWords} ${MATE_LINE.hereIs}`;
       draw();
       await wait(PAUSE_MS);
-      if (my !== token) return;
+      if (gone(my)) return;
       await showMate("skipped", MATE_LINE.hereIs);
       return;
     }
@@ -168,17 +180,23 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       half = "done";
       line = makeLine(line.fens[0], line.moves[0], line.moves[1], uci);
       feedback.textContent = `${MATE_LINE.right} ${mateSentence(afterReply, uci)}`;
-      board.setPosition(fenAfter(afterReply, uci), false); // a promotion shows its queen
       board.addArrow(ARROW_TYPE.success, uci.slice(0, 2), uci.slice(2, 4));
+      draw();
+      // a promotion shows its queen; set once the board has finished taking the move
+      await Promise.resolve();
+      if (gone(my)) return;
+      await board.setPosition(fenAfter(afterReply, uci), false);
+      if (gone(my)) return;
+      lineReady = Boolean(line);
       draw();
       return;
     }
     tries++;
     draw();
     await wait(PAUSE_MS);
-    if (my !== token) return;
+    if (gone(my)) return;
     await board.setPosition(afterReply, false);
-    if (my !== token) return;
+    if (gone(my)) return;
     if (tries < 2) {
       waitForMate();
       return;
@@ -197,9 +215,12 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     feedback.textContent = `${lead} ${mateSentence(afterReply, answer.move)}`;
     draw();
     await board.setPosition(afterReply, false);
-    if (my !== token) return;
+    if (gone(my)) return;
     board.addArrow(ARROW_TYPE.success, answer.move.slice(0, 2), answer.move.slice(2, 4));
     await board.setPosition(fenAfter(afterReply, answer.move), true);
+    if (gone(my)) return;
+    lineReady = Boolean(line);
+    draw();
   }
 
   // "Show me", offered only after a wrong try at the checkmate.
@@ -213,7 +234,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
 
   // "Show the checkmate": one step per tap; after the last, the next tap starts again.
   async function replayNext() {
-    if (busy || !line || line.moves.length < 3) return;
+    if (busy || !lineReady || !line || line.moves.length < 3) return;
     busy = true;
     button.disabled = true;
     const my = token;
@@ -222,11 +243,11 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     board.removeArrows();
     feedback.textContent = stepSentence(line, step);
     await board.setPosition(line.fens[step - 1], false);
-    if (my !== token) return;
+    if (gone(my)) return;
     const uci = line.moves[step - 1];
     board.addArrow(step === 2 ? ARROW_TYPE.info : ARROW_TYPE.success, uci.slice(0, 2), uci.slice(2, 4));
     await board.setPosition(line.fens[step], true);
-    if (my !== token) return;
+    if (gone(my)) return;
     lineStep = step;
     busy = false;
     button.disabled = false;
@@ -242,13 +263,15 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     d.mate = mate;
     d.mateTry = mateTry;
     d.lineStep = lineStep ? String(lineStep) : "";
-    const ready = half === "done" && Boolean(line && line.moves.length === 3);
-    button.hidden = !ready;
+    button.hidden = !(half === "done" && lineReady && line && line.moves.length === 3);
     button.textContent = lineStep === 0 ? MATE_LINE.showLine : lineStep === 3 ? MATE_LINE.watchAgain : MATE_LINE.nextStep;
     onChange();
   }
 
   button.addEventListener("click", replayNext);
 
-  return { begin, clear, afterFirst, showMe, showMeOffered, isMateInTwo, secondHalf: () => half === "second" || half === "done" };
+  // The second half is asking for the checkmate (the lesson's Try again waits meanwhile).
+  const asking = () => half === "second" && mateState === "waiting";
+
+  return { begin, clear, afterFirst, showMe, showMeOffered, isMateInTwo, asking };
 }

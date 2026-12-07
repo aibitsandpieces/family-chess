@@ -183,6 +183,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   // A moment opens on the position before the move, with only the played move drawn, and asks
   // for a better move straight away. Nothing about the answer is drawn until it is revealed.
   function showStep() {
+    token++; // a try or answer still on its way for the last step is dropped (after the Phase 2e fresh review)
     setInputOn(false);
     clearArrows();
     tries = 0;
@@ -210,6 +211,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   // Shows the better move's arrow and the explanation. how: right | answer | revealed | failed.
   // tried: the player's right try. A mate in two then goes on to its second half (Phase 2e).
   function reveal(m, how, tried = null) {
+    if (!open || m !== moments()[step - 1]) return; // only the moment on show
     revealed = true;
     tryState = how;
     clearArrows();
@@ -223,6 +225,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   function startTry() {
     const m = moments()[step - 1];
     if (!m || engineFailed()) return; // tries need the engine
+    token++;
     mateLine.begin(m);
     clearArrows();
     board.setPosition(m.fenBefore, false);
@@ -234,9 +237,11 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   async function showAnswer() {
     const m = moments()[step - 1];
     if (!m || revealed || tryState === "checking") return;
+    const my = token;
     setInputOn(false);
     ui.tryFeedback.textContent = TEXT.hereIs;
     await playAnswer(m);
+    if (my !== token || !open) return;
     reveal(m, "revealed");
   }
 
@@ -360,7 +365,9 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
         ui.lessonText.textContent = `${sentences[0]} ${TEXT.findBetter}`;
       }
       ui.tryAgain.hidden = !revealed;
-      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed();
+      // Try again waits while the second half asks for the checkmate (changed after the Phase 2e
+      // fresh review, N5), so it is never taken for another go at the mate
+      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed() || mateLine.asking();
       ui.lessonShowMe.hidden = !((!revealed && tries > 0) || mateLine.showMeOffered());
       ui.lessonShowMe.disabled = tryState === "checking";
     }
