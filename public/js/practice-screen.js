@@ -11,6 +11,7 @@ import { answerCard, dropCard, dueCards, explanation, judgeCard, playedSentence,
 import { PRACTICE, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadCards, saveCards } from "./storage.js";
+import { createMateLine } from "./mate-line-screen.js";
 
 const ANSWER_PAUSE_MS = 600;
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 export function createPracticeScreen({ board, engine, engineFailed, storage, onBack }) {
   const el = {
     root: $("practice"), heading: $("practice-heading"), text: $("practice-text"), feedback: $("practice-feedback"),
-    showMe: $("practice-show-me"), next: $("practice-next"), back: $("practice-back"),
+    showMe: $("practice-show-me"), next: $("practice-next"), back: $("practice-back"), showLine: $("practice-show-line"),
   };
   el.showMe.textContent = PRACTICE.showMe;
   // the back arrow shows an icon; its label is set by app.js (Phase 2d)
@@ -43,6 +44,18 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
 
   const card = () => cards[index];
 
+  // Phase 2e: a mate in two's second half and "Show the checkmate". Practice only: nothing in it
+  // writes to the cards, so the schedule is decided by the first try of the first half alone.
+  const mateLine = createMateLine({
+    board,
+    root: el.root,
+    feedback: el.feedback,
+    button: el.showLine,
+    setInput,
+    engine: () => (engineFailed() ? null : engine),
+    onChange: () => draw(),
+  });
+
   function open() {
     token++;
     cards = sessionCards(loadCards(storage), today());
@@ -56,6 +69,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
 
   function close() {
     token++;
+    mateLine.clear();
     setInput(false);
     board.removeArrows();
     el.root.hidden = true;
@@ -72,6 +86,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     revealed = false;
     tryState = "idle";
     el.root.dataset.state = "card";
+    mateLine.begin(c.source === "lesson" ? c.m : null);
     el.text.textContent = PRACTICE.preparing;
     el.feedback.textContent = "";
     draw();
@@ -128,7 +143,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     if (tries === 0 && verdict !== "unchecked") saveCards(storage, answerCard(loadCards(storage), c.key, verdict === "right", today()));
     if (verdict === "right") {
       el.feedback.textContent = PRACTICE.right;
-      reveal("right");
+      reveal("right", uci);
       return;
     }
     if (verdict === "unchecked") {
@@ -171,7 +186,8 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     reveal("revealed");
   }
 
-  function reveal(how) {
+  // tried: the player's right try. A mate in two then goes on to its second half (Phase 2e).
+  function reveal(how, tried = null) {
     const c = card();
     revealed = true;
     tryState = how;
@@ -180,6 +196,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     board.addArrow(ARROW_TYPE.success, c.m.better.slice(0, 2), c.m.better.slice(2, 4));
     el.text.textContent = explanation(c, momentSentences);
     draw();
+    if (mateLine.isMateInTwo()) mateLine.afterFirst(c.m, how === "right" ? tried : null);
   }
 
   function showNext() {
@@ -197,6 +214,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
   }
 
   function showDone(text) {
+    mateLine.clear();
     setInput(false);
     board.removeArrows();
     tryState = "idle";
@@ -222,13 +240,15 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     // the better move is in the page only once it has been revealed
     r.dataset.better = c && revealed ? c.m.better : "";
     el.heading.textContent = done ? PRACTICE.doneHeading : fill(PRACTICE.heading, { n: index + 1, count: cards.length });
-    el.showMe.hidden = done || revealed || tries === 0 || tryState === "unchecked";
+    el.showMe.hidden = done || !((!revealed && tries > 0 && tryState !== "unchecked") || mateLine.showMeOffered());
     el.showMe.disabled = tryState === "checking";
     el.next.hidden = done || !(revealed || tryState === "unchecked");
     el.next.textContent = index + 1 < cards.length ? PRACTICE.next : PRACTICE.finish;
   }
 
-  el.showMe.addEventListener("click", showAnswer);
+  el.showMe.addEventListener("click", () => {
+    if (!mateLine.showMe()) showAnswer();
+  });
   el.next.addEventListener("click", showNext);
   el.back.addEventListener("click", () => onBack());
 

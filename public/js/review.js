@@ -30,6 +30,7 @@ export const ANALYSIS = {
   tryPointsSlack: 2, // Try again, (a) and (b): at most this many points below the better move
   tryCp: 150, // Try again, (a) and (b): within this many centipawns of the better move
   tryOpeningCp: 100, // Try again, (d): within this many centipawns of the better move
+  defenceMs: 300, // Phase 2e: the computer's reply shown in a mate in two (one search, as a node count)
 };
 
 export const REVIEW_VERSION = 1;
@@ -385,6 +386,13 @@ export async function findAt({ engine, game, c, ply, moveNumber, fenBefore, play
   return null;
 }
 
+// True when a mate moment's better move is proved by plain code: a mate in one for mateIn 1, and
+// for mateIn 2 a move after which every reply allows a mate in one (Phase 2e: the words say so).
+export function provedMate(m) {
+  if (m.mateIn === 1) return isMateMove(m.fenBefore, m.better);
+  return m.mateIn === 2 && forcesMateInTwo(m.fenBefore, m.better);
+}
+
 export function isMateMove(fen, uci) {
   const chess = new Chess(fen);
   try {
@@ -600,6 +608,8 @@ export function validReview(data, expectedFingerprint) {
   if (data.lesson === null && data.positive === null) return null;
   if (!data.counts || typeof data.counts !== "object" || !TYPES.every((t) => isInt(data.counts[t]) && data.counts[t] >= 0)) return null;
   if (!Array.isArray(data.moments) || data.moments.length > 3 || !data.moments.every(validMoment)) return null;
+  // Phase 2e: a mate moment's words are only said when plain code proves its better move
+  if (!data.moments.every((m) => m.type !== "mate" || provedMate(m))) return null;
   if ((data.lesson === null) !== (data.moments.length === 0)) return null;
   return data;
 }
