@@ -6,7 +6,8 @@
 // committed. The same runner as docs/phases/phase-2e-fail-first.mjs, plus two things: an edit may copy
 // a file over another ({ file, copyFrom }), and `regen: true` writes the copy's service worker list
 // again after the edits (as a builder would with npm run sw), so a browser test meets the broken code
-// itself rather than a worker that refuses to install.
+// itself rather than a worker that refuses to install. (S05, S12, D03, D04, B03, B06 and B07 were
+// brought up to date with the code after the fresh review, so the script still runs at the head.)
 //
 // Usage (from the repo root):
 //   node docs/phases/phase-2f-fail-first.mjs            run every mutation
@@ -97,7 +98,7 @@ const MUTATIONS = [
     run: unit("app-sw.test.mjs"), fails: [T.upToDate, T.version] },
   { id: "S04", what: "The version ignores the worker's own code", edits: [{ file: GEN, find: "const version = sha256(`${JSON.stringify(files)}\\n${before}${after}`).slice(0, 16);", replace: "const version = sha256(`${JSON.stringify(files)}`).slice(0, 16);" }],
     run: unit("app-sw.test.mjs"), fails: [T.upToDate, T.version] },
-  { id: "S05", what: "Install keeps files without checking their hashes", edits: [{ file: SW, find: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return response;", replace: "    if (response.ok) return response;" }],
+  { id: "S05", what: "Install keeps files without checking their hashes", edits: [{ file: SW, find: "    if (response.ok && !response.redirected && (await sha256(await response.clone().arrayBuffer())) === hash) return response;", replace: "    if (response.ok) return response;" }],
     run: unit("app-sw.test.mjs"), fails: [T.mismatch] },
   { id: "S06", what: "A new version takes over as soon as it installs", edits: [{ file: SW, find: "    const cache = await caches.open(CACHE);\n    // a file kept", replace: "    self.skipWaiting();\n    const cache = await caches.open(CACHE);\n    // a file kept" }],
     run: unit("app-sw.test.mjs"), fails: [T.install] },
@@ -111,7 +112,10 @@ const MUTATIONS = [
     run: unit("app-sw.test.mjs"), fails: [T.fetch] },
   { id: "S11", what: "The start address is not answered with index.html", edits: [{ file: SW, find: '  if (path === "") path = "index.html";\n', replace: "" }],
     run: unit("app-sw.test.mjs"), fails: [T.fetch] },
-  { id: "S12", what: "A file missing from the cache is not fetched", edits: [{ file: SW, find: "    return kept ?? fetch(request);", replace: "    return kept ?? new Response(\"\", { status: 504 });" }],
+  { id: "S12", what: "A file missing from the cache is not fetched", edits: [
+    { file: SW, find: "      const checked = await fetchChecked(path, LISTED.get(path));", replace: "      throw new Error(path);\n      const checked = await fetchChecked(path, LISTED.get(path));" },
+    { file: SW, find: "      return fetch(request); // not this version's file, or no network: as without the worker", replace: "      return new Response(\"\", { status: 504 });" },
+  ],
     run: unit("app-sw.test.mjs"), fails: [T.missing] },
 
   // ---- unit: test/unit/app-headers.test.mjs ----
@@ -131,9 +135,9 @@ const MUTATIONS = [
     run: unit("app-updates.test.mjs"), fails: [T.register] },
   { id: "D02", what: "The very first install is reported as a new version", edits: [{ file: UP, find: "const next = worker && sw.controller ? worker : null;", replace: "const next = worker ?? null;" }],
     run: unit("app-updates.test.mjs"), fails: [T.reported] },
-  { id: "D03", what: "\"Use it now\" does not mark the start screen", edits: [{ file: UP, find: "function useNow({ toStart = true } = {}) {", replace: "function useNow({ toStart = false } = {}) {" }],
+  { id: "D03", what: "\"Use it now\" does not mark the start screen", edits: [{ file: UP, find: "function useNow({ start = true } = {}) {", replace: "function useNow({ start = false } = {}) {" }],
     run: unit("app-updates.test.mjs"), fails: [T.useNow] },
-  { id: "D04", what: "Any change of version reloads the page", edits: [{ file: UP, find: "    if (asked) win?.location.reload();", replace: "    if (true) win?.location.reload();" }],
+  { id: "D04", what: "Any change of version reloads the page", edits: [{ file: UP, find: "    if (asked && canReload()) {", replace: "    if (true) {" }],
     run: unit("app-updates.test.mjs"), fails: [T.otherTab] },
   { id: "D05", what: "The start of the app switches without asking the game", edits: [{ file: UP, find: "        if (canSwitchAtStart()) {", replace: "        if (true) {" }],
     run: unit("app-updates.test.mjs"), fails: [T.atStart] },
@@ -153,7 +157,7 @@ const MUTATIONS = [
     run: browser("z-offline-play.spec.mjs"), fails: [T.offline, T.csp] },
   { id: "B02", what: "The puzzles file is left out of the worker's list", regen: true, edits: [{ file: GEN, find: "return out.filter((p) => p !== SW_FILE).sort(byPath);", replace: 'return out.filter((p) => p !== SW_FILE && p !== "data/puzzles.json").sort(byPath);' }],
     run: browser("z-offline-play.spec.mjs", "C2 offline"), fails: [T.offline] },
-  { id: "B03", what: "Cached files lose their headers (no Content Security Policy offline)", regen: true, edits: [{ file: SW, find: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return response;", replace: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return new Response(await response.arrayBuffer());" }],
+  { id: "B03", what: "Cached files lose their headers (no Content Security Policy offline)", regen: true, edits: [{ file: SW, find: "    if (response.ok && !response.redirected && (await sha256(await response.clone().arrayBuffer())) === hash) return response;", replace: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return new Response(await response.arrayBuffer());" }],
     run: browser("z-offline-play.spec.mjs", "C5 offline"), fails: [T.csp] },
   // (The offer sits inside the start screen's own section, which is hidden in a game, so the
   // mutation also moves it into the one card, as a bug that shows it during a game would.)
@@ -165,9 +169,9 @@ const MUTATIONS = [
     run: browser("z-offline-update.spec.mjs", "mid-game"), fails: [T.mid] },
   { id: "B05", what: "A new version takes over as soon as it installs", regen: true, edits: [{ file: SW, find: "    const cache = await caches.open(CACHE);\n    // a file kept", replace: "    self.skipWaiting();\n    const cache = await caches.open(CACHE);\n    // a file kept" }],
     run: browser("z-offline-update.spec.mjs", "mid-game|game in progress"), fails: [T.mid, T.inGame] },
-  { id: "B06", what: "The start of the app switches even with a game in progress", regen: true, edits: [{ file: APPJS, find: "  canSwitchAtStart: () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen(),", replace: "  canSwitchAtStart: () => true," }],
+  { id: "B06", what: "The start of the app switches even with a game in progress", regen: true, edits: [{ file: APPJS, find: "  canSwitchAtStart: quietMoment,", replace: "  canSwitchAtStart: () => true," }],
     run: browser("z-offline-update.spec.mjs", "game in progress"), fails: [T.inGame] },
-  { id: "B07", what: "After \"Use it now\" the game opens on the finished game, not the start screen", regen: true, edits: [{ file: UP, find: "function useNow({ toStart = true } = {}) {", replace: "function useNow({ toStart = false } = {}) {" }],
+  { id: "B07", what: "After \"Use it now\" the game opens on the finished game, not the start screen", regen: true, edits: [{ file: UP, find: "function useNow({ start = true } = {}) {", replace: "function useNow({ start = false } = {}) {" }],
     run: browser("z-offline-update.spec.mjs", "mid-game"), fails: [T.mid] },
   { id: "B08", what: "Using the new version touches saved data", regen: true, edits: [{ file: UP, find: "    worker.postMessage(\"use-now\");", replace: "    globalThis.localStorage?.removeItem(\"family-chess:cards\");\n    worker.postMessage(\"use-now\");" }],
     run: browser("z-offline-update.spec.mjs", "mid-game"), fails: [T.mid] },
