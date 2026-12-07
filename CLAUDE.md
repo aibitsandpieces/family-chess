@@ -528,6 +528,21 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   five times slower the check runs out of time" now holds back every node-limited answer that starts
   after the move until a stop (`holdEngineAfterFlag` in `test/browser/coach-helpers.mjs`), so it
   proves the cut-off on fast machines too; its assertions are unchanged.
+- 2026-12-07: **Changes after the Phase 2d fresh review.** Step 2 in check with nothing else
+  attacked says "None of your other pieces are attacked."; step 1 says "Your king is in check now."
+  (true whichever piece gives it: discovered checks, castling); a promotion move is one sentence
+  naming its choices (a check names only the pieces that give it; a capture splits only if the
+  number that could take back differs by piece); an older saved game says "Show me is not available
+  for this older saved game."; a long list of facts says "Scroll down for more." until scrolled to
+  the end. The coach's circle and arrows are hidden while the checklist shows and come back as they
+  were. Every button, link, choice, the Coach switch's row, the tabs and the back arrows are at least
+  44 by 44 px on every size (the room comes from gaps, paddings and the heading). The taken pieces
+  are labelled images, the capture sentence and the facts are read out when they change, and focus
+  moves to the checklist's question (and back to the Checklist button), to the first button of the
+  More row (and back to More). The start screen shows the engine's loading and failure messages with
+  a finished game kept too. The board coordinates are dark on a light halo, so they keep 4.5:1 on
+  marked squares. The step names are 11 px, in two rows of three on a narrow phone and on wide
+  screens.
 - 2026-12-07: **The Phase 2b Resign test made machine-independent (agreed by the overseer).**
   "C4 coach warning: if Resign is pressed while the move is checked..." slowed the engine 2.5x,
   which on a busy machine let the check run out of its budget (it failed in 3 of 8 coach-project

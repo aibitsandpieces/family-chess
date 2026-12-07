@@ -1,0 +1,9 @@
+Phase 2d checklist truth check, 2026-12-07
+games: 35 (9 messy fixture games, 26 truth games)
+positions: 2617
+facts checked: step 1 squares lit 16905, step 2 attacked pieces 4921, step 3 checking moves 3425, step 4 captures 5449, step 5 threat moves 20694
+special cases met: positions with a pinned piece 99, en passant captures 12, promotion moves 176, computer castling moves 16, positions in check 255
+promotion sentences checked (N4, after the fresh review): 67; promotion captures whose recapture count differs by piece: 0
+mismatches with the brute-force count: 0
+time: 395 s
+exit 0

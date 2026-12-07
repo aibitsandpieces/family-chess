@@ -127,12 +127,30 @@ test("C8 contrast: every text colour on the background it is used on is at least
     ["green on pale green (+N)", v.green, v["green-pale"]], ["ink on pale gold", v.ink, v["gold-pale"]], ["gold card text", v["gold-ink"], v["gold-pale"]],
     ["badge text on gold", "#3d2a00", v.gold], ["warning red on a card", v.red, v.card], ["warning red on the background", v.red, v.bg],
     ["step labels on their grey", "#5f584d", v.step], ["muted tab labels on white", v.muted, v.card],
-    ["computer avatar icon", "#5b4f3e", v["border-2"]], ["coordinates on light squares", "#6b4f33", "#efe5cf"], ["coordinates on dark squares", "#2b2a26", "#b08a62"],
+    ["computer avatar icon", "#5b4f3e", v["border-2"]], ["coordinates on their halo", "#2b2a26", "#f6efe0"],
   ];
   for (const [name, fg, bg] of pairs) {
     assert.ok(fg && bg, name);
     assert.ok(contrast(fg, bg) >= 4.5, `${name}: ${fg} on ${bg} is ${contrast(fg, bg).toFixed(2)}:1`);
   }
   // the stylesheet uses these exact colours for the board coordinates and the step labels
-  for (const literal of ["#6b4f33", "#2b2a26", "#5f584d", "#3d2a00", "#5b4f3e"]) assert.ok(css.includes(literal), literal);
+  for (const literal of ["#2b2a26", "#5f584d", "#3d2a00", "#5b4f3e"]) assert.ok(css.includes(literal), literal);
+  // N2 (after the Phase 2d fresh review): the coordinates are drawn on a light halo, so they keep
+  // 4.5:1 on every square, plain or marked (the last move, check, the checklist's lit squares)
+  const coord = css.slice(css.indexOf(".cm-chessboard.default .coordinates .coordinate.white"), css.indexOf("}", css.indexOf(".cm-chessboard.default .coordinates .coordinate.white")));
+  assert.match(coord, /\.coordinate\.black/);
+  assert.match(coord, /fill: #2b2a26/);
+  assert.match(coord, /stroke: #f6efe0/);
+  assert.match(coord, /paint-order: stroke fill/);
+  const blend = (rgba, under) => {
+    const [r, g, b, a] = rgba;
+    const u = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
+    return `#${[r, g, b].map((c, i) => Math.round(a * c + (1 - a) * u[i]).toString(16).padStart(2, "0")).join("")}`;
+  };
+  const marks = [...css.matchAll(/\.fc-(last|moved|check|lit) \{ fill: rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g)].map((m) => [+m[2], +m[3], +m[4], +m[5]]);
+  assert.equal(marks.length, 4);
+  // without the halo some marked squares would fall below 4.5:1, which is why it is there
+  const lowest = Math.min(...marks.flatMap((m) => ["#efe5cf", "#b08a62"].map((sq) => contrast("#2b2a26", blend(m, sq)))));
+  assert.ok(lowest < 4.5);
+  assert.ok(contrast("#2b2a26", "#f6efe0") >= 4.5);
 });

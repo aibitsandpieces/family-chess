@@ -471,8 +471,9 @@ function askToConfirm(kind) {
 // ---- Drawing the panel ----
 
 function statusText() {
-  if (engineFailed && !game?.isOver()) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
-  if (stillLoading && !engineIsReady && !engineFailed && !game?.isOver()) return { text: TEXT.stillLoading };
+  // (also on the start screen while a finished game is kept, after the Phase 2d fresh review)
+  if (engineFailed && (!game?.isOver() || atHome())) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
+  if (stillLoading && !engineIsReady && !engineFailed && (!game?.isOver() || atHome())) return { text: TEXT.stillLoading };
   if (atHome()) return { text: "Choose your colour and level, then press Start.", prompt: true };
   const result = game.result();
   if (result) {
@@ -999,7 +1000,10 @@ const checklist = createChecklist({
   board,
   getGame: () => game,
   saveGame: () => game && saveGame(storage, game),
-  onClose: () => render(),
+  onClose: () => {
+    render();
+    ui.checklistOpen.focus();
+  },
 });
 
 // The practice screens use the game's one engine, through the lesson's engine wrapper (every
@@ -1117,13 +1121,16 @@ ui.setup.addEventListener("submit", (event) => {
 ui.undo.addEventListener("click", undo);
 ui.resign.addEventListener("click", () => askToConfirm("resign"));
 ui.newGame.addEventListener("click", () => (game && !game.isOver() ? askToConfirm("new") : goHome()));
+// Focus follows the row that takes the pressed button's place (after the Phase 2d fresh review).
 ui.more.addEventListener("click", () => {
   moreOpen = true;
   render();
+  (ui.resign.hidden ? ui.newGame : ui.resign).focus();
 });
 ui.moreClose.addEventListener("click", () => {
   moreOpen = false;
   render();
+  ui.more.focus();
 });
 ui.gameBack.addEventListener("click", () => (inProgress() ? askToConfirm("back") : goHome()));
 ui.checklistOpen.addEventListener("click", () => {

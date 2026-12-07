@@ -41,3 +41,47 @@ test("C1 More row: while it is open, a warning's buttons wait until it is closed
   await expect(page.locator("#warning-buttons")).toBeVisible();
   await expect(page.locator("#game-buttons")).toBeHidden();
 });
+
+// After the Phase 2d fresh review (2026-12-07): S3 and N7.
+import { readFileSync } from "node:fs";
+import { turnCheckDone } from "./coach-helpers.mjs";
+const FREE = JSON.parse(readFileSync(new URL("../fixtures/patterns.json", import.meta.url), "utf8")).positives.find((p) => p.id === "00008").fen;
+
+test("S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openCoached(page, { startFen: FREE });
+  await waitForPlayerTurn(page);
+  await turnCheckDone(page);
+  await page.locator("#hint").click();
+  await page.locator("#hint").click(); // step 2: the piece is circled
+  const circle = page.locator("#board g[data-square=e6] .marker-circle-primary");
+  await expect(circle).toBeVisible();
+  await page.locator("#checklist-open").click();
+  await expect(circle).toBeHidden();
+  await expect(page.locator("#coach")).toBeHidden();
+  await page.locator("#checklist-close").click();
+  await expect(circle).toBeVisible();
+  await expect(page.locator("#coach")).toBeVisible();
+  await expect(page.locator("#coach")).toHaveText("Look at your rook on e6.");
+  await expect(page.locator("#coach")).toHaveAttribute("data-hint-step", "2");
+  await expect(page.locator("#hint")).toHaveText("Show the move");
+  // step 3 after the pause: the arrow, hidden by the checklist and back after it
+  await expect(page.locator("#hint")).toBeEnabled({ timeout: 5000 });
+  await page.locator("#hint").click();
+  // (an arrow between neighbouring squares can be too short to have a size, so its group's display is read)
+  const arrow = page.locator("#board .arrow-info");
+  const arrowShown = () => page.evaluate(() => {
+    const a = document.querySelector("#board .arrow-info");
+    return Boolean(a) && getComputedStyle(a.parentElement).display !== "none";
+  });
+  await expect(arrow).toHaveCount(1);
+  expect(await arrowShown()).toBe(true);
+  await page.locator("#checklist-open").click();
+  await expect.poll(arrowShown).toBe(false);
+  await page.locator("#checklist-close").click();
+  await expect(arrow).toHaveCount(1);
+  await expect.poll(arrowShown).toBe(true);
+  await expect(page.locator("#coach")).toHaveText("Try your rook from e6 to e7.");
+  await expect(page.locator("#coach")).toHaveAttribute("data-hint-step", "3");
+  expect((await savedGame(page)).coach.counts.hints).toBe(1);
+});

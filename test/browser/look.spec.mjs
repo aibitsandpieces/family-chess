@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 import { addCard, cardFromMoment, emptyCards } from "../../public/js/practice.js";
 import { drag } from "./helpers.mjs";
 import { CARDS_KEY, HISTORY_KEY, openWith, setDate } from "./practice-helpers.mjs";
-import { LONG_OPENING, SIZES, WIDE_FONT, fitsWithoutOverlap, iconButtonsLabelled, openSavedGame, screenIs } from "./look-helpers.mjs";
+import { LONG_OPENING, SIZES, WIDE_FONT, fitsWithoutOverlap, hitAreasAtLeast44, iconButtonsLabelled, openSavedGame, screenIs } from "./look-helpers.mjs";
 
 test.use({ timezoneId: "Europe/London" });
 
@@ -133,7 +133,7 @@ const SCREENS = {
 
 for (const size of SIZES) {
   for (const [name, reach] of Object.entries(SCREENS)) {
-    test(`C1 C8 look: ${name} has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at ${size.width}x${size.height}`, async ({ page }) => {
+    test(`C1 C8 look: ${name} has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at ${size.width}x${size.height}`, async ({ page }) => {
       test.setTimeout(60_000);
       await page.setViewportSize(size);
       await reach(page);
@@ -141,6 +141,7 @@ for (const size of SIZES) {
       await page.addStyleTag({ content: WIDE_FONT });
       await page.waitForTimeout(100);
       await fitsWithoutOverlap(page);
+      await hitAreasAtLeast44(page); // after the Phase 2d fresh review (S4)
     });
   }
 }

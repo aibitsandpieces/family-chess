@@ -155,3 +155,13 @@ machine-independent in the same spirit as C11 (agreed protected edit): no slowed
 answers are held back until Resign has been pressed and its confirm shows, then released, so the
 warning arrives exactly while the confirm shows. Its assertions stay exactly as they were.
 Fail-first: a copy where the warning's buttons do not wait for the confirm must fail it (S02).
+
+## The fresh review of 8afa798 (overseer, 2026-12-07): folded in
+
+Must fix: S1 (in check, "None of your other pieces are attacked."), S2 ("Your king is in check now."
+instead of "It gives check."), S3 (coach marks hidden while the checklist shows, restored on close).
+Should fix: S4 (44 px controls on every size), S6 (roles, live regions, focus). Nits: N1 (engine
+messages on the start screen with a finished game kept), N2 (coordinates keep 4.5:1 on marked
+squares), N3 (step names at least 11 px), N4 (one sentence per promotion move naming its choices;
+the truth script checks it), N5 (older saved game line), N6 (long facts say they scroll), N7 (the
+"closing leaves the game unchanged" check covers a hint in progress). N8 left alone, as asked.

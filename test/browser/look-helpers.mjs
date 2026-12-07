@@ -79,3 +79,14 @@ export async function iconButtonsLabelled(page) {
 }
 
 export const screenIs = (page, name) => expect(page.locator("body")).toHaveAttribute("data-screen", name);
+
+// After the Phase 2d fresh review (S4): every control the player can press (buttons, links, the
+// choices, the Coach switch's row, the tabs and back arrows) is at least 44 by 44 px.
+export async function hitAreasAtLeast44(page) {
+  const small = await page.evaluate(() => [...document.querySelectorAll("button, a[href], label:has(input), .switch")]
+    .filter((e) => e.offsetParent !== null)
+    .map((e) => ({ id: e.id || e.className || e.textContent.trim().slice(0, 20), r: e.getBoundingClientRect() }))
+    .filter(({ r }) => r.width > 0 && (r.width < 43.5 || r.height < 43.5))
+    .map(({ id, r }) => `${id} ${Math.round(r.width)}x${Math.round(r.height)}`));
+  expect(small).toEqual([]);
+}
