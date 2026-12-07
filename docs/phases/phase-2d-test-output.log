@@ -4486,3 +4486,13 @@ C11 CPU slowed 4x, 12 fixtures: median 709 ms, max 863 ms of 1300 ms; 001u3 682,
   295 passed (10.2m)
 ===== exit code 0 for test:browser
 ===== all done
+
+===== 2026-12-07: the Phase 2b Resign-during-check test now holds the check's answers (agreed). Coach project 5 times in a row:
+===== coach project run 1 (00:22:43 UTC)
+  59 passed (2.8m)
+===== exit code 0 for coach project run 1
+===== coach project run 2 (00:25:32 UTC)
+  59 passed (3.1m)
+===== exit code 0 for coach project run 2
+===== coach project run 3 (00:28:40 UTC)
+===== run 3 onwards stopped (the fresh review's fixes come first; the 5 coach runs and the whole suite are done again at the end)
