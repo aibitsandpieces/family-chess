@@ -1,0 +1,414 @@
+# Phase 2e fail-first log: node docs/phases/phase-2e-fail-first.mjs, run in two parts (unit, then browser)
+
+
+===== U01: The old, vaguer mate-in-two words
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+not ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U02: The mate-in-one words changed
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+not ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U03: The fallback reply is the last legal reply, not the first
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+not ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+not ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+    the engine has failed
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== U04: No clean engine memory before the reply's search
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+not ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U05: An engine reply is used even when plain code finds no checkmate after it
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+not ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U06: An underpromotion-only checkmate is offered as a try
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+not ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U07: Any right try is used as the first move, proved or not
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+not ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U08: The replay's first step never says check
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+not ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U09: A saved lesson's mate is not checked by plain code
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+not ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U10: A mate card's mate is not checked when it is shown
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+not ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U11: The reply is called the best
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+not ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+not ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U12: The screen code holds words of its own
+command: node --test test/unit/mate-line.test.mjs
+exit code: 1
+ok 1 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 2 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 3 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 4 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 5 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 6 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 7 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 8 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 9 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 10 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 11 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+not ok 12 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== E01: The engine is never asked for the reply
+command: node --test test/unit/mate-line-engine.test.mjs
+exit code: 1
+not ok 1 - C3 mate line engine: the reply is the engine's, identical on three runs, legal, and a checkmate always follows
+# tests 1
+# pass 0
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+U01: FAILED AS EXPECTED
+U02: FAILED AS EXPECTED
+U03: FAILED AS EXPECTED
+U04: FAILED AS EXPECTED
+U05: FAILED AS EXPECTED
+U06: FAILED AS EXPECTED
+U07: FAILED AS EXPECTED
+U08: FAILED AS EXPECTED
+U09: FAILED AS EXPECTED
+U10: FAILED AS EXPECTED
+U11: FAILED AS EXPECTED
+U12: FAILED AS EXPECTED
+E01: FAILED AS EXPECTED
+all 13 mutations failed as expected
+
+
+===== B01: Only the checkmate the game would show is accepted
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g any checkmate is accepted
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:13:1 › C2 mate line: after a right first move the board plays the computer's reply and asks for the checkmate; any checkmate is accepted (8.3s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B02: Three tries at the checkmate instead of two
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g two wrong tries show a checkmate
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:44:1 › C2 mate line: a move that is not checkmate is refused; Show me only after a wrong try; two wrong tries show a checkmate (9.3s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: Show me for the checkmate only after two wrong tries
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g Show me after one wrong checkmate try
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:65:1 › C2 mate line: after Show me in the first half the board goes on to the reply; Show me after one wrong checkmate try shows it (9.4s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The replay stops at the checkmate and cannot be watched again
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g as often as wanted
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:86:1 › C4 mate line: Show the checkmate steps through the whole line with an arrow and one sentence per step, as often as wanted (9.1s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: The replay's first step always says check
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g a quiet first move
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:114:1 › C1 C2 mate line: a quiet first move gets the same second half, and the replay says nothing about check (8.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: Another proved first move is replaced by the moment's better move
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g carries on from the player's own move
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:126:1 › C2 mate line: another first move that plain code proves carries on from the player's own move (9.1s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B07: A first try that mates at once still asks for a checkmate
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g checkmate at once
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:140:1 › C2 mate line: a first try that is checkmate at once needs no second half, and Show the checkmate plays the moment's own line (6.3s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B08: With the engine failed, the second half is not played
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g engine stops answering
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:157:1 › C3 mate line: when the engine stops answering, the fixed fallback reply is shown, a checkmate follows, and nothing false is said (23.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+        34 × locator resolved to <section id="review" data-mate="" class="review" data-defence="" data-moments="1" data-mate-try="" data-try="failed" data-half="first" data-line-step="" data-lesson="mate" data-step="moment" data-mate-state="" data-defence-by="" data-played="c4b5" data-better="e2e6" data-review="ready" aria-label="Lesson" data-revealed="true" data-last-try="e2e6" data-fast-note="false" data-moment-type="mate" data-fen="r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20" data-game="rnbqkbnr/pppppppp/8/8/8/8/P…>…</section>
+      174 |   await expect(review(page)).toHaveAttribute("data-try", "failed");
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B09: Try again leaves the second half behind
+command: npx playwright test test/browser/mate-line.spec.mjs --reporter=list --no-deps -g leave a second half cleanly
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line.spec.mjs:184:1 › C2 mate line: Back, Next and Try again leave a second half cleanly; the same game shows the same reply again (10.2s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P01: The second half moves the card
+command: npx playwright test test/browser/mate-line-practice.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line-practice.spec.mjs:17:1 › C5 mate line cards: a right first try moves the card on; two wrong checkmate tries then the answer leave it as it was (5.4s)
+  ✘  2 [game] › test/browser/mate-line-practice.spec.mjs:50:1 › C5 mate line cards: a wrong first try sends the card back to 1 day; finding the checkmate after Show me does not change that (2.9s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== P02: A card never goes on to the second half
+command: npx playwright test test/browser/mate-line-practice.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line-practice.spec.mjs:17:1 › C5 mate line cards: a right first try moves the card on; two wrong checkmate tries then the answer leave it as it was (15.9s)
+  ✘  2 [game] › test/browser/mate-line-practice.spec.mjs:50:1 › C5 mate line cards: a wrong first try sends the card back to 1 day; finding the checkmate after Show me does not change that (16.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== L01: Show the checkmate does not wrap, so its words are cut off on a narrow phone
+command: npx playwright test test/browser/mate-line-layout.spec.mjs --reporter=list --no-deps -g 320x568
+exit code: 1
+  ✘  1 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 320x568 (4.2s)
+  ✓  2 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 320x568 (4.6s)
+  1 failed
+  1 passed (10.3s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L02: The replay buttons are too small to press
+command: npx playwright test test/browser/mate-line-layout.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘   1 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 320x568 (4.1s)
+  ✘   2 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 320x568 (3.8s)
+  ✘   3 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 360x640 (4.0s)
+  ✘   4 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 360x640 (3.8s)
+  ✘   5 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 390x844 (4.1s)
+  ✘   6 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 390x844 (3.9s)
+  ✘   7 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 412x915 (4.2s)
+  ✘   8 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 412x915 (3.8s)
+  ✘   9 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 1280x800 (4.1s)
+  ✘  10 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 1280x800 (3.8s)
+  10 failed
+expected to fail: 10 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+B08: FAILED AS EXPECTED
+B09: FAILED AS EXPECTED
+P01: FAILED AS EXPECTED
+P02: FAILED AS EXPECTED
+L01: FAILED AS EXPECTED
+L02: FAILED AS EXPECTED
+all 13 mutations failed as expected
