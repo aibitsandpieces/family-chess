@@ -163,6 +163,8 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 .lesson-name:empty { display: none; }
 .feedback { font-weight: 600; color: var(--green); min-height: 1.35em; }
 .lesson button { white-space: nowrap; }
+/* Phase 2e: "Show the checkmate" may wrap on a narrow phone rather than be cut off. */
+.lesson #show-line { white-space: normal; }
 body[data-screen="lesson"] .card-icon, body[data-screen="lesson"] .status, body[data-screen="lesson"] .meta { display: none; }
 body[data-screen="lesson"] .game-card { flex: 0 1 auto; }
 body[data-screen="lesson"] .card-body > .review { flex: 0 1 auto; }

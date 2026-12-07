@@ -74,6 +74,7 @@ const ui = {
   lessonExit: $("lesson-exit"),
   lessonNew: $("lesson-new"),
   lessonShowMe: $("lesson-show-me"),
+  showLine: $("show-line"),
   coach: $("coach"),
   hint: $("hint"),
   warningButtons: $("warning-buttons"),

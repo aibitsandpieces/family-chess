@@ -81,7 +81,8 @@ export const MOMENT = {
   captureFree: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo} for free. That would have won a {captured}.",
   captureTrade: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo}. That would have won a {captured} for a {betterPiece}.",
   mate1: "Your {betterPiece} could have moved from {betterFrom} to {betterTo} and given checkmate at once.",
-  mate2: "Moving your {betterPiece} from {betterFrom} to {betterTo} would have led to checkmate on your next move.",
+  mate2: "After your {betterPiece} goes from {betterFrom} to {betterTo}, whatever the computer replies, you can give checkmate on your next move.",
+  mate2Promote: "After your pawn goes from {betterFrom} to {betterTo} and becomes a {promo}, whatever the computer replies, you can give checkmate on your next move.",
   queenEarly: "That brought your queen out on move {moveNumber}, before your knights and bishops.",
   samePiece: "That moved the same {playedPiece} again on move {moveNumber}, while other pieces were still at home.",
   kingCentre: "Your king stayed in the middle past move ten. Castling here would have kept it safe.",
@@ -375,4 +376,51 @@ export const CHECKLIST = {
     target: "the {piece} on {square}",
     noThreats: "No move makes the piece you move attack a piece of theirs that it did not attack before.",
   },
+};
+
+// ---- Phase 2e: seeing the whole checkmate ----
+
+// The second half of a mate in two (in the lesson and on a practice card) and its replay. The
+// computer's reply is said the same way whoever chose it (the engine or the fixed fallback), and
+// never called the best or the only reply.
+export const MATE_LINE = {
+  choosing: "The computer is choosing its reply...",
+  prompt: "Now give checkmate.",
+  right: "Checkmate! Well found.",
+  notQuite: "That is not checkmate. Have one more go.",
+  answer: "Not quite. Here is a checkmate.",
+  hereIs: "Here is a checkmate.",
+  mateAtOnce: "That is checkmate straight away.",
+  // The player's first move (in the replay), with " That is check." added when it gives check.
+  first: "You move your {piece} from {from} to {to}.",
+  firstCapture: "Your {piece} takes the {captured} on {to}.",
+  firstCastle: "You castle, moving your king from {from} to {to}.",
+  firstPromote: "Your pawn moves from {from} to {to} and becomes a {promo}.",
+  firstCapturePromote: "Your pawn takes the {captured} on {to} and becomes a {promo}.",
+  firstEnPassant: "Your pawn takes the pawn on {square} by en passant and lands on {to}.",
+  check: "That is check.",
+  // Said before the board leaves the player's own right try for the moment's better move.
+  switchNote: "Here is how the checkmate goes after your {piece} from {from} to {to}.",
+  switchCapture: "Here is how the checkmate goes after your {piece} takes the {captured} on {to}.",
+  switchCastle: "Here is how the checkmate goes after you castle, moving your king from {from} to {to}.",
+  switchPromote: "Here is how the checkmate goes after your pawn moves from {from} to {to} and becomes a {promo}.",
+  switchCapturePromote: "Here is how the checkmate goes after your pawn takes the {captured} on {to} and becomes a {promo}.",
+  switchEnPassant: "Here is how the checkmate goes after your pawn takes the pawn on {square} by en passant and lands on {to}.",
+  // The computer's reply.
+  reply: "The computer moves its {piece} from {from} to {to}.",
+  replyCapture: "The computer's {piece} takes your {captured} on {to}.",
+  replyCastle: "The computer castles, moving its king from {from} to {to}.",
+  replyPromote: "The computer's pawn moves from {from} to {to} and becomes a {promo}.",
+  replyCapturePromote: "The computer's pawn takes your {captured} on {to} and becomes a {promo}.",
+  replyEnPassant: "The computer's pawn takes your pawn on {square} by en passant and lands on {to}.",
+  // The checkmate.
+  mate: "Your {piece} moves from {from} to {to}. That is checkmate.",
+  mateCapture: "Your {piece} takes the {captured} on {to}. That is checkmate.",
+  mateCastle: "You castle, moving your king from {from} to {to}. That is checkmate.",
+  matePromote: "Your pawn moves from {from} to {to} and becomes a {promo}. That is checkmate.",
+  mateCapturePromote: "Your pawn takes the {captured} on {to} and becomes a {promo}. That is checkmate.",
+  mateEnPassant: "Your pawn takes the pawn on {square} by en passant and lands on {to}. That is checkmate.",
+  showLine: "Show the checkmate",
+  nextStep: "Next step",
+  watchAgain: "Watch again",
 };

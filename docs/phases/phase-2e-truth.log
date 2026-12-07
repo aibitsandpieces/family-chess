@@ -1,0 +1,129 @@
+game messy 3000: 4 findings, 0 mate in two
+game messy 3001: 2 findings, 1 mate in two
+messy 3001 ply 63 played e2f1: h6g4 quiet, reply b1a1 (2 legal), mate h7h1, fallback b1a1, long mate -1
+game messy 3002: 5 findings, 0 mate in two
+game messy 3003: 3 findings, 0 mate in two
+game messy 3004: 4 findings, 0 mate in two
+game messy 3005: 3 findings, 2 mate in two
+messy 3005 ply 49 played a7a1: h8h2 quiet, reply d1e1 (3 legal), mate a7a1, fallback b2b3, long mate -1
+messy 3005 ply 75 played d2e2: d7e5 quiet, reply g3h3 (1 legal), mate f5f3, fallback g3h3, long mate -1
+game messy 3006: 10 findings, 4 mate in two
+messy 3006 ply 46 played e5g7: f1b5 check, reply e8f8 (2 legal), mate e5b8, fallback e8d8, long mate -1
+messy 3006 ply 62 played f7e6: a7c6 check, reply d8c8 (1 legal), mate e4d6, fallback d8c8, long mate -1
+messy 3006 ply 64 played e6f7: e6c8 check, reply c7b6 (1 legal), mate c8b8, fallback c7b6, long mate -1
+messy 3006 ply 66 played e1e2: a7c6 check, reply d8c8 (1 legal), mate e4d6, fallback d8c8, long mate -1
+game messy 3007: 1 findings, 1 mate in two
+messy 3007 ply 79 played f8g8: f6d6 quiet, reply e2f3 (1 legal), mate a1f1, fallback e2f3, long mate -1
+game messy 3008: 6 findings, 4 mate in two
+messy 3008 ply 52 played b7g7: c2d2 check, reply d8e8 (1 legal), mate b7d7, fallback d8e8, long mate -1
+messy 3008 ply 54 played g7f8: c2d2 check, reply d8c8 (2 legal), mate g7b7, fallback d8c8, long mate -1
+messy 3008 ply 56 played e4f5: c2d2 check, reply d7c7 (2 legal), mate f8d8, fallback d7c7, long mate -1
+messy 3008 ply 64 played f7h5: c2d2 quiet, reply c8b8 (1 legal), mate d2d8, fallback c8b8, long mate -1
+game 2b 6200: 9 findings, 0 mate in two
+game 2b 6201: 6 findings, 0 mate in two
+game 2b 6202: 5 findings, 0 mate in two
+game 2b 6203: 5 findings, 0 mate in two
+game 2b 6204: 3 findings, 1 mate in two
+2b 6204 ply 56 played f3h4: g6g7 check, reply f8g8 (1 legal), mate d5f6, fallback f8g8, long mate -1
+game 2b 6205: 8 findings, 2 mate in two
+2b 6205 ply 71 played g8g2: e7e2 check, reply d2d1 (3 legal), mate g8g1, fallback d2c1, long mate -1
+2b 6205 ply 79 played e7e5: e7e2 check, reply c2d1 (2 legal), mate g3g1, fallback c2b1, long mate -1
+game 2b 6206: 9 findings, 0 mate in two
+game 2b 6207: 1 findings, 0 mate in two
+game 2b 6208: 3 findings, 0 mate in two
+game 2b 6209: 11 findings, 0 mate in two
+game 2b 6210: 8 findings, 0 mate in two
+game 2b 6211: 10 findings, 1 mate in two
+2b 6211 ply 77 played f4f3: g4g3 quiet, reply h5h6 (1 legal), mate f4h4, fallback h5h6, long mate -1
+game 2b 6212: 9 findings, 1 mate in two
+2b 6212 ply 52 played c2c3: b8f4 check, reply h6g6 (3 legal), mate f4f6, fallback g8g5, long mate -1
+game 2b 6213: 4 findings, 0 mate in two
+game 2b 6214: 3 findings, 1 mate in two
+2b 6214 ply 72 played c8c4: e7e8q check, reply f7f6 (1 legal), mate c8d8, fallback f7f6, long mate -1
+game 2b 6215: 6 findings, 0 mate in two
+game 2b 6216: 16 findings, 0 mate in two
+game 2b 6217: 9 findings, 0 mate in two
+game 2b 7300: 21 findings, 7 mate in two
+2b 7300 ply 36 played d5f6: g6g8 check, reply d8d7 (1 legal), mate d5f6, fallback d8d7, long mate -1
+2b 7300 ply 46 played b5a7: d5g8 check, reply d7e8 (1 legal), mate g8e8, fallback d7e8, long mate -1
+2b 7300 ply 48 played g2g3: d5g8 check, reply d7e8 (1 legal), mate g8e8, fallback d7e8, long mate -1
+2b 7300 ply 50 played b1b7: b1b8 check, reply d8e7 (3 legal), mate f6g8, fallback a8b8, long mate -1
+2b 7300 ply 56 played c5b6: d5c6 check, reply c7d8 (2 legal), mate c6d7, fallback c7b8, long mate -1
+2b 7300 ply 68 played f6d7: c6b5 check, reply b4a3 (1 legal), mate b5b3, fallback b4a3, long mate -1
+2b 7300 ply 70 played d7f8: c6c3 check, reply b4a4 (1 legal), mate d7c5, fallback b4a4, long mate -1
+game 2b 7301: 3 findings, 0 mate in two
+game 2b 7302: 8 findings, 0 mate in two
+game 2b 7303: 14 findings, 3 mate in two
+2b 7303 ply 41 played h4h3: d2e2 quiet, reply a1d1 (13 legal), mate h4f2, fallback a1b1, long mate -1
+2b 7303 ply 63 played e2e1: g3d3 check, reply d1c1 (1 legal), mate d3c2, fallback d1c1, long mate -1
+2b 7303 ply 77 played g7f8: e8e7 quiet, reply a2a4 (4 legal), mate b7b6, fallback a2a3, long mate -1
+game 2b 7304: 10 findings, 0 mate in two
+game 2b 7305: 6 findings, 0 mate in two
+game 2b 7306: 6 findings, 0 mate in two
+game 2b 7307: 7 findings, 0 mate in two
+pattern 000Zo: e8e1 check, reply g1f2 (1 legal), mate e1f1, fallback g1f2, long mate -1
+pattern 000hf: e2e6 check, reply f7f8 (2 legal), mate e6f7, fallback f7e8, long mate -1
+pattern 001Wz: d1d8 check, reply e5e8 (1 legal), mate d8e8, fallback e5e8, long mate -1
+pattern 001om: c5f2 check, reply g2g3 (1 legal), mate f2g3, fallback g2g3, long mate -1
+pattern 001w5: c2h7 check, reply g8h7 (1 legal), mate g7g8q, fallback g8h7, long mate -1
+puzzle 009lk: f3d1 check, reply e3e1 (1 legal), mate d1e1, fallback e3e1, long mate -1
+puzzle 00Cfq: c7c8 check, reply d4d8 (1 legal), mate c8d8, fallback d4d8, long mate -1
+puzzle 00CtS: a8h8 check, reply g7g6 (1 legal), mate h8h6, fallback g7g6, long mate -1
+puzzle 00Keu: g5g6 check, reply f7f6 (1 legal), mate a8f8, fallback f7f6, long mate -1
+puzzle 00MGA: h4h2 check, reply g1f1 (1 legal), mate h2f2, fallback g1f1, long mate -1
+puzzle 00TU2: d6d1 check, reply c1d1 (1 legal), mate d8d1, fallback c1d1, long mate -1
+puzzle 00VSe: e4b1 check, reply e2d1 (1 legal), mate b1d1, fallback e2d1, long mate -1
+puzzle 00ZN7: d8h4 check, reply h1g1 (1 legal), mate h4h2, fallback h1g1, long mate -1
+puzzle 00dzT: f4f1 check, reply h1h2 (1 legal), mate f1g2, fallback h1h2, long mate -1
+puzzle 00eAX: d1d8 check, reply e7e8 (1 legal), mate d8e8, fallback e7e8, long mate -1
+puzzle 00eCY: a5d5 check, reply f6f5 (1 legal), mate d5f5, fallback f6f5, long mate -1
+puzzle 00ghH: f5f1 check, reply e1f1 (1 legal), mate f6f1, fallback e1f1, long mate -1
+puzzle 00s7Y: g4c8 check, reply b6d8 (1 legal), mate c8d8, fallback b6d8, long mate -1
+puzzle 00vl5: f7f1 check, reply e1f1 (1 legal), mate f8f1, fallback e1f1, long mate -1
+puzzle 00yHW: g3g4 check, reply h5h4 (1 legal), mate b6h6, fallback h5h4, long mate -1
+puzzle 00zVd: d8d1 check, reply e4e1 (1 legal), mate d1e1, fallback e4e1, long mate -1
+puzzle 0198M: e1g3 check, reply h2g1 (2 legal), mate g3g2, fallback h2g1, long mate -1
+puzzle 01I0q: f4c1 check, reply a5e1 (1 legal), mate c1e1, fallback a5e1, long mate -1
+puzzle 01IFr: d3g6 check, reply g8f8 (2 legal), mate g6f7, fallback g8f8, long mate -1
+puzzle 01Ie5: g4g5 check, reply h6h5 (1 legal), mate d7h7, fallback h6h5, long mate -1
+puzzle 01LlS: e4f6 check, reply e7f6 (3 legal), mate d3h7, fallback e7f6, long mate -1
+puzzle 01OgB: a8a1 check, reply d2c1 (2 legal), mate a1c1, fallback d2c1, long mate -1
+puzzle 01QTc: a8c8 check, reply g8h7 (1 legal), mate c3h8, fallback g8h7, long mate -1
+puzzle 01QgT: c2c4 check, reply b5c4 (1 legal), mate b3c4, fallback b5c4, long mate -1
+puzzle 01Qwv: g4e6 check, reply f8f7 (2 legal), mate e7e8, fallback f8f7, long mate -1
+puzzle 01VxT: b2b1 check, reply d2d1 (1 legal), mate b1d1, fallback d2d1, long mate -1
+puzzle 01czg: a3a1 check, reply b2b1 (1 legal), mate a1b1, fallback b2b1, long mate -1
+puzzle 01inb: h4h2 check, reply g1f1 (1 legal), mate h2h1, fallback g1f1, long mate -1
+puzzle 01nHS: f4h6 check, reply h7g8 (1 legal), mate h6h8, fallback h7g8, long mate -1
+puzzle 01rGp: a1b1 check, reply b2b1 (1 legal), mate b8b1, fallback b2b1, long mate -1
+puzzle 01srl: c8c1 check, reply e8e1 (1 legal), mate c1e1, fallback e8e1, long mate -1
+puzzle 01wS5: e6h6 check, reply g7h6 (1 legal), mate d6h6, fallback g7h6, long mate -1
+puzzle 01xnx: f4f8 check, reply h8h7 (1 legal), mate b3g8, fallback h8h7, long mate -1
+puzzle 01xow: e6e8 check, reply g6f8 (1 legal), mate e8f8, fallback g6f8, long mate -1
+puzzle 026wE: h5d1 check, reply e5e1 (1 legal), mate d1e1, fallback e5e1, long mate -1
+puzzle 029mV: d2d4 check, reply g4h5 (1 legal), mate d4h4, fallback g4h5, long mate -1
+puzzle 02EhR: d4e2 check, reply g1h1 (2 legal), mate a4h4, fallback g1h1, long mate -1
+puzzle 02HAo: h4f2 check, reply g1h1 (1 legal), mate f2e1, fallback g1h1, long mate -1
+puzzle 02J2r: d1d8 check, reply c6e8 (1 legal), mate d8e8, fallback c6e8, long mate -1
+puzzle 02L8F: e5f6 check, reply e7e8 (2 legal), mate d2d8, fallback e7e8, long mate -1
+puzzle 02MII: c1c8 check, reply f6e8 (1 legal), mate c8e8, fallback f6e8, long mate -1
+puzzle 02MTH: h4f2 check, reply g1h1 (1 legal), mate e1f1, fallback g1h1, long mate -1
+puzzle 02Mh7: g2g6 check, reply g8h8 (1 legal), mate g6g7, fallback g8h8, long mate -1
+puzzle 02O2z: e2e1 check, reply c1e1 (1 legal), mate e8e1, fallback c1e1, long mate -1
+puzzle 02Ofv: c2c1 check, reply e7e1 (1 legal), mate c1e1, fallback e7e1, long mate -1
+puzzle 02QW9: g6b1 check, reply e3e1 (1 legal), mate b1e1, fallback e3e1, long mate -1
+puzzle 02T4Z: e1e8 check, reply d6d8 (1 legal), mate e8d8, fallback d6d8, long mate -1
+puzzle 02ahl: f7e6 check, reply c8b8 (1 legal), mate d1d8, fallback c8b8, long mate -1
+puzzle 02aw9: b3b1 check, reply f5f1 (1 legal), mate b1f1, fallback f5f1, long mate -1
+puzzle 02g8I: f8f1 check, reply h1h2 (1 legal), mate b6g1, fallback h1h2, long mate -1
+puzzle 02mx1: c3a5 check, reply b7b6 (1 legal), mate a5b6, fallback b7b6, long mate -1
+puzzle 02oX3: h5f6 check, reply g8g7 (2 legal), mate h3h7, fallback g8g7, long mate -1
+puzzle 02sGZ: h7h8 check, reply g3g8 (1 legal), mate h8g8, fallback g3g8, long mate -1
+puzzle 02w6Y: e2e8 check, reply d8e8 (1 legal), mate e1e8, fallback d8e8, long mate -1
+puzzle 02y7C: e5e8 check, reply d8e8 (1 legal), mate e1e8, fallback d8e8, long mate -1
+puzzle 030o8: f8f3 check, reply g3h4 (1 legal), mate f2h2, fallback g3h4, long mate -1
+puzzle 03AwE: f6h6 check, reply g7h7 (1 legal), mate e7h7, fallback g7h7, long mate -1
+puzzle 03Nb5: h4e1 check, reply d3f1 (1 legal), mate e1f1, fallback d3f1, long mate -1
+puzzle 03R4H: b6d8 check, reply f6d8 (1 legal), mate e1e8, fallback f6d8, long mate -1
+puzzle 03h56: d5h5 check, reply c4h4 (1 legal), mate h5h4, fallback c4h4, long mate -1
+SUMMARY {"ms":2000,"flags":0,"counts":{"messy":{"moments":12,"checks":7,"quiet":5,"replies":12,"matesJudged":581,"engineReplies":12,"flags":0},"2b":{"moments":16,"checks":13,"quiet":3,"replies":16,"matesJudged":775,"engineReplies":16,"flags":0},"pattern":{"moments":5,"checks":5,"quiet":0,"replies":5,"matesJudged":155,"engineReplies":5,"flags":0},"puzzle":{"moments":60,"checks":60,"quiet":0,"replies":60,"matesJudged":1762,"engineReplies":60,"flags":0}}}

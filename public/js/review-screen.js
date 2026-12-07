@@ -10,6 +10,7 @@ import { analyseGame, buildReview, fingerprint, judgeTry, lessonWords, momentSen
 import { TEXT, fill } from "./review-text.js";
 import { fastNote } from "./coach.js";
 import { clearReview, loadReview, saveReview } from "./storage.js";
+import { createMateLine } from "./mate-line-screen.js";
 
 const ANSWER_PAUSE_MS = 600;
 
@@ -47,9 +48,22 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     board.removeArrows();
   }
 
+  // Phase 2e: a mate in two's second half (the computer's reply, then "Now give checkmate.") and
+  // "Show the checkmate".
+  const mateLine = createMateLine({
+    board,
+    root: ui.review,
+    feedback: ui.tryFeedback,
+    button: ui.showLine,
+    setInput: (on, handler, c) => setInputOn(on, handler, c === "w" ? "white" : "black"),
+    engine: () => (engineFailed() ? null : engine),
+    onChange: () => draw(),
+  });
+
   // Forget everything (a new game is starting, or the game screen is being cleared).
   function reset() {
     token++;
+    mateLine.clear();
     setInputOn(false);
     if (open) clearArrows();
     state = "none";
@@ -151,6 +165,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   }
 
   function close(redraw = true) {
+    mateLine.clear();
     setInputOn(false);
     clearArrows();
     open = false;
@@ -168,12 +183,14 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   // A moment opens on the position before the move, with only the played move drawn, and asks
   // for a better move straight away. Nothing about the answer is drawn until it is revealed.
   function showStep() {
+    token++; // a try or answer still on its way for the last step is dropped (after the Phase 2e fresh review)
     setInputOn(false);
     clearArrows();
     tries = 0;
     tryState = "idle";
     revealed = false;
     ui.tryFeedback.textContent = "";
+    mateLine.begin(step === 0 ? null : moments()[step - 1]);
     if (step === 0) {
       showFinalPosition();
       draw();
@@ -192,19 +209,24 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   }
 
   // Shows the better move's arrow and the explanation. how: right | answer | revealed | failed.
-  function reveal(m, how) {
+  // tried: the player's right try. A mate in two then goes on to its second half (Phase 2e).
+  function reveal(m, how, tried = null) {
+    if (!open || m !== moments()[step - 1]) return; // only the moment on show
     revealed = true;
     tryState = how;
     clearArrows();
     board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
     board.addArrow(ARROW_TYPE.success, m.better.slice(0, 2), m.better.slice(2, 4));
     draw();
+    if (mateLine.isMateInTwo()) mateLine.afterFirst(m, how === "right" ? tried : null);
   }
 
   // "Try again" after the reveal: practise the moment once more.
   function startTry() {
     const m = moments()[step - 1];
     if (!m || engineFailed()) return; // tries need the engine
+    token++;
+    mateLine.begin(m);
     clearArrows();
     board.setPosition(m.fenBefore, false);
     tries = 0;
@@ -215,9 +237,11 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   async function showAnswer() {
     const m = moments()[step - 1];
     if (!m || revealed || tryState === "checking") return;
+    const my = token;
     setInputOn(false);
     ui.tryFeedback.textContent = TEXT.hereIs;
     await playAnswer(m);
+    if (my !== token || !open) return;
     reveal(m, "revealed");
   }
 
@@ -268,7 +292,7 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     ui.review.dataset.lastTry = uci;
     if (right) {
       ui.tryFeedback.textContent = TEXT.right;
-      reveal(m, "right");
+      reveal(m, "right", uci);
       return;
     }
     tries++;
@@ -341,8 +365,10 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
         ui.lessonText.textContent = `${sentences[0]} ${TEXT.findBetter}`;
       }
       ui.tryAgain.hidden = !revealed;
-      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed();
-      ui.lessonShowMe.hidden = revealed || tries === 0;
+      // Try again waits while the second half asks for the checkmate (changed after the Phase 2e
+      // fresh review, N5), so it is never taken for another go at the mate
+      ui.tryAgain.disabled = tryState === "waiting" || tryState === "checking" || engineFailed() || mateLine.asking();
+      ui.lessonShowMe.hidden = !((!revealed && tries > 0) || mateLine.showMeOffered());
       ui.lessonShowMe.disabled = tryState === "checking";
     }
   }
@@ -361,7 +387,9 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     }
   });
   ui.tryAgain.addEventListener("click", startTry);
-  ui.lessonShowMe.addEventListener("click", showAnswer);
+  ui.lessonShowMe.addEventListener("click", () => {
+    if (!mateLine.showMe()) showAnswer();
+  });
   ui.lessonExit.addEventListener("click", () => close(true));
   ui.lessonNew.addEventListener("click", () => {
     close(false);

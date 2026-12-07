@@ -4,7 +4,7 @@
 // except judgeCard, which uses the lesson's Try again rules (review.js).
 import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { forcesMateInTwo, lineOutcome, uciOf } from "./patterns.js";
-import { ANALYSIS, evaluateMove, isMateMove, judgeTry, validMoment } from "./review.js";
+import { ANALYSIS, evaluateMove, isMateMove, judgeTry, provedMate, validMoment } from "./review.js";
 import { COACH_SETTINGS, validMistake } from "./coach.js";
 import { MOMENT, PIECE_NAME, PRACTICE, fill } from "./review-text.js";
 
@@ -244,8 +244,11 @@ async function momentFor(card, engine) {
 // or when a warning card's fresh search of the better move shows the player 500 cp or more behind
 // (then the card is removed quietly and nothing is said). moment is what the judge needs, or null
 // when it could not be worked out (then the judge says "unchecked" for anything but the better move).
+// Phase 2e: a mate card is also dropped when plain code does not prove its better move (provedMate),
+// since its words say so (checked here, when it is shown, as agreed at the clarify gate).
 export async function prepareCard({ engine, card, engineOk = true }) {
   if (!keepCard(card)) return { drop: true, moment: null };
+  if (card.source === "lesson" && card.m.type === "mate" && !provedMate(card.m)) return { drop: true, moment: null };
   if (card.source === "lesson") return { drop: false, moment: card.m };
   if (!engineOk) return { drop: false, moment: null };
   try {
