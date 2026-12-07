@@ -681,8 +681,14 @@ function drawTaken(el, bar, side, colourLetter, latest = null) {
 }
 
 // The two name bars around the board, with the pieces each side has taken and who is ahead.
+// The screen is drawn very often (the coach redraws it while it checks), so the bars are worked out
+// again only when the game, its moves or what shows has changed.
+let barsDrawn = "";
 function drawBars() {
   const show = Boolean(game) && !atHome() && !extra && !screen.isOpen() && !checklist.isOpen();
+  const key = `${show}|${game && !atHome() ? `${game.startFen}|${game.colour}|${game.level}|${game.moves.join(",")}` : ""}`;
+  if (key === barsDrawn) return;
+  barsDrawn = key;
   ui.computerBar.hidden = !show;
   ui.playerBar.hidden = !show;
   // what the last move took, said in the card as well as the usual status (C3b)
@@ -735,7 +741,8 @@ function drawMarks() {
       }
     }
   }
-  board.setHighlights(marks);
+  // only when the marks change (the screen is drawn very often)
+  if (JSON.stringify(marks) !== JSON.stringify(board.getHighlights())) board.setHighlights(marks);
   ui.board.dataset.lastMove = last;
   ui.board.dataset.inCheck = inCheck;
   ui.board.dataset.legal = legal.join(",");
