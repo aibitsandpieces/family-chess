@@ -18,7 +18,9 @@ level, and move up or down suggestions. Phase 2d gives the game its look ("warm 
 same every time, phone upright first): a start screen with a tab bar, name bars with the pieces each
 side took, one card for status and coach messages, marks for the last move, legal moves and check,
 the sentence saying what the last move took, and a "Before you move" checklist of six steps whose
-facts come from plain code only. The game must never use Chess.com's name or feature names.
+facts come from plain code only. Phase 2e shows the whole checkmate of a mate in two: exact words,
+the computer's reply on the board, the player finding the mate, and a step-by-step replay. The game
+must never use Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
 the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
@@ -51,6 +53,9 @@ online play.
   - `public/js/checklist.js` (the checklist's facts, plain code, no words), `checklist-screen.js`,
     `highlights.js` (the board marks extension), `material.js` (taken pieces, "+N", last capture):
     Phase 2d.
+  - `public/js/mate-line.js` (the reply, the fallback, the mate shown and the words, plain code and
+    one engine search) and `mate-line-screen.js` (the second half and "Show the checkmate", shared
+    by the lesson and the practice cards): Phase 2e.
   - `public/vendor/<name>@<version>/`: third-party files with their licences (fonts:
     `public/vendor/inter@5.3.1/`, `public/vendor/fraunces@5.3.1/`).
   - `public/data/openings.json`: opening names, generated (see below).
@@ -180,7 +185,11 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `#checklist` has `data-step`, `data-revealed`, `data-lit` and `data-count`; `#hub-mistakes` has
   `data-due`; `#status` has `data-prompt`; `body` has `data-layout` (`board` or `plain`) and
   `data-screen` also `checklist`. The board's own marks use `fc-*` classes in their own group, never
-  the Markers extension's `marker` classes.
+  the Markers extension's `marker` classes. Extended 2026-12-07 (Phase 2e, agreed at the clarify
+  gate): `#review` and `#practice` also have `data-half` (`""`, `first`, `second`, `done`),
+  `data-defence`, `data-defence-by` (`engine` or `fallback`), `data-mate-try`, `data-mate-state`
+  (`""`, `waiting`, `right`, `answer`, `revealed`, `skipped`), `data-mate` and `data-line-step`;
+  `data-try` and `data-revealed` keep their meaning (the first half).
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
@@ -549,6 +558,40 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   runs). It now holds the check's node-limited answers back (`holdEngineUntilReleased` in
   `test/browser/coach-helpers.mjs`) until Resign is pressed and its confirm shows, then lets them
   go, so the warning arrives exactly while the confirm shows. Its assertions are unchanged.
+
+- 2026-12-07: **Seeing the whole checkmate (Phase 2e).** Rules agreed at the clarify gate:
+  `docs/phases/phase-2e-clarify.md`. For a mate-in-two moment in the lesson and on a practice card.
+  - Words (in `review-text.js`): the explanation says what plain code proves: "After your {piece}
+    goes from {from} to {to}, whatever the computer replies, you can give checkmate on your next
+    move." (true for a checking and a quiet first move); the mate-in-one words stay. New words in
+    `MATE_LINE`. The computer's reply is said the same way whoever chose it and is never called the
+    best or the only reply. The mate: "Your {piece} moves from {from} to {to}. That is checkmate."
+    (capture and promotion forms too).
+  - Second half: after the first half ends in any way (right try, two wrong tries, Show me, or the
+    engine already failed), the board plays the first move, then the computer's reply after a 600 ms
+    pause (first move green arrow, reply blue, the played move's red arrow removed), then asks "Now
+    give checkmate." Any checkmate is right, judged by plain code; two tries, Show me only after a
+    wrong one, then the answer: the first checkmate in sorted UCI order that the board can enter (an
+    underpromotion only when nothing else mates, then shown at once). A right first try that plain
+    code proves forces mate is used as the first move; one it cannot prove is replaced by the
+    moment's better move, said first in a plain line; a first try that mates at once needs no second
+    half.
+  - The reply: one node-limited search (`ANALYSIS.defenceMs`, 300 ms worth, 180,000 nodes) after
+    `ucinewgame`, through the lesson's engine wrapper (racing the engine failing and a visible-time
+    limit), so the same position always shows the same reply. If the engine fails, runs out of time,
+    gives an illegal move or one after which plain code finds no checkmate, the fixed fallback is
+    the first legal reply in sorted UCI order (after which a checkmate exists).
+  - "Show the checkmate": one button, forward only ("Show the checkmate", "Next step", "Watch
+    again"): the first move, the reply and the mate, one per tap, with one arrow and one sentence per
+    step, as often as wanted.
+  - Practice cards: the same; only the first try of the first half changes the schedule; the second
+    half and the replay never write `family-chess:cards`; "Next card" comes as soon as the first half
+    ends.
+  - Saved data: nothing new (the reply is worked out again on opening). A saved lesson whose mate
+    moment's better move plain code does not prove (`provedMate`) is thrown away; a mate card that
+    fails the same check is dropped quietly when it would be shown (not on load).
+  - Nothing else changes: other moment types, the coach, puzzles, checkmate practice and how the
+    computer plays. `docs/phases/phase-2e-truth.mjs` re-checks every line.
 
 ## Conventions
 
