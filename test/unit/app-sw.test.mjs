@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import vm from "node:vm";
@@ -120,27 +120,32 @@ test("C3 service worker: the version changes whenever any kept file changes, and
 
 const SCOPE = "https://family.example/";
 
-function fakeCaches() {
+// Like the browser's: a cache object opened before its cache was deleted still takes puts, which then
+// land nowhere. afterPut(key, stores) lets a test act between puts.
+function fakeCaches(afterPut = () => {}) {
   const stores = new Map();
   const open = async (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
     return {
       match: async (key) => store.get(String(key))?.clone(),
-      put: async (key, response) => void store.set(String(key), response),
+      put: async (key, response) => {
+        store.set(String(key), response);
+        afterPut(String(key), stores);
+      },
     };
   };
-  return { stores, api: { open, keys: async () => [...stores.keys()], delete: async (name) => stores.delete(name) } };
+  return { stores, api: { open, has: async (name) => stores.has(name), keys: async () => [...stores.keys()], delete: async (name) => stores.delete(name) } };
 }
 
 // Loads sw.js with the given list in a fresh context. bodies maps a path to what the server sends.
-function loadWorker({ files = [["index.html", "<p>A</p>"], ["js/app.js", "app"], ["vendor/x@1/x.js", "x"]], served = {} } = {}) {
+function loadWorker({ files = [["index.html", "<p>A</p>"], ["js/app.js", "app"], ["vendor/x@1/x.js", "x"]], served = {}, afterPut, redirected = [] } = {}) {
   const hashed = files.map(([p, body]) => [p, sha256(body)]);
   const { before, after } = splitWorker(SW);
   const code = `${before}const VERSION = "v1";\nconst FILES = ${JSON.stringify(hashed)};\n${after}`;
   const handlers = {};
   const calls = { fetch: [], skipWaiting: 0, claim: 0 };
-  const caches = fakeCaches();
+  const caches = fakeCaches(afterPut);
   const bodies = Object.fromEntries(files);
   const self = {
     registration: { scope: SCOPE },
@@ -154,7 +159,10 @@ function loadWorker({ files = [["index.html", "<p>A</p>"], ["js/app.js", "app"],
     const path = url.slice(SCOPE.length);
     const list = served[path];
     const body = Array.isArray(list) ? list.shift() : list ?? bodies[path];
-    return body === undefined ? new Response("", { status: 404 }) : new Response(body, { status: 200 });
+    if (body === undefined) return new Response("", { status: 404 });
+    const response = new Response(body, { status: 200 });
+    if (redirected.includes(path)) Object.defineProperty(response, "redirected", { value: true });
+    return response;
   };
   vm.runInNewContext(code, { self, caches: caches.api, fetch, crypto, URL, Response, Request, Promise, Uint8Array, Map, Error, console });
   const run = async (type, event) => {
@@ -239,4 +247,62 @@ test("C3 service worker: the generated block holds only the version and the list
   assert.equal(lines.at(-1), "];");
   assert.equal(lines.length, listFiles().length + 3);
   assert.equal(dirname(join(PUBLIC_DIR, "sw.js")), PUBLIC_DIR, "at the root, so it looks after the whole site");
+});
+
+test("C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again", async () => {
+  let deleted = false;
+  const w = loadWorker({
+    afterPut: (key, stores) => {
+      if (!deleted) {
+        deleted = true;
+        stores.delete("family-chess-v1"); // B's activate deletes C's half-filled cache
+      }
+    },
+  });
+  await assert.rejects(w.run("install", {}));
+  // and if the cache is there again but misses a file, the install fails too
+  const partial = loadWorker({ afterPut: (key, stores) => key.endsWith("js/app.js") && stores.get("family-chess-v1").delete(key) });
+  await assert.rejects(partial.run("install", {}));
+  // a whole install still succeeds
+  await loadWorker().run("install", {});
+});
+
+test("C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept", async () => {
+  const w = loadWorker();
+  const answer = await w.run("fetch", { request: request(`${SCOPE}js/app.js`) });
+  assert.equal(await (await answer).text(), "app");
+  assert.equal(w.calls.fetch[0].cache, "no-cache");
+  assert.equal(await (await w.caches.stores.get("family-chess-v1").get(`${SCOPE}js/app.js`)).text(), "app");
+  const wrong = loadWorker({ served: { "js/app.js": ["new app", "new app", "new app"] } });
+  const used = await wrong.run("fetch", { request: request(`${SCOPE}js/app.js`) });
+  assert.equal(await (await used).text(), "new app");
+  assert.ok(!wrong.caches.stores.get("family-chess-v1").has(`${SCOPE}js/app.js`));
+});
+
+test("C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content", async () => {
+  const w = loadWorker({ redirected: ["index.html"] });
+  await assert.rejects(w.run("install", {}));
+  assert.ok(!w.caches.stores.get("family-chess-v1").has(`${SCOPE}index.html`));
+});
+
+test("C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none", () => {
+  const hidden = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith(".")) hidden.push(join(dir, e.name));
+      else if (e.isDirectory()) walk(join(dir, e.name));
+    }
+  };
+  walk(PUBLIC_DIR);
+  assert.deepEqual(hidden, []);
+  const copy = mkdtempSync(join(tmpdir(), "family-chess-dot-"));
+  try {
+    writeFileSync(join(copy, "index.html"), "x");
+    writeFileSync(join(copy, ".DS_Store"), "x");
+    mkdirSync(join(copy, ".git"));
+    writeFileSync(join(copy, ".git", "HEAD"), "x");
+    assert.deepEqual(listFiles(copy), ["index.html"]);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 });

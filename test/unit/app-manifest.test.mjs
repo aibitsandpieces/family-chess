@@ -50,6 +50,11 @@ test("C1 manifest: the page links it (with cookies, for a preview behind a sign-
   assert.match(index, /<link rel="icon" href="icons\/icon-192\.png" type="image\/png">/);
 });
 
+test("C1 manifest (fresh review nit 6): the Licences page has the same tab icon", () => {
+  const licences = readFileSync(repo("public/licences.html"), "utf8");
+  assert.match(licences, /<link rel="icon" href="icons\/icon-192\.png" type="image\/png">/);
+});
+
 test("C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style", () => {
   assert.equal(manifest.name, APP.name);
   assert.equal(manifest.short_name, APP.shortName);

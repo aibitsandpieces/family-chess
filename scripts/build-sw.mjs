@@ -19,11 +19,12 @@ const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 // plain code-unit order, the same on every machine
 const byPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-// Every file under dir except sw.js, as paths relative to dir with forward slashes, sorted.
+// Every file under dir except sw.js and hidden files, as paths relative to dir with forward slashes, sorted.
 export function listFiles(dir = PUBLIC_DIR) {
   const out = [];
   const walk = (folder) => {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue; // hidden files (.DS_Store and the like) are not the game's
       const full = join(folder, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.isFile()) out.push(relative(dir, full).split(sep).join("/"));

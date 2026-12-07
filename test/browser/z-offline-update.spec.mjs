@@ -23,18 +23,27 @@ const queenCard = () => addCard(emptyCards(), cardFromMoment({
   betterScore: 900, betterOutcome: 9, points: 9, captured: "q", free: true,
 }, "2026-01-05"));
 
+// Versions B and C: copies of public/ with a marker (after the Phase 2f fresh review, C too).
+const versions = {};
+function makeVersion(name) {
+  const dir = mkdtempSync(join(tmpdir(), `family-chess-${name.toLowerCase()}-`));
+  cpSync(PUBLIC_DIR, dir, { recursive: true });
+  const index = join(dir, "index.html");
+  writeFileSync(index, readFileSync(index, "utf8").replace("<head>", `<head>\n  <meta name="test-version" content="${name}">`));
+  writeFileSync(join(dir, "sw.js"), buildServiceWorker(dir).text);
+  return dir;
+}
 let versionB;
 test.beforeAll(() => {
-  versionB = mkdtempSync(join(tmpdir(), "family-chess-b-"));
-  cpSync(PUBLIC_DIR, versionB, { recursive: true });
-  const index = join(versionB, "index.html");
-  writeFileSync(index, readFileSync(index, "utf8").replace("<head>", '<head>\n  <meta name="test-version" content="B">'));
-  writeFileSync(join(versionB, "sw.js"), buildServiceWorker(versionB).text);
+  versionB = versions.B = makeVersion("B");
+  versions.C = makeVersion("C");
 });
-test.afterAll(() => rmSync(versionB, { recursive: true, force: true }));
+test.afterAll(() => {
+  for (const dir of Object.values(versions)) rmSync(dir, { recursive: true, force: true });
+});
 
-// The version the page is running: B has the marker.
-const versionOf = async (page) => ((await page.locator('meta[name="test-version"]').count()) ? "B" : "A");
+// The version the page is running: B and C have their marker.
+const versionOf = async (page) => (await page.locator('meta[name="test-version"]').getAttribute("content", { timeout: 1000 }).catch(() => null)) ?? "A";
 // A mark that only survives while the page is not loaded again.
 const markPage = (page) => page.evaluate(() => (window.__sameLoad = true));
 const sameLoad = (page) => page.evaluate(() => window.__sameLoad === true);
@@ -53,7 +62,7 @@ async function setUp(browser) {
   await openGame(page, site.url);
   await workerInCharge(page);
   expect(await versionOf(page)).toBe("A");
-  return { site, context, page, switchToB: () => (dir = versionB) };
+  return { site, context, page, switchToB: () => (dir = versionB), switchTo: (name) => (dir = versions[name]) };
 }
 
 async function playOneMove(page) {
@@ -209,6 +218,97 @@ test("C4 update: the start screen with the offer, the practice offer and the las
       await fitsWithoutOverlap(page);
       await hitAreasAtLeast44(page);
     }
+  } finally {
+    await context.close();
+    await site.stop();
+  }
+});
+
+// Holds Chrome back from letting a new version in: the version in charge is kept busy answering one
+// request (a file taken out of its cache, which it then fetches, held by the test) until released.
+async function holdOldVersion(context, page) {
+  let release;
+  const held = new Promise((r) => (release = r));
+  let seen;
+  const asked = new Promise((r) => (seen = r));
+  await context.route("**/data/openings-LICENCE.txt", async (route) => {
+    seen();
+    await held;
+    await route.continue();
+  });
+  await page.evaluate(async () => {
+    const name = (await caches.keys()).find((n) => n.startsWith("family-chess-"));
+    await (await caches.open(name)).delete(new URL("data/openings-LICENCE.txt", location.href).href);
+    window.__held = fetch("data/openings-LICENCE.txt");
+  });
+  await asked;
+  return release;
+}
+
+test("C4 update (fresh review 1): when Chrome lets the new version in only after the player has started a game, the game is never loaded again under the player", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { site, context, page, switchToB } = await setUp(browser);
+  try {
+    switchToB();
+    await lookForUpdate(page);
+    await expect(offer(page)).toBeVisible({ timeout: 30_000 });
+    await markPage(page);
+    const release = await holdOldVersion(context, page);
+    await page.locator("#update-use").click();
+    await page.waitForTimeout(1500);
+    expect(await sameLoad(page)).toBe(true); // held back: nothing has switched yet
+    expect(await waitingVersion(page)).toBe(true);
+    // the player starts a game meanwhile
+    await playOneMove(page);
+    const fenMidGame = await page.locator("#board").getAttribute("data-fen");
+    release();
+    // the new version takes over now...
+    await expect.poll(() => waitingVersion(page), { timeout: 20_000 }).toBe(false);
+    await page.waitForTimeout(1500);
+    // ...but the game is not loaded again: same page, same game, still the old code
+    expect(await sameLoad(page)).toBe(true);
+    expect(await versionOf(page)).toBe("A");
+    await expect(page.locator("body")).toHaveAttribute("data-screen", "game");
+    await expect(page.locator("#board")).toHaveAttribute("data-fen", fenMidGame);
+    expect(await page.evaluate(() => sessionStorage.getItem("family-chess:after-update"))).toBeNull();
+    // the next start opens the new version with the game going on
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
+    expect(await versionOf(page)).toBe("B");
+    await expect(page.locator("#board")).toHaveAttribute("data-fen", fenMidGame);
+  } finally {
+    await context.close();
+    await site.stop();
+  }
+});
+
+test("C4 update (fresh review 9): with B waiting, a third version C arrives and replaces it; \"Use it now\" brings in C, its cache is whole and it works offline", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { site, context, page, switchTo } = await setUp(browser);
+  try {
+    switchTo("B");
+    await lookForUpdate(page);
+    await expect(offer(page)).toBeVisible({ timeout: 30_000 });
+    switchTo("C");
+    await lookForUpdate(page);
+    // C is the one waiting now (its install finished), and the offer still shows
+    await expect.poll(async () => page.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return Boolean(r.waiting) && !r.installing;
+    }), { timeout: 30_000 }).toBe(true);
+    await expect(offer(page)).toBeVisible();
+    await Promise.all([page.waitForEvent("load"), page.locator("#update-use").click()]);
+    await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
+    expect(await versionOf(page)).toBe("C");
+    const names = (await cacheNames(page)).filter((n) => n.startsWith("family-chess-"));
+    expect(names).toHaveLength(1);
+    const kept = await page.evaluate(async (n) => (await (await caches.open(n)).keys()).length, names[0]);
+    expect(kept).toBe(buildServiceWorker(versions.C).files.length);
+    await site.stop();
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
+    expect(await versionOf(page)).toBe("C");
   } finally {
     await context.close();
     await site.stop();

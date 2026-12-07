@@ -1197,8 +1197,12 @@ computerTurn();
 
 // Phase 2f: at the start of the app, a new version already waiting is used at once only when no game
 // is in progress and nothing else is open; otherwise it is offered on the start screen.
+// The game may load again only with no game in progress and nothing else open (the start screen,
+// or a finished game's screen before its lesson opens).
+const quietMoment = () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen();
 updates = watchForUpdates({
   onChange: render,
-  canSwitchAtStart: () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen(),
+  canSwitchAtStart: quietMoment,
+  canReload: quietMoment,
   startAfter: engineReady,
 });

@@ -109,18 +109,56 @@ test("C4 updates: a new version is reported once it has installed, only when an 
 test("C4 updates: \"Use it now\" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge", async () => {
   const w = worker("installed");
   const b = browser({ waiting: w });
-  const { u } = watch(b);
+  const { u } = watch(b, { canReload: () => true });
   await settle();
   assert.equal(u.ready(), true);
   assert.equal(b.reloads.length, 0);
   assert.equal(u.useNow(), true);
   assert.deepEqual(w.messages, ["use-now"]);
-  assert.equal(b.session.getItem(AFTER_UPDATE_KEY), "1");
+  // (after the Phase 2f fresh review) the mark is set only once the switch is really happening
+  assert.equal(b.session.getItem(AFTER_UPDATE_KEY), null);
   assert.equal(u.ready(), false);
   assert.equal(u.useNow(), false, "asked once only");
   assert.equal(b.reloads.length, 0);
   b.sw.fire("controllerchange");
   assert.equal(b.reloads.length, 1);
+  assert.equal(b.session.getItem(AFTER_UPDATE_KEY), "1");
+});
+
+test("C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left", async () => {
+  const w = worker("installed");
+  const b = browser({ waiting: w });
+  let quiet = true;
+  const { u } = watch(b, { canReload: () => quiet });
+  await settle();
+  assert.equal(u.useNow(), true);
+  quiet = false; // the player pressed Start before Chrome let the new version in
+  b.sw.fire("controllerchange");
+  assert.equal(b.reloads.length, 0);
+  assert.equal(b.session.getItem(AFTER_UPDATE_KEY), null);
+  assert.equal(u.ready(), false);
+  // the ask is forgotten: a later change of version never reloads either, even once quiet again
+  quiet = true;
+  b.sw.fire("controllerchange");
+  assert.equal(b.reloads.length, 0);
+});
+
+test("C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered", async () => {
+  const w = worker("installed");
+  const b = browser({ waiting: w });
+  const { u } = watch(b, { canReload: () => true });
+  await settle();
+  u.useNow();
+  assert.equal(u.ready(), false);
+  const newer = worker();
+  b.registration.installing = newer;
+  b.registration.fire("updatefound");
+  b.registration.waiting = newer;
+  w.become("redundant");
+  newer.become("installed");
+  assert.equal(u.ready(), true);
+  assert.equal(u.useNow(), true);
+  assert.deepEqual(newer.messages, ["use-now"]);
 });
 
 test("C4 updates: a change of version this page did not ask for (another tab) never reloads it", async () => {
@@ -135,7 +173,7 @@ test("C4 updates: a change of version this page did not ask for (another tab) ne
 
 test("C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)", async () => {
   const allowed = browser({ waiting: worker("installed") });
-  watch(allowed, { canSwitchAtStart: () => true });
+  watch(allowed, { canSwitchAtStart: () => true, canReload: () => true });
   await settle();
   assert.deepEqual(allowed.registration.waiting.messages, ["use-now"]);
   assert.equal(allowed.session.getItem(AFTER_UPDATE_KEY), null);

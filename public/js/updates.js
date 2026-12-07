@@ -26,10 +26,13 @@ export function takeAfterUpdate(session = globalThis.sessionStorage) {
 }
 
 // onChange() is called whenever ready() may have changed. canSwitchAtStart() says whether the game
-// may switch to a waiting version at once (checked only at the start of the app).
+// may switch to a waiting version at once (checked only at the start of the app). canReload() says
+// whether the game may load again now: it is asked again when the new version has really taken over,
+// which Chrome can hold back for a while, so a game started meanwhile is never interrupted.
 export function watchForUpdates({
   onChange = () => {},
   canSwitchAtStart = () => false,
+  canReload = () => false,
   nav = globalThis.navigator,
   doc = globalThis.document,
   win = globalThis.window,
@@ -40,7 +43,8 @@ export function watchForUpdates({
   const sw = nav?.serviceWorker;
   let registration = null;
   let waiting = null;
-  let asked = false;
+  let asked = null; // the waiting version this page asked to take over
+  let toStart = false;
   let lastCheck = now();
 
   const ready = () => Boolean(waiting) && !asked;
@@ -55,7 +59,10 @@ export function watchForUpdates({
     if (!worker) return;
     const check = () => {
       if (worker.state === "installed") setWaiting(worker);
-      else if (worker.state === "redundant" && waiting === worker) setWaiting(null);
+      else if (worker.state === "redundant") {
+        if (asked === worker) asked = null; // replaced by a newer version before it took over
+        if (waiting === worker) setWaiting(null);
+      }
     };
     worker.addEventListener("statechange", check);
     check();
@@ -63,15 +70,11 @@ export function watchForUpdates({
 
   // From "Use it now" the game then opens on the start screen; at the start of the app it opens as
   // after any reload.
-  function useNow({ toStart = true } = {}) {
+  function useNow({ start = true } = {}) {
     const worker = registration?.waiting;
     if (!worker || asked) return false;
-    asked = true;
-    try {
-      if (toStart) session?.setItem(AFTER_UPDATE_KEY, "1");
-    } catch {
-      // without sessionStorage the game opens as after any reload
-    }
+    asked = worker;
+    toStart = start;
     worker.postMessage("use-now");
     onChange();
     return true;
@@ -80,8 +83,21 @@ export function watchForUpdates({
   if (!sw) return { ready, useNow };
 
   sw.addEventListener("controllerchange", () => {
-    if (asked) win?.location.reload();
-    else setWaiting(null); // another tab switched versions; this page keeps the code it has
+    if (asked && canReload()) {
+      try {
+        // the start-screen mark is set only now that the switch is really happening
+        if (toStart) session?.setItem(AFTER_UPDATE_KEY, "1");
+      } catch {
+        // without sessionStorage the game opens as after any reload
+      }
+      win?.location.reload();
+      return;
+    }
+    // Another tab switched versions, or the player started something before the new version took
+    // over: this page keeps the code it has and is never loaded again under the player.
+    asked = null;
+    setWaiting(null);
+    onChange();
   });
 
   (async () => {
@@ -94,7 +110,7 @@ export function watchForUpdates({
       if (existing?.waiting && sw.controller) {
         registration = existing;
         if (canSwitchAtStart()) {
-          useNow({ toStart: false });
+          useNow({ start: false });
           return;
         }
       }
