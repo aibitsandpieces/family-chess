@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Family Chess</title>
+  <meta name="theme-color" content="#f4efe6">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="preload" href="vendor/inter@5.3.1/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/inter@5.3.1/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/chessboard.css">
@@ -118,6 +121,8 @@
           <span class="row-text"><span id="last-game-result" class="row-title"></span><span id="last-game-see" class="row-sub"></span></span>
           <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
+        <!-- Phase 2f: a new version of the game is ready (only on the start screen). -->
+        <div id="update-offer" class="update-offer" data-state="" role="status" hidden><span id="update-offer-text"></span> <button type="button" id="update-use"></button></div>
       </div>
 
       <!-- The Practise tab: the mistakes card, then checkmate practice (the #mates section's choose state). -->
