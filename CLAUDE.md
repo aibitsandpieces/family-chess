@@ -592,6 +592,17 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     fails the same check is dropped quietly when it would be shown (not on load).
   - Nothing else changes: other moment types, the coach, puzzles, checkmate practice and how the
     computer plays. `docs/phases/phase-2e-truth.mjs` re-checks every line.
+  - Changes after the Phase 2e fresh review (2026-12-07): leaving a moment, a step or a card (Back,
+    Next, Try again, Next card, closing the lesson) drops any try, answer or second half still on
+    its way, and the second half only goes on for the moment it began for; en passant is named
+    ("The computer's pawn takes your pawn on d4 by en passant and lands on d3."); the player's
+    castling, captures and promotions have their own words in the first move, the switch line and
+    the mate ("You castle, moving your king from e1 to g1. That is checkmate."), and a mate-in-two
+    first move that promotes names the new piece (`MOMENT.mate2Promote`); a promotion always
+    "becomes"; "The computer is choosing its reply..." shows only while a search runs (the fallback
+    keeps the 600 ms pause without it); "Show the checkmate" comes only once the mate has finished
+    playing; the lesson's Try again is disabled while the second half asks for the checkmate (a
+    change to clarify answer Q11) and comes back when it ends.
 
 ## Conventions
 

@@ -154,3 +154,12 @@ I. Unchanged and CLAUDE.md
   mate-in-two starter puzzles, each source counted separately.
 - Q20: agreed, no strength run (say so in the report).
 - Q21 to Q23: agreed.
+
+## Changes after the fresh review (2026-12-07)
+
+- Q11 changed (N5, agreed by the overseer): while the second half asks for the checkmate, "Try
+  again" (the primary button) is disabled, so it cannot be taken for another go at the mate; it
+  comes back when the second half ends. Back and Next stay available throughout.
+- Q4 extended (S2, S3, N4): en passant, the player's castling, captures and promotions, and a
+  castling checkmate have their own sentences; every promotion "becomes" a piece.
+
