@@ -97,3 +97,24 @@ test("N3 checklist: on a 320 px wide phone the step names are at least 11 px and
     expect(s.fits, s.text).toBe(true);
   }
 });
+
+test("R1 Coach switch: a tap anywhere on its 44 px row, even at the far edge, turns it off and on", async ({ page }) => {
+  await page.goto("licences.html");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("./");
+  await expect(page.locator("#setup")).toBeVisible();
+  const row = await page.locator("#setup .switch").boundingBox();
+  expect(row.height).toBeGreaterThanOrEqual(43.5);
+  const before = await page.locator("#coach-switch").isChecked();
+  // the far right of the row, well away from the box and its word
+  await page.mouse.click(row.x + row.width - 3, row.y + row.height / 2);
+  await expect(page.locator("#coach-switch")).toBeChecked({ checked: !before });
+  // and the top edge of the row
+  await page.mouse.click(row.x + row.width / 2, row.y + 2);
+  await expect(page.locator("#coach-switch")).toBeChecked({ checked: before });
+  // the box itself still works, once per tap
+  await page.locator("#coach-switch").click();
+  await expect(page.locator("#coach-switch")).toBeChecked({ checked: !before });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("family-chess:coach")));
+  expect(saved.on.beginner).toBe(!before);
+});

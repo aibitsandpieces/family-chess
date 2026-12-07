@@ -84,8 +84,10 @@ test("C4 coach warning: if Resign is pressed while the move is checked, only the
   await openCoached(page, { startFen: LOST.startFen });
   await expect(coachBox(page)).toHaveAttribute("data-prepared", "true", { timeout: 20_000 });
   await page.evaluate(() => (window.__holdNodes = true));
-  await drag(page, ...LOST.played);
+  // the More row is opened before the move (2026-12-07, after the re-check), so only the Resign press
+  // has to come inside the check's time budget
   await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
+  await drag(page, ...LOST.played);
   await page.locator("#resign").click();
   await expect(page.locator("#confirm")).toBeVisible();
   await page.evaluate(() => window.__releaseNodes());

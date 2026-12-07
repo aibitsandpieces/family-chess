@@ -44,9 +44,10 @@ export function factLines(step, facts) {
     else if (facts.promotion) lines.push(fill(F.promoted, { from: facts.from, to: facts.to, promotion: name(facts.promotion) }));
     else lines.push(fill(F.moved, { piece: name(facts.piece), from: facts.from, to: facts.to }));
     if (facts.captured) lines.push(fill(F.took, { captured: name(facts.captured), square: facts.capturedSquare }));
-    if (facts.check) lines.push(F.gaveCheck);
     if (facts.attacks.length === 0) lines.push(F.attacksNone);
     else lines.push(facts.castle ? F.attacksCastle : F.attacks);
+    // the check comes last, so "it" above always means the piece that moved (after the re-check)
+    if (facts.check) lines.push(F.gaveCheck);
     return lines;
   }
   if (step === "attacked") {

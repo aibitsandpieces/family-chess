@@ -20,20 +20,24 @@ test("S1 checklist words: in check with nothing else attacked, the second senten
   assert.ok(!both.some((l) => l.startsWith("None")));
 });
 
-test("S2 checklist words: a check after the computer's move is said without naming which piece gives it", () => {
+test("S2 R2 checklist words: a check after the computer's move is said last, without naming which piece gives it", () => {
   // the knight moves away and uncovers the rook's check (a discovered check)
   const discovered = moveOf("4r1k1/8/8/4n3/8/8/3P4/4K3 b - - 0 1", "e5c4");
   assert.deepEqual(factLines("move", theirMove(discovered.after, discovered)), [
-    "The computer moved its knight from e5 to c4.", "Your king is in check now.", "The lit squares are the squares it attacks now.",
+    "The computer moved its knight from e5 to c4.", "The lit squares are the squares it attacks now.", "Your king is in check now.",
   ]);
   // castling that gives check with the rook
   const castled = moveOf("r3k3/8/8/8/8/8/8/3K4 b q - 0 1", "e8c8");
   assert.deepEqual(factLines("move", theirMove(castled.after, castled)), [
     "The computer castled on the queen's side. Its king moved from e8 to c8 and its rook from a8 to d8.",
-    "Your king is in check now.", "The lit squares are the squares its king and rook attack now.",
+    "The lit squares are the squares its king and rook attack now.", "Your king is in check now.",
   ]);
-  for (const l of [...factLines("move", theirMove(discovered.after, discovered)), ...factLines("move", theirMove(castled.after, castled))]) {
-    assert.ok(!/^It gives check/.test(l), l);
+  for (const lines of [factLines("move", theirMove(discovered.after, discovered)), factLines("move", theirMove(castled.after, castled))]) {
+    assert.ok(!lines.some((l) => /^It gives check/.test(l)));
+    // R2 (after the re-check): the check sentence comes last, so "it" in the sentence before it
+    // still means the piece that moved
+    assert.equal(lines.at(-1), "Your king is in check now.");
+    assert.match(lines.at(-2), /^The lit squares are the squares (it attacks|its king and rook attack) now\.$/);
   }
 });
 

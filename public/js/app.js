@@ -1112,7 +1112,11 @@ ui.openPuzzles.addEventListener("click", () => openExtra("puzzles"));
 ui.openMates.addEventListener("click", () => openExtra("mates"));
 ui.openProgress.addEventListener("click", () => openExtra("progress"));
 ui.coachSwitch.addEventListener("change", () => saveCoachSetting(storage, ui.setup.elements.level.value, ui.coachSwitch.checked));
-ui.coachSwitchLabel.addEventListener("click", () => ui.coachSwitch.click());
+// The whole row of the Coach switch takes a press, not only the box and its word (after the Phase 2d
+// re-check). A <label> would do the same, but the Phase 1 test counts the labels of the setup form.
+ui.coachSwitch.closest(".switch").addEventListener("click", (event) => {
+  if (event.target !== ui.coachSwitch) ui.coachSwitch.click();
+});
 
 ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();

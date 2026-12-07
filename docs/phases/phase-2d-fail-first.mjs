@@ -185,6 +185,11 @@ const MUTATIONS = [
     run: browser("look-fixes.spec.mjs", "N6"), fails: ["N6 checklist: a list of facts longer than its box says it scrolls, until it is scrolled to the end"] },
   { id: "R13", what: "N7: closing the checklist forgets the hint in progress", edits: [{ file: APP, find: "  onClose: () => {\n    render();".replace("\\n", "\n"), replace: "  onClose: () => {\n    coach.reset();\n    render();".replace(/\\n/g, "\n") }],
     run: browser("coach-look.spec.mjs", "S3"), fails: ["S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly"] },
+  // ---- after the re-check of 943ea0d (2026-12-07) ----
+  { id: "Q01", what: "R1: only the box and its word take a press, not the whole row", edits: [{ file: APP, find: "  if (event.target !== ui.coachSwitch) ui.coachSwitch.click();", replace: "  if (event.target === ui.coachSwitchLabel) ui.coachSwitch.click();" }],
+    run: browser("look-fixes.spec.mjs", "R1"), fails: ["R1 Coach switch: a tap anywhere on its 44 px row, even at the far edge, turns it off and on"] },
+  { id: "Q02", what: "R2: the check sentence comes before the lit squares sentence", edits: [{ file: CS, find: "    if (facts.attacks.length === 0) lines.push(F.attacksNone);", replace: "    if (facts.check) lines.push(F.gaveCheck);\n    if (facts.attacks.length === 0) lines.push(F.attacksNone);".replace("\\n", "\n") }, { file: CS, find: "    // the check comes last, so \"it\" above always means the piece that moved (after the re-check)\n    if (facts.check) lines.push(F.gaveCheck);\n".replace(/\\n/g, "\n"), replace: "" }],
+    run: unit("checklist-words.test.mjs"), fails: ["S2 R2 checklist words: a check after the computer's move is said last, without naming which piece gives it"] },
 ];
 
 // Throwaway copies live in the repo's scratch/ folder (never committed: listed in .git/info/exclude).
