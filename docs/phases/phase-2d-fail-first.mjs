@@ -155,6 +155,9 @@ const MUTATIONS = [
   // ---- browser: C11, changed (agreed at the clarify gate) ----
   { id: "S01", what: "The coach's check after a move is not cut off by its time budget", edits: [{ file: "public/js/coach.js", find: "  return Math.min(COACH_SETTINGS.warningBudgetMaxMs, REPLY_LIMIT_MS - LEVELS[level].movetimeMs - COACH_SETTINGS.replyMarginMs);", replace: "  return 600_000;" }],
     run: browser("z-coach-speed.spec.mjs", "held back"), fails: ["C11 coach speed: with the engine's answers held back after the move the check runs out of time: nothing shows, the computer replies within 2 s"] },
+  // ---- browser: the Phase 2b Resign test, changed 2026-12-07 (agreed by the overseer) ----
+  { id: "S02", what: "The warning's buttons do not wait while the Resign confirm shows", edits: [{ file: APP, find: "  blocked: () => Boolean(pendingConfirm) || moreOpen,", replace: "  blocked: () => moreOpen," }],
+    run: browser("z-coach-warning.spec.mjs", "Resign is pressed"), fails: ["C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered"] },
 ];
 
 // Throwaway copies live in the repo's scratch/ folder (never committed: listed in .git/info/exclude).

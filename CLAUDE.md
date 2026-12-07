@@ -528,6 +528,12 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   five times slower the check runs out of time" now holds back every node-limited answer that starts
   after the move until a stop (`holdEngineAfterFlag` in `test/browser/coach-helpers.mjs`), so it
   proves the cut-off on fast machines too; its assertions are unchanged.
+- 2026-12-07: **The Phase 2b Resign test made machine-independent (agreed by the overseer).**
+  "C4 coach warning: if Resign is pressed while the move is checked..." slowed the engine 2.5x,
+  which on a busy machine let the check run out of its budget (it failed in 3 of 8 coach-project
+  runs). It now holds the check's node-limited answers back (`holdEngineUntilReleased` in
+  `test/browser/coach-helpers.mjs`) until Resign is pressed and its confirm shows, then lets them
+  go, so the warning arrives exactly while the confirm shows. Its assertions are unchanged.
 
 ## Conventions
 

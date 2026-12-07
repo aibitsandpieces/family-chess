@@ -147,3 +147,11 @@ When a piece is taken the owner does not always remember what he lost. So:
    #capture-note (data-by "player" or "computer"); each name bar gets data-latest.
 Tests: fixture games with a normal capture, en passant, a capture with promotion, a move without
 capture, undo and reload. No other scope change.
+
+## Decision after the report (overseer, 2026-12-07)
+
+The Phase 2b test z-coach-warning C4 "Resign pressed while the move is checked" is made
+machine-independent in the same spirit as C11 (agreed protected edit): no slowed engine; the check's
+answers are held back until Resign has been pressed and its confirm shows, then released, so the
+warning arrives exactly while the confirm shows. Its assertions stay exactly as they were.
+Fail-first: a copy where the warning's buttons do not wait for the confirm must fail it (S02).
