@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { drag, waitForPlayerTurn } from "./helpers.mjs";
-import { coachBox, openCoached, slowEngine } from "./coach-helpers.mjs";
+import { coachBox, holdEngineAfterFlag, openCoached } from "./coach-helpers.mjs";
 
 const LOST = "2r3k1/p1q2pp1/Q3p2p/b1Np4/2nP1P2/4P1P1/5K1P/2B1N3 b - - 3 33"; // Qb6 leaves the rook on c8
 const BUDGET_MS = 1300; // warningBudgetMs("beginner") in public/js/coach.js
@@ -49,16 +49,21 @@ test("C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes w
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 });
 
-test("C11 coach speed: with an engine five times slower the check runs out of time: nothing shows, the computer replies within 2 s", async ({ page }) => {
+// Changed in Phase 2d (agreed at the clarify gate): this test slowed the engine five times, which on
+// a fast machine still finished within the budget (918 ms on GitHub's runners). Now every node-limited
+// answer that starts after the move is held back until a stop, so the check runs out of time on any
+// machine; what is checked is unchanged.
+test("C11 coach speed: with the engine's answers held back after the move the check runs out of time: nothing shows, the computer replies within 2 s", async ({ page }) => {
   test.setTimeout(60_000);
-  await slowEngine(page, 5);
+  await holdEngineAfterFlag(page);
   await openCoached(page, { startFen: LOST });
   await expect(coachBox(page)).toHaveAttribute("data-prepared", "true", { timeout: 30_000 });
+  await page.evaluate(() => (window.__holdNodes = true));
   const moved = await moveAndTime(page);
   await expect(coachBox(page)).toHaveAttribute("data-check", "timeout");
   await expect(page.locator("#board")).toHaveAttribute("data-fen", / b /, { timeout: 5000 });
   const elapsed = Date.now() - moved;
-  console.log(`C11 slow engine: computer replied ${elapsed} ms after the move`);
+  console.log(`C11 held engine: computer replied ${elapsed} ms after the move`);
   expect(elapsed).toBeLessThan(2000);
   await expect(coachBox(page)).not.toHaveAttribute("data-coach", "warning");
 });

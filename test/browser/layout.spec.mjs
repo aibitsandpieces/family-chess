@@ -8,7 +8,9 @@ const SIZES = [
   { width: 1280, height: 800 },
 ];
 
-async function fitsWithoutScrolling(page) {
+// Phase 2d (agreed at the clarify gate, O2): the start screen shows no board, so its check leaves out
+// only the board-size assertions; everything else is checked as before.
+async function fitsWithoutScrolling(page, { boardShown = true } = {}) {
   const m = await page.evaluate(() => {
     const el = document.documentElement;
     const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
@@ -24,8 +26,10 @@ async function fitsWithoutScrolling(page) {
   expect(m.scrollH).toBeLessThanOrEqual(m.h);
   expect(m.scrollW).toBeLessThanOrEqual(m.w);
   expect(m.outside).toBe(0);
-  expect(m.board.width).toBeGreaterThan(Math.min(m.w, m.h) * 0.5);
-  expect(Math.abs(m.board.width - m.board.height)).toBeLessThan(1);
+  if (boardShown) {
+    expect(m.board.width).toBeGreaterThan(Math.min(m.w, m.h) * 0.5);
+    expect(Math.abs(m.board.width - m.board.height)).toBeLessThan(1);
+  }
 }
 
 for (const size of SIZES) {
@@ -36,7 +40,7 @@ for (const size of SIZES) {
     await expect(page.locator("#board .pieces g[data-piece]")).toHaveCount(32);
     expect(await page.locator("#board").getAttribute("data-board")).toBe(placement(START_FEN));
     await expect(page.locator("#setup")).toBeVisible();
-    await fitsWithoutScrolling(page);
+    await fitsWithoutScrolling(page, { boardShown: false });
     await startGame(page);
     await fitsWithoutScrolling(page);
   });

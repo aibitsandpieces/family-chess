@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Family Chess</title>
+  <link rel="preload" href="vendor/inter@5.3.1/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/inter@5.3.1/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/chessboard.css">
   <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/extensions/markers/markers.css">
   <link rel="stylesheet" href="vendor/cm-chessboard@8.15.8/assets/extensions/promotion-dialog/promotion-dialog.css">
@@ -13,16 +15,87 @@
 </head>
 <body data-engine="loading">
   <main class="layout">
-    <div id="board" class="board" aria-label="Chess board"></div>
-    <section class="panel" aria-label="Game">
-      <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
-      <p id="opening" class="opening"></p>
-      <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
+    <!-- The top of every screen: one back control in the same place (none on the start screen), the title, and a note on the right. -->
+    <header id="head" class="head panel">
+      <button type="button" id="game-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="lesson-exit" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="checklist-close" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" id="practice-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="puzzles-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="mates-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="progress-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="head-titles">
+        <p id="home-greeting" class="greeting" hidden></p>
+        <h1 id="head-title" class="head-title"></h1>
+        <h2 id="practice-heading" class="head-title" hidden></h2>
+        <h2 id="puzzles-heading" class="head-title" hidden></h2>
+        <h2 id="progress-heading" class="head-title" hidden></h2>
+        <h2 id="mates-title" class="head-title" hidden></h2>
+      </div>
+      <p id="head-note" class="head-note"></p>
+    </header>
 
-      <form id="setup" class="setup" hidden>
+    <!-- Above the board: the computer's name bar, the puzzles' dots. -->
+    <div id="above" class="above panel">
+      <div id="computer-bar" class="name-bar" data-taken="" data-ahead="" hidden>
+        <span class="avatar computer" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg></span>
+        <span class="who"><span id="computer-name" class="who-name"></span><span id="computer-level" class="who-sub"></span></span>
+        <span id="computer-taken" class="taken" role="img"></span>
+      </div>
+      <div id="puzzle-dots" class="dots" aria-hidden="true" hidden></div>
+    </div>
+
+    <div class="board-area"><div id="board" class="board" aria-label="Chess board"></div></div>
+
+    <!-- Below the board: the player's name bar. -->
+    <div id="below" class="below panel">
+      <div id="player-bar" class="name-bar" data-taken="" data-ahead="" hidden>
+        <span class="avatar you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></span>
+        <span class="who"><span id="player-name" class="who-name"></span><span id="opening" class="who-sub opening"></span></span>
+        <span id="player-taken" class="taken" role="img"></span>
+      </div>
+    </div>
+
+    <section class="panel main-panel" aria-label="Game">
+
+      <!-- The one card for status and coach messages (on the start screen, only the status line). -->
+      <div id="game-card" class="card game-card">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 20h8M9 16h6l1-4-2-1 1-4-3-2-4 3 1 3-2 1z"/></svg></span>
+        <div class="card-body">
+          <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
+          <p id="capture-note" class="capture-note" data-by="" role="status" aria-live="polite" hidden></p>
+          <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
+          <section id="review" class="review" data-review="none" aria-label="Lesson" hidden>
+            <div id="review-progress" class="review-progress" hidden>
+              <p id="review-progress-text"></p>
+              <progress id="review-bar" max="1" value="0"></progress>
+            </div>
+            <p id="review-failed" class="note" hidden></p>
+            <button type="button" id="see-lesson" class="primary" hidden></button>
+            <div id="lesson" class="lesson" hidden>
+              <h2 id="lesson-heading"></h2>
+              <p id="lesson-name" class="lesson-name"></p>
+              <p id="lesson-text" class="lesson-text"></p>
+              <p id="try-feedback" class="feedback" role="status" aria-live="polite"></p>
+              <div class="buttons">
+                <button type="button" id="try-again" class="primary"></button>
+                <button type="button" id="lesson-show-me" hidden></button>
+              </div>
+              <div class="buttons">
+                <button type="button" id="lesson-back"></button>
+                <button type="button" id="lesson-next" class="primary"></button>
+                <button type="button" id="lesson-new"></button>
+              </div>
+            </div>
+          </section>
+          <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
+        </div>
+      </div>
+
+      <form id="setup" class="setup card" hidden>
         <fieldset>
           <legend>Your colour</legend>
-          <div class="choices">
+          <div class="choices colours">
             <label><input type="radio" name="colour" value="white" checked> White</label>
             <label><input type="radio" name="colour" value="black"> Black</label>
             <label><input type="radio" name="colour" value="random"> Random</label>
@@ -30,75 +103,96 @@
         </fieldset>
         <fieldset>
           <legend>Level</legend>
-          <div class="choices" id="level-choices"></div>
+          <div class="choices levels" id="level-choices"></div>
         </fieldset>
-        <div class="switch"><input type="checkbox" id="coach-switch" aria-labelledby="coach-switch-label"> <span id="coach-switch-label"></span></div>
         <div id="level-hint" class="level-hint" data-suggest="" hidden><span id="level-hint-text"></span> <button type="button" id="level-hint-choose"></button></div>
-        <button type="submit" id="start" class="primary">Start</button>
+        <div class="switch"><input type="checkbox" id="coach-switch" aria-labelledby="coach-switch-label"> <span id="coach-switch-label"></span></div>
+        <button type="submit" id="start" class="primary big">Start</button>
       </form>
 
       <div id="start-extras" class="start-extras" hidden>
-        <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
-        <div class="buttons nav">
-          <button type="button" id="open-puzzles"></button>
-          <button type="button" id="open-mates"></button>
-          <button type="button" id="open-progress"></button>
-        </div>
+        <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
+        <button type="button" id="last-game" class="row-link" hidden>
+          <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h11"/></svg></span>
+          <span class="row-text"><span id="last-game-result" class="row-title"></span><span id="last-game-see" class="row-sub"></span></span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
       </div>
 
-      <section id="practice" class="extra" data-state="none" aria-label="Practice" hidden>
-        <h2 id="practice-heading"></h2>
+      <!-- The Practise tab: the mistakes card, then checkmate practice (the #mates section's choose state). -->
+      <div id="hub-mistakes" class="card gold hub" hidden>
+        <p id="hub-label" class="card-label"></p>
+        <p id="hub-text" class="hub-text"></p>
+        <p id="hub-note" class="hub-note"></p>
+        <button type="button" id="hub-practise" class="primary"></button>
+      </div>
+
+      <section id="practice" class="extra card" data-state="none" aria-label="Practice" hidden>
         <p id="practice-text" class="extra-text"></p>
         <p id="practice-feedback" class="feedback" role="status" aria-live="polite"></p>
         <div class="buttons">
           <button type="button" id="practice-show-me" hidden></button>
           <button type="button" id="practice-next" class="primary" hidden></button>
-          <button type="button" id="practice-back"></button>
         </div>
       </section>
 
-      <section id="puzzles" class="extra" data-state="none" aria-label="Puzzles" hidden>
-        <h2 id="puzzles-heading"></h2>
+      <section id="puzzles" class="extra card" data-state="none" aria-label="Puzzles" hidden>
         <p id="puzzles-text" class="extra-text"></p>
         <p id="puzzles-feedback" class="feedback" role="status" aria-live="polite"></p>
         <div class="buttons">
           <button type="button" id="puzzles-show-me" hidden></button>
           <button type="button" id="puzzles-next" class="primary" hidden></button>
-          <button type="button" id="puzzles-back"></button>
         </div>
       </section>
 
       <section id="mates" class="extra" data-state="none" aria-label="Checkmate practice" hidden>
-        <h2 id="mates-heading"></h2>
-        <div id="mates-choices" class="buttons choices-list"></div>
-        <p id="mates-text" class="extra-text"></p>
-        <p id="mates-feedback" class="feedback" role="status" aria-live="polite"></p>
-        <div class="buttons warning" id="mates-warning" hidden>
-          <button type="button" id="mates-another" class="primary"></button>
-          <button type="button" id="mates-anyway"></button>
-        </div>
-        <div class="buttons" id="mates-buttons">
-          <button type="button" id="mates-how"></button>
-          <button type="button" id="mates-take-back"></button>
-          <button type="button" id="mates-again" class="primary"></button>
-          <button type="button" id="mates-back"></button>
+        <h2 id="mates-heading" class="card-label"></h2>
+        <div id="mates-choices" class="choices-list"></div>
+        <div class="card mates-card">
+          <p id="mates-text" class="extra-text"></p>
+          <p id="mates-feedback" class="feedback" role="status" aria-live="polite"></p>
+          <div class="buttons warning" id="mates-warning" hidden>
+            <button type="button" id="mates-another" class="primary"></button>
+            <button type="button" id="mates-anyway"></button>
+          </div>
+          <div class="buttons" id="mates-buttons">
+            <button type="button" id="mates-how"></button>
+            <button type="button" id="mates-take-back"></button>
+            <button type="button" id="mates-again"></button>
+          </div>
         </div>
       </section>
 
       <section id="progress" class="extra" data-state="none" aria-label="Progress" hidden>
-        <h2 id="progress-heading"></h2>
         <div id="progress-body" class="progress-body"></div>
-        <div class="buttons">
-          <button type="button" id="progress-back"></button>
-        </div>
+        <p class="footer"><a href="licences.html" id="licences-link">Licences</a></p>
       </section>
 
+      <!-- The checklist before a move. -->
+      <section id="checklist" class="extra card checklist" data-step="" data-revealed="false" data-lit="" data-count="" aria-labelledby="checklist-question" hidden>
+        <ol id="checklist-steps" class="step-bar"></ol>
+        <p id="checklist-question" class="card-label" tabindex="-1"></p>
+        <p id="checklist-think" class="think"></p>
+        <div id="checklist-facts" class="facts" aria-live="polite"></div>
+        <p id="checklist-more" class="facts-more" hidden></p>
+        <button type="button" id="checklist-show-me"></button>
+      </section>
+      <div id="checklist-buttons" class="buttons row-buttons" hidden>
+        <button type="button" id="checklist-prev"></button>
+        <button type="button" id="checklist-next" class="primary"></button>
+      </div>
+
       <div id="controls" class="controls" hidden>
-        <div class="buttons" id="game-buttons">
-          <button type="button" id="undo">Undo</button>
+        <div class="buttons game-row" id="game-buttons">
+          <button type="button" id="undo" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+          <button type="button" id="checklist-open" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span id="checklist-open-label"></span></button>
+          <button type="button" id="hint" class="tool hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span id="hint-label"></span></button>
+          <button type="button" id="more" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="more-label"></span></button>
+        </div>
+        <div class="buttons more-row" id="more-buttons" hidden>
           <button type="button" id="resign">Resign</button>
           <button type="button" id="new-game">New game</button>
-          <button type="button" id="hint" class="hint" hidden></button>
+          <button type="button" id="more-close"></button>
         </div>
         <div class="buttons warning" id="warning-buttons" hidden>
           <button type="button" id="take-back" class="primary"></button>
@@ -110,37 +204,18 @@
           <button type="button" id="confirm-yes" class="primary"></button>
           <button type="button" id="confirm-no">Keep playing</button>
         </div>
-        <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
       </div>
 
-      <section id="review" class="review" data-review="none" aria-label="Lesson" hidden>
-        <div id="review-progress" class="review-progress" hidden>
-          <p id="review-progress-text"></p>
-          <progress id="review-bar" max="1" value="0"></progress>
-        </div>
-        <p id="review-failed" class="note" hidden></p>
-        <button type="button" id="see-lesson" class="primary" hidden></button>
-        <div id="lesson" class="lesson" hidden>
-          <h2 id="lesson-heading"></h2>
-          <p id="lesson-name" class="lesson-name"></p>
-          <p id="lesson-text" class="lesson-text"></p>
-          <p id="try-feedback" class="feedback" role="status" aria-live="polite"></p>
-          <div class="buttons">
-            <button type="button" id="lesson-back"></button>
-            <button type="button" id="try-again" class="primary"></button>
-            <button type="button" id="lesson-show-me" hidden></button>
-            <button type="button" id="lesson-next"></button>
-          </div>
-          <div class="buttons">
-            <button type="button" id="lesson-exit"></button>
-            <button type="button" id="lesson-new"></button>
-          </div>
-        </div>
-      </section>
-
       <p id="storage-note" class="note" hidden>This game will not be saved on this device.</p>
-      <p class="footer"><a href="licences.html">Licences</a></p>
     </section>
+
+    <!-- The tab bar on the start screen, the Practise hub, Puzzles and Progress. -->
+    <nav id="tabs" class="tabs" hidden>
+      <button type="button" id="tab-play" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span id="tab-play-label"></span></button>
+      <button type="button" id="open-mates" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h11"/></svg><span id="tab-practise-label"></span></button>
+      <button type="button" id="open-puzzles" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span id="tab-puzzles-label"></span></button>
+      <button type="button" id="open-progress" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span id="tab-progress-label"></span></button>
+    </nav>
   </main>
 </body>
 </html>

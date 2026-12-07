@@ -3,17 +3,21 @@ import { Chessboard, COLOR, FEN, INPUT_EVENT_TYPE, BORDER_TYPE } from "../vendor
 import { Markers } from "../vendor/cm-chessboard@8.15.8/src/extensions/markers/Markers.js";
 import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from "../vendor/cm-chessboard@8.15.8/src/extensions/promotion-dialog/PromotionDialog.js";
 import { Arrows } from "../vendor/cm-chessboard@8.15.8/src/extensions/arrows/Arrows.js";
+import { Highlights, MARK } from "./highlights.js";
+import { barsFor, lastCapture } from "./material.js";
+import { createChecklist } from "./checklist-screen.js";
 import { Engine } from "./engine.js";
 import { chooseMove } from "./choose-move.js";
 import { Game, REASON_TEXT, START_FEN } from "./game.js";
 import { LEVELS, LEVEL_IDS } from "./levels.js";
+import { DRILLS } from "./mates.js";
 import { openingName } from "./openings.js";
 import {
   clearGame, clearLast, importDone, loadLast, saveLast, loadCards, loadCoachSettings, loadGame, loadHistory, loadMistakes, loadPrefs, loadRecord, safeStorage, saveCards,
   saveCoachSetting, saveGame, saveHistory, savePrefs, saveRecord, savedLessonMoments,
 } from "./storage.js";
 import { createReviewScreen } from "./review-screen.js";
-import { COACH, LEVEL_HINT, START, TEXT, fill } from "./review-text.js";
+import { A11Y, BOARD_BARS, CHECKLIST, COACH, COUNT_WORD, HOME, LEVEL_HINT, MATES, MOMENT, PIECE_NAME, PIECE_PLURAL, START, TABS, TEXT, fill } from "./review-text.js";
 import { visibleStopwatch, visibleTimer, withVisibleTimeout } from "./timers.js";
 import { createCoach } from "./coach-screen.js";
 import { addGame, coachOnFor, gameId, markLesson, today, warningBudget } from "./coach.js";
@@ -88,6 +92,45 @@ const ui = {
   openPuzzles: $("open-puzzles"),
   openMates: $("open-mates"),
   openProgress: $("open-progress"),
+  // Phase 2d
+  head: $("head"),
+  headTitle: $("head-title"),
+  headNote: $("head-note"),
+  homeGreeting: $("home-greeting"),
+  gameBack: $("game-back"),
+  computerBar: $("computer-bar"),
+  computerName: $("computer-name"),
+  computerLevel: $("computer-level"),
+  computerTaken: $("computer-taken"),
+  playerBar: $("player-bar"),
+  playerName: $("player-name"),
+  playerTaken: $("player-taken"),
+  gameCard: $("game-card"),
+  captureNote: $("capture-note"),
+  checklistOpen: $("checklist-open"),
+  checklistOpenLabel: $("checklist-open-label"),
+  hintLabel: $("hint-label"),
+  more: $("more"),
+  moreLabel: $("more-label"),
+  moreButtons: $("more-buttons"),
+  moreClose: $("more-close"),
+  tabs: $("tabs"),
+  tabPlay: $("tab-play"),
+  lastGame: $("last-game"),
+  lastGameResult: $("last-game-result"),
+  lastGameSee: $("last-game-see"),
+  hubMistakes: $("hub-mistakes"),
+  hubLabel: $("hub-label"),
+  hubText: $("hub-text"),
+  hubNote: $("hub-note"),
+  hubPractise: $("hub-practise"),
+  practiceOfferCount: $("practice-offer-count"),
+  practiceHeading: $("practice-heading"),
+  puzzlesHeading: $("puzzles-heading"),
+  progressHeading: $("progress-heading"),
+  matesTitle: $("mates-title"),
+  puzzleDots: $("puzzle-dots"),
+  mates: $("mates"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -106,6 +149,12 @@ let engineIsReady = false;
 let stillLoading = false;
 let turnWatch = null; // visible time since the player's turn began
 let extra = null; // the practice screen open instead of the setup: practice | puzzles | mates | progress
+// Phase 2d: "home" while the start screen shows with a finished game kept (for the "last game" row);
+// a game in progress always shows the game screen.
+let view = "game";
+let moreOpen = false; // the More row (Resign, New game, Close) shows instead of the game buttons
+let practiceFrom = "home"; // where a practice-card session was opened from: home | hub
+let picked = null; // the square of the piece the player has picked up (its legal moves are marked)
 
 // ---- Engine (Stockfish in a Web Worker, so the page stays responsive) ----
 
@@ -153,7 +202,7 @@ const board = new Chessboard(ui.board, {
   position: FEN.start,
   assetsUrl: "vendor/cm-chessboard@8.15.8/assets/",
   style: { borderType: BORDER_TYPE.none, animationDuration: 150 },
-  extensions: [{ class: Markers }, { class: PromotionDialog }, { class: Arrows }],
+  extensions: [{ class: Markers }, { class: PromotionDialog }, { class: Arrows }, { class: Highlights }],
 });
 
 function showPosition(animated = false) {
@@ -165,10 +214,20 @@ function showPosition(animated = false) {
 
 function onBoardInput(event) {
   switch (event.type) {
-    case INPUT_EVENT_TYPE.moveInputStarted:
-      return Boolean(game?.isPlayerTurn() && event.piece && event.piece[0] === game.colour[0]);
+    case INPUT_EVENT_TYPE.moveInputStarted: {
+      const ok = Boolean(game?.isPlayerTurn() && event.piece && event.piece[0] === game.colour[0]);
+      picked = ok ? event.squareFrom : null;
+      drawMarks();
+      return ok;
+    }
+    case INPUT_EVENT_TYPE.moveInputCanceled:
+    case INPUT_EVENT_TYPE.moveInputFinished:
+      picked = null;
+      drawMarks();
+      return undefined;
     case INPUT_EVENT_TYPE.validateMoveInput: {
       const { squareFrom: from, squareTo: to } = event;
+      picked = null;
       if (!game?.isPlayerTurn()) return false;
       if (game.isPromotion(from, to)) {
         const owner = game;
@@ -307,6 +366,9 @@ function startGame(colourChoice, levelId) {
   const colour = colourChoice === "random" ? (Math.random() < 0.5 ? "white" : "black") : colourChoice;
   clearLast(storage); // this is a new game, even if its moves turn out the same as the last one
   historyNoted = null;
+  view = "game";
+  moreOpen = false;
+  picked = null;
   cancelComputer();
   screen.reset();
   coach.reset();
@@ -325,6 +387,10 @@ function startGame(colourChoice, levelId) {
 
 function showSetup() {
   closePromotion();
+  view = "game";
+  moreOpen = false;
+  picked = null;
+  checklist.close();
   cancelComputer();
   setInput(false);
   screen.reset();
@@ -338,8 +404,38 @@ function showSetup() {
   render();
 }
 
+// Phase 2d: after a game ends, the back arrow and New game go to the start screen. The finished game
+// and its lesson stay saved (for the "last game" row) until the next game starts. A lesson analysis
+// still running stops; it runs again if the player opens the lesson (the same answers every time).
+function goHome() {
+  if (!game?.isOver()) return showSetup();
+  closePromotion();
+  cancelComputer();
+  setInput(false);
+  screen.leave();
+  moreOpen = false;
+  pendingConfirm = null;
+  view = "home";
+  board.removeArrows();
+  board.setOrientation(COLOR.white);
+  board.setPosition(START_FEN, false).then(() => {
+    ui.board.dataset.board = board.getPosition();
+  });
+  refreshStart();
+  render();
+}
+
+// The "last game" row: back to the finished game's screen, where its lesson is.
+function backToLastGame() {
+  if (!game?.isOver() || view !== "home" || extra) return;
+  view = "game";
+  board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
+  showPosition();
+  render();
+}
+
 function undo() {
-  if (!game?.canUndo() || coach.isWarning()) return;
+  if (!game?.canUndo() || coach.isWarning() || checklist.isOpen()) return;
   if (thinking) cancelComputer();
   closePromotion();
   game.undo();
@@ -352,6 +448,7 @@ function undo() {
 
 function resign() {
   closePromotion();
+  moreOpen = false;
   cancelComputer();
   coach.reset();
   if (game?.resign()) saveGame(storage, game);
@@ -360,17 +457,24 @@ function resign() {
 
 function askToConfirm(kind) {
   pendingConfirm = kind;
-  ui.confirmText.textContent = kind === "resign" ? "Resign this game?" : "Start a new game? This one will be lost.";
-  ui.confirmYes.textContent = kind === "resign" ? "Yes, resign" : "Yes, new game";
+  moreOpen = false;
+  if (kind === "back") {
+    ui.confirmText.textContent = BOARD_BARS.backConfirm;
+    ui.confirmYes.textContent = BOARD_BARS.backYes;
+  } else {
+    ui.confirmText.textContent = kind === "resign" ? "Resign this game?" : "Start a new game? This one will be lost.";
+    ui.confirmYes.textContent = kind === "resign" ? "Yes, resign" : "Yes, new game";
+  }
   render();
 }
 
 // ---- Drawing the panel ----
 
 function statusText() {
-  if (engineFailed && !game?.isOver()) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
-  if (stillLoading && !engineIsReady && !engineFailed && !game?.isOver()) return { text: TEXT.stillLoading };
-  if (!game) return { text: "Choose your colour and level, then press Start." };
+  // (also on the start screen while a finished game is kept, after the Phase 2d fresh review)
+  if (engineFailed && (!game?.isOver() || atHome())) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
+  if (stillLoading && !engineIsReady && !engineFailed && (!game?.isOver() || atHome())) return { text: TEXT.stillLoading };
+  if (atHome()) return { text: "Choose your colour and level, then press Start.", prompt: true };
   const result = game.result();
   if (result) {
     const reason = REASON_TEXT[result.reason];
@@ -384,50 +488,265 @@ function statusText() {
   return { text: game.chess.isCheck() ? "Your move. You are in check." : "Your move." };
 }
 
+// A game that is not finished: the game screen always shows, and the tabs never do.
+const inProgress = () => Boolean(game) && !game.isOver();
+// The start screen shows: no game, or a finished game kept while the player is on the start screen.
+const atHome = () => !game || (view === "home" && game.isOver());
+
 function render() {
   const status = statusText();
   ui.status.textContent = status.text;
   ui.status.dataset.outcome = status.outcome ?? "";
   ui.status.dataset.reason = status.reason ?? "";
+  ui.status.dataset.prompt = String(Boolean(status.prompt));
 
   const name = game ? openingName(openings, game.fens) : null;
   ui.opening.textContent = name ? `Opening: ${name.name} (${name.eco})` : "";
   ui.opening.dataset.eco = name?.eco ?? "";
 
-  ui.board.dataset.fen = game ? game.fen() : START_FEN;
-  ui.board.dataset.colour = game?.colour ?? "";
-  ui.board.dataset.level = game?.level ?? "";
+  const home = atHome();
+  const listOpen = checklist.isOpen();
+  const shown = home ? null : game; // the game whose screen shows
+  ui.board.dataset.fen = shown ? game.fen() : START_FEN;
+  ui.board.dataset.colour = shown?.colour ?? "";
+  ui.board.dataset.level = shown?.level ?? "";
   ui.board.dataset.thinking = String(thinking);
 
-  ui.setup.hidden = Boolean(game) || Boolean(extra);
-  ui.startExtras.hidden = Boolean(game) || Boolean(extra);
-  ui.status.hidden = Boolean(extra);
-  ui.controls.hidden = !game;
-  if (game) {
+  ui.setup.hidden = !home || Boolean(extra);
+  ui.startExtras.hidden = !home || Boolean(extra);
+  ui.status.hidden = Boolean(extra) || listOpen;
+  if (shown) {
     const over = game.isOver();
     if (over) pendingConfirm = null;
-    ui.undo.disabled = !game.canUndo() || coach.isWarning();
+    if (over) moreOpen = false;
+    const warning = coach.isWarning();
+    ui.undo.disabled = !game.canUndo() || warning;
     ui.resign.disabled = over;
-    ui.gameButtons.hidden = Boolean(pendingConfirm) || coach.isWarning();
+    ui.resign.hidden = over;
+    ui.moreClose.hidden = over;
+    ui.gameButtons.hidden = over || Boolean(pendingConfirm) || moreOpen || warning;
+    ui.moreButtons.hidden = Boolean(pendingConfirm) || !(moreOpen || over);
     ui.confirm.hidden = !pendingConfirm;
+    ui.checklistOpen.disabled = !game.isPlayerTurn() || Boolean(pendingConfirm) || warning || over;
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
     // after a game started with the coach's record, say whether it was played with help
     ui.gameInfo.dataset.help = over && game.coach ? (onYourOwn(game) ? "own" : "help") : "";
     if (over && game.coach) ui.gameInfo.textContent = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
     ui.undoCount.textContent = String(game.undoCount);
   }
-  setInput(Boolean(game?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning());
-  ui.opening.hidden = screen.isOpen();
-  ui.controls.hidden = !game || screen.isOpen();
+  setInput(Boolean(shown?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning() && !listOpen);
+  ui.controls.hidden = !shown || screen.isOpen() || listOpen || Boolean(extra);
   noteGameEnd();
   noteHistory();
   matchCoachEngines();
   coach.draw();
-  ui.coach.hidden = ui.coach.hidden || screen.isOpen();
-  screen.sync();
+  ui.coach.hidden = ui.coach.hidden || screen.isOpen() || listOpen || home;
+  if (!(game && home)) screen.sync();
   if (extra) document.body.dataset.screen = extra;
-  else if (!game) document.body.dataset.screen = "setup";
-  document.body.dataset.startExtra = String(!game && !extra && (!ui.practiceOffer.hidden || !ui.levelHint.hidden));
+  else if (home) document.body.dataset.screen = "setup";
+  else if (listOpen) document.body.dataset.screen = "checklist";
+  else document.body.dataset.screen = screen.isOpen() ? "lesson" : "game";
+  document.body.dataset.startExtra = String(home && !extra && (!ui.practiceOffer.hidden || !ui.levelHint.hidden));
+  drawBars();
+  drawMarks();
+  drawChrome();
+}
+
+// ---- Phase 2d: the header, name bars, board marks, tabs and the Practise screen ----
+
+function showOnly(elements, visible) {
+  for (const el of elements) el.hidden = el !== visible;
+}
+
+const BACKS = [ui.gameBack, ui.lessonExit, $("checklist-close"), $("practice-back"), $("puzzles-back"), $("mates-back"), $("progress-back")];
+const TITLES = [ui.headTitle, ui.practiceHeading, ui.puzzlesHeading, ui.progressHeading, ui.matesTitle];
+
+// The parts of the screen around the board that depend on which screen shows.
+function drawChrome() {
+  const screenName = document.body.dataset.screen;
+  const matesState = ui.mates.dataset.state;
+  const hub = screenName === "mates" && matesState === "choose";
+  let back = null;
+  let title = ui.headTitle;
+  let note = "";
+  ui.homeGreeting.hidden = screenName !== "setup";
+  if (screenName === "setup") {
+    ui.homeGreeting.textContent = HOME.greeting;
+    ui.headTitle.textContent = HOME.heading;
+  } else if (screenName === "game") {
+    back = ui.gameBack;
+    ui.headTitle.textContent = BOARD_BARS.title;
+  } else if (screenName === "lesson") {
+    back = ui.lessonExit;
+    ui.headTitle.textContent = TEXT.heading;
+  } else if (screenName === "checklist") {
+    back = $("checklist-close");
+    ui.headTitle.textContent = CHECKLIST.title;
+    note = ui.headNote.textContent; // the checklist writes its step
+  } else if (screenName === "practice") {
+    back = $("practice-back");
+    back.setAttribute("aria-label", practiceFrom === "hub" ? A11Y.backToPractise : A11Y.backToStart);
+    title = ui.practiceHeading;
+  } else if (screenName === "puzzles") {
+    back = $("puzzles-back");
+    title = ui.puzzlesHeading;
+  } else if (screenName === "progress") {
+    back = $("progress-back");
+    title = ui.progressHeading;
+  } else if (screenName === "mates") {
+    back = $("mates-back");
+    back.setAttribute("aria-label", hub ? A11Y.backToStart : A11Y.backToPractise);
+    if (hub) ui.headTitle.textContent = HOME.practiseHeading;
+    else {
+      title = ui.matesTitle;
+      const drill = ui.mates.dataset.drill;
+      ui.matesTitle.textContent = Object.hasOwn(MATES.name, drill) ? MATES.name[drill] : MATES.heading;
+      const at = Object.hasOwn(DRILLS, drill) ? DRILLS[drill].indexOf(ui.mates.dataset.start) : -1;
+      note = at >= 0 ? fill(HOME.startOf, { n: at + 1, count: DRILLS[drill].length }) : "";
+    }
+  }
+  showOnly(BACKS, back);
+  showOnly(TITLES, title);
+  ui.headNote.textContent = note;
+  // the tab bar: only where it belongs, and never with a game in progress
+  const tabs = !inProgress() && (screenName === "setup" || screenName === "puzzles" || screenName === "progress" || hub);
+  ui.tabs.hidden = !tabs;
+  const active = screenName === "setup" ? ui.tabPlay : hub ? ui.openMates : screenName === "puzzles" ? ui.openPuzzles : screenName === "progress" ? ui.openProgress : null;
+  for (const t of [ui.tabPlay, ui.openMates, ui.openPuzzles, ui.openProgress]) {
+    if (t === active) t.setAttribute("aria-current", "page");
+    else t.removeAttribute("aria-current");
+  }
+  // screens with no board: the start screen, the Practise screen and Progress
+  const layout = screenName === "setup" || screenName === "progress" || hub ? "plain" : "board";
+  const shownAgain = layout === "board" && document.body.dataset.layout !== "board";
+  document.body.dataset.layout = layout;
+  // the board was hidden (no size); size it again at once rather than when the browser reports the
+  // resize, so it is ready for the first move as soon as it shows
+  if (shownAgain) board.view.handleResize();
+  // the Practise screen's mistakes card
+  ui.hubMistakes.hidden = !hub;
+  if (hub) {
+    const due = dueCards(loadCards(storage), today()).length;
+    ui.hubText.textContent = due === 0 ? HOME.noneDue : due === 1 ? START.offerOne : fill(START.offerMany, { count: due });
+    ui.hubPractise.hidden = due === 0;
+    ui.hubMistakes.dataset.due = String(due);
+  }
+  // the puzzles' dots: done, this one, still to come (and the rows around the board only when used)
+  const puzzles = $("puzzles");
+  ui.puzzleDots.hidden = screenName !== "puzzles" || puzzles.dataset.index === "";
+  if (!ui.puzzleDots.hidden) {
+    const index = Number(puzzles.dataset.index);
+    [...ui.puzzleDots.children].forEach((dot, i) => {
+      dot.className = i < index ? "dot done" : i === index ? "dot now" : "dot";
+    });
+  }
+  $("above").hidden = ui.computerBar.hidden && ui.puzzleDots.hidden;
+  $("below").hidden = ui.playerBar.hidden;
+}
+
+const TAKEN_ORDER_WORDS = (list) => {
+  const counts = {};
+  for (const p of list) counts[p] = (counts[p] ?? 0) + 1;
+  const parts = Object.entries(counts).map(([p, n]) => (n === 1 ? fill(MOMENT.forOne, { piece: PIECE_NAME[p] }) : fill(MOMENT.forSeveral, { count: COUNT_WORD[n] ?? String(n), pieces: PIECE_PLURAL[p] })));
+  if (parts.length === 0) return BOARD_BARS.noneTaken;
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")}${MOMENT.forJoin}${parts.at(-1)}`;
+};
+
+function drawTaken(el, bar, side, colourLetter, latest = null) {
+  el.replaceChildren();
+  let marked = false;
+  for (const p of side.taken) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "taken-piece");
+    svg.setAttribute("viewBox", "0 0 40 40");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `vendor/cm-chessboard@8.15.8/assets/pieces/standard.svg#${colourLetter}${p}`);
+    svg.append(use);
+    // the piece taken by the last move is marked until the next move
+    if (latest === p && !marked) {
+      svg.classList.add("latest");
+      marked = true;
+    }
+    el.append(svg);
+  }
+  bar.dataset.latest = marked ? latest : "";
+  if (side.ahead > 0) {
+    const ahead = document.createElement("span");
+    ahead.className = "ahead";
+    ahead.textContent = fill(BOARD_BARS.ahead, { n: side.ahead });
+    el.append(ahead);
+  }
+  bar.dataset.taken = side.taken.join(",");
+  bar.dataset.ahead = side.ahead > 0 ? String(side.ahead) : "";
+}
+
+// The two name bars around the board, with the pieces each side has taken and who is ahead.
+// The screen is drawn very often (the coach redraws it while it checks), so the bars are worked out
+// again only when the game, its moves or what shows has changed.
+let barsDrawn = "";
+function drawBars() {
+  const show = Boolean(game) && !atHome() && !extra && !screen.isOpen() && !checklist.isOpen();
+  const key = `${show}|${game && !atHome() ? `${game.startFen}|${game.colour}|${game.level}|${game.moves.join(",")}` : ""}`;
+  if (key === barsDrawn) return;
+  barsDrawn = key;
+  ui.computerBar.hidden = !show;
+  ui.playerBar.hidden = !show;
+  // what the last move took, said in the card as well as the usual status (C3b)
+  const took = game && !atHome() ? lastCapture(game.chess.history({ verbose: true }), game.colour) : null;
+  ui.board.dataset.lastCapture = took?.piece ?? "";
+  ui.captureNote.hidden = !show || !took;
+  ui.captureNote.dataset.by = took?.by ?? "";
+  ui.captureNote.textContent = took ? fill(took.by === "player" ? BOARD_BARS.youTook : BOARD_BARS.computerTook, { piece: PIECE_NAME[took.piece], square: took.square }) : "";
+  if (!show) return;
+  const bars = barsFor(game.chess, game.colour);
+  const mine = game.colour[0];
+  const theirs = mine === "w" ? "b" : "w";
+  ui.computerName.textContent = BOARD_BARS.computer;
+  ui.computerLevel.textContent = LEVELS[game.level].label;
+  ui.playerName.textContent = BOARD_BARS.you;
+  drawTaken(ui.computerTaken, ui.computerBar, bars.computer, mine, took?.by === "computer" ? took.piece : null);
+  drawTaken(ui.playerTaken, ui.playerBar, bars.player, theirs, took?.by === "player" ? took.piece : null);
+  const aheadWords = (side, many, one) => (side.ahead === 0 ? "" : ` ${side.ahead === 1 ? one : fill(many, { n: side.ahead })}`);
+  ui.computerTaken.setAttribute("aria-label", fill(BOARD_BARS.computerTaken, { list: TAKEN_ORDER_WORDS(bars.computer.taken) }) + aheadWords(bars.computer, BOARD_BARS.computerAhead, BOARD_BARS.computerAheadOne));
+  ui.playerTaken.setAttribute("aria-label", fill(BOARD_BARS.youTaken, { list: TAKEN_ORDER_WORDS(bars.player.taken) }) + aheadWords(bars.player, BOARD_BARS.youAhead, BOARD_BARS.youAheadOne));
+}
+
+function kingSquareOf(chess, colourLetter) {
+  for (const row of chess.board()) for (const p of row) if (p && p.type === "k" && p.color === colourLetter) return p.square;
+  return null;
+}
+
+// The game screen's marks: the last move, the king in check, and the legal moves of a piece picked up.
+function drawMarks() {
+  if (checklist.isOpen()) return; // the checklist draws its own lit squares
+  const onGame = document.body.dataset.screen === "game" && game && !atHome();
+  const marks = [];
+  let last = "";
+  let inCheck = "";
+  let legal = [];
+  if (onGame) {
+    last = game.moves.at(-1)?.slice(0, 4) ?? "";
+    if (last) marks.push({ square: last.slice(0, 2), kind: MARK.last }, { square: last.slice(2, 4), kind: MARK.last });
+    if (game.chess.isCheck()) {
+      inCheck = kingSquareOf(game.chess, game.chess.turn()) ?? "";
+      if (inCheck) marks.push({ square: inCheck, kind: MARK.check });
+    }
+    if (picked && game.isPlayerTurn()) {
+      const seen = new Set();
+      for (const m of game.chess.moves({ square: picked, verbose: true })) {
+        if (seen.has(m.to)) continue;
+        seen.add(m.to);
+        legal.push(m.to);
+        marks.push({ square: m.to, kind: m.captured ? MARK.ring : MARK.dot });
+      }
+    }
+  }
+  // only when the marks change (the screen is drawn very often)
+  if (JSON.stringify(marks) !== JSON.stringify(board.getHighlights())) board.setHighlights(marks);
+  ui.board.dataset.lastMove = last;
+  ui.board.dataset.inCheck = inCheck;
+  ui.board.dataset.legal = legal.join(",");
 }
 
 // ---- The player's record (for the warning budget) ----
@@ -510,6 +829,14 @@ function refreshStart() {
   ui.practiceOffer.hidden = due === 0;
   ui.practiceOffer.dataset.due = String(due);
   ui.practiceOfferText.textContent = due === 1 ? START.offerOne : fill(START.offerMany, { count: due });
+  ui.practiceOfferCount.textContent = String(due);
+  // the "last game" row, while a finished game is kept on the start screen
+  const last = game?.isOver() && view === "home" ? resultFor(game.result(), game.colour) : null;
+  ui.lastGame.hidden = !last;
+  if (last) {
+    ui.lastGameResult.textContent = HOME.last[last];
+    ui.lastGameSee.textContent = TEXT.seeLesson;
+  }
   showLevelHint();
 }
 
@@ -520,22 +847,28 @@ function showLevelHint() {
   const s = Object.hasOwn(LEVELS, level) ? suggestion(loadHistory(storage), level) : null;
   ui.levelHint.hidden = !s;
   ui.levelHint.dataset.suggest = s ? `${s.direction}:${s.to}` : "";
-  document.body.dataset.startExtra = String(!game && !extra && (!ui.practiceOffer.hidden || Boolean(s)));
+  document.body.dataset.startExtra = String(atHome() && !extra && (!ui.practiceOffer.hidden || Boolean(s)));
   if (!s) return;
   ui.levelHintText.textContent = fill(LEVEL_HINT[s.direction], { level: LEVELS[level].label, to: LEVELS[s.to].label, wins: s.wins, draws: s.draws, losses: s.losses });
   ui.levelHintChoose.textContent = fill(LEVEL_HINT.choose, { to: LEVELS[s.to].label });
   ui.levelHintChoose.dataset.to = s.to;
 }
 
-function openExtra(name) {
-  if (game || extra) return;
+// Practice screens open only when no game is in progress (a finished game kept for the "last game"
+// row is not in progress). Another practice screen open is closed first (the tabs switch directly).
+function openExtra(name, from = "home") {
+  if (game && !(game.isOver() && view === "home")) return;
+  if (extra === name && name !== "practice") return;
+  if (extra) closeExtra({ toHome: false });
   closePromotion();
+  if (name === "practice") practiceFrom = from;
   extra = name;
   render();
   extras[name].open();
+  drawChrome();
 }
 
-function closeExtra() {
+function closeExtra({ toHome = true } = {}) {
   if (!extra) return;
   const closing = extra;
   extra = null; // from now on practice searches are refused
@@ -544,9 +877,15 @@ function closeExtra() {
   board.removeArrows();
   board.removeMarkers();
   board.setOrientation(COLOR.white);
-  showPosition();
+  if (game?.isOver() && view === "home") {
+    board.setPosition(START_FEN, false).then(() => {
+      ui.board.dataset.board = board.getPosition();
+    });
+  } else showPosition();
   refreshStart();
   render();
+  // a card session opened from the Practise screen goes back to it
+  if (toHome && closing === "practice" && practiceFrom === "hub") openExtra("mates");
 }
 
 // ---- The lesson after a game ----
@@ -574,7 +913,7 @@ const screen = createReviewScreen({
   storage,
   getGame: () => game,
   showFinalPosition: () => showPosition(),
-  newGame: () => showSetup(),
+  newGame: () => goHome(),
   render: () => render(),
   onReview: (finished, review) => noteLesson(finished, review),
 });
@@ -653,7 +992,18 @@ const coach = createCoach({
   getGame: () => game,
   saveGame: () => game && saveGame(storage, game),
   render: () => render(),
-  blocked: () => Boolean(pendingConfirm), // a Resign or New game confirm shows instead of the warning
+  blocked: () => Boolean(pendingConfirm) || moreOpen, // a confirm or the More row shows instead of the warning
+});
+
+// Phase 2d: the checklist before each move (plain code only). Closing it redraws the game as it was.
+const checklist = createChecklist({
+  board,
+  getGame: () => game,
+  saveGame: () => game && saveGame(storage, game),
+  onClose: () => {
+    render();
+    ui.checklistOpen.focus();
+  },
 });
 
 // The practice screens use the game's one engine, through the lesson's engine wrapper (every
@@ -734,15 +1084,39 @@ ui.levelHintChoose.addEventListener("click", () => {
   showLevelHint();
 });
 ui.practiceStart.textContent = START.practise;
-ui.openPuzzles.textContent = START.puzzles;
-ui.openMates.textContent = START.mates;
-ui.openProgress.textContent = START.progress;
-ui.practiceStart.addEventListener("click", () => openExtra("practice"));
+// Phase 2d: the tab bar (the Puzzles, Progress and Practise tabs keep the ids of the Phase 2c buttons)
+ui.tabs.setAttribute("aria-label", TABS.label);
+$("tab-play-label").textContent = TABS.play;
+$("tab-practise-label").textContent = TABS.practise;
+$("tab-puzzles-label").textContent = TABS.puzzles;
+$("tab-progress-label").textContent = TABS.progress;
+ui.checklistOpenLabel.textContent = BOARD_BARS.checklist;
+ui.moreLabel.textContent = BOARD_BARS.more;
+ui.more.setAttribute("aria-label", A11Y.more);
+ui.moreClose.textContent = BOARD_BARS.close;
+ui.gameButtons.setAttribute("role", "group");
+ui.gameButtons.setAttribute("aria-label", A11Y.gameActions);
+ui.gameBack.setAttribute("aria-label", A11Y.backToStart);
+$("puzzles-back").setAttribute("aria-label", A11Y.backToStart);
+$("progress-back").setAttribute("aria-label", A11Y.backToStart);
+ui.hubLabel.textContent = HOME.mistakes;
+ui.hubNote.textContent = HOME.schedule;
+ui.hubPractise.textContent = HOME.startPractising;
+for (let i = 0; i < 10; i++) ui.puzzleDots.append(document.createElement("span"));
+// the practice screens change their own state; the header and tabs follow it
+new MutationObserver(() => drawChrome()).observe(document.querySelector(".main-panel"), {
+  subtree: true, attributes: true, attributeFilter: ["data-state", "data-index", "data-drill", "data-start"],
+});
+ui.practiceStart.addEventListener("click", () => openExtra("practice", "home"));
 ui.openPuzzles.addEventListener("click", () => openExtra("puzzles"));
 ui.openMates.addEventListener("click", () => openExtra("mates"));
 ui.openProgress.addEventListener("click", () => openExtra("progress"));
 ui.coachSwitch.addEventListener("change", () => saveCoachSetting(storage, ui.setup.elements.level.value, ui.coachSwitch.checked));
-ui.coachSwitchLabel.addEventListener("click", () => ui.coachSwitch.click());
+// The whole row of the Coach switch takes a press, not only the box and its word (after the Phase 2d
+// re-check). A <label> would do the same, but the Phase 1 test counts the labels of the setup form.
+ui.coachSwitch.closest(".switch").addEventListener("click", (event) => {
+  if (event.target !== ui.coachSwitch) ui.coachSwitch.click();
+});
 
 ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -750,7 +1124,28 @@ ui.setup.addEventListener("submit", (event) => {
 });
 ui.undo.addEventListener("click", undo);
 ui.resign.addEventListener("click", () => askToConfirm("resign"));
-ui.newGame.addEventListener("click", () => (game && !game.isOver() ? askToConfirm("new") : showSetup()));
+ui.newGame.addEventListener("click", () => (game && !game.isOver() ? askToConfirm("new") : goHome()));
+// Focus follows the row that takes the pressed button's place (after the Phase 2d fresh review).
+ui.more.addEventListener("click", () => {
+  moreOpen = true;
+  render();
+  (ui.resign.hidden ? ui.newGame : ui.resign).focus();
+});
+ui.moreClose.addEventListener("click", () => {
+  moreOpen = false;
+  render();
+  ui.more.focus();
+});
+ui.gameBack.addEventListener("click", () => (inProgress() ? askToConfirm("back") : goHome()));
+ui.checklistOpen.addEventListener("click", () => {
+  if (!game?.isPlayerTurn() || pendingConfirm || coach.isWarning()) return;
+  closePromotion();
+  picked = null;
+  if (checklist.open()) render();
+});
+ui.tabPlay.addEventListener("click", () => extra && closeExtra({ toHome: false }));
+ui.hubPractise.addEventListener("click", () => openExtra("practice", "hub"));
+ui.lastGame.addEventListener("click", backToLastGame);
 ui.confirmNo.addEventListener("click", () => {
   pendingConfirm = null;
   render();
@@ -759,7 +1154,7 @@ ui.confirmYes.addEventListener("click", () => {
   const kind = pendingConfirm;
   pendingConfirm = null;
   if (kind === "resign") resign();
-  else showSetup();
+  else showSetup(); // a new game, or back to the start screen: the game is abandoned
 });
 
 fetch("data/openings.json")

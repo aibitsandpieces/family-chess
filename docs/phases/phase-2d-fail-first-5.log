@@ -1,0 +1,12 @@
+
+===== S02: The warning's buttons do not wait while the Resign confirm shows
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g Resign is pressed
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-warning.spec.mjs:77:1 › C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered (8.6s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+S02: FAILED AS EXPECTED
+all 1 mutations failed as expected

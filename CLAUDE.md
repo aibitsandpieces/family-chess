@@ -14,7 +14,11 @@ reminder and a nudge), on the same pattern finder with the engine confirming eve
 makes each lesson moment ask for the better move first. Phase 2c adds practice spread over
 days: "Your mistakes" cards from lesson moments and warnings (back at 1, 3, 7 and 14 days),
 ten starter puzzles a day, checkmate practice against a lone king, a progress view, the Learner
-level, and move up or down suggestions. The game must never use Chess.com's name or feature names.
+level, and move up or down suggestions. Phase 2d gives the game its look ("warm club", calm and the
+same every time, phone upright first): a start screen with a tab bar, name bars with the pieces each
+side took, one card for status and coach messages, marks for the last move, legal moves and check,
+the sentence saying what the last move took, and a "Before you move" checklist of six steps whose
+facts come from plain code only. The game must never use Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
 the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
@@ -44,13 +48,18 @@ online play.
     `puzzles-screen.js`, `mates-screen.js`, `progress-screen.js`: their screens.
   - `public/data/puzzles.json`: the starter puzzles, picked by `scripts/pick-puzzles.mjs`
     (sources in `data/puzzles/`).
-  - `public/vendor/<name>@<version>/`: third-party files with their licences.
+  - `public/js/checklist.js` (the checklist's facts, plain code, no words), `checklist-screen.js`,
+    `highlights.js` (the board marks extension), `material.js` (taken pieces, "+N", last capture):
+    Phase 2d.
+  - `public/vendor/<name>@<version>/`: third-party files with their licences (fonts:
+    `public/vendor/inter@5.3.1/`, `public/vendor/fraunces@5.3.1/`).
   - `public/data/openings.json`: opening names, generated (see below).
 - `scripts/`: local server, vendoring, openings generator, post-deploy check, fixture pickers
   and the coach's long-search checks (`coach-deep.mjs`, never shipped).
 - `test/unit/`, `test/engine/`, `test/browser/`: Node unit tests, engine games and pattern
   checks, Playwright. `test/fixtures/`: fixture positions and games, with `SOURCE.md`.
-- `docs/phases/`: each phase's brief, clarify answers and fail-first evidence.
+- `docs/phases/`: each phase's brief, clarify answers and fail-first evidence
+  (`docs/phases/phase-2d-design/`: the Phase 2d mockups, for reference, never shipped).
 
 ## Locked decisions
 
@@ -71,7 +80,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
 - 2026-12-04: **Vendoring.** chess.js and cm-chessboard are exact-pinned devDependencies;
   `npm run vendor` copies them into `public/vendor/`, and a test fails if the copies differ
   from `node_modules`. So a Dependabot bump fails CI until someone runs `npm run vendor`,
-  updates the version in the import paths, and commits.
+  updates the version in the import paths, and commits. Added 2026-12-06 (Phase 2d): the fonts
+  (@fontsource/inter and @fontsource/fraunces 5.3.1) are exact-pinned devDependencies too, and
+  `npm run vendor` copies only the latin woff2 files used (Inter 400, 600, 700; Fraunces 600) and
+  their licences into `public/vendor/<font>@<version>/`; `test/unit/fonts.test.mjs` checks them.
 - 2026-12-04: **Stockfish is vendored by hand** (the npm package is 161 MB because it bundles
   the full nets, so it is not installed). Dependabot will not offer updates. To update:
   1. `npm pack stockfish@<new version>` in an empty temporary folder, and check the tarball's
@@ -136,7 +148,9 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   game started with, its budgets, counts of hints, nothing-found hints, warnings, take-backs,
   nudges and reminders, the visible time of each player move, and the reminder and hint state),
   checked field by field in `public/js/coach-state.js`. Version 1 still loads, with the coach off
-  for that game.
+  for that game. Changed 2026-12-06 (Phase 2d, agreed at the clarify gate): version 2's counts may
+  also hold `checks` (presses of the checklist's Show me); a version 2 game saved without it still
+  loads (it counts as 0) and new games always write it.
 - 2026-12-04: **Test hooks.** Browser tests reach special positions by writing a saved game into
   `localStorage` before loading, and read state from data attributes on `#board` and
   `#status`. No debug switches or test-only code in the shipped game. Extended 2026-12-05:
@@ -160,7 +174,13 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `data-last-games` and `data-before-games`, added after the Phase 2c fresh review); `#practice-offer` has
   `data-due`, `#level-hint` `data-suggest`; `body` has `data-screen` (`setup`, `practice`,
   `puzzles`, `mates`, `progress`, as well as `game` and `lesson`) and `data-start-extra`. The new
-  screens also set `data-board` on `#board`.
+  screens also set `data-board` on `#board`. Extended 2026-12-06 (Phase 2d): `#board` has
+  `data-last-move`, `data-legal`, `data-in-check` and `data-last-capture`; `#computer-bar` and
+  `#player-bar` have `data-taken`, `data-ahead` and `data-latest`; `#capture-note` has `data-by`;
+  `#checklist` has `data-step`, `data-revealed`, `data-lit` and `data-count`; `#hub-mistakes` has
+  `data-due`; `#status` has `data-prompt`; `body` has `data-layout` (`board` or `plain`) and
+  `data-screen` also `checklist`. The board's own marks use `fc-*` classes in their own group, never
+  the Markers extension's `marker` classes.
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
@@ -176,7 +196,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   projects. The game is at an unlisted address with no sign-in for this phase.
 - 2026-12-04: **Licences.** The game's Licences page lists each third-party part, its licence
   and Stockfish's corresponding source (nmrugg/stockfish.js tag v19.0.1). Licence files stay
-  beside vendored files. Changed 2026-12-06 (owner's decision, through the overseer): this
+  beside vendored files. Inter and Fraunces (SIL Open Font Licence 1.1) are listed too (Phase 2d).
+  Changed 2026-12-06 (owner's decision, through the overseer): this
   project's own code is licensed under the GNU GPL version 3 or later (`LICENSE`, the same text
   as Stockfish's `Copying.txt`), and the repo is public. This closes the Phase 0 open-source
   question.
@@ -346,7 +367,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     one engine (the lesson's engine wrapper: node-limited searches, a clean memory, every search
     racing the engine failing and a visible-time limit). Only from the setup screen, never in a
     game. On a phone held upright under 760 px tall, when the start screen also shows the offer or
-    a suggestion, the picture of the starting board is left out there to make room.
+    a suggestion, the picture of the starting board is left out there to make room. (Moot since
+    Phase 2d: the start screen shows no board at all, and the buttons became the tab bar.)
   - Practice cards: every moment of type a, b or c that a finished lesson shows (at most 3 a game,
     no opening moments) and every warning shown become cards in `family-chess:cards` (version 1,
     at most 200, checked field by field, with a cleared count and the last 20 game ids already
@@ -444,6 +466,89 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     accept a try that a 2 s search rates 200 to 370 cp below the better move (seeds 6205, 6217 and,
     in the card rerun after the fresh review, 7306; the player 888 to 1745 cp ahead). The accepted move keeps the win, and the lesson's Try
     again behaves the same.
+
+- 2026-12-06: **The look (Phase 2d).** The owner chose "look A, warm club" (mockups in
+  `docs/phases/phase-2d-design/`; rules agreed at the clarify gate: `docs/phases/phase-2d-clarify.md`).
+  - Colours as the design (background #f4efe6, cards white, ink #2b2a26, muted #6b6458, green
+    #2f6b4f, pale green #dcebe2, gold for the practice offer, red only for a lost piece; board
+    #efe5cf and #b08a62; coordinates #6b4f33 and #2b2a26 so they read at 4.5:1; changed 2026-12-07 after the fresh review to dark #2b2a26 on a light #f6efe0 halo, so they also read at 4.5:1 on marked squares). Inter for text,
+    Fraunces for headings, self-hosted. Line icons as inline SVG, never emoji; icon-only buttons get
+    an aria-label from the templates (set from JS, never written in `index.html`).
+  - One column on a phone held upright: header, name bar, board, name bar, the one card, the
+    buttons, the tab bar; the board shrinks first on a short screen. Wide screens: board left,
+    panel right. On short phones the start screen's prompt line and the offer's badge are left out
+    and the Coach switch and Start share one row.
+  - The start screen: "Hello", "Ready for a game?", the choices as large buttons (still radios),
+    the Coach switch, Start, the practice offer card and the "last game" row. No board.
+  - Tab bar (Play, Practise, Puzzles, Progress) only on the start screen, the Practise screen (the
+    mistakes card and checkmate practice), Puzzles and Progress; the Practise, Puzzles and Progress
+    tabs keep the ids `#open-mates`, `#open-puzzles`, `#open-progress`. Every other screen, and
+    the tab screens too, has a back control in the same place at the top left.
+  - A game in progress always shows the game screen and never the tabs. Its back arrow asks "Go
+    back to the start screen? This game will be lost." and then abandons the game like New game.
+  - After a game ends, the back arrow and New game go to the start screen without a question and
+    keep the finished game and its lesson until Start (so "a new game deletes it" still holds); the
+    start screen then shows "Last game: ..." with "See your lesson", which opens the finished game's
+    screen. A lesson analysis still running stops on leaving and runs again on opening (same answers).
+    A reload with a finished game saved opens its screen, as before.
+  - The game screen: the computer's and the player's name bars (the opening name wraps, never cut
+    off) with the pieces each side took (queen, rooks, bishops, knights, pawns; drawn with the
+    board's own piece sprite) and "+N" by the side ahead (from the material on the board, so
+    promotions count); one card with the status, the coach's message and a muted line with the
+    game info and undo count; buttons Undo, Checklist, Hint, More (the brief's order: check first,
+    then ask for help). More swaps the row for Resign, New game and Close, each still confirmed;
+    while it is open a warning's buttons wait. After the end the row is New game.
+  - The board marks the last move, the legal moves of a piece picked up (dots, rings for captures)
+    and a king in check, on the game screen only, by `public/js/highlights.js`.
+  - What the last move took (C3b, the owner's request): after a move that captures (either side,
+    en passant included) the card also says "The computer took your knight on f3." or "You took the
+    computer's bishop on c5." (a promotion with capture names the piece taken) and the name bar marks
+    that piece, until the next move; worked out from the last move on the board.
+  - All new words in `review-text.js` (`TABS`, `HOME`, `BOARD_BARS`, `A11Y`, `CHECKLIST`); Phase 1
+    words in `index.html` and `app.js` stay where they were.
+  - Agreed test edits (O1 to O6 in the clarify file): a `#more` click before each mid-game Resign or
+    New game; no board on the start screen in three tests; the Licences link on Progress; the lesson
+    key checked after the next Start; the vendored folder list; and C11 below.
+- 2026-12-06: **The "Before you move" checklist (Phase 2d).** Opened from the game screen on the
+  player's turn; its own screen (no tabs, board input off); six steps in a fixed order (Their move,
+  Attacked, Checks, Captures, Threats, Safe?), one at a time, with a step bar, Previous and Next and
+  a last button "Back to the game". Each step shows its question first; Show me (steps 1 to 5) then
+  lights squares and gives facts from `public/js/checklist.js`, plain code only, never the engine,
+  never a verdict, never which check mates. "Attacks" means could legally take there (pins count).
+  Step 2: attacked by (enemy pieces that could legally take it on their turn) and defended by (my
+  legal recaptures after the cheapest attacker takes). Step 4: every legal capture and the opponent's
+  legal recaptures on that square. Step 5: moves that take nothing after which the piece moved
+  attacks a piece it did not attack before (said so on screen; castling counts for king and rook).
+  Empty steps say so plainly. Each Show me press counts once (`checks`; a shown step stays shown when
+  revisited in the same opening) and the game is then not "on your own"; opening it and reading the
+  questions is not help. A version 1 game has no Show me. Closing it leaves the game exactly as it
+  was. `docs/phases/phase-2d-checklist-truth.mjs` checks every fact against an independent
+  brute-force count over the messy fixture games and the Phase 2c truth games.
+- 2026-12-06: **C11 made machine-independent (Phase 2d, agreed).** The Phase 2b test "with an engine
+  five times slower the check runs out of time" now holds back every node-limited answer that starts
+  after the move until a stop (`holdEngineAfterFlag` in `test/browser/coach-helpers.mjs`), so it
+  proves the cut-off on fast machines too; its assertions are unchanged.
+- 2026-12-07: **Changes after the Phase 2d fresh review.** Step 2 in check with nothing else
+  attacked says "None of your other pieces are attacked."; step 1 says "Your king is in check now."
+  (true whichever piece gives it: discovered checks, castling); a promotion move is one sentence
+  naming its choices (a check names only the pieces that give it; a capture splits only if the
+  number that could take back differs by piece); an older saved game says "Show me is not available
+  for this older saved game."; a long list of facts says "Scroll down for more." until scrolled to
+  the end. The coach's circle and arrows are hidden while the checklist shows and come back as they
+  were. Every button, link, choice, the Coach switch's row, the tabs and the back arrows are at least
+  44 by 44 px on every size (the room comes from gaps, paddings and the heading). The taken pieces
+  are labelled images, the capture sentence and the facts are read out when they change, and focus
+  moves to the checklist's question (and back to the Checklist button), to the first button of the
+  More row (and back to More). The start screen shows the engine's loading and failure messages with
+  a finished game kept too. The board coordinates are dark on a light halo, so they keep 4.5:1 on
+  marked squares. The step names are 11 px, in two rows of three on a narrow phone and on wide
+  screens.
+- 2026-12-07: **The Phase 2b Resign test made machine-independent (agreed by the overseer).**
+  "C4 coach warning: if Resign is pressed while the move is checked..." slowed the engine 2.5x,
+  which on a busy machine let the check run out of its budget (it failed in 3 of 8 coach-project
+  runs). It now holds the check's node-limited answers back (`holdEngineUntilReleased` in
+  `test/browser/coach-helpers.mjs`) until Resign is pressed and its confirm shows, then lets them
+  go, so the warning arrives exactly while the confirm shows. Its assertions are unchanged.
 
 ## Conventions
 

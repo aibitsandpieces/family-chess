@@ -46,6 +46,7 @@ test("security: tampered saved data is thrown away, not shown", async ({ page })
 
 test("licences: the page lists every third-party part with its licence and the Stockfish source", async ({ page, request }) => {
   await openGame(page);
+  await page.locator("#open-progress").click(); // Phase 2d: the Licences link is on Progress (agreed at the clarify gate, O3)
   await page.locator(".footer a", { hasText: "Licences" }).click();
   await expect(page.locator("h1")).toHaveText("Licences");
   await expect(page.locator("#licence-stockfish")).toContainText("GNU General Public Licence version 3");

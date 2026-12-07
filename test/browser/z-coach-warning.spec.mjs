@@ -2,7 +2,7 @@
 import { test, expect } from "@playwright/test";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { drag, fen, openGame, startGame, waitForPlayerTurn } from "./helpers.mjs";
-import { coachBox, openCoached, savedGame, slowEngine } from "./coach-helpers.mjs";
+import { coachBox, holdEngineUntilReleased, openCoached, savedGame } from "./coach-helpers.mjs";
 
 // Lichess puzzle 001u3 (CC0), from test/fixtures/patterns.json: Black's Qb6 leaves the rook on c8
 // to be won by the queen on a6.
@@ -76,10 +76,21 @@ test("C4 coach warning: \"Play on\" lets the computer reply, and the mistake is 
 
 test("C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered", async ({ page }) => {
   test.setTimeout(60_000);
-  await slowEngine(page, 2.5); // a slower engine leaves time to press Resign during the check
-  await blunder(page);
+  // Changed 2026-12-07 (agreed by the overseer): the engine was slowed 2.5x to leave time to press
+  // Resign during the check, which on a busy machine let the check run out of time. Now the check's
+  // answers are held back until Resign is pressed and its confirm shows, then let go, so the warning
+  // arrives exactly while the confirm shows, on any machine. The assertions are unchanged.
+  await holdEngineUntilReleased(page);
+  await openCoached(page, { startFen: LOST.startFen });
+  await expect(coachBox(page)).toHaveAttribute("data-prepared", "true", { timeout: 20_000 });
+  await page.evaluate(() => (window.__holdNodes = true));
+  // the More row is opened before the move (2026-12-07, after the re-check), so only the Resign press
+  // has to come inside the check's time budget
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
+  await drag(page, ...LOST.played);
   await page.locator("#resign").click();
   await expect(page.locator("#confirm")).toBeVisible();
+  await page.evaluate(() => window.__releaseNodes());
   await expect(coachBox(page)).toHaveAttribute("data-coach", "warning", { timeout: 5000 });
   await expect(page.locator("#warning-buttons")).toBeHidden();
   await expect(page.locator("#confirm")).toBeVisible();

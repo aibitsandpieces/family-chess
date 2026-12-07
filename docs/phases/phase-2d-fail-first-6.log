@@ -1,0 +1,192 @@
+
+===== B01: The tab bar shows on every screen
+command: npx playwright test test/browser/look.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps -g 390x844|C5 tabs
+exit code: 1
+  ✓   2 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.4s)
+  ✘   1 [game] › test/browser/tabs.spec.mjs:21:1 › C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked when chosen; not on a practice card or checkmate practice (6.5s)
+  ✘   3 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (5.8s)
+  ✘   4 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back (6.0s)
+  ✘   5 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (6.2s)
+  ✘   6 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (9.0s)
+  ✘   7 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (8.2s)
+  ✘   8 [game] › test/browser/tabs.spec.mjs:119:1 › C5 tabs: during a game started from the start screen there are none, and a played move keeps them away (6.0s)
+  ✘   9 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (6.6s)
+  ✘  10 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (8.1s)
+  ✘  11 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (7.0s)
+  ✓  12 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.6s)
+  ✓  13 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (788ms)
+  ✘  14 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (5.6s)
+  ✓  15 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (831ms)
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+  11 failed
+  4 passed (58.6s)
+expected to fail: 5 test(s); FAILED AS EXPECTED
+
+===== B02: The game's buttons are too tall for a small phone
+command: npx playwright test test/browser/look.spec.mjs --reporter=list --no-deps -g the game screen has its parts.*320x568
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (1.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: The game's back arrow has no label
+command: npx playwright test test/browser/look.spec.mjs --reporter=list --no-deps -g the game screen has its parts.*390x844
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (831ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The start screen leaves out the "last game" row (New game after the end deletes the game)
+command: npx playwright test test/browser/look.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps -g the start screen has its parts.*390x844|last game
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (6.4s)
+  ✘  2 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (9.1s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== R01: S1: in check with nothing else attacked, the plain none sentence
+command: node --test test/unit/checklist-words.test.mjs
+exit code: 1
+not ok 1 - S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+ok 2 - S2 checklist words: a check after the computer's move is said without naming which piece gives it
+ok 3 - N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R02: S2: step 1 says the moved piece gives check
+command: node --test test/unit/checklist-words.test.mjs
+exit code: 1
+ok 1 - S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+not ok 2 - S2 checklist words: a check after the computer's move is said without naming which piece gives it
+ok 3 - N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R03: S3: the coach's marks stay on the checklist's board
+command: npx playwright test test/browser/coach-look.spec.mjs --reporter=list --no-deps -g S3
+exit code: 1
+  ✘  1 [game] › test/browser/coach-look.spec.mjs:50:1 › S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly (9.2s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R04: S4: the choices are 34 px tall
+command: npx playwright test test/browser/look.spec.mjs --reporter=list --no-deps -g the start screen has its parts.*390x844
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (915ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R05: S6: focus is not given back to the Checklist button
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g S6 focus
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:10:1 › S6 focus: it moves to the checklist's question, stays there on each step, and returns to the Checklist button; More and Close move it too (5.9s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R06: S6: the taken pieces are not images and the capture sentence is not a status
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g S6 roles
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:32:1 › S6 roles: the taken pieces are labelled images, the capture sentence and the facts are read out when they change (5.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R07: N1: the start screen hides the engine's failure while a finished game is kept
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g N1
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:44:1 › N1 status: the start screen shows the engine's failure message while a finished game is kept (25.6s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R08: N2: the coordinates have no halo
+command: node --test test/unit/look-text.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+not ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R09: N3: the six step names in one row on a narrow phone
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g N3
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:85:1 › N3 checklist: on a 320 px wide phone the step names are at least 11 px and each fits its box (816ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R10: N4: one sentence for each promotion piece
+command: node --test test/unit/checklist-words.test.mjs
+exit code: 1
+ok 1 - S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+ok 2 - S2 checklist words: a check after the computer's move is said without naming which piece gives it
+not ok 3 - N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R11: N5: an older saved game says nothing about Show me
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g N5
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:60:1 › N5 checklist: a game saved before the coach data existed says plainly that Show me is not available (5.6s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R12: N6: a long list of facts never says it scrolls
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g N6
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:70:1 › N6 checklist: a list of facts longer than its box says it scrolls, until it is scrolled to the end (6.2s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R13: N7: closing the checklist forgets the hint in progress
+command: npx playwright test test/browser/coach-look.spec.mjs --reporter=list --no-deps -g S3
+exit code: 1
+  ✘  1 [game] › test/browser/coach-look.spec.mjs:50:1 › S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly (8.9s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+R01: FAILED AS EXPECTED
+R02: FAILED AS EXPECTED
+R03: FAILED AS EXPECTED
+R04: FAILED AS EXPECTED
+R05: FAILED AS EXPECTED
+R06: FAILED AS EXPECTED
+R07: FAILED AS EXPECTED
+R08: FAILED AS EXPECTED
+R09: FAILED AS EXPECTED
+R10: FAILED AS EXPECTED
+R11: FAILED AS EXPECTED
+R12: FAILED AS EXPECTED
+R13: FAILED AS EXPECTED
+all 17 mutations failed as expected

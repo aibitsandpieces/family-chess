@@ -8,7 +8,7 @@ import { Chess } from "../vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { moveOf, uciOf } from "./patterns.js";
 import { momentSentences } from "./review.js";
 import { answerCard, dropCard, dueCards, explanation, judgeCard, playedSentence, prepareCard, sessionCards } from "./practice.js";
-import { PRACTICE, START, fill } from "./review-text.js";
+import { PRACTICE, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadCards, saveCards } from "./storage.js";
 
@@ -21,7 +21,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     showMe: $("practice-show-me"), next: $("practice-next"), back: $("practice-back"),
   };
   el.showMe.textContent = PRACTICE.showMe;
-  el.back.textContent = START.back;
+  // the back arrow shows an icon; its label is set by app.js (Phase 2d)
   let cards = [];
   let index = 0;
   let tries = 0;

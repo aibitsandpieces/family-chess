@@ -87,7 +87,7 @@ test("C5 progress: nothing is shown when there is too little data", async ({ pag
   await expect(page.locator("#progress-body .row")).toHaveCount(0);
   await page.locator("#progress-back").click();
   await expect(page.locator("#setup")).toBeVisible();
-  await expect(page.locator("#board")).toBeVisible();
+  await expect(page.locator("#board")).toBeHidden(); // Phase 2d: no board on the start screen (agreed, O2)
 });
 
 // ---- The suggestion (criterion 7) ----

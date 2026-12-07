@@ -96,3 +96,95 @@ export function slowEngine(page, factor) {
   }, factor);
 }
 
+
+// Phase 2d (agreed at the clarify gate): holds back the answer of every node-limited search (the
+// coach's and the lesson's) that starts once the test sets window.__holdNodes, until a "stop" lets it
+// go at once (as a real engine answers a stop at once). So a check after the move can never finish
+// within its budget, on a fast machine as on a slow one. The computer's own moves (a time limit) are
+// not touched. Nothing is added to the game: the test wraps the browser's Worker.
+export function holdEngineAfterFlag(page) {
+  return page.addInitScript(() => {
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (typeof message === "string" && message.startsWith("go ")) {
+        this.__held = message.startsWith("go nodes") && window.__holdNodes === true;
+        this.__stopped = false;
+      }
+      if (message === "stop") {
+        this.__stopped = true;
+        this.__release?.();
+      }
+      return send.call(this, message, ...rest);
+    };
+    const desc = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
+    Object.defineProperty(Worker.prototype, "onmessage", {
+      set(handler) {
+        const worker = this;
+        desc.set.call(this, (event) => {
+          if (worker.__held && !worker.__stopped && typeof event.data === "string" && event.data.startsWith("bestmove")) {
+            worker.__release = () => {
+              worker.__release = null;
+              worker.__held = false;
+              handler(event);
+            };
+            return;
+          }
+          handler(event);
+        });
+      },
+      get() {
+        return desc.get.call(this);
+      },
+    });
+  });
+}
+
+// Changed for the Phase 2b Resign test on 2026-12-07 (agreed by the overseer): holds back the answer
+// of every node-limited search that starts once the test sets window.__holdNodes, until the test
+// calls window.__releaseNodes() (or a "stop" lets that worker's answer go, as a real engine answers a
+// stop at once). The test decides exactly when the coach's check can finish, on any machine. The
+// computer's own moves (a time limit) are not touched. Nothing is added to the game.
+export function holdEngineUntilReleased(page) {
+  return page.addInitScript(() => {
+    window.__heldAnswers = [];
+    window.__releaseNodes = () => {
+      window.__holdNodes = false;
+      for (const release of window.__heldAnswers.splice(0)) release();
+    };
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (typeof message === "string" && message.startsWith("go ")) {
+        this.__held = message.startsWith("go nodes") && window.__holdNodes === true;
+        this.__stopped = false;
+      }
+      if (message === "stop") {
+        this.__stopped = true;
+        this.__release?.();
+      }
+      return send.call(this, message, ...rest);
+    };
+    const desc = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
+    Object.defineProperty(Worker.prototype, "onmessage", {
+      set(handler) {
+        const worker = this;
+        desc.set.call(this, (event) => {
+          if (worker.__held && !worker.__stopped && window.__holdNodes === true && typeof event.data === "string" && event.data.startsWith("bestmove")) {
+            const release = () => {
+              if (worker.__release !== release) return;
+              worker.__release = null;
+              worker.__held = false;
+              handler(event);
+            };
+            worker.__release = release;
+            window.__heldAnswers.push(release);
+            return;
+          }
+          handler(event);
+        });
+      },
+      get() {
+        return desc.get.call(this);
+      },
+    });
+  });
+}

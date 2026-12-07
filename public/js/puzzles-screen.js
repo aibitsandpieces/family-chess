@@ -8,7 +8,7 @@ import { uciOf } from "./patterns.js";
 import {
   PUZZLE_SETTINGS, judgePuzzleMove, markShown, markSolved, playAnswer, playerColour, puzzleStart, todaysPuzzles, validPuzzleData,
 } from "./puzzles.js";
-import { PUZZLES, START, fill } from "./review-text.js";
+import { PUZZLES, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadPuzzleRecord, savePuzzleRecord } from "./storage.js";
 
@@ -21,7 +21,7 @@ export function createPuzzlesScreen({ board, engine, engineFailed, storage, onBa
     showMe: $("puzzles-show-me"), next: $("puzzles-next"), back: $("puzzles-back"),
   };
   el.showMe.textContent = PUZZLES.showMe;
-  el.back.textContent = START.back;
+  // the back arrow shows an icon; its label is set by app.js (Phase 2d)
   let data = null;
   let loading = null;
   let list = [];

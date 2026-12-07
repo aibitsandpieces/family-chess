@@ -1,0 +1,32 @@
+
+===== B09: The last move is not marked
+command: npx playwright test test/browser/marks.spec.mjs test/browser/coach-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  2 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (2.3s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (2.0s)
+  ✓  4 [game] › test/browser/marks.spec.mjs:74:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (748ms)
+  ✘  1 [game] › test/browser/coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (10.6s)
+  ✘  5 [game] › test/browser/marks.spec.mjs:82:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (6.7s)
+  ✓  6 [game] › test/browser/coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (4.8s)
+  ✘  7 [game] › test/browser/marks.spec.mjs:113:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (6.7s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  3 failed
+  4 passed (20.5s)
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B17: The More row does not hold back a warning's buttons
+command: npx playwright test test/browser/coach-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (4.1s)
+  ✘  2 [game] › test/browser/coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (9.6s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+  1 passed (14.9s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B09: FAILED AS EXPECTED
+B17: FAILED AS EXPECTED
+all 2 mutations failed as expected

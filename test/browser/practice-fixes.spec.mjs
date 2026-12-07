@@ -117,6 +117,7 @@ test("C5 progress review N1: the same moves played in two games, in one page loa
     await expect(page.locator("#controls")).toBeVisible();
     await drag(page, "e2", "e4");
     await expect(page.locator("#board")).toHaveAttribute("data-thinking", "true");
+    await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
     await page.locator("#resign").click();
     await page.locator("#confirm-yes").click();
     await expect(page.locator("#status")).toHaveAttribute("data-outcome", "loss");

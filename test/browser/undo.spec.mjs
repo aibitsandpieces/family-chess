@@ -44,6 +44,7 @@ test("C9 undo is not offered after the game ends", async ({ page }) => {
   await drag(page, "e2", "e4");
   await waitForPlayerTurn(page);
   await expect(page.locator("#undo")).toBeEnabled();
+  await page.locator("#more").click(); // Phase 2d: Resign and New game are under More (agreed at the clarify gate, O1)
   await page.locator("#resign").click();
   await page.locator("#confirm-yes").click();
   await expect(page.locator("#undo")).toBeDisabled();

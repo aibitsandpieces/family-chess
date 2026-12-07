@@ -1,0 +1,33 @@
+
+===== S02: The warning's buttons do not wait while the Resign confirm shows
+command: npx playwright test test/browser/z-coach-warning.spec.mjs --reporter=list --no-deps -g Resign is pressed
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-warning.spec.mjs:77:1 › C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered (9.2s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q01: R1: only the box and its word take a press, not the whole row
+command: npx playwright test test/browser/look-fixes.spec.mjs --reporter=list --no-deps -g R1
+exit code: 1
+  ✘  1 [game] › test/browser/look-fixes.spec.mjs:101:1 › R1 Coach switch: a tap anywhere on its 44 px row, even at the far edge, turns it off and on (5.4s)
+    Error: expect(locator).toBeChecked({ checked: false }) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== Q02: R2: the check sentence comes before the lit squares sentence
+command: node --test test/unit/checklist-words.test.mjs
+exit code: 1
+ok 1 - S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+not ok 2 - S2 R2 checklist words: a check after the computer's move is said last, without naming which piece gives it
+ok 3 - N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+S02: FAILED AS EXPECTED
+Q01: FAILED AS EXPECTED
+Q02: FAILED AS EXPECTED
+all 3 mutations failed as expected
