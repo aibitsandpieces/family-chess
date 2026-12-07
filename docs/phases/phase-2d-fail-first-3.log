@@ -1,0 +1,14 @@
+
+===== B17: The More row does not hold back a warning's buttons
+command: npx playwright test test/browser/z-coach-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [coach] › test/browser/z-coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (3.6s)
+  ✘  2 [coach] › test/browser/z-coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (8.9s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+  1 passed (13.5s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B17: FAILED AS EXPECTED
+all 1 mutations failed as expected

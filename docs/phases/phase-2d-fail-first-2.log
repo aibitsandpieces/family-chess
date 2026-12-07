@@ -1,0 +1,44 @@
+
+===== M05: The last capture is remembered past a move that takes nothing
+command: node --test test/unit/material.test.mjs
+exit code: 1
+ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+not ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+not ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 4
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B13: The card never says what the last move took
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (5.7s)
+  ✘  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (6.0s)
+  ✘  3 [game] › test/browser/marks.spec.mjs:74:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (5.7s)
+  ✓  4 [game] › test/browser/marks.spec.mjs:82:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (1.8s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:113:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.5s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  3 failed
+  2 passed (23.4s)
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B19: The fonts are not loaded (no @font-face)
+command: npx playwright test test/browser/security-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/security-look.spec.mjs:9:1 › C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy (2.0s)
+  ✓  2 [game] › test/browser/security-look.spec.mjs:49:1 › J25 security: tampered checks counts in a saved game are thrown away, never shown (1.7s)
+  1 failed
+  1 passed (5.3s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+M05: FAILED AS EXPECTED
+B13: FAILED AS EXPECTED
+B19: FAILED AS EXPECTED
+all 3 mutations failed as expected

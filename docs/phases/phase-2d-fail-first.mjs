@@ -125,9 +125,9 @@ const MUTATIONS = [
     run: browser("checklist.spec.mjs"), fails: [T.unchanged] },
   { id: "B08", what: "The checklist opens on the computer's turn", edits: [{ file: APP, find: "  ui.checklistOpen.disabled = !game.isPlayerTurn() || Boolean(pendingConfirm) || warning || over;", replace: "  ui.checklistOpen.disabled = over;" }],
     run: browser("checklist.spec.mjs"), fails: [T.turn] },
-  // ---- browser: marks, bars and the last capture (marks.spec.mjs, z-coach-look.spec.mjs) ----
+  // ---- browser: marks, bars and the last capture (marks.spec.mjs, coach-look.spec.mjs) ----
   { id: "B09", what: "The last move is not marked", edits: [{ file: APP, find: "    if (last) marks.push({ square: last.slice(0, 2), kind: MARK.last }, { square: last.slice(2, 4), kind: MARK.last });", replace: "" }],
-    run: browser("marks.spec.mjs z-coach-look.spec.mjs"), fails: [T.marks, T.marksNew, "C3 marks: the coach's take-back takes the last-move marks back with the move"] },
+    run: browser("marks.spec.mjs coach-look.spec.mjs"), fails: [T.marks, T.marksNew, "C3 marks: the coach's take-back takes the last-move marks back with the move"] },
   { id: "B10", what: "The legal moves of a piece picked up are not marked", edits: [{ file: APP, find: "      picked = ok ? event.squareFrom : null;", replace: "      picked = null;" }],
     run: browser("marks.spec.mjs"), fails: [T.marks] },
   { id: "B11", what: "Check is not marked", edits: [{ file: APP, find: "      if (inCheck) marks.push({ square: inCheck, kind: MARK.check });", replace: "" }],
@@ -144,7 +144,7 @@ const MUTATIONS = [
   { id: "B16", what: "A practice screen opens over an unfinished game", edits: [{ file: APP, find: "  if (game && !(game.isOver() && view === \"home\")) return;\n  if (extra === name", replace: "  if (extra === name" }, { file: APP, find: "  ui.tabs.hidden = !tabs;", replace: "  ui.tabs.hidden = !(tabs || screenName === \"game\");" }],
     run: browser("tabs.spec.mjs"), fails: [T.tabsGame, T.tabsPlay] },
   { id: "B17", what: "The More row does not hold back a warning's buttons", edits: [{ file: APP, find: "  blocked: () => Boolean(pendingConfirm) || moreOpen,", replace: "  blocked: () => Boolean(pendingConfirm)," }],
-    run: browser("z-coach-look.spec.mjs"), fails: ["C1 More row: while it is open, a warning's buttons wait until it is closed"] },
+    run: browser("coach-look.spec.mjs"), fails: ["C1 More row: while it is open, a warning's buttons wait until it is closed"] },
   // ---- browser: fonts and other sites (security-look.spec.mjs) ----
   { id: "B18", what: "The page uses a font from another site", edits: [css('@font-face { font-family: "Other"; src: url("https://fonts.example.invalid/other.woff2") format("woff2"); }\nbody { font-family: Other, Inter, sans-serif; }')],
     run: browser("security-look.spec.mjs"), fails: [T.fonts] },

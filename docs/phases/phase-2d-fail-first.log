@@ -1,0 +1,648 @@
+
+===== F01: A vendored font file differs from the Fontsource package
+command: node --test test/unit/fonts.test.mjs
+exit code: 1
+not ok 1 - C6 fonts: the vendored font files match the pinned Fontsource packages exactly, with their OFL licence
+ok 2 - C6 fonts: the stylesheet loads only the vendored woff2 files, never another site
+ok 3 - C6 fonts: the Licences page lists both fonts with their licence and source
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F02: The stylesheet loads a font from another site
+command: node --test test/unit/fonts.test.mjs
+exit code: 1
+ok 1 - C6 fonts: the vendored font files match the pinned Fontsource packages exactly, with their OFL licence
+not ok 2 - C6 fonts: the stylesheet loads only the vendored woff2 files, never another site
+ok 3 - C6 fonts: the Licences page lists both fonts with their licence and source
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F03: The Licences page leaves out Fraunces
+command: node --test test/unit/fonts.test.mjs
+exit code: 1
+ok 1 - C6 fonts: the vendored font files match the pinned Fontsource packages exactly, with their OFL licence
+ok 2 - C6 fonts: the stylesheet loads only the vendored woff2 files, never another site
+not ok 3 - C6 fonts: the Licences page lists both fonts with their licence and source
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F04: An extra folder is vendored (the changed folder list in vendor.test.mjs)
+command: node --test test/unit/vendor.test.mjs
+exit code: 1
+ok 1 - vendor: dependencies are pinned to exact versions
+ok 2 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 3 - vendor: the Stockfish files match their recorded SHA-256 checksums
+not ok 4 - vendor: every third-party part keeps its licence file beside it
+ok 5 - vendor: Chessground is not used
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C01: A pinned piece counts as attacking (its own king's safety is not checked)
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+not ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+not ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+not ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 7
+# fail 3
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== C02: En passant names the square the capturing pawn lands on
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+not ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C03: Only one capture per pair of squares (promotion pieces merged)
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+not ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C04: Captures that attack something new are listed as threats too
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+not ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+not ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+not ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 7
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C05: The computer's castling lights only the king's squares
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+not ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C06: Defenders are counted before the attacker takes, not after
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+not ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C07: Captures are listed as checking moves
+command: node --test test/unit/checklist.test.mjs
+exit code: 1
+ok 1 - C4 checklist: six steps in the fixed order, the last without facts
+not ok 2 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 3 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 4 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+not ok 5 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 6 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 7 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 8 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 9 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+not ok 10 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+# tests 10
+# pass 7
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M01: Taken pieces in the order they were taken
+command: node --test test/unit/material.test.mjs
+exit code: 1
+not ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M02: A queen counts 8
+command: node --test test/unit/material.test.mjs
+exit code: 1
+ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+not ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M03: The last capture by en passant names the landing square
+command: node --test test/unit/material.test.mjs
+exit code: 1
+ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+not ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M04: A promotion with capture names the new piece
+command: node --test test/unit/material.test.mjs
+exit code: 1
+ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+not ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== M05: The last capture is remembered past a move that takes nothing
+command: node --test test/unit/material.test.mjs
+exit code: 1
+ok 1 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 2 - C2 material: en passant takes a pawn; castling takes nothing
+ok 3 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 4 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+not ok 5 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 6 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+# tests 6
+# pass 5
+# fail 1
+expected to fail: 2 test(s); DID NOT FAIL AS EXPECTED; did not fail: C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+
+===== H01: Show me is not counted
+command: node --test test/unit/checklist-help.test.mjs
+exit code: 1
+not ok 1 - C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+not ok 2 - C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+ok 3 - C4 checklist help: tampered checks counts are thrown away
+ok 4 - C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H02: A version 2 save without checks is thrown away
+command: node --test test/unit/checklist-help.test.mjs
+exit code: 1
+ok 1 - C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+not ok 2 - C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+ok 3 - C4 checklist help: tampered checks counts are thrown away
+ok 4 - C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H03: The checks count is not checked
+command: node --test test/unit/checklist-help.test.mjs
+exit code: 1
+ok 1 - C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+ok 2 - C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+not ok 3 - C4 checklist help: tampered checks counts are thrown away
+ok 4 - C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== H04: Show me still counts as on your own
+command: node --test test/unit/checklist-help.test.mjs
+exit code: 1
+not ok 1 - C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+ok 2 - C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+ok 3 - C4 checklist help: tampered checks counts are thrown away
+ok 4 - C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== T01: The checklist screen holds words of its own
+command: node --test test/unit/look-text.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+not ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== T02: An empty step presents silence as safety
+command: node --test test/unit/look-text.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+not ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== T03: The muted text colour is too pale
+command: node --test test/unit/look-text.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+not ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== T04: The checklist sets its facts as HTML
+command: node --test test/unit/look-text.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+not ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+# tests 5
+# pass 4
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B01: The tab bar shows on every screen
+command: npx playwright test test/browser/look.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps -g 390x844|C5 tabs
+exit code: 1
+  ✓   1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (1.5s)
+  ✘   2 [game] › test/browser/tabs.spec.mjs:21:1 › C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked when chosen; not on a practice card or checkmate practice (6.5s)
+  ✘   3 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (5.7s)
+  ✘   4 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back (5.9s)
+  ✘   5 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (6.3s)
+  ✘   6 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (8.5s)
+  ✘   7 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (8.4s)
+  ✘   8 [game] › test/browser/tabs.spec.mjs:119:1 › C5 tabs: during a game started from the start screen there are none, and a played move keeps them away (5.6s)
+  ✘   9 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (6.5s)
+  ✘  10 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (8.7s)
+  ✘  11 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (7.2s)
+  ✓  12 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (1.6s)
+  ✓  13 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (747ms)
+  ✘  14 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (5.7s)
+  ✓  15 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (785ms)
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+  11 failed
+  4 passed (59.2s)
+expected to fail: 5 test(s); FAILED AS EXPECTED
+
+===== B02: The game's buttons are too tall for a small phone
+command: npx playwright test test/browser/look.spec.mjs --reporter=list --no-deps -g the game screen has its parts.*320x568
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 320x568 (1.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: The game's back arrow has no label
+command: npx playwright test test/browser/look.spec.mjs --reporter=list --no-deps -g the game screen has its parts.*390x844
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (977ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The start screen leaves out the "last game" row (New game after the end deletes the game)
+command: npx playwright test test/browser/look.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps -g the start screen has its parts.*390x844|last game
+exit code: 1
+  ✘  1 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at 390x844 (6.3s)
+  ✘  2 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (9.0s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B05: The facts show before Show me
+command: npx playwright test test/browser/checklist.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/checklist.spec.mjs:20:1 › C4 checklist: six steps in the fixed order, the question before the facts, Show me on steps 1 to 5 only, and a clear end (5.9s)
+  ✘  2 [game] › test/browser/checklist.spec.mjs:58:1 › C4 checklist: Show me gives the facts and lights their squares, counts as help, and names no best move (1.0m)
+  ✓  3 [game] › test/browser/checklist.spec.mjs:101:1 › C4 checklist: opening and closing it leaves the game exactly as it was, and the game goes on (1.3s)
+  ✓  4 [game] › test/browser/checklist.spec.mjs:122:1 › C4 checklist: only on the player's turn; a game saved before Phase 2b (no coach data) offers the questions without Show me (1.5s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+  2 passed (1.2m)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: Show me is not counted as help
+command: npx playwright test test/browser/checklist.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/checklist.spec.mjs:20:1 › C4 checklist: six steps in the fixed order, the question before the facts, Show me on steps 1 to 5 only, and a clear end (1.4s)
+  ✘  2 [game] › test/browser/checklist.spec.mjs:58:1 › C4 checklist: Show me gives the facts and lights their squares, counts as help, and names no best move (807ms)
+  ✓  3 [game] › test/browser/checklist.spec.mjs:101:1 › C4 checklist: opening and closing it leaves the game exactly as it was, and the game goes on (1.2s)
+  ✓  4 [game] › test/browser/checklist.spec.mjs:122:1 › C4 checklist: only on the player's turn; a game saved before Phase 2b (no coach data) offers the questions without Show me (1.6s)
+  1 failed
+  3 passed (6.6s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B07: Closing the checklist changes the game (an undo is counted)
+command: npx playwright test test/browser/checklist.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/checklist.spec.mjs:20:1 › C4 checklist: six steps in the fixed order, the question before the facts, Show me on steps 1 to 5 only, and a clear end (1.4s)
+  ✓  2 [game] › test/browser/checklist.spec.mjs:58:1 › C4 checklist: Show me gives the facts and lights their squares, counts as help, and names no best move (1.3s)
+  ✘  3 [game] › test/browser/checklist.spec.mjs:101:1 › C4 checklist: opening and closing it leaves the game exactly as it was, and the game goes on (883ms)
+  ✓  4 [game] › test/browser/checklist.spec.mjs:122:1 › C4 checklist: only on the player's turn; a game saved before Phase 2b (no coach data) offers the questions without Show me (1.6s)
+  1 failed
+  3 passed (6.7s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B08: The checklist opens on the computer's turn
+command: npx playwright test test/browser/checklist.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/checklist.spec.mjs:20:1 › C4 checklist: six steps in the fixed order, the question before the facts, Show me on steps 1 to 5 only, and a clear end (1.3s)
+  ✓  2 [game] › test/browser/checklist.spec.mjs:58:1 › C4 checklist: Show me gives the facts and lights their squares, counts as help, and names no best move (1.3s)
+  ✓  3 [game] › test/browser/checklist.spec.mjs:101:1 › C4 checklist: opening and closing it leaves the game exactly as it was, and the game goes on (1.1s)
+  ✘  4 [game] › test/browser/checklist.spec.mjs:122:1 › C4 checklist: only on the player's turn; a game saved before Phase 2b (no coach data) offers the questions without Show me (5.9s)
+    Error: expect(locator).toBeDisabled() failed
+  1 failed
+  3 passed (10.7s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B09: The last move is not marked
+command: npx playwright test test/browser/marks.spec.mjs test/browser/z-coach-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (2.1s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (2.1s)
+  ✓  4 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (616ms)
+  ✘  2 [coach] › test/browser/z-coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (10.8s)
+  ✘  5 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (7.0s)
+  ✘  7 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (6.8s)
+  ✓  6 [coach] › test/browser/z-coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (8.8s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  3 failed
+  4 passed (21.4s)
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B10: The legal moves of a piece picked up are not marked
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (1.8s)
+  ✓  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (1.9s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (650ms)
+  ✘  4 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (5.6s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+  4 passed (13.2s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B11: Check is not marked
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (1.6s)
+  ✓  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (1.8s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (670ms)
+  ✘  4 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (5.6s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.7s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+  4 passed (13.0s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B12: Pawns count nothing in the material difference
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (5.7s)
+  ✓  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (1.9s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (666ms)
+  ✓  4 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (1.7s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.5s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+  4 passed (13.3s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B13: The card never says what the last move took
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (5.8s)
+  ✓  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (2.0s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (651ms)
+  ✓  4 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (1.7s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.5s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+  4 passed (13.5s)
+expected to fail: 3 test(s); DID NOT FAIL AS EXPECTED; did not fail: C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing | C3b capture: en passant by the computer names the pawn and the square it stood on
+
+===== B14: The piece taken last is not marked in the name bar
+command: npx playwright test test/browser/marks.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (5.9s)
+  ✘  2 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (6.1s)
+  ✓  3 [game] › test/browser/marks.spec.mjs:73:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (747ms)
+  ✓  4 [game] › test/browser/marks.spec.mjs:80:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (1.9s)
+  ✓  5 [game] › test/browser/marks.spec.mjs:111:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.6s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+  3 passed (18.7s)
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B15: The game's back arrow abandons an unfinished game without asking
+command: npx playwright test test/browser/tabs.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/tabs.spec.mjs:21:1 › C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked when chosen; not on a practice card or checkmate practice (1.3s)
+  ✘  2 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back (6.0s)
+  ✓  3 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (3.7s)
+  ✓  4 [game] › test/browser/tabs.spec.mjs:119:1 › C5 tabs: during a game started from the start screen there are none, and a played move keeps them away (1.8s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+  3 passed (14.9s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B16: A practice screen opens over an unfinished game
+command: npx playwright test test/browser/tabs.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/tabs.spec.mjs:21:1 › C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked when chosen; not on a practice card or checkmate practice (1.2s)
+  ✘  2 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back (5.7s)
+  ✘  3 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (8.6s)
+  ✘  4 [game] › test/browser/tabs.spec.mjs:119:1 › C5 tabs: during a game started from the start screen there are none, and a played move keeps them away (5.8s)
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+    Error: expect(locator).toBeHidden() failed
+  3 failed
+  1 passed (23.8s)
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B17: The More row does not hold back a warning's buttons
+command: npx playwright test test/browser/z-coach-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [coach] › test/browser/z-coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (4.7s)
+  ✘  2 [coach] › test/browser/z-coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (13.1s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+  1 passed (18.9s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B18: The page uses a font from another site
+command: npx playwright test test/browser/security-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✘  1 [game] › test/browser/security-look.spec.mjs:9:1 › C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy (2.1s)
+  ✓  2 [game] › test/browser/security-look.spec.mjs:46:1 › J25 security: tampered checks counts in a saved game are thrown away, never shown (1.8s)
+  1 failed
+  1 passed (5.6s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B19: The fonts are not loaded (no @font-face)
+command: npx playwright test test/browser/security-look.spec.mjs --reporter=list --no-deps
+exit code: 0
+  ✓  1 [game] › test/browser/security-look.spec.mjs:9:1 › C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy (1.8s)
+  ✓  2 [game] › test/browser/security-look.spec.mjs:46:1 › J25 security: tampered checks counts in a saved game are thrown away, never shown (1.8s)
+  2 passed (4.8s)
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy
+
+===== B20: A tampered checks count is kept (browser)
+command: npx playwright test test/browser/security-look.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [game] › test/browser/security-look.spec.mjs:9:1 › C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy (2.0s)
+  ✘  2 [game] › test/browser/security-look.spec.mjs:46:1 › J25 security: tampered checks counts in a saved game are thrown away, never shown (5.8s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+  1 passed (9.1s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== S01: The coach's check after a move is not cut off by its time budget
+command: npx playwright test test/browser/z-coach-speed.spec.mjs --reporter=list --no-deps -g held back
+exit code: 1
+  ✘  1 [coach timing] › test/browser/z-coach-speed.spec.mjs:56:1 › C11 coach speed: with the engine's answers held back after the move the check runs out of time: nothing shows, the computer replies within 2 s (13.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+F01: FAILED AS EXPECTED
+F02: FAILED AS EXPECTED
+F03: FAILED AS EXPECTED
+F04: FAILED AS EXPECTED
+C01: FAILED AS EXPECTED
+C02: FAILED AS EXPECTED
+C03: FAILED AS EXPECTED
+C04: FAILED AS EXPECTED
+C05: FAILED AS EXPECTED
+C06: FAILED AS EXPECTED
+C07: FAILED AS EXPECTED
+M01: FAILED AS EXPECTED
+M02: FAILED AS EXPECTED
+M03: FAILED AS EXPECTED
+M04: FAILED AS EXPECTED
+M05: DID NOT FAIL AS EXPECTED
+H01: FAILED AS EXPECTED
+H02: FAILED AS EXPECTED
+H03: FAILED AS EXPECTED
+H04: FAILED AS EXPECTED
+T01: FAILED AS EXPECTED
+T02: FAILED AS EXPECTED
+T03: FAILED AS EXPECTED
+T04: FAILED AS EXPECTED
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+B08: FAILED AS EXPECTED
+B09: FAILED AS EXPECTED
+B10: FAILED AS EXPECTED
+B11: FAILED AS EXPECTED
+B12: FAILED AS EXPECTED
+B13: DID NOT FAIL AS EXPECTED
+B14: FAILED AS EXPECTED
+B15: FAILED AS EXPECTED
+B16: FAILED AS EXPECTED
+B17: FAILED AS EXPECTED
+B18: FAILED AS EXPECTED
+B19: DID NOT FAIL AS EXPECTED
+B20: FAILED AS EXPECTED
+S01: FAILED AS EXPECTED
+3 mutation(s) did not fail as expected
+exit 1
