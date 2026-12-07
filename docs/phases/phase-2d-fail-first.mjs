@@ -28,7 +28,7 @@ const MA = "public/js/material.js";
 const ST = "public/js/coach-state.js";
 const TX = "public/js/review-text.js";
 const APP = "public/js/app.js";
-const look = (name, size) => `C1 C8 look: ${name} has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, at ${size}`;
+const look = (name, size) => `C1 C8 look: ${name} has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at ${size}`;
 const T = {
   pins: "C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture",
   pinDef: "C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is",
@@ -158,6 +158,33 @@ const MUTATIONS = [
   // ---- browser: the Phase 2b Resign test, changed 2026-12-07 (agreed by the overseer) ----
   { id: "S02", what: "The warning's buttons do not wait while the Resign confirm shows", edits: [{ file: APP, find: "  blocked: () => Boolean(pendingConfirm) || moreOpen,", replace: "  blocked: () => moreOpen," }],
     run: browser("z-coach-warning.spec.mjs", "Resign is pressed"), fails: ["C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered"] },
+  // ---- after the Phase 2d fresh review (2026-12-07) ----
+  { id: "R01", what: "S1: in check with nothing else attacked, the plain none sentence", edits: [{ file: CS, find: "lines.push(facts.check ? F.noneOtherAttacked : F.noneAttacked);", replace: "lines.push(F.noneAttacked);" }],
+    run: unit("checklist-words.test.mjs"), fails: ["S1 checklist words: in check with nothing else attacked, the second sentence says other pieces"] },
+  { id: "R02", what: "S2: step 1 says the moved piece gives check", edits: [{ file: TX, find: '    gaveCheck: "Your king is in check now.",', replace: '    gaveCheck: "It gives check.",' }],
+    run: unit("checklist-words.test.mjs"), fails: ["S2 checklist words: a check after the computer's move is said without naming which piece gives it"] },
+  { id: "R03", what: "S3: the coach's marks stay on the checklist's board", edits: [{ file: "public/css/app.css", find: 'body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #board .arrows { display: none; }', replace: "" }],
+    run: browser("coach-look.spec.mjs", "S3"), fails: ["S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly"] },
+  { id: "R04", what: "S4: the choices are 34 px tall", edits: [css(".choices label { min-height: 34px !important; height: 34px; }")],
+    run: browser("look.spec.mjs", "the start screen has its parts.*390x844"), fails: [look("the start screen", "390x844").replace("icon buttons, at", "icon buttons, with 44 px controls, at")] },
+  { id: "R05", what: "S6: focus is not given back to the Checklist button", edits: [{ file: APP, find: "    render();\n    ui.checklistOpen.focus();".replace("\\n", "\n"), replace: "    render();" }],
+    run: browser("look-fixes.spec.mjs", "S6 focus"), fails: ["S6 focus: it moves to the checklist's question, stays there on each step, and returns to the Checklist button; More and Close move it too"] },
+  { id: "R06", what: "S6: the taken pieces are not images and the capture sentence is not a status", edits: [{ file: "public/index.html", find: '<span id="player-taken" class="taken" role="img"></span>', replace: '<span id="player-taken" class="taken"></span>' }, { file: "public/index.html", find: ' role="status" aria-live="polite" hidden></p>', replace: " hidden></p>" }],
+    run: browser("look-fixes.spec.mjs", "S6 roles"), fails: ["S6 roles: the taken pieces are labelled images, the capture sentence and the facts are read out when they change"] },
+  { id: "R07", what: "N1: the start screen hides the engine's failure while a finished game is kept", edits: [{ file: APP, find: "  if (engineFailed && (!game?.isOver() || atHome())) return", replace: "  if (engineFailed && !game?.isOver()) return" }],
+    run: browser("look-fixes.spec.mjs", "N1"), fails: ["N1 status: the start screen shows the engine's failure message while a finished game is kept"] },
+  { id: "R08", what: "N2: the coordinates have no halo", edits: [{ file: "public/css/app.css", find: "stroke-linejoin: round; paint-order: stroke fill;", replace: "stroke-linejoin: round;" }],
+    run: unit("look-text.test.mjs"), fails: ["C8 contrast: every text colour on the background it is used on is at least 4.5:1"] },
+  { id: "R09", what: "N3: the six step names in one row on a narrow phone", edits: [{ file: "public/css/app.css", find: "@media (max-width: 480px), (min-aspect-ratio: 1/1) {\n  .step-bar".replace("\\n", "\n"), replace: "@media (max-width: 1px) {\n  .step-bar".replace("\\n", "\n") }],
+    run: browser("look-fixes.spec.mjs", "N3"), fails: ["N3 checklist: on a 320 px wide phone the step names are at least 11 px and each fits its box"] },
+  { id: "R10", what: "N4: one sentence for each promotion piece", edits: [{ file: CS, find: "    const g = m.promotion && groups.find(", replace: "    const g = false && groups.find(" }],
+    run: unit("checklist-words.test.mjs"), fails: ["N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it"] },
+  { id: "R11", what: "N5: an older saved game says nothing about Show me", edits: [{ file: CS, find: "(canShow ? CHECKLIST.think : CHECKLIST.noShowMe)", replace: '(canShow ? CHECKLIST.think : "")' }],
+    run: browser("look-fixes.spec.mjs", "N5"), fails: ["N5 checklist: a game saved before the coach data existed says plainly that Show me is not available"] },
+  { id: "R12", what: "N6: a long list of facts never says it scrolls", edits: [{ file: CS, find: "    el.more.hidden = !open || f.scrollHeight - f.clientHeight - f.scrollTop <= 2;", replace: "    el.more.hidden = true;" }],
+    run: browser("look-fixes.spec.mjs", "N6"), fails: ["N6 checklist: a list of facts longer than its box says it scrolls, until it is scrolled to the end"] },
+  { id: "R13", what: "N7: closing the checklist forgets the hint in progress", edits: [{ file: APP, find: "  onClose: () => {\n    render();".replace("\\n", "\n"), replace: "  onClose: () => {\n    coach.reset();\n    render();".replace(/\\n/g, "\n") }],
+    run: browser("coach-look.spec.mjs", "S3"), fails: ["S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly"] },
 ];
 
 // Throwaway copies live in the repo's scratch/ folder (never committed: listed in .git/info/exclude).
