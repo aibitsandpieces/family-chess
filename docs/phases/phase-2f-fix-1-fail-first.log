@@ -1,0 +1,378 @@
+
+===== R01: The page reloads on the switch whatever the game is doing
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+not ok 4 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+ok 5 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+ok 6 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 7 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 8 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 9 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 10 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 11 - C4 updates: the start-screen mark is read once and removed
+ok 12 - C4 updates: the page side and the worker never touch localStorage
+ok 13 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 13
+# pass 12
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R02: The start-screen mark is set when asking, not when switching
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+not ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+not ok 4 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+ok 5 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+ok 6 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 7 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 8 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 9 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 10 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 11 - C4 updates: the start-screen mark is read once and removed
+ok 12 - C4 updates: the page side and the worker never touch localStorage
+ok 13 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 13
+# pass 11
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== R03: A version asked for but replaced is never forgotten
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+ok 4 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+not ok 5 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+ok 6 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 7 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 8 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 9 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 10 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 11 - C4 updates: the start-screen mark is read once and removed
+ok 12 - C4 updates: the page side and the worker never touch localStorage
+ok 13 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 13
+# pass 12
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R04: The game lets a late switch reload it at any time
+command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g fresh review 1  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:248:1 › C4 update (fresh review 1): when Chrome lets the new version in only after the player has started a game, the game is never loaded again under the player (6.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R05: Install does not check its cache at the end
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+not ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 12
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R06: A cache miss is only fetched, never checked or kept
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+not ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 12
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R07: A cache miss keeps whatever the network sends
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+not ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 12
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R08: Redirected answers are kept
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+not ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 12
+# fail 3
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R09: Hidden files are listed
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+not ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 14
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R10: The Licences page has no tab icon
+command: node --test test/unit/app-manifest.test.mjs
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+not ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), plain shapes of our own, no picture or text from elsewhere
+ok 7 - C6 icons: cream pawn on the green; the maskable icon is full-bleed and keeps the pawn inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R11: A newer version arriving while one waits is not followed
+command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g fresh review 9  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:285:1 › C4 update (fresh review 9): with B waiting, a third version C arrives and replaces it; "Use it now" brings in C, its cache is whole and it works offline (31.8s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R12: The post-deploy check does not wait for the worker
+command: npx playwright test test/browser/z-offline-deploy.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [offline app] › test/browser/z-offline-deploy.spec.mjs:17:1 › C14 C2 post-deploy check (fresh review 3): the worker installs every listed file and the game loads again offline from it (2.5s)
+  ✘  2 [offline app] › test/browser/z-offline-deploy.spec.mjs:31:1 › C14 C2 post-deploy check (fresh review 3): a site whose worker cannot install (a file that does not match its list) fails the check (2.1s)
+  1 failed
+  1 passed (5.2s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R13: The post-deploy check passes without the offline load
+command: npx playwright test test/browser/z-offline-deploy.spec.mjs --reporter=list --no-deps
+exit code: 1
+  ✓  1 [offline app] › test/browser/z-offline-deploy.spec.mjs:17:1 › C14 C2 post-deploy check (fresh review 3): the worker installs every listed file and the game loads again offline from it (2.7s)
+  ✘  2 [offline app] › test/browser/z-offline-deploy.spec.mjs:31:1 › C14 C2 post-deploy check (fresh review 3): a site whose worker cannot install (a file that does not match its list) fails the check (32.2s)
+  1 failed
+  1 passed (35.7s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== R14: The worker does not answer a load of the start address (the post-deploy check must notice offline)
+command: npx playwright test test/browser/z-offline-deploy.spec.mjs --reporter=list --no-deps -g installs every listed file  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-deploy.spec.mjs:17:1 › C14 C2 post-deploy check (fresh review 3): the worker installs every listed file and the game loads again offline from it (2.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+R01: FAILED AS EXPECTED
+R02: FAILED AS EXPECTED
+R03: FAILED AS EXPECTED
+R04: FAILED AS EXPECTED
+R05: FAILED AS EXPECTED
+R06: FAILED AS EXPECTED
+R07: FAILED AS EXPECTED
+R08: FAILED AS EXPECTED
+R09: FAILED AS EXPECTED
+R10: FAILED AS EXPECTED
+R11: FAILED AS EXPECTED
+R12: FAILED AS EXPECTED
+R13: FAILED AS EXPECTED
+R14: FAILED AS EXPECTED
+all 14 mutations failed as expected
+
+===== The seven Phase 2f mutations brought up to date with the code after the fresh review, run again with docs/phases/phase-2f-fail-first.mjs
+
+===== S05: Install keeps files without checking their hashes
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+not ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+not ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+not ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 10
+# fail 5
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== S12: A file missing from the cache is not fetched
+command: node --test test/unit/app-sw.test.mjs
+exit code: 1
+not ok 1 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+not ok 2 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 3 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 4 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 5 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 6 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 7 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 8 - C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 9 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+not ok 10 - C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 11 - C3 service worker: the generated block holds only the version and the list
+ok 12 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+not ok 13 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 14 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 15 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+# tests 15
+# pass 11
+# fail 4
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== D03: "Use it now" does not mark the start screen
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+not ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+ok 4 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+ok 5 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+ok 6 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 7 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 8 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 9 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 10 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 11 - C4 updates: the start-screen mark is read once and removed
+ok 12 - C4 updates: the page side and the worker never touch localStorage
+ok 13 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 13
+# pass 12
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== D04: Any change of version reloads the page
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+not ok 4 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+ok 5 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+not ok 6 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 7 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 8 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 9 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 10 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 11 - C4 updates: the start-screen mark is read once and removed
+ok 12 - C4 updates: the page side and the worker never touch localStorage
+ok 13 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 13
+# pass 11
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B03: Cached files lose their headers (no Content Security Policy offline)
+command: npx playwright test test/browser/z-offline-play.spec.mjs --reporter=list --no-deps -g C5 offline  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-play.spec.mjs:104:1 › C5 offline: with the service worker in charge the Content Security Policy still holds, the page asks no other site for anything, and the cached page keeps its headers (735ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B06: The start of the app switches even with a game in progress
+command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g game in progress  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:161:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (24.3s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B07: After "Use it now" the game opens on the finished game, not the start screen
+command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g mid-game  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:74:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (12.5s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+S05: FAILED AS EXPECTED
+S12: FAILED AS EXPECTED
+D03: FAILED AS EXPECTED
+D04: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B07: FAILED AS EXPECTED
+all 7 mutations failed as expected

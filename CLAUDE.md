@@ -19,13 +19,15 @@ same every time, phone upright first): a start screen with a tab bar, name bars 
 side took, one card for status and coach messages, marks for the last move, legal moves and check,
 the sentence saying what the last move took, and a "Before you move" checklist of six steps whose
 facts come from plain code only. Phase 2e shows the whole checkmate of a mate in two: exact words,
-the computer's reply on the board, the player finding the mate, and a step-by-step replay. The game
-must never use Chess.com's name or feature names.
+the computer's reply on the board, the player finding the mate, and a step-by-step replay. Phase 2f
+makes it a home-screen app that works with no internet at all (a manifest, our own icons and a
+versioned service worker), with new versions brought in only from the start screen or at the next
+start of the app. The game must never use Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
 the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
 skewers and other endgame patterns, sound, themes, clocks, timers, streaks, bot personalities,
-online play.
+online play, an APK or Play Store package, push notifications, background sync.
 
 ## Where things are
 
@@ -56,11 +58,17 @@ online play.
   - `public/js/mate-line.js` (the reply, the fallback, the mate shown and the words, plain code and
     one engine search) and `mate-line-screen.js` (the second half and "Show the checkmate", shared
     by the lesson and the practice cards): Phase 2e.
+  - `public/sw.js` (the service worker: hand-written, with one block written by
+    `scripts/build-sw.mjs`), `public/js/updates.js` (its page side: registering, the new version
+    waiting, "Use it now"), `public/manifest.webmanifest` and `public/icons/` (the home-screen
+    icons, drawn by `scripts/build-icons.mjs` from the SVG sources in `assets/icons/`): Phase 2f.
   - `public/vendor/<name>@<version>/`: third-party files with their licences (fonts:
     `public/vendor/inter@5.3.1/`, `public/vendor/fraunces@5.3.1/`).
   - `public/data/openings.json`: opening names, generated (see below).
-- `scripts/`: local server, vendoring, openings generator, post-deploy check, fixture pickers
-  and the coach's long-search checks (`coach-deep.mjs`, never shipped).
+- `scripts/`: local server, vendoring, openings generator, post-deploy check, fixture pickers,
+  the coach's long-search checks (`coach-deep.mjs`, never shipped), and Phase 2f's service worker
+  list generator (`build-sw.mjs`, `npm run sw`) and icon maker (`build-icons.mjs`, `npm run icons`).
+- `assets/icons/`: the icons' SVG sources and `made-from.json` (never shipped).
 - `test/unit/`, `test/engine/`, `test/browser/`: Node unit tests, engine games and pattern
   checks, Playwright. `test/fixtures/`: fixture positions and games, with `SOURCE.md`.
 - `docs/phases/`: each phase's brief, clarify answers and fail-first evidence
@@ -155,7 +163,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   checked field by field in `public/js/coach-state.js`. Version 1 still loads, with the coach off
   for that game. Changed 2026-12-06 (Phase 2d, agreed at the clarify gate): version 2's counts may
   also hold `checks` (presses of the checklist's Show me); a version 2 game saved without it still
-  loads (it counts as 0) and new games always write it.
+  loads (it counts as 0) and new games always write it. Added 2026-12-07 (Phase 2f, agreed at the
+  clarify gate): an update can load a game saved by the previous version (a game in progress when
+  the app was closed goes on in the new version at the next start), so a change to the save format
+  must always keep loading the older version, in every future phase.
 - 2026-12-04: **Test hooks.** Browser tests reach special positions by writing a saved game into
   `localStorage` before loading, and read state from data attributes on `#board` and
   `#status`. No debug switches or test-only code in the shipped game. Extended 2026-12-05:
@@ -189,10 +200,23 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   gate): `#review` and `#practice` also have `data-half` (`""`, `first`, `second`, `done`),
   `data-defence`, `data-defence-by` (`engine` or `fallback`), `data-mate-try`, `data-mate-state`
   (`""`, `waiting`, `right`, `answer`, `revealed`, `skipped`), `data-mate` and `data-line-step`;
-  `data-try` and `data-revealed` keep their meaning (the first half).
+  `data-try` and `data-revealed` keep their meaning (the first half). Extended 2026-12-07 (Phase 2f,
+  agreed at the clarify gate): `#update-offer` has `data-state` (`ready` once a new version is
+  waiting, shown or not; otherwise `""`); tests may read the service worker's state through
+  `navigator.serviceWorker` and `caches` in `page.evaluate`.
 - 2026-12-04: **Caching.** Engine and other vendored files are cached by HTTP headers
   (`Cache-Control: public, max-age=31536000, immutable` for `/vendor/`), not a service worker.
   So a changed vendored file must always get a new versioned folder name.
+  Changed 2026-12-07 (owner's agreement, Phase 2f brief): there is now a service worker,
+  `public/sw.js`, so the game works with no internet. Vendored files keep their immutable headers
+  and versioned folders. `/sw.js` itself is served with `Cache-Control: no-cache, no-store,
+  must-revalidate` (a rule in `vercel.json`, which `scripts/serve.mjs` applies too) and registered
+  with `updateViaCache: "none"`, so new versions are always found. Every other file keeps the
+  default `public, max-age=0, must-revalidate`. The worker keeps every file under `public/` except
+  itself, listed with its SHA-256 in a generated block (`npm run sw`, `scripts/build-sw.mjs`); the
+  cache is named `family-chess-<VERSION>`, VERSION worked out from those hashes and the worker's own
+  code. `test/unit/app-sw.test.mjs` fails if the block is out of date, so after changing any file
+  in `public/` run `npm run sw` and commit `public/sw.js`.
 - 2026-12-04: **Local server.** `scripts/serve.mjs` (no dependencies) serves `public/` with the
   headers from `vercel.json`, so local runs and tests behave like Vercel.
 - 2026-12-04: **Security headers.** `vercel.json` sets a Content Security Policy (scripts from
@@ -603,6 +627,71 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     keeps the 600 ms pause without it); "Show the checkmate" comes only once the mate has finished
     playing; the lesson's Try again is disabled while the second half asks for the checkmate (a
     change to clarify answer Q11) and comes back when it ends.
+
+- 2026-12-07: **The home-screen app that works offline (Phase 2f).** Rules agreed at the clarify
+  gate: `docs/phases/phase-2f-clarify.md`. No new third-party code (no Workbox).
+  - Manifest: `public/manifest.webmanifest`, linked with `crossorigin="use-credentials"` (so install
+    also works on a Vercel preview behind a sign-in). Name and short name "Family chess",
+    description, id, start URL and scope "./", display standalone, orientation portrait (locks the
+    installed app upright; a computer ignores it), background and theme colour #f4efe6 (and a
+    matching theme-color meta tag), lang en-GB. Its words are the templates file's `APP`, and a test
+    checks they match. Icons: our own cream pawn on the green, 192 and 512 px for any use and for
+    masking (full-bleed, the pawn inside the central safe zone), drawn from `assets/icons/*.svg` by
+    `scripts/build-icons.mjs` with the Playwright Chromium; `assets/icons/made-from.json` records each
+    SVG's hash and a test fails if an SVG changes without `npm run icons`. The tab icon is the 192 px
+    icon. No install prompt or hint of our own: Chrome's "Install app" is enough.
+  - The worker: install fetches every listed file (vendored ones may come from the browser's own
+    copy, the rest with `cache: "no-cache"`), checks each SHA-256 (one retry with `cache: "reload"`),
+    and fails if a file still does not match, so a version is never made of two deploys; no
+    skipWaiting on install. Activate deletes only `family-chess-*` caches of other versions, then
+    claims the open pages. Fetch: same-site GETs of listed files come from the current cache (a
+    navigation to "/" gets `index.html`, its query ignored); anything else goes to the network.
+    Cached responses keep their headers, so the Content Security Policy also applies offline.
+  - Updates: the browser checks `/sw.js` on every navigation, and the page asks again when the app
+    comes back into view, at most once an hour. A new version installs in the background and waits.
+    It is used: (a) from "A new version is ready." with "Use it now" (words in `UPDATE`), shown only
+    on the start screen (never in a game, the lesson, the checklist or a practice screen); the page
+    reloads only after asking, and a one-time sessionStorage mark (`family-chess:after-update`)
+    opens it on the start screen, a finished game kept; (b) at the next start of the app: a fully
+    closed app gets the new version from the browser itself (a saved game in progress then goes on
+    in the new version; see Saving), and a page that loads again with a version waiting switches at
+    once, as soon as the game's engine has loaded (or failed), only when no game is in progress and
+    nothing else is open. Found during the build: Chrome holds a new version back while the old one
+    is still answering the engine's own file requests, and in about 1 in 15 starts with two browsers
+    busy it never let it in; waiting for the engine made 60 of 60 runs pass.
+  - Saved data in localStorage is never read or written by the update code or the worker. In the
+    installed app only, the page asks once, silently, that the browser keep the site's files and
+    data when space runs low (`navigator.storage.persist()`; Chrome decides without asking).
+  - Accepted edge case: with two tabs open on a computer, "Use it now" in one switches the other's
+    files too; that tab keeps the code it already loaded and is never reloaded, and only a later
+    fetch there (for example `puzzles.json`) comes from the new version.
+  - Nothing in the game needs the network, so it never says anything about being offline.
+  - Tests: every earlier Playwright project runs with `serviceWorkers: "block"` (so page.route,
+    server hit counts and timings are exactly as before); the "offline app" project
+    (`z-offline-*.spec.mjs`) runs last with them allowed. Its tests run their own server and switch
+    it between versions (`startServer({ dir })`) or stop it as well as setting the browser offline.
+    Chrome's installability check is read over CDP in the full Chromium with a fresh persistent
+    profile (the headless shell answers nothing). The post-deploy check also checks the deployed
+    `/sw.js` headers and the manifest.
+  - Changes after the Phase 2f fresh review (2026-12-07):
+    * When the new version really takes over (Chrome can hold it back), the page loads again only if
+      the game still allows it (`canReload`: no game in progress and nothing else open); otherwise it
+      keeps the code it has, as in the two-tab case, and forgets the ask. The start-screen mark is set
+      only then. A version asked for but replaced by a newer one before it took over is forgotten, and
+      the newer one is offered.
+    * Install fails unless, at its end, its cache still exists and holds every listed file (an older
+      version taking over meanwhile deletes it, and later puts would land nowhere), so the browser
+      tries again. A listed file missing from the cache is fetched, checked and kept again; one that
+      does not match is used but not kept. A redirected answer is never kept.
+    * The post-deploy check also waits for the worker to be in charge, checks that one
+      `family-chess-*` cache holds as many files as the deployed list, then sets the browser offline,
+      loads again (the page must come from the worker) and waits for the engine.
+    * `scripts/build-sw.mjs` skips hidden files (and a test checks `public/` has none); the Licences
+      page has the tab icon too.
+    * Accepted edge case (first visit): the page's own files come from the network while the worker
+      installs, so if a new version is put up in those seconds the page open then may be the older
+      version while the cache holds the newer one (or the install fails its checks and is tried
+      again). From the next start everything comes from one version.
 
 ## Conventions
 
