@@ -152,7 +152,13 @@ const MUTATIONS = [
     run: browser("z-offline-play.spec.mjs", "C2 offline"), fails: [T.offline] },
   { id: "B03", what: "Cached files lose their headers (no Content Security Policy offline)", regen: true, edits: [{ file: SW, find: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return response;", replace: "    if (response.ok && (await sha256(await response.clone().arrayBuffer())) === hash) return new Response(await response.arrayBuffer());" }],
     run: browser("z-offline-play.spec.mjs", "C5 offline"), fails: [T.csp] },
-  { id: "B04", what: "The offer shows on every screen, in the middle of a game too", regen: true, edits: [{ file: APPJS, find: "  ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();", replace: "  ui.updateOffer.hidden = !updates.ready();" }],
+  // (The offer sits inside the start screen's own section, which is hidden in a game, so the
+  // mutation also moves it into the one card, as a bug that shows it during a game would.)
+  { id: "B04", what: "The offer shows on every screen, in the middle of a game too", regen: true, edits: [
+    { file: APPJS, find: "  ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();", replace: "  ui.updateOffer.hidden = !updates.ready();" },
+    { file: "public/index.html", find: '        <div id="update-offer" class="update-offer" data-state="" role="status" hidden><span id="update-offer-text"></span> <button type="button" id="update-use"></button></div>\n', replace: "" },
+    { file: "public/index.html", find: '<p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>\n', replace: '<p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>\n<div id="update-offer" class="update-offer" data-state="" role="status" hidden><span id="update-offer-text"></span> <button type="button" id="update-use"></button></div>\n' },
+  ],
     run: browser("z-offline-update.spec.mjs", "mid-game"), fails: [T.mid] },
   { id: "B05", what: "A new version takes over as soon as it installs", regen: true, edits: [{ file: SW, find: "    const cache = await caches.open(CACHE);\n    // a file kept", replace: "    self.skipWaiting();\n    const cache = await caches.open(CACHE);\n    // a file kept" }],
     run: browser("z-offline-update.spec.mjs", "mid-game|game in progress"), fails: [T.mid, T.inGame] },
