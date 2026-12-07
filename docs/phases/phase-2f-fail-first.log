@@ -394,11 +394,11 @@ expected to fail: 1 test(s); FAILED AS EXPECTED
 ===== H05: The deployed service worker file is cached (the post-deploy check must notice)
 command: npx playwright test test/browser/post-deploy.spec.mjs --reporter=list --no-deps
 exit code: 1
-  ✘  1 [game] › test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (2.1s)
-  ✓  2 [game] › test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (465ms)
+  ✘  1 [game] › test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (1.9s)
+  ✓  2 [game] › test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (479ms)
     Error: Command failed: /opt/node22/bin/node scripts/post-deploy-check.mjs http://127.0.0.1:4173/
   1 failed
-  1 passed (3.6s)
+  1 passed (3.4s)
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
 ===== D01: Registered without bypassing the HTTP cache
@@ -410,13 +410,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -429,13 +430,14 @@ not ok 2 - C4 updates: a new version is reported once it has installed, only whe
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -448,13 +450,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 not ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -467,13 +470,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 not ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -486,13 +490,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 not ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 not ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 not ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 7
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 8
 # fail 3
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -505,13 +510,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-not ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+not ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -524,13 +530,34 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-not ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+not ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== D10: The start of the app does not wait for the engine to load
+command: node --test test/unit/app-updates.test.mjs
+exit code: 1
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 1 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 2 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+not ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -543,19 +570,20 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-not ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+not ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
       '  reviewFailed: $("review-failed"),\n' +
       '  document.body.dataset.engine = "failed";\n' +
       '  rejectEngine(new Error("engine failed"));\n' +
       reviewFailed: $("review-failed"),
       document.body.dataset.engine = "failed";
       rejectEngine(new Error("engine failed"));
-# tests 10
-# pass 9
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -568,13 +596,14 @@ ok 2 - C4 updates: a new version is reported once it has installed, only when an
 ok 3 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
 ok 4 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
 ok 5 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
-ok 6 - C4 updates: coming back into view checks for a new version at most once an hour
-ok 7 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
-ok 8 - C4 updates: the start-screen mark is read once and removed
-ok 9 - C4 updates: the page side and the worker never touch localStorage
-not ok 10 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
-# tests 10
-# pass 9
+ok 6 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 7 - C4 updates: coming back into view checks for a new version at most once an hour
+ok 8 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 9 - C4 updates: the start-screen mark is read once and removed
+ok 10 - C4 updates: the page side and the worker never touch localStorage
+not ok 11 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+# tests 11
+# pass 10
 # fail 1
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -589,7 +618,7 @@ expected to fail: 2 test(s); FAILED AS EXPECTED
 ===== B02: The puzzles file is left out of the worker's list
 command: npx playwright test test/browser/z-offline-play.spec.mjs --reporter=list --no-deps -g C2 offline  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-play.spec.mjs:20:1 › C2 offline: after one visit the game, its engine, a finished game's lesson, practice, puzzles, checkmate practice, progress and Licences all work with no network (11.6s)
+  ✘  1 [offline app] › test/browser/z-offline-play.spec.mjs:20:1 › C2 offline: after one visit the game, its engine, a finished game's lesson, practice, puzzles, checkmate practice, progress and Licences all work with no network (11.5s)
     Error: expect(locator).toHaveAttribute(expected) failed
     Received: "failed"
         14 × locator resolved to <section data-fen="" id="puzzles" data-date="" data-step="" data-index="" data-theme="" data-puzzle="" class="extra card" data-state="failed" aria-label="Puzzles" data-result="waiting" data-solved-today="0">…</section>
@@ -600,14 +629,14 @@ expected to fail: 1 test(s); FAILED AS EXPECTED
 ===== B03: Cached files lose their headers (no Content Security Policy offline)
 command: npx playwright test test/browser/z-offline-play.spec.mjs --reporter=list --no-deps -g C5 offline  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-play.spec.mjs:104:1 › C5 offline: with the service worker in charge the Content Security Policy still holds, the page asks no other site for anything, and the cached page keeps its headers (724ms)
+  ✘  1 [offline app] › test/browser/z-offline-play.spec.mjs:104:1 › C5 offline: with the service worker in charge the Content Security Policy still holds, the page asks no other site for anything, and the cached page keeps its headers (796ms)
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
 ===== B04: The offer shows on every screen, in the middle of a game too
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g mid-game  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (7.5s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (7.6s)
     Error: expect(locator).toBeHidden() failed
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
@@ -615,8 +644,8 @@ expected to fail: 1 test(s); FAILED AS EXPECTED
 ===== B05: A new version takes over as soon as it installs
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g mid-game|game in progress  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (32.2s)
-  ✘  2 [offline app] › test/browser/z-offline-update.spec.mjs:152:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (24.5s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (32.1s)
+  ✘  2 [offline app] › test/browser/z-offline-update.spec.mjs:152:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (32.2s)
     Error: expect(locator).toHaveAttribute(expected) failed
     Error: expect(locator).toHaveAttribute(expected) failed
   2 failed
@@ -625,7 +654,7 @@ expected to fail: 2 test(s); FAILED AS EXPECTED
 ===== B06: The start of the app switches even with a game in progress
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g game in progress  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:152:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (24.0s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:152:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (23.0s)
     Error: expect(locator).toHaveAttribute(expected) failed
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
@@ -633,7 +662,7 @@ expected to fail: 1 test(s); FAILED AS EXPECTED
 ===== B07: After "Use it now" the game opens on the finished game, not the start screen
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g mid-game  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (11.2s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (10.4s)
     Error: expect(locator).toHaveAttribute(expected) failed
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
@@ -641,28 +670,28 @@ expected to fail: 1 test(s); FAILED AS EXPECTED
 ===== B08: Using the new version touches saved data
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g mid-game  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (6.1s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:65:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (5.7s)
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
 ===== B09: No switch at the start of the app
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g starts again  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:132:1 › C4 update: when the app starts again with a new version waiting, it is used at once if no game is in progress (20.1s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:132:1 › C4 update: when the app starts again with a new version waiting, it is used at once if no game is in progress (20.3s)
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
 ===== B10: The offer's button is too small on a phone
 command: npx playwright test test/browser/z-offline-update.spec.mjs --reporter=list --no-deps -g fits every screen  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:193:1 › C4 update: the start screen with the offer, the practice offer and the last game row fits every screen size, and every control is at least 44 by 44 px (2.4s)
+  ✘  1 [offline app] › test/browser/z-offline-update.spec.mjs:193:1 › C4 update: the start screen with the offer, the practice offer and the last game row fits every screen size, and every control is at least 44 by 44 px (2.5s)
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
 ===== B11: The manifest asks for a browser tab (Chrome's installability check fails)
 command: npx playwright test test/browser/z-offline-install.spec.mjs --reporter=list --no-deps -g finds the game installable  (worker list written again first)
 exit code: 1
-  ✘  1 [offline app] › test/browser/z-offline-install.spec.mjs:10:1 › C1 install: Chrome finds the game installable: the manifest has no errors and there are no installability errors (1.3s)
+  ✘  1 [offline app] › test/browser/z-offline-install.spec.mjs:10:1 › C1 install: Chrome finds the game installable: the manifest has no errors and there are no installability errors (1.2s)
   1 failed
 expected to fail: 1 test(s); FAILED AS EXPECTED
 
@@ -699,6 +728,7 @@ D04: FAILED AS EXPECTED
 D05: FAILED AS EXPECTED
 D06: FAILED AS EXPECTED
 D07: FAILED AS EXPECTED
+D10: FAILED AS EXPECTED
 D08: FAILED AS EXPECTED
 D09: FAILED AS EXPECTED
 B01: FAILED AS EXPECTED
@@ -712,4 +742,4 @@ B08: FAILED AS EXPECTED
 B09: FAILED AS EXPECTED
 B10: FAILED AS EXPECTED
 B11: FAILED AS EXPECTED
-all 45 mutations failed as expected
+all 46 mutations failed as expected
