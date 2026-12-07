@@ -1,5 +1,7 @@
 // Post-deploy check: loads the game at a URL, starts a game, plays one legal move,
-// and waits for the computer's legal reply. Exits 0 on success, 1 on failure.
+// and waits for the computer's legal reply. Phase 2f: it also checks that the deployed service
+// worker file is served with no caching (so phones find new versions) and that the home-screen
+// manifest loads. Exits 0 on success, 1 on failure.
 // Usage: node scripts/post-deploy-check.mjs https://your-site.example/
 import { chromium } from "@playwright/test";
 import { Chess } from "../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
@@ -47,7 +49,16 @@ async function check() {
       chess.undo();
       return same;
     });
-    return { ok: Boolean(reply), url, playerMove: "e2e4", computerReply: reply ? reply.lan : null, legal: Boolean(reply), fen: after };
+    const sw = await fetch(new URL("sw.js", url), { cache: "no-store" });
+    const swCache = sw.headers.get("cache-control") ?? "";
+    const swNoCache = sw.ok && /no-store/.test(swCache) && /no-cache/.test(swCache);
+    const manifestResponse = await fetch(new URL("manifest.webmanifest", url), { cache: "no-store" });
+    const manifest = manifestResponse.ok ? await manifestResponse.json().catch(() => null) : null;
+    const manifestOk = Boolean(manifest?.name && manifest.display === "standalone" && manifest.icons?.length);
+    return {
+      ok: Boolean(reply) && swNoCache && manifestOk, url, playerMove: "e2e4", computerReply: reply ? reply.lan : null, legal: Boolean(reply), fen: after,
+      swCacheControl: swCache, swNoCache, manifestOk,
+    };
   } finally {
     await browser.close();
   }
