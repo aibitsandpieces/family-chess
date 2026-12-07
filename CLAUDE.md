@@ -471,7 +471,7 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `docs/phases/phase-2d-design/`; rules agreed at the clarify gate: `docs/phases/phase-2d-clarify.md`).
   - Colours as the design (background #f4efe6, cards white, ink #2b2a26, muted #6b6458, green
     #2f6b4f, pale green #dcebe2, gold for the practice offer, red only for a lost piece; board
-    #efe5cf and #b08a62; coordinates #6b4f33 and #2b2a26 so they read at 4.5:1). Inter for text,
+    #efe5cf and #b08a62; coordinates #6b4f33 and #2b2a26 so they read at 4.5:1; changed 2026-12-07 after the fresh review to dark #2b2a26 on a light #f6efe0 halo, so they also read at 4.5:1 on marked squares). Inter for text,
     Fraunces for headings, self-hosted. Line icons as inline SVG, never emoji; icon-only buttons get
     an aria-label from the templates (set from JS, never written in `index.html`).
   - One column on a phone held upright: header, name bar, board, name bar, the one card, the
