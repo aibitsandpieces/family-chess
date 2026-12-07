@@ -655,7 +655,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     opens it on the start screen, a finished game kept; (b) at the next start of the app: a fully
     closed app gets the new version from the browser itself (a saved game in progress then goes on
     in the new version; see Saving), and a page that loads again with a version waiting switches at
-    once while loading only when no game is in progress.
+    once, as soon as the game's engine has loaded (or failed), only when no game is in progress and
+    nothing else is open. Found during the build: Chrome holds a new version back while the old one
+    is still answering the engine's own file requests, and in about 1 in 15 starts with two browsers
+    busy it never let it in; waiting for the engine made 60 of 60 runs pass.
   - Saved data in localStorage is never read or written by the update code or the worker. In the
     installed app only, the page asks once, silently, that the browser keep the site's files and
     data when space runs low (`navigator.storage.persist()`; Chrome decides without asking).

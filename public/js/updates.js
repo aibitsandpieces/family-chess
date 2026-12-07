@@ -3,7 +3,7 @@
 // - Notices a new version waiting. The game offers it only on the start screen ("Use it now"), never
 //   during a game or a lesson try.
 // - At the start of the app, if a new version is already waiting and the game allows it (no game in
-//   progress), switches to it at once, while the game is still loading.
+//   progress, nothing else open), switches to it at once, as soon as the engine has loaded.
 // - Asks the browser to check for a new version when the app comes back into view, at most once an
 //   hour (an installed app brought back from the background does not load the page again).
 // - In the installed app only, asks once, silently, that the browser keep this game's files and saved
@@ -35,6 +35,7 @@ export function watchForUpdates({
   win = globalThis.window,
   session = globalThis.sessionStorage,
   now = () => Date.now(),
+  startAfter = Promise.resolve(),
 } = {}) {
   const sw = nav?.serviceWorker;
   let registration = null;
@@ -85,6 +86,9 @@ export function watchForUpdates({
 
   (async () => {
     try {
+      // Only once the game's engine has loaded (or failed): Chrome holds a new version back while
+      // the old one is still answering the engine's own file requests, sometimes for good.
+      await startAfter;
       // At the start: a version already waiting is used at once if the game allows it.
       const existing = await sw.getRegistration();
       if (existing?.waiting && sw.controller) {

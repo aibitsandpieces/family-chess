@@ -1200,4 +1200,5 @@ computerTurn();
 updates = watchForUpdates({
   onChange: render,
   canSwitchAtStart: () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen(),
+  startAfter: engineReady,
 });

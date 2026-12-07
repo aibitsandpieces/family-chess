@@ -129,3 +129,13 @@ New tests
 - Q18: agreed, no strength run (say so in the report).
 - Q19, Q20: agreed.
 - The report includes the owner's install steps for his Pixel in plain words.
+
+## Changes made during the build (2026-12-07)
+
+- Q11(b): the switch at the start of the app waits until the game's engine has loaded (or failed),
+  then checks that no game is in progress and nothing else is open. In repeated runs of the "starts
+  again" test with two browsers at once, about 1 in 15 starts never switched: the waiting version
+  received "use-now" but Chrome never activated it, because the old version was still answering the
+  engine's own file requests (the page asked while it was still loading). With the wait, 60 of 60
+  runs passed. The worker also keeps itself alive for the switch (`event.waitUntil(skipWaiting())`).
+  A unit test checks that nothing is registered or switched before the engine has loaded.

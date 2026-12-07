@@ -154,6 +154,20 @@ test("C4 updates: at the start of the app a waiting version is used at once only
   assert.equal(asked, 0);
 });
 
+test("C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)", async () => {
+  let loaded;
+  const engineLoaded = new Promise((r) => (loaded = r));
+  const b = browser({ waiting: worker("installed") });
+  watch(b, { canSwitchAtStart: () => true, startAfter: engineLoaded });
+  await settle();
+  assert.deepEqual(b.sw.registered, []);
+  assert.deepEqual(b.registration.waiting.messages, []);
+  loaded();
+  await settle();
+  await settle();
+  assert.deepEqual(b.registration.waiting.messages, ["use-now"]);
+});
+
 test("C4 updates: coming back into view checks for a new version at most once an hour", async () => {
   let clock = 1_000_000;
   const b = browser();
