@@ -33,6 +33,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
   let afterReply = null; // the position the checkmate is asked for in
   let answer = null;
   let busy = false;
+  let ready = false; // the board takes a try at the checkmate now
 
   function resetState() {
     token++;
@@ -48,6 +49,8 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     afterReply = null;
     answer = null;
     busy = false;
+    ready = false;
+    button.disabled = false;
   }
 
   // A new moment or card is shown: a mate in two starts its first half; anything else has none.
@@ -136,8 +139,11 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     waitForMate();
   }
 
+  // The feedback for a wrong try comes once the board is ready for the next one.
   function waitForMate() {
     mateState = "waiting";
+    ready = true;
+    if (tries > 0) feedback.textContent = MATE_LINE.notQuite;
     const my = token;
     const chess = new Chess(afterReply);
     const colour = chess.turn();
@@ -147,6 +153,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       const move = chess.moves({ verbose: true }).find((x) => x.from === event.squareFrom && x.to === event.squareTo && (!x.promotion || x.promotion === "q"));
       if (!move) return false;
       setInput(false);
+      ready = false;
       judgeMate(uciOf(move), my);
       return true;
     }, colour);
@@ -167,7 +174,6 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       return;
     }
     tries++;
-    feedback.textContent = tries < 2 ? MATE_LINE.notQuite : MATE_LINE.answer;
     draw();
     await wait(PAUSE_MS);
     if (my !== token) return;
@@ -197,9 +203,10 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
   }
 
   // "Show me", offered only after a wrong try at the checkmate.
-  const showMeOffered = () => half === "second" && mateState === "waiting" && tries > 0;
+  const showMeOffered = () => half === "second" && mateState === "waiting" && ready && tries > 0;
   function showMe() {
     if (!showMeOffered()) return false;
+    ready = false;
     showMate("revealed", MATE_LINE.hereIs);
     return true;
   }
@@ -208,6 +215,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
   async function replayNext() {
     if (busy || !line || line.moves.length < 3) return;
     busy = true;
+    button.disabled = true;
     const my = token;
     setInput(false);
     const step = lineStep === 0 || lineStep === 3 ? 1 : lineStep + 1;
@@ -221,6 +229,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     if (my !== token) return;
     lineStep = step;
     busy = false;
+    button.disabled = false;
     draw();
   }
 
