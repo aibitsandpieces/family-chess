@@ -673,6 +673,25 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     Chrome's installability check is read over CDP in the full Chromium with a fresh persistent
     profile (the headless shell answers nothing). The post-deploy check also checks the deployed
     `/sw.js` headers and the manifest.
+  - Changes after the Phase 2f fresh review (2026-12-07):
+    * When the new version really takes over (Chrome can hold it back), the page loads again only if
+      the game still allows it (`canReload`: no game in progress and nothing else open); otherwise it
+      keeps the code it has, as in the two-tab case, and forgets the ask. The start-screen mark is set
+      only then. A version asked for but replaced by a newer one before it took over is forgotten, and
+      the newer one is offered.
+    * Install fails unless, at its end, its cache still exists and holds every listed file (an older
+      version taking over meanwhile deletes it, and later puts would land nowhere), so the browser
+      tries again. A listed file missing from the cache is fetched, checked and kept again; one that
+      does not match is used but not kept. A redirected answer is never kept.
+    * The post-deploy check also waits for the worker to be in charge, checks that one
+      `family-chess-*` cache holds as many files as the deployed list, then sets the browser offline,
+      loads again (the page must come from the worker) and waits for the engine.
+    * `scripts/build-sw.mjs` skips hidden files (and a test checks `public/` has none); the Licences
+      page has the tab icon too.
+    * Accepted edge case (first visit): the page's own files come from the network while the worker
+      installs, so if a new version is put up in those seconds the page open then may be the older
+      version while the cache holds the newer one (or the install fails its checks and is tried
+      again). From the next start everything comes from one version.
 
 ## Conventions
 

@@ -139,3 +139,23 @@ New tests
   engine's own file requests (the page asked while it was still loading). With the wait, 60 of 60
   runs passed. The worker also keeps itself alive for the switch (`event.waitUntil(skipWaiting())`).
   A unit test checks that nothing is registered or switched before the engine has loaded.
+
+## Changes after the fresh review (2026-12-07)
+
+The fresh review of fead10d found no blockers. Folded in (each checked first and found right):
+1. A late switch could reload mid-game: the page now reloads only if `canReload()` (no game in
+   progress, nothing else open) still holds when the new version takes over; otherwise it forgets the
+   ask. Tested in the browser by holding the old version busy with one request the test keeps open.
+2. An activate could delete a newer version's half-filled cache: install now checks its cache exists
+   and holds every file at the end; a cache miss is fetched, checked and kept again.
+3. The post-deploy check now proves the worker installs and the game loads offline; redirected
+   answers are refused.
+4. Covered by 2 (a miss is put back).
+5. Hidden files are skipped; `public/` has none (tested).
+6. The Licences page has the tab icon.
+7. The start-screen mark is set only when the switch really happens.
+8. The first-visit mixed-version case is noted in CLAUDE.md.
+9. A browser test with a third version C replacing a waiting B: "Use it now" brings in C, its cache
+   is whole and it works offline. The exact race of item 2 (B taking over while C is still being
+   kept) is proved with the unit stand-ins rather than in the browser, where its timing cannot be
+   held.
