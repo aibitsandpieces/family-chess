@@ -186,6 +186,12 @@ test("C2 steady board: the box changes when the phone turns or the window is res
   for (const shape of shapes) {
     await page.setViewportSize(shape);
     await expect.poll(() => boardBox(page)).not.toBe(boxes.at(-1));
+    // the resize has finished: the box reads the same twice, 200 ms apart
+    await expect.poll(async () => {
+      const a = await boardBox(page);
+      await page.waitForTimeout(200);
+      return a === (await boardBox(page));
+    }).toBe(true);
     const step = steady(page);
     await step(`${shape.width}x${shape.height}`);
     await page.locator("#more").click();

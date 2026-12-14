@@ -700,24 +700,6 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
       version while the cache holds the newer one (or the install fails its checks and is tried
       again). From the next start everything comes from one version.
 
-## Conventions
-
-- House style: UK English, no em dashes, plain words. This applies to code comments, docs,
-  commit messages and everything the player sees.
-- Testing:
-  - Unit tests use Node's built-in test runner (`npm run test:unit`). Engine games run in Node
-    with the same engine file and move-choice code as the browser (`test:legality`,
-    `test:strength`). Browser tests use Playwright with Chromium (`npm run test:browser`).
-  - Test names start with the acceptance criterion they prove (for example "C9").
-  - Every new test must be shown to fail first against a deliberately broken copy of the code,
-    which is never committed. Keep the mutation script and its raw output in `docs/phases/`.
-  - Never edit a test just to make the work pass. If a test or criterion looks wrong, say so and stop.
-- Commits: small and labelled (`feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`). Work on a
-  phase branch, open a pull request into main, never merge it yourself, never push to main,
-  never force push.
-- Secrets: none in any file, commit, log or message.
-- Changes nobody asked for: allowed only if flagged, justified, reversible and reported.
-
 - 2026-12-14: **A board that keeps its size (Phase 2g).** Rules agreed at the clarify gate:
   `docs/phases/phase-2g-clarify.md` (option A). The board's side is `--board` in `public/css/app.css`,
   worked out from `100vw` and `100svh` only (`--vh`: `100vh` where the browser has no `svh`), never from
@@ -805,3 +787,22 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `data-version`; `#copy-games` `data-state` and `data-count`; `#progress` `data-view`; the All time
   rows' data attributes above; `.taken` `data-squeeze`. The Phase 2g board tests record `#board`'s box
   at every step (`test/browser/steady-helpers.mjs`).
+
+
+## Conventions
+
+- House style: UK English, no em dashes, plain words. This applies to code comments, docs,
+  commit messages and everything the player sees.
+- Testing:
+  - Unit tests use Node's built-in test runner (`npm run test:unit`). Engine games run in Node
+    with the same engine file and move-choice code as the browser (`test:legality`,
+    `test:strength`). Browser tests use Playwright with Chromium (`npm run test:browser`).
+  - Test names start with the acceptance criterion they prove (for example "C9").
+  - Every new test must be shown to fail first against a deliberately broken copy of the code,
+    which is never committed. Keep the mutation script and its raw output in `docs/phases/`.
+  - Never edit a test just to make the work pass. If a test or criterion looks wrong, say so and stop.
+- Commits: small and labelled (`feat:`, `fix:`, `test:`, `ci:`, `docs:`, `chore:`). Work on a
+  phase branch, open a pull request into main, never merge it yourself, never push to main,
+  never force push.
+- Secrets: none in any file, commit, log or message.
+- Changes nobody asked for: allowed only if flagged, justified, reversible and reported.
