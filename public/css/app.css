@@ -177,7 +177,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .game-card { display: flex; gap: 10px; align-items: stretch; min-height: 0; }
 body[data-layout="board"] .main-panel > .game-card { flex: 1 1 0; }
 .game-card > .card-icon { align-self: flex-start; }
-.card-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.card-body > .card-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .card-scroll > * { flex: none; }
 .card-more { font-size: 13px; color: var(--muted); }
 .confirm-text { font-size: 15px; line-height: 1.35; font-weight: 600; }
@@ -465,8 +465,9 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
     max-width: 1180px;
     display: grid;
     grid-template-columns: var(--board) 340px;
-    grid-template-rows: var(--head-h) var(--board) var(--tabs-l) minmax(0, 1fr);
-    grid-template-areas: "above head" "board panel" "below tabs" ". .";
+    grid-template-rows: var(--head-h) var(--board) var(--tabs-l);
+    grid-template-areas: "above head" "board panel" "below tabs";
+    align-content: start;
     column-gap: 20px;
     justify-content: center;
   }
