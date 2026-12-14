@@ -235,3 +235,11 @@ test("F1 updates (Phase 2f fresh review follow-up): after a start switch, the pa
   assert.equal(b.sw.registered.length, 1, "registered as after any start");
   assert.ok((b.registration.listeners.updatefound ?? []).length === 1, "watches for the next version");
 });
+
+test("F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache", async () => {
+  const w = loadWorker({ files: [["js/version.js", "export const RELEASE = { number: 9, date: \"2027-01-03\" };\n"]] });
+  const got = [];
+  await w.run("message", { data: { type: "release" }, ports: [{ postMessage: (m) => got.push(m) }] });
+  assert.deepEqual(JSON.parse(JSON.stringify(got)), [{ release: null }]);
+  assert.equal(w.stores.size, 0, "no cache was made");
+});

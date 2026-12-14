@@ -77,12 +77,15 @@ async function deep(fen) {
 const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 function checkWords(source, label, fen, uci, words) {
   count(source, "wordsChecked");
+  const ok = [];
   const board = new Chess(fen);
   const piece = board.get(uci.slice(0, 2));
   const target = board.get(uci.slice(2, 4));
   const enPassant = piece.type === "p" && uci[0] !== uci[2] && !target;
+  // after the Phase 2g fresh review: castling says so
+  const castle = piece.type === "k" && Math.abs(uci.charCodeAt(0) - uci.charCodeAt(2)) === 2;
+  ok.push(castle === /castle/.test(words));
   const promo = uci[4] ? NAMES[uci[4]] : null;
-  const ok = [];
   if (enPassant) ok.push(words.includes(`takes the pawn on ${uci[2]}${uci[1]} en passant`) || words.includes(`taken the pawn on ${uci[2]}${uci[1]} en passant`));
   else if (target) ok.push(words.includes(`the ${NAMES[target.type]} on ${uci.slice(2, 4)}`) && /tak(es|en) the/.test(words));
   else ok.push(words.includes(`${uci.slice(0, 2)} to ${uci.slice(2, 4)}`));

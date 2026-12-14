@@ -1,6 +1,7 @@
 // Helpers for the Phase 2g browser tests: the board's box (x, y, width and height, to the pixel),
 // recorded at every step and compared with the first; and a check that nothing on the screen goes off
-// it (an element inside a box that scrolls counts as the part of it that box shows). Nothing is
+// it (an element inside a box that scrolls counts as the part of it that box shows, except the coach's
+// message and a confirm question, which must be wholly in view: after the fresh review). Nothing is
 // added to the game.
 import { expect } from "@playwright/test";
 import { hitAreasAtLeast44 } from "./look-helpers.mjs";
@@ -55,6 +56,16 @@ export async function nothingOffScreen(page) {
       if (!shown(c)) continue;
       const r = c.getBoundingClientRect();
       if (r.bottom > pb.bottom + 0.5) out.push(`${c.id || c.className} below the panel`);
+    }
+    // after the fresh review: the coach's message and a confirm question are wholly in view, never
+    // half hidden in the card's scroll box
+    for (const id of ["coach", "confirm-text"]) {
+      const e = document.getElementById(id);
+      if (!shown(e)) continue;
+      const r = e.getBoundingClientRect();
+      const boxes = [{ top: 0, bottom: innerHeight }];
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (scrolls(a)) boxes.push(a.getBoundingClientRect());
+      if (boxes.some((b) => r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5)) out.push(`#${id} not wholly in view ${Math.round(r.top)}-${Math.round(r.bottom)}`);
     }
     return { scrollH: el.scrollHeight, h: innerHeight, out };
   });

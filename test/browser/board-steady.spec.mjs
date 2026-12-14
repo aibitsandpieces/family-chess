@@ -101,12 +101,14 @@ for (const size of STEADY_SIZES) {
     await page.locator("#lesson-next").click();
     await expect(review(page)).toHaveAttribute("data-step", "moment");
     await step("a moment");
+    // the played move is always refused, so Show me comes (after the fresh review: no guessing here)
     const played = await review(page).getAttribute("data-played");
-    let wrong = await otherMove(page, [played], "#review");
-    await drag(page, wrong.slice(0, 2), wrong.slice(2, 4));
-    await step("a try");
-    await page.locator("#lesson-show-me").click({ timeout: 15_000 }).catch(() => {});
-    await step("after Show me or the try's answer");
+    await drag(page, played.slice(0, 2), played.slice(2, 4));
+    await expect(review(page)).toHaveAttribute("data-last-try", played);
+    await step("a wrong try");
+    await page.locator("#lesson-show-me").click({ timeout: 15_000 });
+    await expect(review(page)).toHaveAttribute("data-revealed", "true");
+    await step("after Show me");
     for (let i = 0; i < 4; i++) {
       if (!(await page.locator("#lesson-next").isEnabled())) break;
       await page.locator("#lesson-next").click();
@@ -115,7 +117,7 @@ for (const size of STEADY_SIZES) {
     // the mate in two's second half and Show the checkmate
     await openMoment(page, TWO_MATES);
     await step("a mate moment");
-    wrong = await otherMove(page, [TWO_MATES.better, TWO_MATES.played, "c3h8", "c3c8"], "#review");
+    const wrong = await otherMove(page, [TWO_MATES.better, TWO_MATES.played, "c3h8", "c3c8"], "#review");
     await drag(page, wrong.slice(0, 2), wrong.slice(2, 4));
     await expect(page.locator("#try-feedback")).toHaveText("Not quite. Have one more go.");
     await step("a wrong first try");

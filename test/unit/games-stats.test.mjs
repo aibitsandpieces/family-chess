@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { Game, START_FEN } from "../../public/js/game.js";
-import { GAMES_KEY, GAMES_SETTINGS, addFinishedGame, copyText, emptyGames, entryFor, gamePgn, validGames } from "../../public/js/games.js";
-import { STATS_KEY, addStatsGame, emptyStats, loadStats, saveStats, statsFromHistory, statsRows, validStats } from "../../public/js/stats.js";
+import { GAMES_KEY, GAMES_SETTINGS, addFinishedGame, checkGames, copyText, emptyGames, entryFor, gamePgn, validEntry, validGames } from "../../public/js/games.js";
+import { STATS_KEY, addStatsGame, checkStats, emptyStats, loadStats, saveStats, statsFromHistory, statsRows, validStats } from "../../public/js/stats.js";
 import { loadGames, saveGames } from "../../public/js/storage.js";
 import { ALL_TIME, COPY_GAMES } from "../../public/js/review-text.js";
 
@@ -164,7 +164,7 @@ test("C6c all time: filled the first time from the history (saved only when ther
     JSON.stringify({ version: 1, levels: { ...first.levels, beginner: { won: -1, drawn: 0, lost: 0, own: 0 } } }),
     JSON.stringify({ version: 1, levels: { ...first.levels, beginner: { won: 1, drawn: 0, lost: 0, own: 2 } } }),
     JSON.stringify({ version: 1, levels: { ...first.levels, beginner: { won: 1.5, drawn: 0, lost: 0, own: 0 } } }),
-    JSON.stringify({ version: 1, levels: { beginner: first.levels.beginner } })]) {
+    JSON.stringify({ version: 1, levels: [] }), JSON.stringify({ version: 1, levels: { ...first.levels, club: null } })]) {
     const c = memoryStorage({ [STATS_KEY]: bad });
     assert.deepEqual(loadStats(c, history), statsFromHistory(history), bad);
     assert.deepEqual(JSON.parse(c.getItem(STATS_KEY)), statsFromHistory(history));
@@ -179,4 +179,80 @@ test("C6c all time: no time played, no streaks or days in a row are recorded or 
   assert.ok(!/streak|in a row|duration|elapsed|minutes/i.test(code.replace(/^\s*\/\/.*$/gm, "")));
   assert.ok(!/streak|in a row|time played|minutes/i.test(JSON.stringify(ALL_TIME)));
   assert.deepEqual(Object.keys(emptyStats().levels.beginner), ["won", "drawn", "lost", "own"]);
+});
+
+// ---- After the Phase 2g fresh review ----
+
+test("F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry", () => {
+  const three = { version: 1, levels: { beginner: { won: 5, drawn: 1, lost: 4, own: 7 }, improver: { won: 2, drawn: 0, lost: 3, own: 1 }, club: { won: 0, drawn: 0, lost: 2, own: 2 } } };
+  const s = memoryStorage({ [STATS_KEY]: JSON.stringify(three) });
+  const history = { version: 1, games: [hist({}), hist({})] }; // not used: the store is kept
+  const stats = loadStats(s, history);
+  assert.deepEqual(stats.levels.beginner, three.levels.beginner);
+  assert.deepEqual(stats.levels.improver, three.levels.improver);
+  assert.deepEqual(stats.levels.club, three.levels.club);
+  assert.deepEqual(stats.levels.learner, { won: 0, drawn: 0, lost: 0, own: 0 });
+  assert.deepEqual(Object.keys(stats.levels), ["beginner", "learner", "improver", "club"]);
+  assert.deepEqual(JSON.parse(s.getItem(STATS_KEY)), stats, "written back with every level");
+  assert.equal(statsRows(stats).total.played, 17);
+  // a level this version does not know: only that entry goes
+  const future = { version: 1, levels: { ...three.levels, expert: { won: 9, drawn: 9, lost: 9, own: 9 } } };
+  const f = checkStats(future);
+  assert.ok(f && f.changed);
+  assert.ok(!Object.hasOwn(f.stats.levels, "expert"));
+  assert.deepEqual(f.stats.levels.beginner, three.levels.beginner);
+  // even a broken entry for an unknown level costs nothing else
+  assert.deepEqual(checkStats({ version: 1, levels: { ...three.levels, expert: "nonsense" } }).stats.levels.club, three.levels.club);
+  // a store already whole is kept as it is
+  assert.equal(validStats(emptyStats()) !== null, true);
+  assert.equal(checkStats(emptyStats()).changed, false);
+});
+
+const fen = (moves) => {
+  const c = new Chess();
+  for (const u of moves) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+  return c;
+};
+
+test("F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept", () => {
+  const good = [entry(SCHOLARS), entry(FOOLS, { result: "loss" }), entry(["e2e4"], { resigned: true, result: "loss" })];
+  const bad = [entry(SCHOLARS, { level: "expert" }), entry(["e2e5"], { resigned: true, result: "loss" }), entry(SCHOLARS, { result: "draw" })];
+  const store = { version: 1, games: [good[0], bad[0], good[1], bad[1], bad[2], good[2], good[0]] };
+  const checked = checkGames(store);
+  assert.deepEqual(checked.store.games.map((g) => g.id), good.map((g) => g.id), "the bad ones and a repeated id go, in order");
+  assert.equal(checked.dropped, 4);
+  const s = memoryStorage({ [GAMES_KEY]: JSON.stringify(store) });
+  assert.deepEqual(loadGames(s).games.map((g) => g.id), good.map((g) => g.id));
+  assert.deepEqual(JSON.parse(s.getItem(GAMES_KEY)).games.map((g) => g.id), good.map((g) => g.id), "written back without them");
+  // a store of the wrong shape is still thrown away
+  assert.equal(checkGames({ version: 2, games: [] }), null);
+  assert.equal(checkGames({ version: 1, games: {} }), null);
+});
+
+test("F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved", () => {
+  // checkmate: who moved last won
+  assert.ok(validEntry(entry(SCHOLARS, { result: "win" })));
+  assert.ok(!validEntry(entry(SCHOLARS, { result: "loss" })));
+  assert.ok(!validEntry(entry(SCHOLARS, { result: "draw" })));
+  assert.ok(validEntry(entry(FOOLS, { result: "loss" })));
+  assert.ok(!validEntry(entry(FOOLS, { result: "win" })));
+  // the player black, mated by white
+  assert.ok(validEntry(entry(SCHOLARS, { colour: "black", result: "loss" })));
+  assert.ok(!validEntry(entry(SCHOLARS, { colour: "black", result: "win" })));
+  // stalemate and too little material are draws
+  const stale = { startFen: "k7/8/1Q6/8/8/8/8/K7 w - - 0 1", moves: ["b6c7"] };
+  assert.ok(new Chess(stale.startFen).move({ from: "b6", to: "c7" }) && fen([]));
+  assert.ok(validEntry(entry(stale.moves, { startFen: stale.startFen, result: "draw" })));
+  assert.ok(!validEntry(entry(stale.moves, { startFen: stale.startFen, result: "win" })));
+  const bare = { startFen: "k7/8/8/8/8/8/1q6/K7 w - - 0 1", moves: ["a1b2"] };
+  assert.ok(validEntry(entry(bare.moves, { startFen: bare.startFen, result: "draw" })));
+  // threefold repetition
+  const rep = ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8"];
+  assert.ok(fen(rep).isThreefoldRepetition());
+  assert.ok(validEntry(entry(rep, { result: "draw" })));
+  assert.ok(!validEntry(entry(rep, { result: "loss" })));
+  // a game not over on the board ended only by resigning
+  assert.ok(!validEntry(entry(["e2e4", "e7e5"], { result: "win" })));
+  assert.ok(!validEntry(entry(["e2e4", "e7e5"], { result: "draw" })));
+  assert.ok(validEntry(entry(["e2e4", "e7e5"], { result: "loss", resigned: true })));
 });
