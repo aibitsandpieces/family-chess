@@ -37,21 +37,48 @@ function replay(entry) {
   return chess;
 }
 
-function validEntry(g) {
+// The result the final position says, where it can be decided: checkmate (the side that moved last
+// won), or a draw by stalemate, too little material, threefold repetition or the fifty-move rule.
+// null when the game is not over on the board (only a resignation ends it then).
+function resultOnBoard(chess, colour) {
+  if (chess.isCheckmate()) return chess.turn() === colour[0] ? "loss" : "win";
+  if (chess.isDraw()) return "draw";
+  return null;
+}
+
+export function validEntry(g) {
   if (!exactKeys(g, ENTRY_KEYS) || typeof g.id !== "string" || !ID.test(g.id)) return false;
   if (!validDate(g.date) || typeof g.level !== "string" || !Object.hasOwn(LEVELS, g.level)) return false;
   if (!["white", "black"].includes(g.colour) || !RESULTS.includes(g.result) || typeof g.resigned !== "boolean") return false;
   if (typeof g.startFen !== "string" || !validateFen(g.startFen).ok) return false;
   if (!Array.isArray(g.moves) || g.moves.length === 0 || g.moves.length > 2000 || !g.moves.every((m) => typeof m === "string" && UCI.test(m))) return false;
   if (g.resigned && g.result !== "loss") return false;
-  return replay(g) !== null;
+  const chess = replay(g);
+  if (chess === null) return false;
+  // after the Phase 2g fresh review: the saved result must fit the final position; a resignation is
+  // accepted as saved
+  return g.resigned || resultOnBoard(chess, g.colour) === g.result;
+}
+
+// After the Phase 2g fresh review: a bad entry (an unknown level, a move that is not legal, a result
+// that does not fit) is dropped on its own and the rest kept, as practice cards are; a store of the
+// wrong shape is thrown away. Returns { store, dropped } or null.
+export function checkGames(data) {
+  if (!exactKeys(data, ["version", "games"]) || data.version !== GAMES_VERSION || !Array.isArray(data.games)) return null;
+  const seen = new Set();
+  const games = [];
+  for (const g of data.games) {
+    if (!validEntry(g) || seen.has(g.id)) continue;
+    seen.add(g.id);
+    games.push(g);
+  }
+  const kept = games.slice(-GAMES_SETTINGS.keep);
+  return { store: { version: GAMES_VERSION, games: kept }, dropped: data.games.length - kept.length };
 }
 
 export function validGames(data) {
-  if (!exactKeys(data, ["version", "games"]) || data.version !== GAMES_VERSION) return null;
-  if (!Array.isArray(data.games) || data.games.length > GAMES_SETTINGS.keep || !data.games.every(validEntry)) return null;
-  if (new Set(data.games.map((g) => g.id)).size !== data.games.length) return null;
-  return data;
+  const checked = checkGames(data);
+  return checked && checked.dropped === 0 ? data : null;
 }
 
 // Adds a finished game once (the newest 20 are kept).

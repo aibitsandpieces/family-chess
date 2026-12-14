@@ -21,15 +21,39 @@ const zero = () => ({ won: 0, drawn: 0, lost: 0, own: 0 });
 
 export const emptyStats = () => ({ version: STATS_VERSION, levels: Object.fromEntries(LEVEL_IDS.map((l) => [l, zero()])) });
 
-export function validStats(data) {
+// After the Phase 2g fresh review: adding a level must never wipe the all-time numbers. A store may
+// hold any of the known levels: the ones it lacks start at zero (so a level added later simply
+// appears). An entry for a level this version does not know is dropped on its own, the rest kept.
+// A known level whose numbers are wrong makes the whole store corrupt (it is rebuilt from the
+// history). Returns { stats, changed } or null.
+export function checkStats(data) {
   if (!exactKeys(data, ["version", "levels"]) || data.version !== STATS_VERSION) return null;
-  if (!exactKeys(data.levels, LEVEL_IDS)) return null;
-  for (const l of LEVEL_IDS) {
-    const s = data.levels[l];
+  const levels = data.levels;
+  if (!levels || typeof levels !== "object" || Array.isArray(levels)) return null;
+  const out = {};
+  let changed = false;
+  for (const l of Object.keys(levels)) {
+    if (!LEVEL_IDS.includes(l)) {
+      changed = true; // a level this version does not know: only that entry goes
+      continue;
+    }
+    const s = levels[l];
     if (!exactKeys(s, LEVEL_KEYS) || !LEVEL_KEYS.every((k) => count(s[k]))) return null;
     if (s.own > s.won + s.drawn + s.lost) return null;
+    out[l] = { won: s.won, drawn: s.drawn, lost: s.lost, own: s.own };
   }
-  return data;
+  for (const l of LEVEL_IDS) {
+    if (!out[l]) {
+      out[l] = zero();
+      changed = true;
+    }
+  }
+  return { stats: { version: STATS_VERSION, levels: Object.fromEntries(LEVEL_IDS.map((l) => [l, out[l]])) }, changed };
+}
+
+export function validStats(data) {
+  const checked = checkStats(data);
+  return checked && !checked.changed ? data : checked?.stats ?? null;
 }
 
 // Counts one finished game (a history entry: level, result, onYourOwn).
@@ -50,13 +74,16 @@ export function statsFromHistory(history) {
 export function loadStats(storage, history) {
   const text = storage.getItem(STATS_KEY);
   if (text !== null) {
-    let data = null;
+    let checked = null;
     try {
-      data = validStats(JSON.parse(text));
+      checked = checkStats(JSON.parse(text));
     } catch {
-      data = null;
+      checked = null;
     }
-    if (data) return data;
+    if (checked) {
+      if (checked.changed) storage.setItem(STATS_KEY, JSON.stringify(checked.stats));
+      return checked.stats;
+    }
     storage.removeItem(STATS_KEY);
   }
   const rebuilt = statsFromHistory(history);

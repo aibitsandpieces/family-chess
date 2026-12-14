@@ -9,7 +9,7 @@ import { CARDS_KEY, IMPORT_KEY, checkCards, emptyCards } from "./practice.js";
 import { HISTORY_KEY, LAST_KEY, emptyHistory, validHistory, validLast } from "./history.js";
 import { PUZZLES_KEY, emptyPuzzleRecord, validPuzzleRecord } from "./puzzles.js";
 import { DRILLS_KEY, emptyDrillRecord, validDrillRecord } from "./mates.js";
-import { GAMES_KEY, emptyGames, validGames } from "./games.js";
+import { GAMES_KEY, checkGames, emptyGames } from "./games.js";
 
 export const GAME_KEY = "family-chess:game";
 export const PREFS_KEY = "family-chess:prefs";
@@ -237,7 +237,21 @@ export function savedLessonMoments(storage) {
 // ---- Phase 2g: the last finished games' moves (for copying them as text) ----
 
 export function loadGames(storage) {
-  return loadChecked(storage, GAMES_KEY, validGames, emptyGames);
+  const text = storage.getItem(GAMES_KEY);
+  if (text === null) return emptyGames();
+  let checked = null;
+  try {
+    checked = checkGames(JSON.parse(text));
+  } catch {
+    checked = null;
+  }
+  if (!checked) {
+    storage.removeItem(GAMES_KEY);
+    return emptyGames();
+  }
+  // a bad game is dropped on its own; the rest are kept (after the Phase 2g fresh review)
+  if (checked.dropped > 0) storage.setItem(GAMES_KEY, JSON.stringify(checked.store));
+  return checked.store;
 }
 
 export function saveGames(storage, games) {

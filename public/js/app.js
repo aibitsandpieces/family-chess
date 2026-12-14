@@ -539,7 +539,8 @@ function render() {
   // Phase 2g: the version this is; a new version waiting takes its place, saying its number if it can
   const waitingNumber = updates.ready() ? updates.waitingNumber?.() ?? null : null;
   ui.updateOffer.dataset.version = waitingNumber === null ? "" : String(waitingNumber);
-  ui.updateOfferText.textContent = waitingNumber === null ? UPDATE.ready : fill(UPDATE.readyNumber, { n: waitingNumber });
+  const offerText = waitingNumber === null ? UPDATE.ready : fill(UPDATE.readyNumber, { n: waitingNumber });
+  if (ui.updateOfferText.textContent !== offerText) ui.updateOfferText.textContent = offerText;
   ui.versionLine.hidden = !ui.updateOffer.hidden;
   ui.status.hidden = Boolean(extra) || listOpen;
   if (shown) {
@@ -687,11 +688,28 @@ function drawChrome() {
 
 // Phase 2g: the card keeps one height, so when its words are longer than it is, they scroll and the
 // card says so (the checklist's words) until they are scrolled to the end.
+// After the fresh review: only the question, the coach's message, the status and the capture
+// sentence count; the game info and the opening name (the last lines) can be scrolled to, but the
+// note does not come and go for them.
 function updateCardMore() {
   const box = ui.cardScroll;
-  const shown = box.offsetParent !== null && box.scrollHeight - box.clientHeight - box.scrollTop > 2;
+  let shown = false;
+  if (box.offsetParent !== null) {
+    const bottom = box.getBoundingClientRect().bottom;
+    shown = [ui.confirmText, ui.coach, ui.status, ui.captureNote].some((el) => !el.hidden && el.offsetParent !== null && el.getBoundingClientRect().bottom > bottom + 2);
+  }
   if (ui.cardMore.hidden === !shown) return;
   ui.cardMore.hidden = !shown;
+}
+
+// After the fresh review: when the coach's message or a question appears or changes, the card
+// scrolls so all of it shows.
+function showInCard(el) {
+  if (el.hidden || el.offsetParent === null) return;
+  const box = ui.cardScroll.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < box.top) ui.cardScroll.scrollTop -= box.top - r.top;
+  else if (r.bottom > box.bottom) ui.cardScroll.scrollTop += Math.min(r.bottom - box.bottom, r.top - box.top);
 }
 
 const TAKEN_ORDER_WORDS = (list) => {
@@ -1239,6 +1257,17 @@ ui.confirmYes.addEventListener("click", () => {
 
 ui.cardMore.textContent = CHECKLIST.scrollMore;
 ui.cardScroll.addEventListener("scroll", updateCardMore);
+for (const el of [ui.coach, ui.confirmText]) {
+  new MutationObserver(() => {
+    showInCard(el);
+    updateCardMore();
+  }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+}
+// the fonts arrive after the first drawing: the taken pieces are fitted again with them
+document.fonts?.ready.then(() => {
+  barsDrawn = "";
+  render();
+});
 new MutationObserver(updateCardMore).observe(ui.cardScroll, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
 // the screen changed size (a phone turned, a window resized): the bars are fitted again
 window.addEventListener("resize", () => {

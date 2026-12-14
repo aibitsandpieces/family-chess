@@ -48,7 +48,9 @@
 @supports (height: 100svh) { :root { --vh: 100svh; } }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* After the Phase 2g fresh review: no pull-to-refresh or scroll chaining can slide the screen */
+.card-scroll, .lesson-text, .facts, .extra-text, .progress-body, .copy-text { overscroll-behavior: none; }
 [hidden] { display: none !important; }
 p, h1, h2 { margin: 0; }
 a { color: var(--green); }

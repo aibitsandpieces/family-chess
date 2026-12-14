@@ -75,10 +75,11 @@
         <div class="card-body">
           <!-- Phase 2g: the card keeps one height; what does not fit scrolls inside it. -->
           <div id="card-scroll" class="card-scroll">
+            <!-- the question and the coach's message come first, so they are never below the fold -->
             <p id="confirm-text" class="confirm-text" hidden></p>
+            <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
             <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
             <p id="capture-note" class="capture-note" data-by="" role="status" aria-live="polite" hidden></p>
-            <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
             <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
             <p id="opening" class="opening"></p>
           </div>
