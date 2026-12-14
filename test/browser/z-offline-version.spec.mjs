@@ -26,7 +26,8 @@ function makeVersion(name, versionFile) {
 }
 test.beforeAll(() => {
   dirs.nine = makeVersion("nine", readFileSync(join(PUBLIC_DIR, "js", "version.js"), "utf8").replace(/number: \d+/, "number: 9").replace(/date: "[^"]+"/, 'date: "2027-01-03"'));
-  dirs.unsaid = makeVersion("unsaid", 'export const RELEASE = { "number": 8, date: "2026-12-14" };\n// no plain number here\n');
+  // its number is written in a form the worker does not read
+  dirs.unsaid = makeVersion("unsaid", 'export const RELEASE = { "number": 9, date: "2027-01-03" };\n');
 });
 test.afterAll(() => {
   for (const dir of Object.values(dirs)) rmSync(dir, { recursive: true, force: true });
