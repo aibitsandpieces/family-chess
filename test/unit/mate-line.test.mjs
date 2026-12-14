@@ -74,7 +74,10 @@ test("C1 mate line: every mate-in-two moment's words are literally true, with a 
     const m = mateMoment(p.fen, p.better, p.played);
     const words = momentSentences(m)[1];
     const piece = NAME[new Chess(p.fen).get(p.better.slice(0, 2)).type];
-    assert.equal(words, `After your ${piece} goes from ${p.better.slice(0, 2)} to ${p.better.slice(2, 4)}, whatever the computer replies, you can give checkmate on your next move.`, p.from);
+    // Phase 2g (owner's item 5, agreed at the clarify gate): a first move that takes says what it takes
+    const taken = new Chess(p.fen).get(p.better.slice(2, 4));
+    const move = taken ? `takes the ${NAME[taken.type]} on ${p.better.slice(2, 4)}` : `goes from ${p.better.slice(0, 2)} to ${p.better.slice(2, 4)}`;
+    assert.equal(words, `After your ${piece} ${move}, whatever the computer replies, you can give checkmate on your next move.`, p.from);
     // what the words say: whatever the computer replies, a checkmate follows on the next move
     assert.ok(everyReplyAllowsMate(p.fen, p.better), `${p.from}: not every reply allows a mate`);
     assert.ok(provedMate(m), p.from);
@@ -266,12 +269,12 @@ test("C2 mate line review: every position the word and answer tests use is legal
 test("C4 S2 mate line review: en passant is named plainly and exactly in a reply, a checkmate, a first move and the switch line", () => {
   // Black's c4 pawn takes White's d4 pawn, landing on d3
   const black = "4k3/8/8/8/2pP4/8/8/4K3 b - d3 0 1";
-  assert.equal(replySentence(black, "c4d3"), "The computer's pawn takes your pawn on d4 by en passant and lands on d3.");
+  assert.equal(replySentence(black, "c4d3"), "The computer's pawn takes your pawn on d4 en passant and lands on d3.");
   // White's e5 pawn takes Black's d5 pawn, landing on d6
   const white = "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1";
-  assert.equal(firstSentence(white, "e5d6"), "Your pawn takes the pawn on d5 by en passant and lands on d6.");
-  assert.equal(mateSentence(white, "e5d6"), "Your pawn takes the pawn on d5 by en passant and lands on d6. That is checkmate.");
-  assert.equal(switchSentence(white, "e5d6"), "Here is how the checkmate goes after your pawn takes the pawn on d5 by en passant and lands on d6.");
+  assert.equal(firstSentence(white, "e5d6"), "Your pawn takes the pawn on d5 en passant and lands on d6.");
+  assert.equal(mateSentence(white, "e5d6"), "Your pawn takes the pawn on d5 en passant and lands on d6. That is checkmate.");
+  assert.equal(switchSentence(white, "e5d6"), "Here is how the checkmate goes after your pawn takes the pawn on d5 en passant and lands on d6.");
   // the same term as the checklist's capture sentence (Phase 2d)
   assert.ok(MATE_LINE.replyEnPassant.includes("en passant"));
 });

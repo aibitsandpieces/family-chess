@@ -21,7 +21,7 @@ test("C5 mate line cards: a right first try moves the card on; two wrong checkma
   await expect(practice(page)).toHaveAttribute("data-half", "first");
   await drag(page, "a8", "c8");
   await expect(feedback(page)).toHaveText("That's it!");
-  await expect(page.locator("#practice-text")).toContainText("After your rook goes from a8 to c8, whatever the computer replies, you can give checkmate on your next move.");
+  await expect(page.locator("#practice-text")).toContainText("After your rook takes the bishop on c8, whatever the computer replies, you can give checkmate on your next move.");
   const afterFirst = await stored(page, CARDS_KEY);
   expect(afterFirst.cards[0]).toMatchObject({ gap: 3, due: "2026-12-13", cleared: false });
   await expect(practice(page)).toHaveAttribute("data-mate-state", "waiting", { timeout: 15_000 });
