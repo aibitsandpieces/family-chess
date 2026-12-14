@@ -17,7 +17,7 @@ import {
   saveCoachSetting, saveGame, saveHistory, savePrefs, saveRecord, savedLessonMoments,
 } from "./storage.js";
 import { createReviewScreen } from "./review-screen.js";
-import { A11Y, BOARD_BARS, CHECKLIST, COACH, COUNT_WORD, HOME, LEVEL_HINT, MATES, MOMENT, PIECE_NAME, PIECE_PLURAL, START, TABS, TEXT, fill } from "./review-text.js";
+import { A11Y, BOARD_BARS, CHECKLIST, COACH, COUNT_WORD, HOME, LEVEL_HINT, MATES, MOMENT, PIECE_NAME, PIECE_PLURAL, START, TABS, TEXT, UPDATE, fill } from "./review-text.js";
 import { visibleStopwatch, visibleTimer, withVisibleTimeout } from "./timers.js";
 import { createCoach } from "./coach-screen.js";
 import { addGame, coachOnFor, gameId, markLesson, today, warningBudget } from "./coach.js";
@@ -28,6 +28,7 @@ import { createPracticeScreen } from "./practice-screen.js";
 import { createPuzzlesScreen } from "./puzzles-screen.js";
 import { createMatesScreen } from "./mates-screen.js";
 import { createProgressScreen } from "./progress-screen.js";
+import { takeAfterUpdate, watchForUpdates } from "./updates.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -132,6 +133,9 @@ const ui = {
   matesTitle: $("mates-title"),
   puzzleDots: $("puzzle-dots"),
   mates: $("mates"),
+  updateOffer: $("update-offer"),
+  updateOfferText: $("update-offer-text"),
+  updateUse: $("update-use"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -153,6 +157,8 @@ let extra = null; // the practice screen open instead of the setup: practice | p
 // Phase 2d: "home" while the start screen shows with a finished game kept (for the "last game" row);
 // a game in progress always shows the game screen.
 let view = "game";
+// Phase 2f: the service worker's page side (set up at the end, once everything it asks about exists)
+let updates = { ready: () => false, useNow: () => false };
 let moreOpen = false; // the More row (Resign, New game, Close) shows instead of the game buttons
 let practiceFrom = "home"; // where a practice-card session was opened from: home | hub
 let picked = null; // the square of the piece the player has picked up (its legal moves are marked)
@@ -515,6 +521,9 @@ function render() {
 
   ui.setup.hidden = !home || Boolean(extra);
   ui.startExtras.hidden = !home || Boolean(extra);
+  // Phase 2f: a new version is offered only on the start screen, never in a game or a lesson
+  ui.updateOffer.dataset.state = updates.ready() ? "ready" : "";
+  ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();
   ui.status.hidden = Boolean(extra) || listOpen;
   if (shown) {
     const over = game.isOver();
@@ -1158,6 +1167,12 @@ ui.confirmYes.addEventListener("click", () => {
   else showSetup(); // a new game, or back to the start screen: the game is abandoned
 });
 
+ui.updateOfferText.textContent = UPDATE.ready;
+ui.updateUse.textContent = UPDATE.use;
+ui.updateUse.addEventListener("click", () => {
+  if (atHome() && !extra && updates.useNow()) render();
+});
+
 fetch("data/openings.json")
   .then((response) => response.json())
   .then((table) => {
@@ -1166,10 +1181,12 @@ fetch("data/openings.json")
   });
 
 importCards();
-refreshStart();
 game = loadGame(storage);
+// Phase 2f: straight after "Use it now" the game opens on the start screen, a finished game kept
+if (takeAfterUpdate() && game?.isOver()) view = "home";
+refreshStart();
 if (game) {
-  board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
+  if (view === "game") board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
   engine.newGame();
 }
 showPosition();
@@ -1177,3 +1194,15 @@ render();
 if (game?.isPlayerTurn()) playerTurnBegins();
 render();
 computerTurn();
+
+// Phase 2f: at the start of the app, a new version already waiting is used at once only when no game
+// is in progress and nothing else is open; otherwise it is offered on the start screen.
+// The game may load again only with no game in progress and nothing else open (the start screen,
+// or a finished game's screen before its lesson opens).
+const quietMoment = () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen();
+updates = watchForUpdates({
+  onChange: render,
+  canSwitchAtStart: quietMoment,
+  canReload: quietMoment,
+  startAfter: engineReady,
+});

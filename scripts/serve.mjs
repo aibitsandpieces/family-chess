@@ -22,6 +22,7 @@ const TYPES = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2", // Phase 2d: the self-hosted fonts
+  ".webmanifest": "application/manifest+json", // Phase 2f: the home-screen app's manifest
 };
 
 // Turns vercel.json "source" patterns such as "/vendor/(.*)" into regular expressions.
@@ -41,7 +42,9 @@ export function headersFor(path, rules) {
 }
 
 // onRequest(path) is called for every request; the tests use it to count network hits.
-export function startServer({ port = 0, onRequest = () => {} } = {}) {
+// dir is the folder served, public/ by default; it may be a function returning the folder for each
+// request (Phase 2f: the update test switches one address from one version of the game to another).
+export function startServer({ port = 0, onRequest = () => {}, dir = PUBLIC_DIR } = {}) {
   const rules = headerRules();
   const server = createServer(async (req, res) => {
     let path;
@@ -53,8 +56,9 @@ export function startServer({ port = 0, onRequest = () => {} } = {}) {
     }
     onRequest(path);
     if (path.endsWith("/")) path += "index.html";
-    const file = normalize(join(PUBLIC_DIR, path));
-    if (!file.startsWith(PUBLIC_DIR + sep)) {
+    const base = typeof dir === "function" ? dir() : dir;
+    const file = normalize(join(base, path));
+    if (!file.startsWith(base + sep)) {
       res.writeHead(404).end("Not found");
       return;
     }

@@ -424,3 +424,17 @@ export const MATE_LINE = {
   nextStep: "Next step",
   watchAgain: "Watch again",
 };
+
+// Phase 2f: the app's name for the home screen. The manifest (public/manifest.webmanifest) is static
+// JSON the browser reads, so it repeats these words; test/unit/app-manifest.test.mjs checks they match.
+export const APP = {
+  name: "Family chess",
+  shortName: "Family chess",
+  description: "A chess game that helps a beginner improve.",
+};
+
+// Phase 2f: a new version of the game is on the phone. Shown only on the start screen.
+export const UPDATE = {
+  ready: "A new version is ready.",
+  use: "Use it now",
+};

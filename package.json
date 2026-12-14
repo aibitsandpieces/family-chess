@@ -12,6 +12,8 @@
     "start": "node scripts/serve.mjs",
     "vendor": "node scripts/vendor.mjs",
     "openings": "node scripts/build-openings.mjs",
+    "sw": "node scripts/build-sw.mjs",
+    "icons": "node scripts/build-icons.mjs",
     "test": "npm run test:unit && npm run test:patterns && npm run test:coach && npm run test:legality && npm run test:browser",
     "test:unit": "node --test \"test/unit/**/*.test.mjs\"",
     "test:patterns": "node --test --test-timeout=600000 test/engine/patterns.test.mjs",
