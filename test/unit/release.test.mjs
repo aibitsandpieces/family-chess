@@ -76,7 +76,9 @@ function loadWorker({ files, putFails = false } = {}) {
   const bodies = Object.fromEntries(files);
   const self = { registration: { scope: SCOPE }, clients: { claim: async () => {} }, skipWaiting: async () => {}, addEventListener: (type, f) => (handlers[type] = f) };
   let online = true;
+  const fetched = [];
   const fetch = async (input) => {
+    fetched.push(input);
     if (!online) throw new TypeError("Failed to fetch");
     const url = String(typeof input === "object" && !(input instanceof URL) ? input.url : input);
     const body = bodies[url.slice(SCOPE.length)];
@@ -90,7 +92,7 @@ function loadWorker({ files, putFails = false } = {}) {
     await Promise.all(waits);
     return responded;
   };
-  return { run, stores, failPuts: () => (failing = true), offline: () => (online = false) };
+  return { run, stores, fetched, failPuts: () => (failing = true), offline: () => (online = false) };
 }
 
 const VERSION_FILE = (n) => `export const RELEASE = { number: ${n}, date: "2027-01-03" };\n`;
@@ -116,11 +118,12 @@ test("C4 update: a waiting version answers with the release number its own files
   await none.run("message", { data: { type: "release" } });
 });
 
-test("F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open", async () => {
+test("F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again", async () => {
   const w = loadWorker({ files: [["index.html", "<p>A</p>"], ["js/app.js", "app"]] });
   w.failPuts();
   const answer = await w.run("fetch", { request: { url: `${SCOPE}js/app.js`, method: "GET", mode: "cors" } });
   assert.equal(await (await answer).text(), "app", "the checked answer is used even though it could not be kept");
+  assert.equal(w.fetched.length, 1, "asked of the network once (a second ask fails if the connection has gone meanwhile)");
   assert.ok(!w.stores.get("family-chess-v1").has(`${SCOPE}js/app.js`));
 });
 

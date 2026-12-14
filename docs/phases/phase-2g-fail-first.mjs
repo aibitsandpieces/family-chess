@@ -38,7 +38,7 @@ const T = {
   vLine: 'C5 version: the line reads "Version 8, 14 December 2026" from the templates\' words, for any date',
   vSource: "C5 version: one source; the number is written nowhere else in the shipped code",
   swRelease: "C4 update: a waiting version answers with the release number its own files say",
-  f2: "F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open",
+  f2: "F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again",
   waitNumber: 'C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered',
   plainOffer: 'C4 update: no answer, a number that is not whole, or one not above this version\'s: the plain "A new version is ready."',
   giveUp: "C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway",
