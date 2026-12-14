@@ -136,6 +136,10 @@ const ui = {
   updateOffer: $("update-offer"),
   updateOfferText: $("update-offer-text"),
   updateUse: $("update-use"),
+  // Phase 2g
+  lessonTop: $("lesson-top"),
+  cardScroll: $("card-scroll"),
+  cardMore: $("card-more"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -537,6 +541,7 @@ function render() {
     ui.gameButtons.hidden = over || Boolean(pendingConfirm) || moreOpen || warning;
     ui.moreButtons.hidden = Boolean(pendingConfirm) || !(moreOpen || over);
     ui.confirm.hidden = !pendingConfirm;
+    ui.confirmText.hidden = !pendingConfirm; // the question sits at the top of the card (Phase 2g)
     ui.checklistOpen.disabled = !game.isPlayerTurn() || Boolean(pendingConfirm) || warning || over;
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
     // after a game started with the coach's record, say whether it was played with help
@@ -544,6 +549,7 @@ function render() {
     if (over && game.coach) ui.gameInfo.textContent = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
     ui.undoCount.textContent = String(game.undoCount);
   }
+  if (!shown) ui.confirmText.hidden = true;
   setInput(Boolean(shown?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning() && !listOpen);
   ui.controls.hidden = !shown || screen.isOpen() || listOpen || Boolean(extra);
   noteGameEnd();
@@ -560,6 +566,11 @@ function render() {
   drawBars();
   drawMarks();
   drawChrome();
+  if (toFit) {
+    toFit = false;
+    fitTaken(ui.computerTaken);
+    fitTaken(ui.playerTaken);
+  }
 }
 
 // ---- Phase 2d: the header, name bars, board marks, tabs and the Practise screen ----
@@ -650,8 +661,21 @@ function drawChrome() {
       dot.className = i < index ? "dot done" : i === index ? "dot now" : "dot";
     });
   }
-  $("above").hidden = ui.computerBar.hidden && ui.puzzleDots.hidden;
+  // Phase 2g: on every screen with a board the strip above it is there, used or empty, so the board
+  // is always in the same place; the lesson's heading and the checklist's steps sit in it
+  $("above").hidden = layout === "plain";
   $("below").hidden = ui.playerBar.hidden;
+  ui.lessonTop.hidden = screenName !== "lesson" || ui.lesson.hidden;
+  updateCardMore();
+}
+
+// Phase 2g: the card keeps one height, so when its words are longer than it is, they scroll and the
+// card says so (the checklist's words) until they are scrolled to the end.
+function updateCardMore() {
+  const box = ui.cardScroll;
+  const shown = box.offsetParent !== null && box.scrollHeight - box.clientHeight - box.scrollTop > 2;
+  if (ui.cardMore.hidden === !shown) return;
+  ui.cardMore.hidden = !shown;
 }
 
 const TAKEN_ORDER_WORDS = (list) => {
@@ -689,6 +713,18 @@ function drawTaken(el, bar, side, colourLetter, latest = null) {
   }
   bar.dataset.taken = side.taken.join(",");
   bar.dataset.ahead = side.ahead > 0 ? String(side.ahead) : "";
+  toFit = true;
+}
+let toFit = false;
+
+// Phase 2g: the taken pieces stay on one row: with many, they are drawn smaller and closer, as little
+// as the bar's width needs (worked out again when the screen changes size).
+function fitTaken(el) {
+  el.dataset.squeeze = "0";
+  if (el.offsetParent === null) return;
+  const bar = el.closest(".name-bar");
+  const fits = () => el.scrollWidth <= el.clientWidth + 0.5 && bar.scrollWidth <= bar.clientWidth + 0.5;
+  for (let level = 1; level <= 4 && !fits(); level++) el.dataset.squeeze = String(level);
 }
 
 // The two name bars around the board, with the pieces each side has taken and who is ahead.
@@ -1165,6 +1201,15 @@ ui.confirmYes.addEventListener("click", () => {
   pendingConfirm = null;
   if (kind === "resign") resign();
   else showSetup(); // a new game, or back to the start screen: the game is abandoned
+});
+
+ui.cardMore.textContent = CHECKLIST.scrollMore;
+ui.cardScroll.addEventListener("scroll", updateCardMore);
+new MutationObserver(updateCardMore).observe(ui.cardScroll, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+// the screen changed size (a phone turned, a window resized): the bars are fitted again
+window.addEventListener("resize", () => {
+  barsDrawn = "";
+  render();
 });
 
 ui.updateOfferText.textContent = UPDATE.ready;
