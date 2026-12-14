@@ -1,0 +1,21 @@
+
+===== U05: A checked file that cannot be kept is dropped (as in Phase 2f)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+not ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+U05: FAILED AS EXPECTED
+all 1 mutations failed as expected

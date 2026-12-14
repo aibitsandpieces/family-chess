@@ -1,0 +1,848 @@
+
+===== U01: The release number is not raised (still 7)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+not ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U02: The months are short names
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+not ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U03: The start screen writes the version itself
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+not ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+      '  reviewFailed: $("review-failed"),\n' +
+      '  document.body.dataset.engine = "failed";\n' +
+      '  rejectEngine(new Error("engine failed"));\n' +
+      reviewFailed: $("review-failed"),
+      document.body.dataset.engine = "failed";
+      rejectEngine(new Error("engine failed"));
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U04: The worker answers no number
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+not ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U05: A checked file that cannot be kept is dropped (as in Phase 2f)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 0
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 9
+# fail 0
+expected to fail: 1 test(s); DID NOT FAIL AS EXPECTED; did not fail: F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+
+===== U06: The offer shows before the number is known
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+not ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U07: Any number the worker says is offered
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+not ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U08: The question's time limit answers 0, not "no number"
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+not ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U09: After a start switch the page stops (as in Phase 2f)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, offline afterwards too while it stays open
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+not ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+# tests 9
+# pass 8
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L01: The layout follows the dynamic viewport height again
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+not ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L02: The board follows its container (the old way)
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+not ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L03: Blue's dark squares are another blue in the stylesheet
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+not ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L04: Any saved colour name is used
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+not ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L05: Green keeps the Warm legal-move dots (too faint on its dark squares)
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+not ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+not ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== L06: Blue's last-move mark is changed though it did not need it
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+not ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+not ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L07: Green's coordinates lose their halo
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+not ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 11
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L08: Green is the default
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+not ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+not ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== L09: The coordinates' halo is a darker colour (below 4.5:1 with the ink)
+command: node --test --test-timeout=60000 test/unit/board-look.test.mjs
+exit code: 1
+ok 1 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 2 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 3 - C7 look templates: the new code and page hold no words of their own
+ok 4 - C7 look screens: text is set with textContent, never as HTML
+not ok 5 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 6 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 7 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 8 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 9 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+not ok 10 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 11 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 12 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+# tests 12
+# pass 10
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G01: The result tag is the player's, not White's
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+not ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G02: The oldest games are copied first
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+not ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G03: Thirty games are kept
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+not ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+not ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== G04: A saved game's moves are not replayed
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+not ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G05: A game's entry shares the game's own list of moves
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+not ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G06: Every game counts as on your own
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+not ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G07: A corrupt store starts again from nothing
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+not ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G08: Minutes played are kept
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+not ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W01: A capture is not named (the Phase 2e words)
+command: node --test --test-timeout=60000 test/unit/mate-words.test.mjs
+exit code: 1
+ok 1 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+not ok 2 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+not ok 3 - C6b words: a practice card made from the moment says exactly the same
+ok 4 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== W02: A mate in one's promotion is not named
+command: node --test --test-timeout=60000 test/unit/mate-words.test.mjs
+exit code: 1
+ok 1 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+not ok 2 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+not ok 3 - C6b words: a practice card made from the moment says exactly the same
+ok 4 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== W03: "by en passant" again in the mate line
+command: node --test --test-timeout=60000 test/unit/mate-words.test.mjs
+exit code: 1
+ok 1 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+ok 2 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+ok 3 - C6b words: a practice card made from the moment says exactly the same
+not ok 4 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W04: Plain code no longer proves a mate in two
+command: node --test --test-timeout=60000 test/unit/mate-words.test.mjs
+exit code: 1
+not ok 1 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+ok 2 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+ok 3 - C6b words: a practice card made from the moment says exactly the same
+ok 4 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+# tests 4
+# pass 3
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== X01: The colours screen writes a word of its own
+command: node --test --test-timeout=60000 test/unit/words-2g.test.mjs
+exit code: 1
+ok 1 - names: no shipped file uses Chess.com's name or its feature names
+ok 2 - C9 names: no shipped file says daily puzzle or insights
+not ok 3 - C6 words: the new code holds no words of its own
+ok 4 - C6 words: the new page parts start empty and are filled from the templates
+ok 5 - C6 words: text is set with textContent, never as HTML
+ok 6 - C6 words: the colours screen's back arrow is labelled from the templates
+ok 7 - C6 words: the new words keep the house style and the names rules
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== X02: The version line has words in the page
+command: node --test --test-timeout=60000 test/unit/words-2g.test.mjs
+exit code: 1
+ok 1 - names: no shipped file uses Chess.com's name or its feature names
+ok 2 - C9 names: no shipped file says daily puzzle or insights
+ok 3 - C6 words: the new code holds no words of its own
+not ok 4 - C6 words: the new page parts start empty and are filled from the templates
+ok 5 - C6 words: text is set with textContent, never as HTML
+ok 6 - C6 words: the colours screen's back arrow is labelled from the templates
+ok 7 - C6 words: the new words keep the house style and the names rules
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== X03: Progress writes its rows as HTML
+command: node --test --test-timeout=60000 test/unit/words-2g.test.mjs
+exit code: 1
+ok 1 - names: no shipped file uses Chess.com's name or its feature names
+ok 2 - C9 names: no shipped file says daily puzzle or insights
+ok 3 - C6 words: the new code holds no words of its own
+ok 4 - C6 words: the new page parts start empty and are filled from the templates
+not ok 5 - C6 words: text is set with textContent, never as HTML
+ok 6 - C6 words: the colours screen's back arrow is labelled from the templates
+ok 7 - C6 words: the new words keep the house style and the names rules
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== X04: The colours screen's back arrow has no label
+command: node --test --test-timeout=60000 test/unit/words-2g.test.mjs
+exit code: 1
+ok 1 - names: no shipped file uses Chess.com's name or its feature names
+ok 2 - C9 names: no shipped file says daily puzzle or insights
+ok 3 - C6 words: the new code holds no words of its own
+ok 4 - C6 words: the new page parts start empty and are filled from the templates
+ok 5 - C6 words: text is set with textContent, never as HTML
+not ok 6 - C6 words: the colours screen's back arrow is labelled from the templates
+ok 7 - C6 words: the new words keep the house style and the names rules
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== X05: A new word has an em dash
+command: node --test --test-timeout=60000 test/unit/words-2g.test.mjs
+exit code: 1
+ok 1 - names: no shipped file uses Chess.com's name or its feature names
+ok 2 - C9 names: no shipped file says daily puzzle or insights
+ok 3 - C6 words: the new code holds no words of its own
+ok 4 - C6 words: the new page parts start empty and are filled from the templates
+ok 5 - C6 words: text is set with textContent, never as HTML
+ok 6 - C6 words: the colours screen's back arrow is labelled from the templates
+not ok 7 - C6 words: the new words keep the house style and the names rules
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B01: The board takes the room the panel leaves again (the cause of the jumps)
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g 360x640  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 360x640: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (960ms)
+  ✘  2 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 360x640: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (3.2s)
+  ✘  3 [game] › test/browser/board-steady.spec.mjs:139:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 360x640 (1.3s)
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== B06: The old board, in a page whose height follows the window's changing height (what dvh does)
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g C3  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/board-steady.spec.mjs:204:1 › C3 steady board: what a dynamic viewport height (Chrome's address bar) would change does not move the board (725ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B02: The strip above the board shows only when it has something in it (as in Phase 2d)
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g 412x915  (worker list written again first)
+exit code: 1
+  ✓  1 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 412x915: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (3.9s)
+  ✘  2 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 412x915: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (3.5s)
+  ✘  3 [game] › test/browser/board-steady.spec.mjs:139:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 412x915 (1.4s)
+  2 failed
+  1 passed (10.4s)
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B03: The board's side is a fixed size, whatever the screen
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g C2  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/board-steady.spec.mjs:179:1 › C2 steady board: the box changes when the phone turns or the window is resized, and is then steady again (850ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B04: The card's words do not scroll inside it
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g game screen at 360x640  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 360x640: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (852ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: The coach's messages make the board smaller (the old board)
+command: npx playwright test test/browser/z-coach-board-steady.spec.mjs --reporter=list --no-deps --project=coach -g 360x640  (worker list written again first)
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 360x640: a nudge, a hint through its three steps, a warning with Show me and Take it back (3.0s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C01: The chosen colour is not kept
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g chosen from  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:36:1 › C4 board colours: chosen from How you are doing, shown at once on every board screen (game, checklist, lesson, practice card, puzzles, checkmate practice), kept after a reload (941ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C02: An unknown saved colour is used as it is
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g corrupt or unknown  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:84:1 › C4 board colours: a corrupt or unknown saved choice gives Warm (1.3s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C03: Practice screens open during a game
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g never during a game  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:94:1 › C4 board colours: never during a game (no tabs, and the screen does not open) (5.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C04: Blue's coordinates lose their halo
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g light halo  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:103:1 › C4 board colours: the coordinates are dark on their light halo on every board colour (so 4.5:1 on every square and mark) (1.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C05: The start screen's version line is left out
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g busiest start screen  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 320x568 (5.8s)
+  ✘  2 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x640 (6.0s)
+  ✘  3 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 390x844 (5.8s)
+  ✘  4 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 412x915 (5.8s)
+  ✘  5 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 1280x800 (5.8s)
+  ✘  6 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (5.7s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  6 failed
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== C06: The compact start screen begins at 700 px again (360x740 overflows)
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g busiest start screen.*360x740  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (928ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C07: Progress shows no version
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g on Progress  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 320x568 (5.7s)
+  ✘  2 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x640 (5.7s)
+  ✘  3 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 390x844 (5.7s)
+  ✘  4 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 412x915 (5.6s)
+  ✘  5 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 1280x800 (5.7s)
+  ✘  6 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x740 (5.6s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  6 failed
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== C08: The oldest games are copied first
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g newest five  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:187:1 › C6b copy: the newest five finished games go to the clipboard as PGN that loads back to the same positions, newest first; "Copied." says so (2.7s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C09: A refused clipboard leaves nothing to copy
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g refused  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:215:1 › C6b copy: when the clipboard is refused, the text shows in a box, already selected, to copy by hand (6.3s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C10: A reload counts the finished game again
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g all time  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:236:1 › C6c all time: filled from the history the first time, shown per level and in total with a bar, and a finished game is counted once, a reload adding nothing (1.4s)
+  ✓  2 [game] › test/browser/look-2g.spec.mjs:273:1 › C6c all time: a played game (a real move and a resignation) is counted, and its moves are kept for copying (1.9s)
+  1 failed
+  1 passed (4.8s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== C11: A finished game's moves are not kept
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g played game|newest five  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:187:1 › C6b copy: the newest five finished games go to the clipboard as PGN that loads back to the same positions, newest first; "Copied." says so (2.1s)
+  ✘  2 [game] › test/browser/look-2g.spec.mjs:273:1 › C6c all time: a played game (a real move and a resignation) is counted, and its moves are kept for copying (2.0s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== W05: A capture is not named (the Phase 2e words)
+command: npx playwright test test/browser/mate-words.spec.mjs --reporter=list --no-deps --project=game -g capture$  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-capture (7.1s)
+  ✘  2 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-capture (6.8s)
+  ✘  3 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-capture (7.7s)
+  ✘  4 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-capture (6.7s)
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== W06: Promotions and en passant are not named
+command: npx playwright test test/browser/mate-words.spec.mjs --reporter=list --no-deps --project=game -g promote|en-passant  (worker list written again first)
+exit code: 1
+  ✘   1 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-promote (7.0s)
+  ✘   2 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-promote (6.8s)
+  ✘   3 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-capture-promote (7.1s)
+  ✘   4 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-capture-promote (6.8s)
+  ✘   5 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-en-passant (7.6s)
+  ✘   6 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-en-passant (6.8s)
+  ✘   7 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-capture-promote (7.0s)
+  ✘   8 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-capture-promote (6.8s)
+  ✘   9 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-en-passant (7.7s)
+  ✘  10 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-en-passant (6.8s)
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+  10 failed
+expected to fail: 10 test(s); FAILED AS EXPECTED
+
+===== O01: The page never asks a waiting version for its number
+command: npx playwright test test/browser/z-offline-version.spec.mjs --reporter=list --no-deps --project=offline app -g 412x915  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-version.spec.mjs:51:3 › C5 version: a waiting Version 9 is offered as "Version 9 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 9 and the board colour is kept, offline too, at 412x915 (6.0s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== O02: The worker reads any number-like text as its number
+command: npx playwright test test/browser/z-offline-version.spec.mjs --reporter=list --no-deps --project=offline app -g cannot say  (worker list written again first)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-version.spec.mjs:87:1 › C5 version: a waiting version that cannot say its number is offered with the plain "A new version is ready." (6.1s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+U01: FAILED AS EXPECTED
+U02: FAILED AS EXPECTED
+U03: FAILED AS EXPECTED
+U04: FAILED AS EXPECTED
+U05: DID NOT FAIL AS EXPECTED
+U06: FAILED AS EXPECTED
+U07: FAILED AS EXPECTED
+U08: FAILED AS EXPECTED
+U09: FAILED AS EXPECTED
+L01: FAILED AS EXPECTED
+L02: FAILED AS EXPECTED
+L03: FAILED AS EXPECTED
+L04: FAILED AS EXPECTED
+L05: FAILED AS EXPECTED
+L06: FAILED AS EXPECTED
+L07: FAILED AS EXPECTED
+L08: FAILED AS EXPECTED
+L09: FAILED AS EXPECTED
+G01: FAILED AS EXPECTED
+G02: FAILED AS EXPECTED
+G03: FAILED AS EXPECTED
+G04: FAILED AS EXPECTED
+G05: FAILED AS EXPECTED
+G06: FAILED AS EXPECTED
+G07: FAILED AS EXPECTED
+G08: FAILED AS EXPECTED
+W01: FAILED AS EXPECTED
+W02: FAILED AS EXPECTED
+W03: FAILED AS EXPECTED
+W04: FAILED AS EXPECTED
+X01: FAILED AS EXPECTED
+X02: FAILED AS EXPECTED
+X03: FAILED AS EXPECTED
+X04: FAILED AS EXPECTED
+X05: FAILED AS EXPECTED
+B01: FAILED AS EXPECTED
+B06: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+C01: FAILED AS EXPECTED
+C02: FAILED AS EXPECTED
+C03: FAILED AS EXPECTED
+C04: FAILED AS EXPECTED
+C05: FAILED AS EXPECTED
+C06: FAILED AS EXPECTED
+C07: FAILED AS EXPECTED
+C08: FAILED AS EXPECTED
+C09: FAILED AS EXPECTED
+C10: FAILED AS EXPECTED
+C11: FAILED AS EXPECTED
+W05: FAILED AS EXPECTED
+W06: FAILED AS EXPECTED
+O01: FAILED AS EXPECTED
+O02: FAILED AS EXPECTED
+1 mutation(s) did not fail as expected

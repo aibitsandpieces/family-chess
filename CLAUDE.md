@@ -720,7 +720,7 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   kept). Taken pieces stay on one row: when they would not fit, they are drawn smaller and closer
   (`data-squeeze` 1 to 4 on `.taken`). The board's size changes only when the screen does.
   Sizes (px): 412x915 and 412x811 380 (unchanged), 390x844 358, 360x740 328, 360x640 300 (was 246 to
-  328), 320x568 212, 1280x800 636, 1440x900 720. Headless Chromium cannot slide Chrome's address bar
+  328), 320x568 216, 1280x800 646 (was 647 to 702), 1440x900 720. Headless Chromium cannot slide Chrome's address bar
   (its `svh`, `dvh` and `lvh` are always equal), so the tests change what such a height would change
   instead, and a unit test checks the stylesheet.
   The compact rules for short screens now start at 760 px high (was 700), so the busiest start
