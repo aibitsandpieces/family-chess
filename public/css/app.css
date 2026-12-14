@@ -131,6 +131,12 @@ body[data-layout="board"] .name-bar { height: var(--strip); min-height: 0; }
 .cm-chessboard.default .coordinates .coordinate.white, .cm-chessboard.default .coordinates .coordinate.black {
   fill: #2b2a26; stroke: #f6efe0; stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke fill;
 }
+/* Phase 2g: the board colours (only the squares change; Warm above is the default). The values match
+   js/board-colours.js (a unit test checks). */
+body[data-board-colour="blue"] .cm-chessboard.default .board .square.white { fill: #f3f7ff; }
+body[data-board-colour="blue"] .cm-chessboard.default .board .square.black { fill: #8fb3e8; }
+body[data-board-colour="green"] .cm-chessboard.default .board .square.white { fill: #d9e4dd; }
+body[data-board-colour="green"] .cm-chessboard.default .board .square.black { fill: #5f8f86; }
 .fc-highlights { pointer-events: none; }
 .fc-last { fill: rgba(240, 196, 70, 0.55); }
 .fc-moved { fill: rgba(240, 196, 70, 0.65); }
@@ -138,6 +144,14 @@ body[data-layout="board"] .name-bar { height: var(--strip); min-height: 0; }
 .fc-lit { fill: rgba(214, 70, 50, 0.45); }
 .fc-dot { fill: rgba(40, 60, 40, 0.35); }
 .fc-ring { fill: none; stroke: rgba(40, 60, 40, 0.35); }
+/* Phase 2g: a mark that would be less clear on Blue or Green than on Warm is made stronger there, and
+   only there (test/unit/board-colours.test.mjs checks every mark on every square) */
+body[data-board-colour="green"] .fc-dot { fill: rgba(20, 40, 20, 0.45); }
+body[data-board-colour="green"] .fc-ring { stroke: rgba(20, 40, 20, 0.45); }
+body[data-board-colour="green"] .cm-chessboard .markers .marker.marker-square { opacity: 0.14; }
+body[data-board-colour="green"] .cm-chessboard .arrow-success .arrow-line { opacity: 0.7; }
+body:is([data-board-colour="blue"], [data-board-colour="green"]) .cm-chessboard .arrow-info .arrow-line { opacity: 0.55; }
+body:is([data-board-colour="blue"], [data-board-colour="green"]) .cm-chessboard .markers .marker.marker-circle-primary { opacity: 0.55; }
 body[data-layout="plain"] .board-area { display: none; }
 
 /* ---- The panel under the board ---- */
@@ -182,7 +196,7 @@ body[data-layout="board"] .main-panel > .game-card { flex: 1 1 0; }
 body[data-screen="setup"] .game-card { background: none; box-shadow: none; padding: 0; }
 body[data-screen="setup"] .card-icon, body[data-screen="setup"] .meta, body[data-screen="setup"] .opening { display: none; }
 body[data-screen="setup"] .status { font-size: 14px; font-weight: 400; color: var(--muted); }
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"]) .game-card { display: none; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"], [data-screen="colours"]) .game-card { display: none; }
 
 /* The lesson's progress and the lesson itself sit in the card. */
 .review { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
@@ -246,7 +260,7 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .level-hint { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; color: var(--green-dark); background: var(--green-pale); border-radius: 12px; padding: 6px 10px; }
 .level-hint span { flex: 1 1 auto; min-width: 0; }
 .level-hint button { flex: none; min-height: 44px; padding: 4px 10px; font-size: 13px; background: #ffffff; }
-.start-extras { display: flex; flex-direction: column; gap: 10px; }
+.start-extras { display: flex; flex-direction: column; gap: 8px; }
 .offer { display: flex; align-items: center; gap: 12px; background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
 .offer > span:not(.badge) { flex: 1 1 auto; min-width: 0; }
 .offer button { flex: none; min-height: 44px; }
@@ -258,7 +272,7 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .row-title { font-weight: 600; font-size: 15px; }
 .row-sub { font-size: 13px; color: var(--muted); }
 /* Phase 2f: a new version is ready (a slim, calm row like the "last game" row) */
-.update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 6px 14px; font-size: 14px; }
+.update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 0 14px; font-size: 14px; }
 .update-offer > span { flex: 1 1 auto; min-width: 0; }
 .update-offer button { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }
 
@@ -288,6 +302,7 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 /* The progress view. */
 .progress-body { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: 16px; padding: 12px 14px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 #progress { flex: 1 1 auto; }
+#progress .buttons button { min-width: 0; }
 .progress-body .row, .progress-body .row-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
 .progress-body .row-head { font-size: 12px; color: var(--muted); }
 .progress-body .label { font-size: 14px; font-weight: 600; }
@@ -297,6 +312,34 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 .progress-note { font-size: 14px; }
 .footer { text-align: center; font-size: 13px; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+/* Phase 2g: the version line, copying games, the board colours */
+.version-line { font-size: 12px; color: var(--muted); }
+.start-extras > .version-line { text-align: center; }
+.progress-actions button { background: var(--card); }
+.all-time { display: flex; flex-direction: column; gap: 8px; }
+.at-heading { margin: 0; font-size: 15px; font-weight: 700; color: var(--green-dark); }
+.all-time .at-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 8px; align-items: center; }
+.all-time .at-label { font-size: 14px; font-weight: 600; }
+.all-time .at-cell { display: flex; flex-direction: column; gap: 3px; font-size: 13px; min-width: 0; }
+.all-time .bar { display: block; height: 8px; border-radius: 4px; background: var(--green); min-width: 4px; }
+.all-time .at-note { font-size: 14px; }
+.recent-part { display: contents; }
+.copy-note { font-size: 14px; font-weight: 600; color: var(--green); }
+.copy-text { width: 100%; height: 7.5em; min-height: 0; resize: none; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+#progress[data-copy="fallback"] .progress-body { flex: 0 1 auto; }
+.colours-intro { font-size: 15px; line-height: 1.35; }
+.board-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.board-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; min-height: 44px; border: 1px solid var(--border);
+  border-radius: 14px; background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer; text-align: center;
+}
+.board-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.board-choice:has(input:checked) { border: 2px solid var(--green); background: var(--green-pale); color: var(--green-dark); }
+.board-choice:has(input:focus-visible) { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+.swatch { width: 100%; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 1px 4px rgba(60, 45, 20, 0.18); background: repeating-conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%) 0 0 / 25% 25%; }
+.swatch[data-colour="warm"] { --sq-light: #efe5cf; --sq-dark: #b08a62; }
+.swatch[data-colour="blue"] { --sq-light: #f3f7ff; --sq-dark: #8fb3e8; }
+.swatch[data-colour="green"] { --sq-light: #d9e4dd; --sq-dark: #5f8f86; }
 
 /* The checklist. */
 .checklist { display: flex; flex-direction: column; gap: 8px; }
@@ -344,7 +387,7 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
 .tab[aria-current="page"] { font-weight: 700; color: var(--green-dark); background: var(--green-pale); }
 
 /* ---- Smaller phones ---- */
-@media (max-height: 700px) {
+@media (max-height: 760px) { /* Phase 2g: was 700 px, so a 360x740 phone gets the compact start screen too */
   :root { --gap: 6px; --pad-y: 6px; --row: 52px; --panel-min: 168px; --tabs-l: 54px; }
   .head-title { font-size: 18px; }
   body[data-screen="setup"] .head-title { font-size: 22px; }
@@ -366,6 +409,15 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   /* the greeting and the heading share one line */
   body[data-screen="setup"] .head-titles { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
   .more-row button, .warning button, .confirm button, .row-buttons button { min-height: 44px; }
+  /* Phase 2g: room on the start screen for the version line (and a new version's offer) */
+  .start-extras { gap: 4px; }
+  .big { min-height: 46px; }
+  .offer { line-height: 1.25; }
+  .row-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .update-offer { padding-top: 0; padding-bottom: 0; }
+  .level-hint { font-size: 12px; line-height: 1.2; }
+  .level-hint button { max-width: 40%; }
+  legend { margin-bottom: 3px; }
 }
 @media (max-height: 600px) {
   /* every control keeps a 44 px hit area (after the Phase 2d fresh review); the room comes from
@@ -392,7 +444,8 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .level-hint button { min-height: 44px; }
   .row-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
   .row-title { font-size: 14px; }
-  .progress-body { gap: 4px; padding: 8px 10px; }
+  .progress-body { gap: 3px; padding: 4px 10px; }
+  .progress-actions button { font-size: 14px; padding: 4px 8px; }
   .progress-body .row, .progress-body .row-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
   .progress-body .label, .progress-body .cell, .progress-note { font-size: 12px; line-height: 1.25; }
   .progress-body .bar { height: 6px; }

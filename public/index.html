@@ -27,6 +27,7 @@
       <button type="button" id="puzzles-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" id="mates-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" id="progress-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="colours-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="head-titles">
         <p id="home-greeting" class="greeting" hidden></p>
         <h1 id="head-title" class="head-title"></h1>
@@ -34,6 +35,7 @@
         <h2 id="puzzles-heading" class="head-title" hidden></h2>
         <h2 id="progress-heading" class="head-title" hidden></h2>
         <h2 id="mates-title" class="head-title" hidden></h2>
+        <h2 id="colours-heading" class="head-title" hidden></h2>
       </div>
       <p id="head-note" class="head-note"></p>
     </header>
@@ -132,6 +134,8 @@
         </button>
         <!-- Phase 2f: a new version of the game is ready (only on the start screen). -->
         <div id="update-offer" class="update-offer" data-state="" role="status" hidden><span id="update-offer-text"></span> <button type="button" id="update-use"></button></div>
+        <!-- Phase 2g: which version this is (the update offer takes its place when a new one waits). -->
+        <p id="version-line" class="version-line" data-number=""></p>
       </div>
 
       <!-- The Practise tab: the mistakes card, then checkmate practice (the #mates section's choose state). -->
@@ -179,9 +183,26 @@
         </div>
       </section>
 
-      <section id="progress" class="extra" data-state="none" aria-label="Progress" hidden>
+      <section id="progress" class="extra" data-state="none" data-view="recent" aria-label="Progress" hidden>
         <div id="progress-body" class="progress-body"></div>
-        <p class="footer"><a href="licences.html" id="licences-link">Licences</a></p>
+        <!-- Phase 2g: the switch between the last games and the all-time numbers, the board colours,
+             copying the last games (in the all-time view), the version and the Licences link. -->
+        <div class="buttons progress-actions">
+          <button type="button" id="view-switch" data-view="recent"></button>
+          <button type="button" id="open-colours"></button>
+        </div>
+        <div id="copy-row" class="buttons progress-actions" hidden>
+          <button type="button" id="copy-games" data-state="" data-count="0"></button>
+        </div>
+        <p id="copy-note" class="copy-note" role="status" aria-live="polite" hidden></p>
+        <textarea id="copy-text" class="copy-text" readonly hidden></textarea>
+        <p class="footer"><span id="progress-version" class="version-line" data-number=""></span> <a href="licences.html" id="licences-link">Licences</a></p>
+      </section>
+
+      <!-- Phase 2g: the board colours (only the squares change). -->
+      <section id="colours" class="extra" data-state="none" data-colour="" aria-labelledby="colours-heading" hidden>
+        <p id="colours-intro" class="colours-intro"></p>
+        <div id="board-choices" class="board-choices" role="radiogroup" aria-labelledby="colours-heading"></div>
       </section>
 
       <!-- The checklist before a move. -->

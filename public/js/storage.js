@@ -9,6 +9,7 @@ import { CARDS_KEY, IMPORT_KEY, checkCards, emptyCards } from "./practice.js";
 import { HISTORY_KEY, LAST_KEY, emptyHistory, validHistory, validLast } from "./history.js";
 import { PUZZLES_KEY, emptyPuzzleRecord, validPuzzleRecord } from "./puzzles.js";
 import { DRILLS_KEY, emptyDrillRecord, validDrillRecord } from "./mates.js";
+import { GAMES_KEY, emptyGames, validGames } from "./games.js";
 
 export const GAME_KEY = "family-chess:game";
 export const PREFS_KEY = "family-chess:prefs";
@@ -232,3 +233,15 @@ export function savedLessonMoments(storage) {
     return null;
   }
 }
+
+// ---- Phase 2g: the last finished games' moves (for copying them as text) ----
+
+export function loadGames(storage) {
+  return loadChecked(storage, GAMES_KEY, validGames, emptyGames);
+}
+
+export function saveGames(storage, games) {
+  storage.setItem(GAMES_KEY, JSON.stringify(games));
+}
+
+export const gamesKept = (storage) => storage.getItem(GAMES_KEY) !== null;

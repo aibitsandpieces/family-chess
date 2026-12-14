@@ -29,6 +29,13 @@ import { createPuzzlesScreen } from "./puzzles-screen.js";
 import { createMatesScreen } from "./mates-screen.js";
 import { createProgressScreen } from "./progress-screen.js";
 import { takeAfterUpdate, watchForUpdates } from "./updates.js";
+import { loadBoardColour } from "./board-colours.js";
+import { applyBoardColour, createColoursScreen } from "./colours-screen.js";
+import { loadStats, saveStats, addStatsGame } from "./stats.js";
+import { addFinishedGame, emptyGames, entryFor } from "./games.js";
+import { gamesKept, loadGames, saveGames } from "./storage.js";
+import { versionLine } from "./version-line.js";
+import { RELEASE } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -138,6 +145,7 @@ const ui = {
   updateUse: $("update-use"),
   // Phase 2g
   lessonTop: $("lesson-top"),
+  versionLine: $("version-line"),
   cardScroll: $("card-scroll"),
   cardMore: $("card-more"),
 };
@@ -528,6 +536,11 @@ function render() {
   // Phase 2f: a new version is offered only on the start screen, never in a game or a lesson
   ui.updateOffer.dataset.state = updates.ready() ? "ready" : "";
   ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();
+  // Phase 2g: the version this is; a new version waiting takes its place, saying its number if it can
+  const waitingNumber = updates.ready() ? updates.waitingNumber?.() ?? null : null;
+  ui.updateOffer.dataset.version = waitingNumber === null ? "" : String(waitingNumber);
+  ui.updateOfferText.textContent = waitingNumber === null ? UPDATE.ready : fill(UPDATE.readyNumber, { n: waitingNumber });
+  ui.versionLine.hidden = !ui.updateOffer.hidden;
   ui.status.hidden = Boolean(extra) || listOpen;
   if (shown) {
     const over = game.isOver();
@@ -579,8 +592,8 @@ function showOnly(elements, visible) {
   for (const el of elements) el.hidden = el !== visible;
 }
 
-const BACKS = [ui.gameBack, ui.lessonExit, $("checklist-close"), $("practice-back"), $("puzzles-back"), $("mates-back"), $("progress-back")];
-const TITLES = [ui.headTitle, ui.practiceHeading, ui.puzzlesHeading, ui.progressHeading, ui.matesTitle];
+const BACKS = [ui.gameBack, ui.lessonExit, $("checklist-close"), $("practice-back"), $("puzzles-back"), $("mates-back"), $("progress-back"), $("colours-back")];
+const TITLES = [ui.headTitle, ui.practiceHeading, ui.puzzlesHeading, ui.progressHeading, ui.matesTitle, $("colours-heading")];
 
 // The parts of the screen around the board that depend on which screen shows.
 function drawChrome() {
@@ -614,6 +627,9 @@ function drawChrome() {
   } else if (screenName === "progress") {
     back = $("progress-back");
     title = ui.progressHeading;
+  } else if (screenName === "colours") {
+    back = $("colours-back");
+    title = $("colours-heading");
   } else if (screenName === "mates") {
     back = $("mates-back");
     back.setAttribute("aria-label", hub ? A11Y.backToStart : A11Y.backToPractise);
@@ -638,7 +654,7 @@ function drawChrome() {
     else t.removeAttribute("aria-current");
   }
   // screens with no board: the start screen, the Practise screen and Progress
-  const layout = screenName === "setup" || screenName === "progress" || hub ? "plain" : "board";
+  const layout = screenName === "setup" || screenName === "progress" || screenName === "colours" || hub ? "plain" : "board";
   const shownAgain = layout === "board" && document.body.dataset.layout !== "board";
   document.body.dataset.layout = layout;
   // the board was hidden (no size); size it again at once rather than when the browser reports the
@@ -843,10 +859,16 @@ function noteHistory() {
   // (the time and a random number: a fixed clock alone, as in tests, would give the same id twice)
   const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now()), String(Math.random())]);
   if (history.games.some((g) => g.id === entryId)) return;
-  saveHistory(storage, addHistoryGame(history, {
+  const entry = {
     id: entryId, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
     coach: Boolean(game.coach?.on), playerMoves, counts: null,
-  }));
+  };
+  // Phase 2g: the all-time numbers (filled from the history before this game the first time) and the
+  // game's moves, counted once at the same moment as the history entry
+  const stats = loadStats(storage, history);
+  saveHistory(storage, addHistoryGame(history, entry));
+  saveStats(storage, addStatsGame(stats, entry));
+  saveGames(storage, addFinishedGame(loadGames(storage), entryFor(game, entryId, entry.date, entry.result)));
   saveLast(storage, { version: 1, game: id, id: entryId });
 }
 
@@ -867,6 +889,17 @@ function importCards() {
   if (lesson) cards = addLessonCards(cards, lesson.id, lesson.moments, date);
   // nothing is written when there is nothing to import, so opening the game saves nothing
   if (cards.cards.length > 0) saveCards(storage, cards);
+}
+
+// Phase 2g: the first time (no games key yet), the finished game still saved is taken in once, if the
+// history already counted it (otherwise noteHistory adds it with its history entry).
+function importFinishedGame() {
+  if (gamesKept(storage) || !game?.isOver()) return;
+  const last = loadLast(storage);
+  if (last?.game !== gameId(game.startFen, game.moves)) return;
+  const entry = loadHistory(storage).games.find((g) => g.id === last.id);
+  if (!entry) return;
+  saveGames(storage, addFinishedGame(emptyGames(), entryFor(game, entry.id, entry.date, entry.result)));
 }
 
 // The start screen's offer of practice and the level suggestion.
@@ -1093,7 +1126,8 @@ const extras = {
   practice: createPracticeScreen(extraArgs),
   puzzles: createPuzzlesScreen(extraArgs),
   mates: createMatesScreen(extraArgs),
-  progress: createProgressScreen(extraArgs),
+  progress: createProgressScreen({ ...extraArgs, onColours: () => openExtra("colours") }),
+  colours: createColoursScreen({ storage, onBack: () => openExtra("progress") }),
 };
 
 // ---- Wiring ----
@@ -1213,6 +1247,8 @@ window.addEventListener("resize", () => {
 });
 
 ui.updateOfferText.textContent = UPDATE.ready;
+ui.versionLine.textContent = versionLine(RELEASE);
+ui.versionLine.dataset.number = String(RELEASE.number);
 ui.updateUse.textContent = UPDATE.use;
 ui.updateUse.addEventListener("click", () => {
   if (atHome() && !extra && updates.useNow()) render();
@@ -1225,8 +1261,10 @@ fetch("data/openings.json")
     render();
   });
 
+applyBoardColour(loadBoardColour(storage));
 importCards();
 game = loadGame(storage);
+importFinishedGame();
 // Phase 2f: straight after "Use it now" the game opens on the start screen, a finished game kept
 if (takeAfterUpdate() && game?.isOver()) view = "home";
 refreshStart();
@@ -1250,4 +1288,5 @@ updates = watchForUpdates({
   canSwitchAtStart: quietMoment,
   canReload: quietMoment,
   startAfter: engineReady,
+  release: RELEASE.number,
 });

@@ -81,8 +81,16 @@ export const MOMENT = {
   captureFree: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo} for free. That would have won a {captured}.",
   captureTrade: "Your {betterPiece} on {betterFrom} could have taken the {captured} on {betterTo}. That would have won a {captured} for a {betterPiece}.",
   mate1: "Your {betterPiece} could have moved from {betterFrom} to {betterTo} and given checkmate at once.",
+  // Phase 2g: a mating move that takes or promotes says so (plain code proves each from the position)
+  mate1Capture: "Your {betterPiece} could have taken the {captured} on {betterTo} and given checkmate at once.",
+  mate1Promote: "Your pawn could have moved from {betterFrom} to {betterTo}, become a {promo} and given checkmate at once.",
+  mate1CapturePromote: "Your pawn could have taken the {captured} on {betterTo}, become a {promo} and given checkmate at once.",
+  mate1EnPassant: "Your pawn could have taken the pawn on {square} en passant, landing on {betterTo}, and given checkmate at once.",
   mate2: "After your {betterPiece} goes from {betterFrom} to {betterTo}, whatever the computer replies, you can give checkmate on your next move.",
   mate2Promote: "After your pawn goes from {betterFrom} to {betterTo} and becomes a {promo}, whatever the computer replies, you can give checkmate on your next move.",
+  mate2Capture: "After your {betterPiece} takes the {captured} on {betterTo}, whatever the computer replies, you can give checkmate on your next move.",
+  mate2CapturePromote: "After your pawn takes the {captured} on {betterTo} and becomes a {promo}, whatever the computer replies, you can give checkmate on your next move.",
+  mate2EnPassant: "After your pawn takes the pawn on {square} en passant and lands on {betterTo}, whatever the computer replies, you can give checkmate on your next move.",
   queenEarly: "That brought your queen out on move {moveNumber}, before your knights and bishops.",
   samePiece: "That moved the same {playedPiece} again on move {moveNumber}, while other pieces were still at home.",
   kingCentre: "Your king stayed in the middle past move ten. Castling here would have kept it safe.",
@@ -397,7 +405,7 @@ export const MATE_LINE = {
   firstCastle: "You castle, moving your king from {from} to {to}.",
   firstPromote: "Your pawn moves from {from} to {to} and becomes a {promo}.",
   firstCapturePromote: "Your pawn takes the {captured} on {to} and becomes a {promo}.",
-  firstEnPassant: "Your pawn takes the pawn on {square} by en passant and lands on {to}.",
+  firstEnPassant: "Your pawn takes the pawn on {square} en passant and lands on {to}.",
   check: "That is check.",
   // Said before the board leaves the player's own right try for the moment's better move.
   switchNote: "Here is how the checkmate goes after your {piece} from {from} to {to}.",
@@ -405,21 +413,21 @@ export const MATE_LINE = {
   switchCastle: "Here is how the checkmate goes after you castle, moving your king from {from} to {to}.",
   switchPromote: "Here is how the checkmate goes after your pawn moves from {from} to {to} and becomes a {promo}.",
   switchCapturePromote: "Here is how the checkmate goes after your pawn takes the {captured} on {to} and becomes a {promo}.",
-  switchEnPassant: "Here is how the checkmate goes after your pawn takes the pawn on {square} by en passant and lands on {to}.",
+  switchEnPassant: "Here is how the checkmate goes after your pawn takes the pawn on {square} en passant and lands on {to}.",
   // The computer's reply.
   reply: "The computer moves its {piece} from {from} to {to}.",
   replyCapture: "The computer's {piece} takes your {captured} on {to}.",
   replyCastle: "The computer castles, moving its king from {from} to {to}.",
   replyPromote: "The computer's pawn moves from {from} to {to} and becomes a {promo}.",
   replyCapturePromote: "The computer's pawn takes your {captured} on {to} and becomes a {promo}.",
-  replyEnPassant: "The computer's pawn takes your pawn on {square} by en passant and lands on {to}.",
+  replyEnPassant: "The computer's pawn takes your pawn on {square} en passant and lands on {to}.",
   // The checkmate.
   mate: "Your {piece} moves from {from} to {to}. That is checkmate.",
   mateCapture: "Your {piece} takes the {captured} on {to}. That is checkmate.",
   mateCastle: "You castle, moving your king from {from} to {to}. That is checkmate.",
   matePromote: "Your pawn moves from {from} to {to} and becomes a {promo}. That is checkmate.",
   mateCapturePromote: "Your pawn takes the {captured} on {to} and becomes a {promo}. That is checkmate.",
-  mateEnPassant: "Your pawn takes the pawn on {square} by en passant and lands on {to}. That is checkmate.",
+  mateEnPassant: "Your pawn takes the pawn on {square} en passant and lands on {to}. That is checkmate.",
   showLine: "Show the checkmate",
   nextStep: "Next step",
   watchAgain: "Watch again",
@@ -436,5 +444,48 @@ export const APP = {
 // Phase 2f: a new version of the game is on the phone. Shown only on the start screen.
 export const UPDATE = {
   ready: "A new version is ready.",
+  readyNumber: "Version {n} is ready.", // Phase 2g: when the waiting version says its number
   use: "Use it now",
+};
+
+// ---- Phase 2g: board colours, the version line, copying games, all-time numbers ----
+
+// The version line on the start screen and on Progress (the number and date are in js/version.js).
+export const VERSION = {
+  line: "Version {n}, {date}",
+  date: "{day} {month} {year}",
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+// The board colours: only the squares change.
+export const BOARD_COLOURS = {
+  open: "Board colours",
+  heading: "Board colours",
+  intro: "Choose the colours of the board. They are used on every board in the game.",
+  names: { warm: "Warm", blue: "Blue", green: "Green" },
+  back: "Back to How you are doing",
+};
+
+// Copying the last games, as plain text the player can paste into a chat. Nothing leaves the device
+// unless they paste it.
+export const COPY_GAMES = {
+  button: "Copy my last games",
+  copied: "Copied.",
+  fallback: "Select the text and copy it.",
+  label: "Your last games as text",
+  // the games themselves (standard PGN)
+  event: "Family chess",
+  resigned: "You resigned.",
+};
+
+// The "All time" section of How you are doing.
+export const ALL_TIME = {
+  heading: "All time",
+  total: "All levels",
+  played: "{n} games: won {win}, drew {draw}, lost {loss}",
+  playedOne: "1 game: won {win}, drew {draw}, lost {loss}",
+  won: "Won {pct}%",
+  own: "On your own: {n}",
+  none: "No finished games yet.",
+  mates: "Checkmate practice wins: {n}",
 };
