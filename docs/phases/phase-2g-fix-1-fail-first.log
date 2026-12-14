@@ -1,0 +1,177 @@
+
+===== F01: The card's old order (the capture sentence before the coach's message) and no scrolling to it
+command: npx playwright test test/browser/z-coach-card.spec.mjs --reporter=list --no-deps --project=coach  (worker list written again first)
+exit code: 0
+  ✓  1 [coach] › test/browser/z-coach-card.spec.mjs:20:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 (6.4s)
+  ✓  2 [coach] › test/browser/z-coach-card.spec.mjs:20:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700 (5.0s)
+  2 passed (12.5s)
+expected to fail: 2 test(s); DID NOT FAIL AS EXPECTED; did not fail: F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 | F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700
+
+===== F02: The confirm question comes last in the card (the strengthened screen check must see it is not wholly in view)
+command: npx playwright test test/browser/look-2g-fixes.spec.mjs --reporter=list --no-deps --project=game -g resign question  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g-fixes.spec.mjs:14:3 › F1 card: the resign question is wholly in view after a capture at 360x640 (1.8s)
+  ✘  2 [game] › test/browser/look-2g-fixes.spec.mjs:14:3 › F1 card: the resign question is wholly in view after a capture at 393x700 (1.7s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F03: The scroll note counts every line (as before the fresh review)
+command: npx playwright test test/browser/look-2g-fixes.spec.mjs --reporter=list --no-deps --project=game -g F3  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g-fixes.spec.mjs:25:1 › F3 card: at 360x640 the game info and the opening name can be scrolled to, but the note does not come for them alone (6.0s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F04: The update offer's words are written at every drawing
+command: npx playwright test test/browser/look-2g-fixes.spec.mjs --reporter=list --no-deps --project=game -g F8  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g-fixes.spec.mjs:47:1 › F8 update offer: its words are written only when they change, not at every drawing of the screen (1.2s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F05: The card's words can pull the page (no overscroll-behavior on them)
+command: npx playwright test test/browser/look-2g-fixes.spec.mjs --reporter=list --no-deps --project=game -g F11  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g-fixes.spec.mjs:60:1 › F11 overscroll: the page and every box that scrolls have overscroll-behavior none (no pull-to-refresh or scroll chaining) (1.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F06: A store without every level is corrupt (as before: a new level would wipe the numbers)
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+not ok 8 - F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+ok 9 - F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+ok 10 - F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F07: An unknown level makes the whole store corrupt
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+not ok 8 - F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+ok 9 - F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+ok 10 - F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F08: One bad saved game throws all of them away
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+ok 8 - F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+not ok 9 - F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+ok 10 - F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F09: Any saved result is believed
+command: node --test --test-timeout=60000 test/unit/games-stats.test.mjs
+exit code: 1
+ok 1 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 2 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 3 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 4 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 5 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 6 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 7 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+ok 8 - F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+not ok 9 - F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+not ok 10 - F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+# tests 10
+# pass 8
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F10: The worker opens (and so makes) its cache to look for its number
+command: node --test --test-timeout=60000 test/unit/release.test.mjs
+exit code: 1
+ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+not ok 10 - F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== F11: Castling mates get the plain words
+command: node --test --test-timeout=60000 test/unit/mate-words.test.mjs
+exit code: 1
+ok 1 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+not ok 2 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+not ok 3 - C6b words: a practice card made from the moment says exactly the same
+ok 4 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+# tests 4
+# pass 2
+# fail 2
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== F12: Castling mates get the plain words (in the browser)
+command: npx playwright test test/browser/mate-words.spec.mjs --reporter=list --no-deps --project=game -g castle  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-castle (8.0s)
+  ✘  2 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-castle (7.2s)
+  ✘  3 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-castle (7.5s)
+  ✘  4 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-castle (7.2s)
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== F13: Show me never comes after a wrong try in the lesson (the step no longer passes by skipping it)
+command: npx playwright test test/browser/board-steady.spec.mjs --reporter=list --no-deps --project=game -g lesson at 412x915  (worker list written again first)
+exit code: 1
+  ✘  1 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 412x915: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (20.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+F01: DID NOT FAIL AS EXPECTED
+F02: FAILED AS EXPECTED
+F03: FAILED AS EXPECTED
+F04: FAILED AS EXPECTED
+F05: FAILED AS EXPECTED
+F06: FAILED AS EXPECTED
+F07: FAILED AS EXPECTED
+F08: FAILED AS EXPECTED
+F09: FAILED AS EXPECTED
+F10: FAILED AS EXPECTED
+F11: FAILED AS EXPECTED
+F12: FAILED AS EXPECTED
+F13: FAILED AS EXPECTED
+1 mutation(s) did not fail as expected

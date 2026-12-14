@@ -1,0 +1,2707 @@
+===== npm run test:unit
+
+> family-chess@0.1.0 test:unit
+> node --test "test/unit/**/*.test.mjs"
+
+TAP version 13
+# Subtest: C5 headers: vercel.json serves /sw.js with no caching and keeps the vendored files immutable
+ok 1 - C5 headers: vercel.json serves /sw.js with no caching and keeps the vendored files immutable
+  ---
+  duration_ms: 0.918265
+  type: 'test'
+  ...
+# Subtest: C5 headers: the local server's rules (read from vercel.json) give the same answer for every kind of file
+ok 2 - C5 headers: the local server's rules (read from vercel.json) give the same answer for every kind of file
+  ---
+  duration_ms: 0.453438
+  type: 'test'
+  ...
+# Subtest: C5 headers: real responses from the local server
+ok 3 - C5 headers: real responses from the local server
+  ---
+  duration_ms: 52.323225
+  type: 'test'
+  ...
+# Subtest: C5 serve: startServer({ dir }) serves another folder, switchable per request, and still nothing outside it
+ok 4 - C5 serve: startServer({ dir }) serves another folder, switchable per request, and still nothing outside it
+  ---
+  duration_ms: 30.927906
+  type: 'test'
+  ...
+# Subtest: C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 5 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+  ---
+  duration_ms: 0.536376
+  type: 'test'
+  ...
+# Subtest: C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 6 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+  ---
+  duration_ms: 20.881343
+  type: 'test'
+  ...
+# Subtest: C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 7 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+  ---
+  duration_ms: 0.2115
+  type: 'test'
+  ...
+# Subtest: C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 8 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+  ---
+  duration_ms: 0.125593
+  type: 'test'
+  ...
+# Subtest: C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 9 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+  ---
+  duration_ms: 0.635099
+  type: 'test'
+  ...
+# Subtest: C6 icons: drawn from the committed SVGs (made-from.json matches them), plain shapes of our own, no picture or text from elsewhere
+ok 10 - C6 icons: drawn from the committed SVGs (made-from.json matches them), plain shapes of our own, no picture or text from elsewhere
+  ---
+  duration_ms: 1.382663
+  type: 'test'
+  ...
+# Subtest: C6 icons: cream pawn on the green; the maskable icon is full-bleed and keeps the pawn inside the central safe zone
+ok 11 - C6 icons: cream pawn on the green; the maskable icon is full-bleed and keeps the pawn inside the central safe zone
+  ---
+  duration_ms: 41.303415
+  type: 'test'
+  ...
+# Subtest: C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+ok 12 - C3 service worker: the committed sw.js is up to date with public/ (run npm run sw after changing any file)
+  ---
+  duration_ms: 10.959211
+  type: 'test'
+  ...
+# Subtest: C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+ok 13 - C3 service worker: the list is every file under public/ except sw.js itself, each with its SHA-256
+  ---
+  duration_ms: 14.249665
+  type: 'test'
+  ...
+# Subtest: C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+ok 14 - C3 service worker: every file the pages refer to (HTML, the manifest's icons, JS imports, the engine's Worker, fetched data, CSS) is in the list
+  ---
+  duration_ms: 10.461836
+  type: 'test'
+  ...
+# Subtest: C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+ok 15 - C3 service worker: the version changes whenever any kept file changes, and when the worker's own code changes; not otherwise
+  ---
+  duration_ms: 477.647491
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+ok 16 - C3 worker rules: install keeps every file after checking its hash; vendored files may come from the browser's own copy, the rest are asked of the server; no skipWaiting
+  ---
+  duration_ms: 18.91496
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+ok 17 - C3 worker rules: a file that does not match is asked for once more straight from the server; if it still does not match the install fails
+  ---
+  duration_ms: 8.898652
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+ok 18 - C3 worker rules: activate removes only this game's caches of other versions, then looks after the open pages
+  ---
+  duration_ms: 0.789908
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: a new version takes over only on the game's "use-now" message
+ok 19 - C3 worker rules: a new version takes over only on the game's "use-now" message
+  ---
+  duration_ms: 0.547837
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+ok 20 - C3 worker rules: listed same-site files come from the cache (the page for the start address too); anything else is left to the network
+  ---
+  duration_ms: 5.364532
+  type: 'test'
+  ...
+# Subtest: C3 worker rules: a listed file missing from the cache is fetched from the network
+ok 21 - C3 worker rules: a listed file missing from the cache is fetched from the network
+  ---
+  duration_ms: 9.42283
+  type: 'test'
+  ...
+# Subtest: C3 service worker: the generated block holds only the version and the list
+ok 22 - C3 service worker: the generated block holds only the version and the list
+  ---
+  duration_ms: 1.06883
+  type: 'test'
+  ...
+# Subtest: C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+ok 23 - C3 worker rules (fresh review 2): an install whose cache was deleted while it was being filled (an older version taking over) fails, so it is tried again
+  ---
+  duration_ms: 4.375205
+  type: 'test'
+  ...
+# Subtest: C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+ok 24 - C3 worker rules (fresh review 2, nit 4): a listed file missing from the cache is fetched, checked and kept again; one that does not match is used but not kept
+  ---
+  duration_ms: 2.350393
+  type: 'test'
+  ...
+# Subtest: C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+ok 25 - C3 worker rules (fresh review 3): a redirected answer is never kept, even with the right content
+  ---
+  duration_ms: 0.9247
+  type: 'test'
+  ...
+# Subtest: C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+ok 26 - C3 service worker (fresh review nit 5): hidden files are never listed, and public/ holds none
+  ---
+  duration_ms: 1.09149
+  type: 'test'
+  ...
+# Subtest: C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+ok 27 - C4 updates: registers the worker at the root with the HTTP cache bypassed; a refused registration is silent
+  ---
+  duration_ms: 7.637966
+  type: 'test'
+  ...
+# Subtest: C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+ok 28 - C4 updates: a new version is reported once it has installed, only when an old one is in charge (not on the first install)
+  ---
+  duration_ms: 3.090093
+  type: 'test'
+  ...
+# Subtest: C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+ok 29 - C4 updates: "Use it now" tells the waiting version to take over, marks the next start for the start screen, and reloads only when the new version is in charge
+  ---
+  duration_ms: 0.806449
+  type: 'test'
+  ...
+# Subtest: C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+ok 30 - C4 updates (fresh review 1, 7): when the new version takes over late, after the player started a game or opened something, the page is not loaded again and no mark is left
+  ---
+  duration_ms: 1.597969
+  type: 'test'
+  ...
+# Subtest: C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+ok 31 - C4 updates (fresh review 9): a version asked to take over but replaced by a newer one before it did is forgotten, and the newer one is offered
+  ---
+  duration_ms: 1.837183
+  type: 'test'
+  ...
+# Subtest: C4 updates: a change of version this page did not ask for (another tab) never reloads it
+ok 32 - C4 updates: a change of version this page did not ask for (another tab) never reloads it
+  ---
+  duration_ms: 1.450446
+  type: 'test'
+  ...
+# Subtest: C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+ok 33 - C4 updates: at the start of the app a waiting version is used at once only if the game allows it (and then the game opens as after any reload)
+  ---
+  duration_ms: 3.506352
+  type: 'test'
+  ...
+# Subtest: C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+ok 34 - C4 updates: nothing is registered or switched until the game's engine has loaded (Chrome holds a new version back while the old one still serves the engine's files)
+  ---
+  duration_ms: 3.798102
+  type: 'test'
+  ...
+# Subtest: C4 updates: coming back into view checks for a new version at most once an hour
+ok 35 - C4 updates: coming back into view checks for a new version at most once an hour
+  ---
+  duration_ms: 1.602272
+  type: 'test'
+  ...
+# Subtest: C4 updates: the browser is asked to keep the files and saved data only in the installed app
+ok 36 - C4 updates: the browser is asked to keep the files and saved data only in the installed app
+  ---
+  duration_ms: 1.641067
+  type: 'test'
+  ...
+# Subtest: C4 updates: the start-screen mark is read once and removed
+ok 37 - C4 updates: the start-screen mark is read once and removed
+  ---
+  duration_ms: 0.198097
+  type: 'test'
+  ...
+# Subtest: C4 updates: the page side and the worker never touch localStorage
+ok 38 - C4 updates: the page side and the worker never touch localStorage
+  ---
+  duration_ms: 0.454163
+  type: 'test'
+  ...
+# Subtest: C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+ok 39 - C6 updates: the new code holds no words of its own; the offer's words come from the templates file and are set with textContent
+  ---
+  duration_ms: 1.156011
+  type: 'test'
+  ...
+# Subtest: C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 40 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+  ---
+  duration_ms: 1.781967
+  type: 'test'
+  ...
+# Subtest: C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 41 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+  ---
+  duration_ms: 97.663302
+  type: 'test'
+  ...
+# Subtest: C7 look templates: the new code and page hold no words of their own
+ok 42 - C7 look templates: the new code and page hold no words of their own
+  ---
+  duration_ms: 3.578703
+  type: 'test'
+  ...
+# Subtest: C7 look screens: text is set with textContent, never as HTML
+ok 43 - C7 look screens: text is set with textContent, never as HTML
+  ---
+  duration_ms: 0.555969
+  type: 'test'
+  ...
+# Subtest: C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 44 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+  ---
+  duration_ms: 1.410118
+  type: 'test'
+  ...
+# Subtest: C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+ok 45 - C3 board size: the stylesheet sizes nothing by dvh, lvh or a bare vh; the board's side uses only the screen's width and its small height (svh)
+  ---
+  duration_ms: 0.711535
+  type: 'test'
+  ...
+# Subtest: C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+ok 46 - C4 board colours: Warm, Blue and Green with the agreed colours; Warm is the default
+  ---
+  duration_ms: 0.220451
+  type: 'test'
+  ...
+# Subtest: C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+ok 47 - C4 board colours: the choice is kept as version 1; anything missing, corrupt or unknown means Warm and is removed
+  ---
+  duration_ms: 0.516563
+  type: 'test'
+  ...
+# Subtest: C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+ok 48 - C4 board colours: the stylesheet colours only the squares, with the same values, for each choice
+  ---
+  duration_ms: 2.692669
+  type: 'test'
+  ...
+# Subtest: C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+ok 49 - C4 board colours: the coordinates keep 4.5:1 on every square of every board, plain or marked (they are drawn on their own light halo)
+  ---
+  duration_ms: 0.25892
+  type: 'test'
+  ...
+# Subtest: C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+ok 50 - C4 board colours: every mark (last move, legal moves, check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) is at least as clear on Blue and Green as on Warm, on both squares
+  ---
+  duration_ms: 3.824594
+  type: 'test'
+  ...
+# Subtest: C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+ok 51 - C4 board colours: a mark is made stronger only on the board that needs it (Warm keeps every mark as it was)
+  ---
+  duration_ms: 3.179444
+  type: 'test'
+  ...
+# Subtest: C8 greedy bot: takes the most valuable undefended piece
+ok 52 - C8 greedy bot: takes the most valuable undefended piece
+  ---
+  duration_ms: 501.035888
+  type: 'test'
+  ...
+# Subtest: C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+ok 53 - C8 greedy bot: does not go for defended pieces; otherwise plays a random legal move
+  ---
+  duration_ms: 157.221735
+  type: 'test'
+  ...
+# Subtest: C7 random mover: only legal moves, spread across them
+ok 54 - C7 random mover: only legal moves, spread across them
+  ---
+  duration_ms: 547.259387
+  type: 'test'
+  ...
+# Subtest: C8 greedy bot: of two undefended pieces it always takes the more valuable one
+ok 55 - C8 greedy bot: of two undefended pieces it always takes the more valuable one
+  ---
+  duration_ms: 513.467074
+  type: 'test'
+  ...
+# Subtest: C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+ok 56 - C4 checklist help: a new game counts checks from 0; each Show me adds one and the game is no longer on your own
+  ---
+  duration_ms: 2.238537
+  type: 'test'
+  ...
+# Subtest: C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+ok 57 - C4 checklist help: a version 2 game saved before Phase 2d (no checks) still loads and counts as 0
+  ---
+  duration_ms: 0.493935
+  type: 'test'
+  ...
+# Subtest: C4 checklist help: tampered checks counts are thrown away
+ok 58 - C4 checklist help: tampered checks counts are thrown away
+  ---
+  duration_ms: 0.838097
+  type: 'test'
+  ...
+# Subtest: C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+ok 59 - C4 checklist help: a version 1 game (no coach data) has nowhere to count Show me
+  ---
+  duration_ms: 0.17826
+  type: 'test'
+  ...
+# Subtest: S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+ok 60 - S1 checklist words: in check with nothing else attacked, the second sentence says other pieces
+  ---
+  duration_ms: 3.12807
+  type: 'test'
+  ...
+# Subtest: S2 R2 checklist words: a check after the computer's move is said last, without naming which piece gives it
+ok 61 - S2 R2 checklist words: a check after the computer's move is said last, without naming which piece gives it
+  ---
+  duration_ms: 14.866519
+  type: 'test'
+  ...
+# Subtest: N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+ok 62 - N4 checklist words: one line for each promotion move, naming its choices; a check names only the pieces that give it
+  ---
+  duration_ms: 9.715175
+  type: 'test'
+  ...
+# Subtest: C4 checklist: six steps in the fixed order, the last without facts
+ok 63 - C4 checklist: six steps in the fixed order, the last without facts
+  ---
+  duration_ms: 1.882466
+  type: 'test'
+  ...
+# Subtest: C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+ok 64 - C4 checklist pins: a pinned attacker is not counted, and the pinned piece gives no false capture
+  ---
+  duration_ms: 27.691578
+  type: 'test'
+  ...
+# Subtest: C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+ok 65 - C4 checklist pins: a defender that would be pinned is not counted; one that blocks a pin is
+  ---
+  duration_ms: 3.514272
+  type: 'test'
+  ...
+# Subtest: C4 checklist en passant: the capture names the pawn taken and the square it leaves
+ok 66 - C4 checklist en passant: the capture names the pawn taken and the square it leaves
+  ---
+  duration_ms: 6.718959
+  type: 'test'
+  ...
+# Subtest: C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+ok 67 - C4 checklist promotion: each promotion piece is its own move; a pawn that already attacked a piece makes no new threat
+  ---
+  duration_ms: 3.752601
+  type: 'test'
+  ...
+# Subtest: C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+ok 68 - C4 checklist castling: the computer's castling lights the king's and the rook's squares; the player's castling counts for both pieces
+  ---
+  duration_ms: 17.440207
+  type: 'test'
+  ...
+# Subtest: C4 checklist check: the king in check is said first; the checking piece and the captures are right
+ok 69 - C4 checklist check: the king in check is said first; the checking piece and the captures are right
+  ---
+  duration_ms: 1.577395
+  type: 'test'
+  ...
+# Subtest: C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+ok 70 - C4 checklist: no computer move yet is a fact of its own; empty steps are empty
+  ---
+  duration_ms: 16.318283
+  type: 'test'
+  ...
+# Subtest: C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+ok 71 - C4 checklist: the facts never rank moves (no score, no best move, nothing about mate)
+  ---
+  duration_ms: 7.908579
+  type: 'test'
+  ...
+# Subtest: C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+ok 72 - C4 checklist: every step agrees with chess.js's own legal moves on the positions of a fixture game
+  ---
+  duration_ms: 11228.817413
+  type: 'test'
+  ...
+# Subtest: scoreOf: mates rank above any centipawn score and quicker mates rank higher
+ok 73 - scoreOf: mates rank above any centipawn score and quicker mates rank higher
+  ---
+  duration_ms: 0.84014
+  type: 'test'
+  ...
+# Subtest: chooseMove: without a slip it only picks candidates within the window of the best
+ok 74 - chooseMove: without a slip it only picks candidates within the window of the best
+  ---
+  duration_ms: 1.673122
+  type: 'test'
+  ...
+# Subtest: chooseMove: slips happen at the set chance
+ok 75 - chooseMove: slips happen at the set chance
+  ---
+  duration_ms: 12.799476
+  type: 'test'
+  ...
+# Subtest: chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+ok 76 - chooseMove: a 'legal' slip can play any legal move; a 'candidates' slip stays in the list
+  ---
+  duration_ms: 9.332697
+  type: 'test'
+  ...
+# Subtest: C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+ok 77 - C7 chooseMove: never returns a move that is not legal, even if the engine lists one
+  ---
+  duration_ms: 0.905161
+  type: 'test'
+  ...
+# Subtest: C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+ok 78 - C3 coach: a free capture that plain code sees but the engine does not confirm gives no hint and no nudge fact
+  ---
+  duration_ms: 13.730692
+  type: 'test'
+  ...
+# Subtest: C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+ok 79 - C3 coach: a mate the engine reports but plain code cannot prove gives no mate hint
+  ---
+  duration_ms: 28.811907
+  type: 'test'
+  ...
+# Subtest: C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+ok 80 - C3 coach: a piece plain code sees in danger is not called in danger unless the engine confirms it is lost
+  ---
+  duration_ms: 12.373598
+  type: 'test'
+  ...
+# Subtest: C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+ok 81 - C3 coach: a move that leaves a piece where plain code says it can be won gets no warning unless the engine confirms
+  ---
+  duration_ms: 4.498387
+  type: 'test'
+  ...
+# Subtest: C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+ok 82 - C3 C11 coach: a move that leaves nothing loose never asks the engine at all (no delay)
+  ---
+  duration_ms: 0.325334
+  type: 'test'
+  ...
+# Subtest: C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+ok 83 - C12 coach: the remembered-results engine refuses work once it is cancelled, and never keeps a stopped answer
+  ---
+  duration_ms: 0.994232
+  type: 'test'
+  ...
+# Subtest: C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes
+ok 84 - C3 coach: 500 cp or more behind there is no capture or danger hint and no nudge fact; a mate or an opening reminder still comes
+  ---
+  duration_ms: 15.165321
+  type: 'test'
+  ...
+# Subtest: C12 coach engines: searches asked for at once never split a clean memory from its search
+ok 85 - C12 coach engines: searches asked for at once never split a clean memory from its search
+  ---
+  duration_ms: 85.015862
+  type: 'test'
+  ...
+# Subtest: C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another
+ok 86 - C12 coach engines: with one engine and no pool given, searches asked for at once still run one after another
+  ---
+  duration_ms: 32.785999
+  type: 'test'
+  ...
+# Subtest: C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+ok 87 - C2 C3 coach pass position: the other side to move, en passant cleared, castling rights kept, counters right
+  ---
+  duration_ms: 2.24559
+  type: 'test'
+  ...
+# Subtest: C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+ok 88 - C2 C3 coach pass position: refused when the side to move is in check (the swap would be illegal)
+  ---
+  duration_ms: 0.349629
+  type: 'test'
+  ...
+# Subtest: C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+ok 89 - C6 coach reminder: shown after a very fast move from the player's 5th move on, not before
+  ---
+  duration_ms: 49.919947
+  type: 'test'
+  ...
+# Subtest: C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+ok 90 - C6 coach reminder: shown just after a warning; never on two turns in a row; at most four a game
+  ---
+  duration_ms: 10.814334
+  type: 'test'
+  ...
+# Subtest: C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+ok 91 - C6 coach reminder: no trigger from a timer or from a move that was the only legal one
+  ---
+  duration_ms: 38.25538
+  type: 'test'
+  ...
+# Subtest: C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+ok 92 - C7 coach nudge: a free capture counts as just left only if it was not there before the computer's move
+  ---
+  duration_ms: 20.600647
+  type: 'test'
+  ...
+# Subtest: C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+ok 93 - C5 coach warning budget: shrinks by one for each clean game among the last five at the level, and grows back
+  ---
+  duration_ms: 0.434029
+  type: 'test'
+  ...
+# Subtest: C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+ok 94 - C9 coach fast-move note: only for a lesson mistake after a move faster than 3 seconds
+  ---
+  duration_ms: 0.267698
+  type: 'test'
+  ...
+# Subtest: C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+ok 95 - C8 coach: a game is on your own only with no hints, warnings, nudges, take-backs or undos
+  ---
+  duration_ms: 8.650631
+  type: 'test'
+  ...
+# Subtest: C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+ok 96 - C10 coach settings: the Coach switch defaults per level (Beginner all, Improver warning and hints, Club off)
+  ---
+  duration_ms: 1.485808
+  type: 'test'
+  ...
+# Subtest: C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+ok 97 - C10 coach settings: the switch is remembered per level on the device; corrupt settings are thrown away
+  ---
+  duration_ms: 0.339594
+  type: 'test'
+  ...
+# Subtest: C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+ok 98 - C8 coach game save: version 2 keeps the coach settings, help counts and move times; version 1 still loads, coach off
+  ---
+  duration_ms: 12.440515
+  type: 'test'
+  ...
+# Subtest: C8 coach game save: corrupt version 2 data is thrown away, not used
+ok 99 - C8 coach game save: corrupt version 2 data is thrown away, not used
+  ---
+  duration_ms: 44.03745
+  type: 'test'
+  ...
+# Subtest: C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+ok 100 - C4 C8 coach take-back: takes back only the player's move before the reply, counts as a take-back, not an undo
+  ---
+  duration_ms: 26.40812
+  type: 'test'
+  ...
+# Subtest: C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint
+ok 101 - C8 coach save: a hint or nudge on a turn later taken back is forgotten, so the save stays valid and gives no stale free hint
+  ---
+  duration_ms: 44.126045
+  type: 'test'
+  ...
+# Subtest: C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+ok 102 - C8 coach record and mistakes: saved and loaded back; corrupt or tampered data is thrown away
+  ---
+  duration_ms: 9.574022
+  type: 'test'
+  ...
+# Subtest: C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+ok 103 - C15 coach: the coach never changes how the computer plays (its settings and move choice read nothing of the coach)
+  ---
+  duration_ms: 1.048534
+  type: 'test'
+  ...
+# Subtest: C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 104 - C13 coach templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+  ---
+  duration_ms: 1.146763
+  type: 'test'
+  ...
+# Subtest: C13 coach templates: silence is never presented as safety; the nudge never names a square
+ok 105 - C13 coach templates: silence is never presented as safety; the nudge never names a square
+  ---
+  duration_ms: 0.449394
+  type: 'test'
+  ...
+# Subtest: C13 coach templates: the coach code and page hold no words of their own
+ok 106 - C13 coach templates: the coach code and page hold no words of their own
+  ---
+  duration_ms: 1.601481
+  type: 'test'
+  ...
+# Subtest: C1 review engine: parsePv reads the whole line of moves
+ok 107 - C1 review engine: parsePv reads the whole line of moves
+  ---
+  duration_ms: 0.96707
+  type: 'test'
+  ...
+# Subtest: C1 review engine: with withPv each line carries its whole move list; without it, lines are unchanged
+ok 108 - C1 review engine: with withPv each line carries its whole move list; without it, lines are unchanged
+  ---
+  duration_ms: 13.13519
+  type: 'test'
+  ...
+# Subtest: parseInfo: reads multipv, centipawn and mate scores and the first move
+ok 109 - parseInfo: reads multipv, centipawn and mate scores and the first move
+  ---
+  duration_ms: 1.052372
+  type: 'test'
+  ...
+# Subtest: C6 Engine: searches use a time limit (go movetime), never a fixed depth
+ok 110 - C6 Engine: searches use a time limit (go movetime), never a fixed depth
+  ---
+  duration_ms: 5.631962
+  type: 'test'
+  ...
+# Subtest: Engine: searches queue one after another, and stop is sent only during a search
+ok 111 - Engine: searches queue one after another, and stop is sent only during a search
+  ---
+  duration_ms: 11.414707
+  type: 'test'
+  ...
+# Subtest: C6 fonts: the vendored font files match the pinned Fontsource packages exactly, with their OFL licence
+ok 112 - C6 fonts: the vendored font files match the pinned Fontsource packages exactly, with their OFL licence
+  ---
+  duration_ms: 4.372884
+  type: 'test'
+  ...
+# Subtest: C6 fonts: the stylesheet loads only the vendored woff2 files, never another site
+ok 113 - C6 fonts: the stylesheet loads only the vendored woff2 files, never another site
+  ---
+  duration_ms: 0.325021
+  type: 'test'
+  ...
+# Subtest: C6 fonts: the Licences page lists both fonts with their licence and source
+ok 114 - C6 fonts: the Licences page lists both fonts with their licence and source
+  ---
+  duration_ms: 1.112837
+  type: 'test'
+  ...
+# Subtest: C1 Game: starts from the standard starting position
+ok 115 - C1 Game: starts from the standard starting position
+  ---
+  duration_ms: 2.127359
+  type: 'test'
+  ...
+# Subtest: C2 Game: accepts white or black and the three levels, and rejects anything else
+ok 116 - C2 Game: accepts white or black and the three levels, and rejects anything else
+  ---
+  duration_ms: 1.581794
+  type: 'test'
+  ...
+# Subtest: C3 Game: the player may only make legal moves, and only on their turn
+ok 117 - C3 Game: the player may only make legal moves, and only on their turn
+  ---
+  duration_ms: 13.32448
+  type: 'test'
+  ...
+# Subtest: C4 Game: castling on both sides
+ok 118 - C4 Game: castling on both sides
+  ---
+  duration_ms: 21.107078
+  type: 'test'
+  ...
+# Subtest: C4 Game: en passant, for the player and for the computer
+ok 119 - C4 Game: en passant, for the player and for the computer
+  ---
+  duration_ms: 19.459329
+  type: 'test'
+  ...
+# Subtest: C4 Game: promotion with a choice of piece, for the player and for the computer
+ok 120 - C4 Game: promotion with a choice of piece, for the player and for the computer
+  ---
+  duration_ms: 17.337435
+  type: 'test'
+  ...
+# Subtest: C5 Game: checkmate ends the game with a winner
+ok 121 - C5 Game: checkmate ends the game with a winner
+  ---
+  duration_ms: 21.446898
+  type: 'test'
+  ...
+# Subtest: C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+ok 122 - C5 Game: stalemate, insufficient material, threefold repetition and the fifty-move rule end the game as draws
+  ---
+  duration_ms: 25.251262
+  type: 'test'
+  ...
+# Subtest: C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+ok 123 - C5 C12 Game: resignation ends the game; no moves or undo after the game ends
+  ---
+  duration_ms: 6.934116
+  type: 'test'
+  ...
+# Subtest: C7 Game: an illegal computer move is refused
+ok 124 - C7 Game: an illegal computer move is refused
+  ---
+  duration_ms: 3.329271
+  type: 'test'
+  ...
+# Subtest: C9 Game: undo takes back the player's last move and the computer's reply, and counts
+ok 125 - C9 Game: undo takes back the player's last move and the computer's reply, and counts
+  ---
+  duration_ms: 12.869513
+  type: 'test'
+  ...
+# Subtest: C9 Game: playing black, the computer's first move alone cannot be undone
+ok 126 - C9 Game: playing black, the computer's first move alone cannot be undone
+  ---
+  duration_ms: 8.250148
+  type: 'test'
+  ...
+# Subtest: C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+ok 127 - C11 Game: a saved game rebuilds exactly, including colour, level and undo count
+  ---
+  duration_ms: 16.221497
+  type: 'test'
+  ...
+# Subtest: C11 Game: bad saved data is refused
+ok 128 - C11 Game: bad saved data is refused
+  ---
+  duration_ms: 1.609697
+  type: 'test'
+  ...
+# Subtest: C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+ok 129 - C2 C11 Game: level names that are not real levels (constructor, __proto__, toString) are refused
+  ---
+  duration_ms: 0.512373
+  type: 'test'
+  ...
+# Subtest: C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+ok 130 - C6b copy: each game is standard PGN (the seven tags, the level, You and Computer) that chess.js loads back to the same final position
+  ---
+  duration_ms: 46.843849
+  type: 'test'
+  ...
+# Subtest: C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+ok 131 - C6b copy: the newest five, newest first, one blank line between them; the store keeps the newest twenty
+  ---
+  duration_ms: 25.662555
+  type: 'test'
+  ...
+# Subtest: C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+ok 132 - C6b copy: the store is version 1, checked field by field (every move replayed); anything wrong is thrown away
+  ---
+  duration_ms: 31.223597
+  type: 'test'
+  ...
+# Subtest: C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+ok 133 - C6b copy: a finished game's entry has its history entry's id and date, and the game's own moves
+  ---
+  duration_ms: 1.181821
+  type: 'test'
+  ...
+# Subtest: C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+ok 134 - C6c all time: per level and in total, played, won, drawn, lost (a resignation is a loss), the win percentage and games on your own
+  ---
+  duration_ms: 0.628791
+  type: 'test'
+  ...
+# Subtest: C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+ok 135 - C6c all time: filled the first time from the history (saved only when there is something); each game counted once; a corrupt store is rebuilt from the history
+  ---
+  duration_ms: 2.606579
+  type: 'test'
+  ...
+# Subtest: C6c all time: no time played, no streaks or days in a row are recorded or shown
+ok 136 - C6c all time: no time played, no streaks or days in a row are recorded or shown
+  ---
+  duration_ms: 0.764497
+  type: 'test'
+  ...
+# Subtest: F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+ok 137 - F2 all time: a store from a version with fewer levels keeps its numbers, the missing levels start at zero; an unknown level drops only its own entry
+  ---
+  duration_ms: 0.847136
+  type: 'test'
+  ...
+# Subtest: F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+ok 138 - F2 copy: a bad saved game (an unknown level, an illegal move, a result that does not fit) is dropped on its own; the others are kept
+  ---
+  duration_ms: 10.397239
+  type: 'test'
+  ...
+# Subtest: F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+ok 139 - F6 copy: the saved result must fit the final position where it can be decided (checkmate, stalemate, the draw rules); a resignation is accepted as saved
+  ---
+  duration_ms: 15.319566
+  type: 'test'
+  ...
+# Subtest: C5 progress: nothing is shown with fewer than 10 finished games
+ok 140 - C5 progress: nothing is shown with fewer than 10 finished games
+  ---
+  duration_ms: 1.164587
+  type: 'test'
+  ...
+# Subtest: C5 progress: with 10 to 19 games only the last 10 are shown
+ok 141 - C5 progress: with 10 to 19 games only the last 10 are shown
+  ---
+  duration_ms: 0.274861
+  type: 'test'
+  ...
+# Subtest: C5 progress: the last 10 games against the 10 before give the right counts
+ok 142 - C5 progress: the last 10 games against the 10 before give the right counts
+  ---
+  duration_ms: 0.345688
+  type: 'test'
+  ...
+# Subtest: C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+ok 143 - C5 progress: lesson counts are left out when fewer than 5 games in a group have a lesson
+  ---
+  duration_ms: 0.101312
+  type: 'test'
+  ...
+# Subtest: C5 progress: a game is added once, and its lesson counts once
+ok 144 - C5 progress: a game is added once, and its lesson counts once
+  ---
+  duration_ms: 0.243452
+  type: 'test'
+  ...
+# Subtest: C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+ok 145 - C7 levels: 70 per cent or more over the last 10 unaided games suggests the next level up
+  ---
+  duration_ms: 0.655326
+  type: 'test'
+  ...
+# Subtest: C7 levels: below 30 per cent suggests the next level down
+ok 146 - C7 levels: below 30 per cent suggests the next level down
+  ---
+  duration_ms: 0.197906
+  type: 'test'
+  ...
+# Subtest: C7 levels: only the last 10 games at that level played on your own count
+ok 147 - C7 levels: only the last 10 games at that level played on your own count
+  ---
+  duration_ms: 0.147758
+  type: 'test'
+  ...
+# Subtest: C8 history: corrupt saved history is thrown away, field by field
+ok 148 - C8 history: corrupt saved history is thrown away, field by field
+  ---
+  duration_ms: 1.051926
+  type: 'test'
+  ...
+# Subtest: C2 levels: exactly Beginner, Learner, Improver and Club, in that order
+ok 149 - C2 levels: exactly Beginner, Learner, Improver and Club, in that order
+  ---
+  duration_ms: 0.866415
+  type: 'test'
+  ...
+# Subtest: C6 levels: every level searches for a time limit and replies well inside 2 seconds
+ok 150 - C6 levels: every level searches for a time limit and replies well inside 2 seconds
+  ---
+  duration_ms: 0.195705
+  type: 'test'
+  ...
+# Subtest: levels: weakening is done in plain code, not only through Skill Level
+ok 151 - levels: weakening is done in plain code, not only through Skill Level
+  ---
+  duration_ms: 0.093106
+  type: 'test'
+  ...
+# Subtest: C7 C8 levels: test sizes and strength targets are the ones the owner set
+ok 152 - C7 C8 levels: test sizes and strength targets are the ones the owner set
+  ---
+  duration_ms: 0.10263
+  type: 'test'
+  ...
+# Subtest: C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 153 - C7 look templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+  ---
+  duration_ms: 1.890126
+  type: 'test'
+  ...
+# Subtest: C4 C7 checklist words: the facts never judge a move or present silence as safety
+ok 154 - C4 C7 checklist words: the facts never judge a move or present silence as safety
+  ---
+  duration_ms: 40.375545
+  type: 'test'
+  ...
+# Subtest: C7 look templates: the new code and page hold no words of their own
+ok 155 - C7 look templates: the new code and page hold no words of their own
+  ---
+  duration_ms: 2.504355
+  type: 'test'
+  ...
+# Subtest: C7 look screens: text is set with textContent, never as HTML
+ok 156 - C7 look screens: text is set with textContent, never as HTML
+  ---
+  duration_ms: 0.456695
+  type: 'test'
+  ...
+# Subtest: C8 contrast: every text colour on the background it is used on is at least 4.5:1
+ok 157 - C8 contrast: every text colour on the background it is used on is at least 4.5:1
+  ---
+  duration_ms: 4.149385
+  type: 'test'
+  ...
+# Subtest: C3 mate line engine: the reply is the engine's, identical on three runs, legal, and a checkmate always follows
+ok 158 - C3 mate line engine: the reply is the engine's, identical on three runs, legal, and a checkmate always follows
+  ---
+  duration_ms: 694.432544
+  type: 'test'
+  ...
+# Subtest: C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+ok 159 - C1 mate line: every mate-in-two moment's words are literally true, with a checking and a quiet first move among them
+  ---
+  duration_ms: 618.39477
+  type: 'test'
+  ...
+# Subtest: C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+ok 160 - C1 mate line: the mate-in-one words stay, and are exact (the better move is checkmate)
+  ---
+  duration_ms: 0.570779
+  type: 'test'
+  ...
+# Subtest: C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+ok 161 - C3 mate line: the fallback reply is the first legal reply in sorted UCI order after which a checkmate exists
+  ---
+  duration_ms: 842.004393
+  type: 'test'
+  ...
+# Subtest: C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+ok 162 - C3 mate line: the reply is one node-limited search from a clean memory; a failed, stuck or wrong answer gives the fallback
+  ---
+  duration_ms: 21.755546
+  type: 'test'
+  ...
+# Subtest: C3 mate line: an engine reply after which plain code finds no checkmate is never used
+ok 163 - C3 mate line: an engine reply after which plain code finds no checkmate is never used
+  ---
+  duration_ms: 16.944537
+  type: 'test'
+  ...
+# Subtest: C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+ok 164 - C2 mate line: the checkmate shown is the first in sorted order that the board can enter; an underpromotion-only mate is shown at once
+  ---
+  duration_ms: 20.235189
+  type: 'test'
+  ...
+# Subtest: C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+ok 165 - C2 mate line: the second half starts from the player's own right try only when plain code proves it, otherwise from the better move
+  ---
+  duration_ms: 11.666142
+  type: 'test'
+  ...
+# Subtest: C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+ok 166 - C4 mate line: one plain sentence for each step of the line, and the sentences for replies and mates
+  ---
+  duration_ms: 3.533027
+  type: 'test'
+  ...
+# Subtest: C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+ok 167 - C3 mate line: a saved lesson whose mate the plain code does not prove is thrown away; a proved one is kept
+  ---
+  duration_ms: 17.949435
+  type: 'test'
+  ...
+# Subtest: C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+ok 168 - C5 mate line: a mate card whose mate the plain code does not prove is dropped when it would be shown
+  ---
+  duration_ms: 31.575449
+  type: 'test'
+  ...
+# Subtest: C7 mate line: the new words are in the templates file, in the house style, with no banned names
+ok 169 - C7 mate line: the new words are in the templates file, in the house style, with no banned names
+  ---
+  duration_ms: 0.805651
+  type: 'test'
+  ...
+# Subtest: C7 mate line: the new code holds no words of its own and sets text with textContent only
+ok 170 - C7 mate line: the new code holds no words of its own and sets text with textContent only
+  ---
+  duration_ms: 1.080783
+  type: 'test'
+  ...
+# Subtest: C2 mate line review: every position the word and answer tests use is legal
+ok 171 - C2 mate line review: every position the word and answer tests use is legal
+  ---
+  duration_ms: 1.059319
+  type: 'test'
+  ...
+# Subtest: C4 S2 mate line review: en passant is named plainly and exactly in a reply, a checkmate, a first move and the switch line
+ok 172 - C4 S2 mate line review: en passant is named plainly and exactly in a reply, a checkmate, a first move and the switch line
+  ---
+  duration_ms: 0.736987
+  type: 'test'
+  ...
+# Subtest: C4 S3 mate line review: the player's castling, captures and promotions have their own words, and so does a castling checkmate
+ok 173 - C4 S3 mate line review: the player's castling, captures and promotions have their own words, and so does a castling checkmate
+  ---
+  duration_ms: 17.29686
+  type: 'test'
+  ...
+# Subtest: C1 S3 mate line review: a mate-in-two moment whose first move promotes names the new piece
+ok 174 - C1 S3 mate line review: a mate-in-two moment whose first move promotes names the new piece
+  ---
+  duration_ms: 0.540618
+  type: 'test'
+  ...
+# Subtest: C7 N4 mate line review: one verb for a promotion everywhere: becomes
+ok 175 - C7 N4 mate line review: one verb for a promotion everywhere: becomes
+  ---
+  duration_ms: 0.200233
+  type: 'test'
+  ...
+# Subtest: C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+ok 176 - C6b words: each fixture's move is proved by plain code (mate in one: checkmate; mate in two: every reply allows a checkmate)
+  ---
+  duration_ms: 213.398408
+  type: 'test'
+  ...
+# Subtest: C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+ok 177 - C6b words: the lesson names a capture, a promotion, both, and en passant, in mate in one and mate in two
+  ---
+  duration_ms: 106.223439
+  type: 'test'
+  ...
+# Subtest: C6b words: a practice card made from the moment says exactly the same
+ok 178 - C6b words: a practice card made from the moment says exactly the same
+  ---
+  duration_ms: 193.131389
+  type: 'test'
+  ...
+# Subtest: C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+ok 179 - C6b words: en passant reads "takes ... en passant" in every part of the mate line, never "by en passant"
+  ---
+  duration_ms: 1.342716
+  type: 'test'
+  ...
+# Subtest: C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+ok 180 - C2 material: taken pieces in the order queen, rooks, bishops, knights, pawns, and the difference
+  ---
+  duration_ms: 5.192276
+  type: 'test'
+  ...
+# Subtest: C2 material: en passant takes a pawn; castling takes nothing
+ok 181 - C2 material: en passant takes a pawn; castling takes nothing
+  ---
+  duration_ms: 1.612162
+  type: 'test'
+  ...
+# Subtest: C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+ok 182 - C2 material: a promotion counts as the piece it became; a promoted piece taken counts as that piece
+  ---
+  duration_ms: 4.319583
+  type: 'test'
+  ...
+# Subtest: C2 material: undo, take-back and a reload give the same bars as the moves that remain
+ok 183 - C2 material: undo, take-back and a reload give the same bars as the moves that remain
+  ---
+  duration_ms: 41.664384
+  type: 'test'
+  ...
+# Subtest: C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+ok 184 - C3b last capture: a normal capture, en passant, a promotion with capture, and a move that takes nothing
+  ---
+  duration_ms: 2.234979
+  type: 'test'
+  ...
+# Subtest: C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+ok 185 - C3b last capture: follows undo, take-back and a reload, since it describes the last move on the board
+  ---
+  duration_ms: 13.549945
+  type: 'test'
+  ...
+# Subtest: C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+ok 186 - C4 mates: three start positions for each drill, White to move, no check, not stalemate, nothing the king can take
+  ---
+  duration_ms: 11.630678
+  type: 'test'
+  ...
+# Subtest: C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+ok 187 - C4 mates: a move that would be stalemate is spotted, a check or a mate is not
+  ---
+  duration_ms: 1.941653
+  type: 'test'
+  ...
+# Subtest: C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+ok 188 - C4 mates: only checkmate counts as won; stalemate, a lost piece and the fifty-move rule do not
+  ---
+  duration_ms: 0.729491
+  type: 'test'
+  ...
+# Subtest: C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+ok 189 - C4 mates: the record keeps wins and the next start position, and corrupt data is thrown away (C8)
+  ---
+  duration_ms: 0.606092
+  type: 'test'
+  ...
+# Subtest: C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+ok 190 - C4 mates: the defence is the engine's best move, asked with a node count after a clean memory
+  ---
+  duration_ms: 2.520609
+  type: 'test'
+  ...
+# Subtest: C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+ok 191 - C4 mates: kq can be won by correct play against the engine's defence, never through stalemate
+  ---
+  duration_ms: 1850.773147
+  type: 'test'
+  ...
+# Subtest: C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+ok 192 - C4 mates: kr can be won by correct play against the engine's defence, never through stalemate
+  ---
+  duration_ms: 4407.919724
+  type: 'test'
+  ...
+# Subtest: C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+ok 193 - C4 mates: rr can be won by correct play against the engine's defence, never through stalemate
+  ---
+  duration_ms: 864.165157
+  type: 'test'
+  ...
+# Subtest: C9 names: no shipped file says daily puzzle or insights
+ok 194 - C9 names: no shipped file says daily puzzle or insights
+  ---
+  duration_ms: 8.770638
+  type: 'test'
+  ...
+# Subtest: names: no shipped file uses Chess.com's name or its feature names
+ok 195 - names: no shipped file uses Chess.com's name or its feature names
+  ---
+  duration_ms: 11.772315
+  type: 'test'
+  ...
+# Subtest: C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+ok 196 - C3 opening rule queenEarly fails: the queen comes out on move 2 with every knight and bishop at home
+  ---
+  duration_ms: 32.385129
+  type: 'test'
+  ...
+# Subtest: C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+ok 197 - C3 opening rule queenEarly passes: after two minor pieces, when recapturing, when answering check, or after move 6
+  ---
+  duration_ms: 45.397306
+  type: 'test'
+  ...
+# Subtest: C3 opening rule samePiece fails: a knight moves twice while others are at home
+ok 198 - C3 opening rule samePiece fails: a knight moves twice while others are at home
+  ---
+  duration_ms: 7.882974
+  type: 'test'
+  ...
+# Subtest: C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+ok 199 - C3 opening rule samePiece passes: a capture, a retreat from a pawn attack, or once most pieces are out
+  ---
+  duration_ms: 20.467363
+  type: 'test'
+  ...
+# Subtest: C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+ok 200 - C3 opening rule kingCentre fails: ten moves without castling although castling was possible
+  ---
+  duration_ms: 24.522062
+  type: 'test'
+  ...
+# Subtest: C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+ok 201 - C3 opening rule kingCentre passes: castled, castling never possible, or fewer than ten moves
+  ---
+  duration_ms: 53.781292
+  type: 'test'
+  ...
+# Subtest: C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+ok 202 - C3 opening rule centrePawn fails: no d-pawn or e-pawn move in the first three moves
+  ---
+  duration_ms: 7.567491
+  type: 'test'
+  ...
+# Subtest: C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+ok 203 - C3 opening rule centrePawn passes: a centre pawn moved within three moves, or fewer than three moves
+  ---
+  duration_ms: 5.937563
+  type: 'test'
+  ...
+# Subtest: C3 opening rules apply only to games from the standard start
+ok 204 - C3 opening rules apply only to games from the standard start
+  ---
+  duration_ms: 0.394283
+  type: 'test'
+  ...
+# Subtest: openings: the source files are the pinned Lichess files
+ok 205 - openings: the source files are the pinned Lichess files
+  ---
+  duration_ms: 1.505333
+  type: 'test'
+  ...
+# Subtest: openings: regenerating from the pinned files gives exactly the committed openings.json
+ok 206 - openings: regenerating from the pinned files gives exactly the committed openings.json
+  ---
+  duration_ms: 2136.303624
+  type: 'test'
+  ...
+# Subtest: openings: the position key leaves out the move counters
+ok 207 - openings: the position key leaves out the move counters
+  ---
+  duration_ms: 0.140545
+  type: 'test'
+  ...
+# Subtest: C10 openings: names known positions after each move
+ok 208 - C10 openings: names known positions after each move
+  ---
+  duration_ms: 1.66035
+  type: 'test'
+  ...
+# Subtest: C10 openings: transpositions get the same name
+ok 209 - C10 openings: transpositions get the same name
+  ---
+  duration_ms: 1.304344
+  type: 'test'
+  ...
+# Subtest: C10 openings: the last matched name stays once the game leaves known positions
+ok 210 - C10 openings: the last matched name stays once the game leaves known positions
+  ---
+  duration_ms: 1.030772
+  type: 'test'
+  ...
+# Subtest: C10 openings: after an undo the name is worked out from the moves that remain
+ok 211 - C10 openings: after an undo the name is worked out from the moves that remain
+  ---
+  duration_ms: 1.112548
+  type: 'test'
+  ...
+# Subtest: C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position
+ok 212 - C11 coach speed: the faster capture checks give exactly the Phase 2a answers on every fixture position
+  ---
+  duration_ms: 15757.48244
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+ok 213 - C1 C2 patterns: static exchange counts legal captures only, cheapest attacker first
+  ---
+  duration_ms: 5.464967
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+ok 214 - C1 C2 patterns (a): a piece the opponent can win for 3 or more is found; a guarded or safe piece is not
+  ---
+  duration_ms: 8.075299
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+ok 215 - C1 C2 patterns (b): a capture that wins 3 or more is free; a guarded piece or a losing capture is not
+  ---
+  duration_ms: 11.958576
+  type: 'test'
+  ...
+# Subtest: C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+ok 216 - C1 patterns (c): mate in one and a forced mate in two are proved by trying every move
+  ---
+  duration_ms: 47.035147
+  type: 'test'
+  ...
+# Subtest: C1 patterns: material outcome follows the line and carries on through captures
+ok 217 - C1 patterns: material outcome follows the line and carries on through captures
+  ---
+  duration_ms: 2.585683
+  type: 'test'
+  ...
+# Subtest: C1 patterns: a line cut short still counts a capture left hanging at its end
+ok 218 - C1 patterns: a line cut short still counts a capture left hanging at its end
+  ---
+  duration_ms: 1.69555
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece
+ok 219 - C1 C2 patterns (a): following a piece through a line counts only a real loss of that piece
+  ---
+  duration_ms: 2.245356
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns (a): a piece that itself takes the queen before it is taken is a swap, not a loss
+ok 220 - C1 C2 patterns (a): a piece that itself takes the queen before it is taken is a swap, not a loss
+  ---
+  duration_ms: 0.882157
+  type: 'test'
+  ...
+# Subtest: C1 C2 patterns (a): what the played move captured counts against a piece lost straight after
+ok 221 - C1 C2 patterns (a): what the played move captured counts against a piece lost straight after
+  ---
+  duration_ms: 0.769381
+  type: 'test'
+  ...
+# Subtest: C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+ok 222 - C1 practice behind rule: the setting is the coach's behindCp (500 cp)
+  ---
+  duration_ms: 0.656552
+  type: 'test'
+  ...
+# Subtest: C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+ok 223 - C1 practice behind rule: no card from a lesson moment whose better move still leaves the player 500 cp or more behind
+  ---
+  duration_ms: 20.529277
+  type: 'test'
+  ...
+# Subtest: C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+ok 224 - C1 practice behind rule: no card from a warning whose better move still leaves the player 500 cp or more behind
+  ---
+  duration_ms: 11.305644
+  type: 'test'
+  ...
+# Subtest: C1 practice behind rule: a warning shown during play passes its score for the better move
+ok 225 - C1 practice behind rule: a warning shown during play passes its score for the better move
+  ---
+  duration_ms: 5.185869
+  type: 'test'
+  ...
+# Subtest: C8 practice recheck R2: loading cards does not run the played-move mate check; showing a card does
+ok 226 - C8 practice recheck R2: loading cards does not run the played-move mate check; showing a card does
+  ---
+  duration_ms: 12.817598
+  type: 'test'
+  ...
+# Subtest: C1 practice review N2: no card when the better move promotes to anything but a queen
+ok 227 - C1 practice review N2: no card when the better move promotes to anything but a queen
+  ---
+  duration_ms: 9.639446
+  type: 'test'
+  ...
+# Subtest: C1 practice review S1: no card when the played move is itself a mate in one or two (plain code)
+ok 228 - C1 practice review S1: no card when the played move is itself a mate in one or two (plain code)
+  ---
+  duration_ms: 84.933097
+  type: 'test'
+  ...
+# Subtest: C1 practice review S1: a saved lesson card far behind fails the checks when loaded
+ok 229 - C1 practice review S1: a saved lesson card far behind fails the checks when loaded
+  ---
+  duration_ms: 7.314674
+  type: 'test'
+  ...
+# Subtest: C1 practice review S1: a warning card is dropped quietly when its fresh search shows the player 500 cp or more behind
+ok 230 - C1 practice review S1: a warning card is dropped quietly when its fresh search shows the player 500 cp or more behind
+  ---
+  duration_ms: 35.516864
+  type: 'test'
+  ...
+# Subtest: C1 practice review S1: fixture: an imported warning far behind is dropped by the real engine's fresh search
+ok 231 - C1 practice review S1: fixture: an imported warning far behind is dropped by the real engine's fresh search
+  ---
+  duration_ms: 395.604791
+  type: 'test'
+  ...
+# Subtest: C8 practice review S2: one bad card is dropped and the rest kept, with the cleared count
+ok 232 - C8 practice review S2: one bad card is dropped and the rest kept, with the cleared count
+  ---
+  duration_ms: 7.053461
+  type: 'test'
+  ...
+# Subtest: C8 practice review S2: loading drops a bad card and saves the rest; a store thrown away is not imported again
+ok 233 - C8 practice review S2: loading drops a bad card and saves the rest; a store thrown away is not imported again
+  ---
+  duration_ms: 3.168314
+  type: 'test'
+  ...
+# Subtest: C8 practice review N4: today's puzzle results are always kept, so a replay is not counted again
+ok 234 - C8 practice review N4: today's puzzle results are always kept, so a replay is not counted again
+  ---
+  duration_ms: 0.938234
+  type: 'test'
+  ...
+# Subtest: C8 practice review N4 N1: history dates must be real dates; the last recorded game is checked
+ok 235 - C8 practice review N4 N1: history dates must be real dates; the last recorded game is checked
+  ---
+  duration_ms: 0.435342
+  type: 'test'
+  ...
+# Subtest: C4 mates review N5: the king taking any piece ends the practice, not won, even with one rook left
+ok 236 - C4 mates review N5: the king taking any piece ends the practice, not won, even with one rook left
+  ---
+  duration_ms: 0.695636
+  type: 'test'
+  ...
+# Subtest: C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+ok 237 - C9 practice templates: house style: no em dashes, UK spelling, short plain sentences, no banned names, no streaks or timers
+  ---
+  duration_ms: 2.685359
+  type: 'test'
+  ...
+# Subtest: C9 practice templates: the new code and page sections hold no words of their own
+ok 238 - C9 practice templates: the new code and page sections hold no words of their own
+  ---
+  duration_ms: 3.897155
+  type: 'test'
+  ...
+# Subtest: C8 practice screens: text is set with textContent, never as HTML
+ok 239 - C8 practice screens: text is set with textContent, never as HTML
+  ---
+  duration_ms: 0.555282
+  type: 'test'
+  ...
+# Subtest: C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+ok 240 - C1 practice: lesson moments of types a, b and c become cards, opening moments do not
+  ---
+  duration_ms: 47.767655
+  type: 'test'
+  ...
+# Subtest: C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+ok 241 - C1 practice: a warning becomes a card, and a game's lesson adds cards only once
+  ---
+  duration_ms: 6.478205
+  type: 'test'
+  ...
+# Subtest: C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+ok 242 - C1 practice: no duplicates; a lesson moment and a warning for the same move are one card, with the lesson's facts
+  ---
+  duration_ms: 14.313466
+  type: 'test'
+  ...
+# Subtest: C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+ok 243 - C1 practice: a new card is due the next day, and right first answers move it to 3, 7 and 14 days, then clear it
+  ---
+  duration_ms: 3.43358
+  type: 'test'
+  ...
+# Subtest: C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+ok 244 - C1 C2 practice: a wrong first answer sends a card back to the 1-day gap
+  ---
+  duration_ms: 3.04508
+  type: 'test'
+  ...
+# Subtest: C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+ok 245 - C1 practice: a cleared card comes back at the 1-day gap when the same mistake is made again
+  ---
+  duration_ms: 6.118774
+  type: 'test'
+  ...
+# Subtest: C1 practice: a session has at most five cards, the most overdue first, then the oldest
+ok 246 - C1 practice: a session has at most five cards, the most overdue first, then the oldest
+  ---
+  duration_ms: 34.839256
+  type: 'test'
+  ...
+# Subtest: C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+ok 247 - C1 practice: at most 200 cards; the oldest cleared go first, then the oldest active
+  ---
+  duration_ms: 1272.820742
+  type: 'test'
+  ...
+# Subtest: C8 practice: well-formed saved cards are accepted
+ok 248 - C8 practice: well-formed saved cards are accepted
+  ---
+  duration_ms: 14.000433
+  type: 'test'
+  ...
+# Subtest: C8 practice: corrupt saved cards are thrown away, field by field
+ok 249 - C8 practice: corrupt saved cards are thrown away, field by field
+  ---
+  duration_ms: 251.276101
+  type: 'test'
+  ...
+# Subtest: C2 practice: the played move is always refused and the better move accepted, with or without the engine
+ok 250 - C2 practice: the played move is always refused and the better move accepted, with or without the engine
+  ---
+  duration_ms: 5.018523
+  type: 'test'
+  ...
+# Subtest: C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+ok 251 - C2 practice: without the engine any other move is left unjudged, except a mate on a mate card
+  ---
+  duration_ms: 8.917036
+  type: 'test'
+  ...
+# Subtest: C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+ok 252 - C2 practice: a warning card is judged by the lesson's Try again rule, the better move scored by a fresh search
+  ---
+  duration_ms: 8.696075
+  type: 'test'
+  ...
+# Subtest: C2 practice: a lesson card uses its saved score for the better move
+ok 253 - C2 practice: a lesson card uses its saved score for the better move
+  ---
+  duration_ms: 7.430613
+  type: 'test'
+  ...
+# Subtest: C2 practice: the words before and after the answer
+ok 254 - C2 practice: the words before and after the answer
+  ---
+  duration_ms: 5.883158
+  type: 'test'
+  ...
+# Subtest: C1 practice: dates step over months and years
+ok 255 - C1 practice: dates step over months and years
+  ---
+  duration_ms: 0.07547
+  type: 'test'
+  ...
+# Subtest: C3 puzzles file: the committed file is the one the picker made (SHA-256)
+ok 256 - C3 puzzles file: the committed file is the one the picker made (SHA-256)
+  ---
+  duration_ms: 0.903766
+  type: 'test'
+  ...
+# Subtest: C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+ok 257 - C3 puzzles file: 120 mate in one, 120 hanging piece and 60 mate in two, enough for 30 days
+  ---
+  duration_ms: 0.863427
+  type: 'test'
+  ...
+# Subtest: C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+ok 258 - C3 puzzles file: every puzzle has its source recorded: Lichess ID, theme, rating within the limits, game URL
+  ---
+  duration_ms: 0.843968
+  type: 'test'
+  ...
+# Subtest: C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+ok 259 - C3 puzzles file: every puzzle keeps the plain-code rules (mates proved, no under-promotion)
+  ---
+  duration_ms: 482.361422
+  type: 'test'
+  ...
+# Subtest: C3 puzzles file: each day's ten come from the file and the set changes by date
+ok 260 - C3 puzzles file: each day's ten come from the file and the set changes by date
+  ---
+  duration_ms: 1.538842
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+ok 261 - C3 puzzles: ten a day from the file, mate in one, then hanging piece, then mate in two, each easiest first
+  ---
+  duration_ms: 1.537313
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: the day's set changes with the date and repeats after 30 days
+ok 262 - C3 puzzles: the day's set changes with the date and repeats after 30 days
+  ---
+  duration_ms: 0.351856
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+ok 263 - C3 puzzles: the opponent's first move is played, and the player's colour is the side to move after it
+  ---
+  duration_ms: 2.026947
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+ok 264 - C3 puzzles: the solution is accepted, step by step, with the puzzle's own replies
+  ---
+  duration_ms: 16.061503
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: a wrong move is refused and the position stays
+ok 265 - C3 puzzles: a wrong move is refused and the position stays
+  ---
+  duration_ms: 13.505027
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: any other checkmate is accepted (rule i)
+ok 266 - C3 puzzles: any other checkmate is accepted (rule i)
+  ---
+  duration_ms: 2.180565
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+ok 267 - C3 puzzles: in a mate in two, another first move proved to force mate is accepted, then any mate ends it (rule ii)
+  ---
+  duration_ms: 374.789885
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+ok 268 - C3 puzzles: in a hanging-piece puzzle, a move that wins as much and is rated within 50 cp is accepted (rule iii)
+  ---
+  duration_ms: 15.380403
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: Show me plays the solution move and the puzzle goes on
+ok 269 - C3 puzzles: Show me plays the solution move and the puzzle goes on
+  ---
+  duration_ms: 1.201423
+  type: 'test'
+  ...
+# Subtest: C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+ok 270 - C8 puzzles: saved results are checked field by field, and solved puzzles counted once
+  ---
+  duration_ms: 1.312872
+  type: 'test'
+  ...
+# Subtest: C3 puzzles: a broken puzzle file is refused
+ok 271 - C3 puzzles: a broken puzzle file is refused
+  ---
+  duration_ms: 0.219889
+  type: 'test'
+  ...
+# Subtest: C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+ok 272 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 8
+  ---
+  duration_ms: 1.276548
+  type: 'test'
+  ...
+# Subtest: C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 273 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+  ---
+  duration_ms: 0.255051
+  type: 'test'
+  ...
+# Subtest: C5 version: one source; the number is written nowhere else in the shipped code
+ok 274 - C5 version: one source; the number is written nowhere else in the shipped code
+  ---
+  duration_ms: 1.479691
+  type: 'test'
+  ...
+# Subtest: C4 update: a waiting version answers with the release number its own files say
+ok 275 - C4 update: a waiting version answers with the release number its own files say
+  ---
+  duration_ms: 27.060519
+  type: 'test'
+  ...
+# Subtest: F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+ok 276 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+  ---
+  duration_ms: 1.618822
+  type: 'test'
+  ...
+# Subtest: C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 277 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+  ---
+  duration_ms: 2.020703
+  type: 'test'
+  ...
+# Subtest: C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 278 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+  ---
+  duration_ms: 16.459672
+  type: 'test'
+  ...
+# Subtest: C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 279 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+  ---
+  duration_ms: 51.744126
+  type: 'test'
+  ...
+# Subtest: F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+ok 280 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+  ---
+  duration_ms: 1.936973
+  type: 'test'
+  ...
+# Subtest: F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache
+ok 281 - F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache
+  ---
+  duration_ms: 1.215835
+  type: 'test'
+  ...
+# Subtest: C8 engine: a level with a node count searches with go nodes; the computer's levels never do
+ok 282 - C8 engine: a level with a node count searches with go nodes; the computer's levels never do
+  ---
+  duration_ms: 2.250036
+  type: 'test'
+  ...
+# Subtest: C8 review: every analysis and try search is node-limited and starts from a clean engine memory
+ok 283 - C8 review: every analysis and try search is node-limited and starts from a clean engine memory
+  ---
+  duration_ms: 107.678137
+  type: 'test'
+  ...
+# Subtest: C9 storage: the lesson is saved and loads back for the same finished game
+ok 284 - C9 storage: the lesson is saved and loads back for the same finished game
+  ---
+  duration_ms: 41.108324
+  type: 'test'
+  ...
+# Subtest: C9 storage: corrupt, unknown or another game's lesson is thrown away
+ok 285 - C9 storage: corrupt, unknown or another game's lesson is thrown away
+  ---
+  duration_ms: 21.712363
+  type: 'test'
+  ...
+# Subtest: C11 templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+ok 286 - C11 templates: house style: no em dashes, UK spelling, short plain sentences, no banned names
+  ---
+  duration_ms: 2.717487
+  type: 'test'
+  ...
+# Subtest: C11 templates: fill puts in the real values and refuses to leave a gap
+ok 287 - C11 templates: fill puts in the real values and refuses to leave a gap
+  ---
+  duration_ms: 0.388861
+  type: 'test'
+  ...
+# Subtest: C11 templates: the lesson screen code and page hold no words of their own
+ok 288 - C11 templates: the lesson screen code and page hold no words of their own
+  ---
+  duration_ms: 1.668371
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+ok 289 - C1 C4 review (a): a loose piece the engine confirms is reported with its pieces, squares and material
+  ---
+  duration_ms: 27.163236
+  type: 'test'
+  ...
+# Subtest: C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+ok 290 - C4 review (a): the same loose piece is dropped when the engine does not confirm the loss
+  ---
+  duration_ms: 14.6164
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+ok 291 - C1 C4 review (b): a free capture the engine confirms is reported; dropped when the engine disagrees
+  ---
+  duration_ms: 12.658621
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+ok 292 - C1 C4 review (c): a missed mate the engine confirms is reported; dropped when the engine sees no mate
+  ---
+  duration_ms: 10.227678
+  type: 'test'
+  ...
+# Subtest: C4 review (c): an engine mate that plain code cannot prove is dropped
+ok 293 - C4 review (c): an engine mate that plain code cannot prove is dropped
+  ---
+  duration_ms: 14.083205
+  type: 'test'
+  ...
+# Subtest: C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+ok 294 - C4 review (d): an opening break is reported only when the engine rates a rule-keeping move 30 cp better
+  ---
+  duration_ms: 73.866148
+  type: 'test'
+  ...
+# Subtest: C8 review: analysis reports progress for every player move and stops when cancelled
+ok 295 - C8 review: analysis reports progress for every player move and stops when cancelled
+  ---
+  duration_ms: 71.399405
+  type: 'test'
+  ...
+# Subtest: C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+ok 296 - C5 review: at most three moments, by teaching priority, then material at stake, then the earliest move
+  ---
+  duration_ms: 0.393136
+  type: 'test'
+  ...
+# Subtest: C5 review: exactly one lesson, the type found most often, with priority breaking ties
+ok 297 - C5 review: exactly one lesson, the type found most often, with priority breaking ties
+  ---
+  duration_ms: 0.308397
+  type: 'test'
+  ...
+# Subtest: C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+ok 298 - C6 review: a moment's sentences name the real pieces, squares, moves and material, from the templates
+  ---
+  duration_ms: 0.959504
+  type: 'test'
+  ...
+# Subtest: C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+ok 299 - C10 review: no mistakes gives the encouraging message and one positive point; a loss gets the softer message
+  ---
+  duration_ms: 5.846406
+  type: 'test'
+  ...
+# Subtest: C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+ok 300 - C7 review: Try again accepts the better move and an engine-approved alternative, and refuses a losing move
+  ---
+  duration_ms: 7.424397
+  type: 'test'
+  ...
+# Subtest: C7 review: Try again on a missed mate accepts any mate
+ok 301 - C7 review: Try again on a missed mate accepts any mate
+  ---
+  duration_ms: 4.246459
+  type: 'test'
+  ...
+# Subtest: C9 review: a built review passes the saved-data check; changed or foreign data does not
+ok 302 - C9 review: a built review passes the saved-data check; changed or foreign data does not
+  ---
+  duration_ms: 4.194157
+  type: 'test'
+  ...
+# Subtest: C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+ok 303 - C7 review: Try again compares material with a fresh look at the better move, and refuses a move that loses a piece
+  ---
+  duration_ms: 4.140978
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+ok 304 - C1 C4 review (b): a capture the engine does not rate among its best moves is not reported, even if the played move did worse
+  ---
+  duration_ms: 8.709104
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+ok 305 - C1 C4 review (a): when the engine's line does not take the loose piece, the engine is asked about taking it; a capture that costs the opponent too much means no finding
+  ---
+  duration_ms: 12.511241
+  type: 'test'
+  ...
+# Subtest: C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+ok 306 - C1 C4 review (a): no lost-piece lesson when the played move lets the opponent force mate
+  ---
+  duration_ms: 3.363232
+  type: 'test'
+  ...
+# Subtest: C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+ok 307 - C1 C6 review (a): the loss is counted over the whole line, and the sentence names what is won back
+  ---
+  duration_ms: 43.044832
+  type: 'test'
+  ...
+# Subtest: C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+ok 308 - C4 review (a): when the player is far behind, a take that costs the opponent a lot still does not count
+  ---
+  duration_ms: 18.330014
+  type: 'test'
+  ...
+# Subtest: C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+ok 309 - C4 review (a): the better move gets its own search, and is dropped if that search shows it is not better
+  ---
+  duration_ms: 18.700725
+  type: 'test'
+  ...
+# Subtest: C4 review (a): a piece taken several moves deep in the engine's line does not count
+ok 310 - C4 review (a): a piece taken several moves deep in the engine's line does not count
+  ---
+  duration_ms: 19.674332
+  type: 'test'
+  ...
+# Subtest: C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+ok 311 - C4 review (a): the better move must keep the piece; one that leaves it where it can be won is not offered
+  ---
+  duration_ms: 24.522653
+  type: 'test'
+  ...
+# Subtest: C6 review (a): pieces won back are named only when they add up to the net loss
+ok 312 - C6 review (a): pieces won back are named only when they add up to the net loss
+  ---
+  duration_ms: 2.806981
+  type: 'test'
+  ...
+# Subtest: C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+ok 313 - C6 review (a): plain words for what comes back: two pawns, not a pawn and a pawn; no 'unprotected' unless it was
+  ---
+  duration_ms: 0.26195
+  type: 'test'
+  ...
+# Subtest: C4 review (b): no missed capture when the player took that piece another way, or won about as much
+ok 314 - C4 review (b): no missed capture when the player took that piece another way, or won about as much
+  ---
+  duration_ms: 22.462332
+  type: 'test'
+  ...
+# Subtest: C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+ok 315 - C4 review (a): no lost-piece lesson while the played move still leaves the player far ahead
+  ---
+  duration_ms: 43.786388
+  type: 'test'
+  ...
+# Subtest: C13 serve: engine files get long-lived immutable caching; the page does not
+ok 316 - C13 serve: engine files get long-lived immutable caching; the page does not
+  ---
+  duration_ms: 1.121595
+  type: 'test'
+  ...
+# Subtest: serve: serves the game, the wasm type, and nothing outside public/
+ok 317 - serve: serves the game, the wasm type, and nothing outside public/
+  ---
+  duration_ms: 32.637113
+  type: 'test'
+  ...
+# Subtest: C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+ok 318 - C12 slip overlookThreat: after a pawn attacks the knight, the slip leaves the knight where it can be won
+  ---
+  duration_ms: 44.087769
+  type: 'test'
+  ...
+# Subtest: C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+ok 319 - C12 slip overlookThreat: does not apply with no last move, or when the threat was already there before it
+  ---
+  duration_ms: 6.164975
+  type: 'test'
+  ...
+# Subtest: C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+ok 320 - C12 slip missCapture: with a winning capture on the board, the slip plays a move that captures nothing
+  ---
+  duration_ms: 8.433506
+  type: 'test'
+  ...
+# Subtest: C12 slip missCapture: does not apply when no capture wins material
+ok 321 - C12 slip missCapture: does not apply when no capture wins material
+  ---
+  duration_ms: 8.00182
+  type: 'test'
+  ...
+# Subtest: C12 slip hangPiece: the slip moves a piece to a square where it can be won
+ok 322 - C12 slip hangPiece: the slip moves a piece to a square where it can be won
+  ---
+  duration_ms: 16.893198
+  type: 'test'
+  ...
+# Subtest: C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+ok 323 - C12 slip hangPiece: does not apply when no move puts a piece where it can be won
+  ---
+  duration_ms: 3.648004
+  type: 'test'
+  ...
+# Subtest: C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+ok 324 - C12 chooseMove human: every slip comes from one of the slip kinds, and says which
+  ---
+  duration_ms: 2623.325626
+  type: 'test'
+  ...
+# Subtest: C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+ok 325 - C12 chooseMove human: when no slip kind applies there is no slip, never a random legal move
+  ---
+  duration_ms: 173.570503
+  type: 'test'
+  ...
+# Subtest: C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+ok 326 - C12 chooseMove human: a kind with weight 0 is never used, and engine candidates of the kind are preferred
+  ---
+  duration_ms: 206.432202
+  type: 'test'
+  ...
+# Subtest: C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+ok 327 - C12 levels: Beginner slips are human-style slips, using only the defined slip kinds
+  ---
+  duration_ms: 0.457873
+  type: 'test'
+  ...
+# Subtest: C11 storage: a saved game loads back with position, colour, level and undo count
+ok 328 - C11 storage: a saved game loads back with position, colour, level and undo count
+  ---
+  duration_ms: 15.074126
+  type: 'test'
+  ...
+# Subtest: C11 storage: corrupt or unknown saved data is thrown away, not used
+ok 329 - C11 storage: corrupt or unknown saved data is thrown away, not used
+  ---
+  duration_ms: 0.300326
+  type: 'test'
+  ...
+# Subtest: C2 storage: last colour and level choices are remembered, with safe defaults
+ok 330 - C2 storage: last colour and level choices are remembered, with safe defaults
+  ---
+  duration_ms: 0.568503
+  type: 'test'
+  ...
+# Subtest: C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+ok 331 - C11 storage: a saved game or choice naming a level such as constructor, __proto__ or toString is not used
+  ---
+  duration_ms: 0.52749
+  type: 'test'
+  ...
+# Subtest: C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+ok 332 - C11 storage: when the device storage is full or blocked, nothing throws and the failure is reported once
+  ---
+  duration_ms: 0.357011
+  type: 'test'
+  ...
+# Subtest: C14 timers: a visible-time timer fires after its time while the page stays visible
+ok 333 - C14 timers: a visible-time timer fires after its time while the page stays visible
+  ---
+  duration_ms: 0.752889
+  type: 'test'
+  ...
+# Subtest: C14 timers: time while the page is hidden does not count
+ok 334 - C14 timers: time while the page is hidden does not count
+  ---
+  duration_ms: 0.20518
+  type: 'test'
+  ...
+# Subtest: C14 timers: a timer started while hidden waits for the page to be shown
+ok 335 - C14 timers: a timer started while hidden waits for the page to be shown
+  ---
+  duration_ms: 0.112897
+  type: 'test'
+  ...
+# Subtest: C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+ok 336 - C14 timers: a cancelled timer never fires, and withVisibleTimeout passes results through or times out
+  ---
+  duration_ms: 1.371014
+  type: 'test'
+  ...
+# Subtest: vendor: dependencies are pinned to exact versions
+ok 337 - vendor: dependencies are pinned to exact versions
+  ---
+  duration_ms: 0.674816
+  type: 'test'
+  ...
+# Subtest: vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+ok 338 - vendor: chess.js and cm-chessboard in public/vendor match the pinned npm packages exactly
+  ---
+  duration_ms: 4.583563
+  type: 'test'
+  ...
+# Subtest: vendor: the Stockfish files match their recorded SHA-256 checksums
+ok 339 - vendor: the Stockfish files match their recorded SHA-256 checksums
+  ---
+  duration_ms: 2.944484
+  type: 'test'
+  ...
+# Subtest: vendor: every third-party part keeps its licence file beside it
+ok 340 - vendor: every third-party part keeps its licence file beside it
+  ---
+  duration_ms: 0.677671
+  type: 'test'
+  ...
+# Subtest: vendor: Chessground is not used
+ok 341 - vendor: Chessground is not used
+  ---
+  duration_ms: 2.656135
+  type: 'test'
+  ...
+# Subtest: names: no shipped file uses Chess.com's name or its feature names
+ok 342 - names: no shipped file uses Chess.com's name or its feature names
+  ---
+  duration_ms: 12.254468
+  type: 'test'
+  ...
+# Subtest: C9 names: no shipped file says daily puzzle or insights
+ok 343 - C9 names: no shipped file says daily puzzle or insights
+  ---
+  duration_ms: 3.444705
+  type: 'test'
+  ...
+# Subtest: C6 words: the new code holds no words of its own
+ok 344 - C6 words: the new code holds no words of its own
+  ---
+  duration_ms: 1.106052
+  type: 'test'
+  ...
+# Subtest: C6 words: the new page parts start empty and are filled from the templates
+ok 345 - C6 words: the new page parts start empty and are filled from the templates
+  ---
+  duration_ms: 0.635259
+  type: 'test'
+  ...
+# Subtest: C6 words: text is set with textContent, never as HTML
+ok 346 - C6 words: text is set with textContent, never as HTML
+  ---
+  duration_ms: 0.571131
+  type: 'test'
+  ...
+# Subtest: C6 words: the colours screen's back arrow is labelled from the templates
+ok 347 - C6 words: the colours screen's back arrow is labelled from the templates
+  ---
+  duration_ms: 0.116118
+  type: 'test'
+  ...
+# Subtest: C6 words: the new words keep the house style and the names rules
+ok 348 - C6 words: the new words keep the house style and the names rules
+  ---
+  duration_ms: 0.29534
+  type: 'test'
+  ...
+1..348
+# tests 348
+# suites 0
+# pass 348
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53894.317641
+===== exit 0
+===== npm run test:patterns
+
+> family-chess@0.1.0 test:patterns
+> node --test --test-timeout=600000 test/engine/patterns.test.mjs
+
+TAP version 13
+# unprotected: 22 of 22 found
+# Subtest: C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+  ---
+  duration_ms: 24313.018523
+  type: 'test'
+  ...
+# Subtest: C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+  ---
+  duration_ms: 9191.712647
+  type: 'test'
+  ...
+# capture: 14 of 14 found
+# Subtest: C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+  ---
+  duration_ms: 6955.501219
+  type: 'test'
+  ...
+# Subtest: C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+  ---
+  duration_ms: 1807.765613
+  type: 'test'
+  ...
+# mate: 14 of 14 found
+# Subtest: C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+  ---
+  duration_ms: 3791.955384
+  type: 'test'
+  ...
+# Subtest: C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+  ---
+  duration_ms: 274.984185
+  type: 'test'
+  ...
+# Subtest: C1 patterns: every positive fixture records its source
+ok 7 - C1 patterns: every positive fixture records its source
+  ---
+  duration_ms: 0.734315
+  type: 'test'
+  ...
+# Subtest: C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+  ---
+  duration_ms: 1312.377799
+  type: 'test'
+  ...
+# Subtest: C6 patterns (a): pieces won back are named only when they add up to the loss
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+  ---
+  duration_ms: 3930.311625
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51757.507203
+===== exit 0
+===== npm run test:coach
+
+> family-chess@0.1.0 test:coach
+> node --test --test-timeout=2400000 test/engine/coach.test.mjs
+
+TAP version 13
+# Subtest: C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+  ---
+  duration_ms: 71189.543693
+  type: 'test'
+  ...
+# warning check after the move: median 237 ms, max 641 ms of 1300 ms (46 moves)
+# Subtest: C4 coach warning: never shown for the Phase 2a look-alike positions
+ok 2 - C4 coach warning: never shown for the Phase 2a look-alike positions
+  ---
+  duration_ms: 37425.697396
+  type: 'test'
+  ...
+# Subtest: C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+ok 3 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+  ---
+  duration_ms: 0.395347
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: mate fixtures give the mate hint with a proved mating move
+ok 4 - C2 coach hints: mate fixtures give the mate hint with a proved mating move
+  ---
+  duration_ms: 5988.625738
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+ok 5 - C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+  ---
+  duration_ms: 6792.853148
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+ok 6 - C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+  ---
+  duration_ms: 15506.079279
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+ok 7 - C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+  ---
+  duration_ms: 2305.350417
+  type: 'test'
+  ...
+# Subtest: C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+ok 8 - C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+  ---
+  duration_ms: 510.975417
+  type: 'test'
+  ...
+# Subtest: C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+ok 9 - C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+  ---
+  duration_ms: 2679.755039
+  type: 'test'
+  ...
+# Subtest: C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge
+ok 10 - C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge
+  ---
+  duration_ms: 1002.503853
+  type: 'test'
+  ...
+# Subtest: C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+ok 11 - C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+  ---
+  duration_ms: 892.997938
+  type: 'test'
+  ...
+# C12 idle: warning check after the move: max 938 ms, median 431 ms of 1300 ms; every run: 396 431 346 403 302 549 846 663 710 568 608 355 555 938 323 335 326 370 302 461 723
+# C12 busy: warning check after the move: max 1402 ms, median 492 ms of 1300 ms; every run: 772 492 433 425 377 578 1074 424 473 512 802 459 1070 1402 480 683 420 439 327 560 995
+# Subtest: C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+ok 12 - C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+  ---
+  duration_ms: 178649.523015
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 323349.74953
+===== exit 0
+===== npm run test:browser
+
+> family-chess@0.1.0 test:browser
+> playwright test
+
+
+Running 420 tests using 2 workers
+
+  ✓    1 [game] › test/browser/cache.spec.mjs:5:1 › C13 the second time the game opens, the engine files come from the browser cache (1.8s)
+  ✓    3 [game] › test/browser/checklist.spec.mjs:20:1 › C4 checklist: six steps in the fixed order, the question before the facts, Show me on steps 1 to 5 only, and a clear end (3.0s)
+  ✓    4 [game] › test/browser/checklist.spec.mjs:58:1 › C4 checklist: Show me gives the facts and lights their squares, counts as help, and names no best move (2.4s)
+  ✓    2 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 412x915: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (7.6s)
+  ✓    5 [game] › test/browser/checklist.spec.mjs:101:1 › C4 checklist: opening and closing it leaves the game exactly as it was, and the game goes on (1.6s)
+  ✓    7 [game] › test/browser/checklist.spec.mjs:122:1 › C4 checklist: only on the player's turn; a game saved before Phase 2b (no coach data) offers the questions without Show me (2.0s)
+  ✓    8 [game] › test/browser/coach-look.spec.mjs:10:1 › C3 marks: the coach's take-back takes the last-move marks back with the move (4.4s)
+  ✓    9 [game] › test/browser/coach-look.spec.mjs:28:1 › C1 More row: while it is open, a warning's buttons wait until it is closed (3.1s)
+  ✓    6 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 412x915: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (12.7s)
+  ✓   10 [game] › test/browser/coach-look.spec.mjs:50:1 › S3 N7 checklist: a hint's circle and arrow are hidden while it shows; closing brings back the hint, its marks and the coach's message exactly (6.7s)
+  ✓   11 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 412x915 (4.9s)
+  ✓   12 [game] › test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: beginner (5.0s)
+  ✓   13 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 412x811: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (6.4s)
+  ✓   14 [game] › test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: improver (5.2s)
+  ✓   16 [game] › test/browser/computer.spec.mjs:14:3 › C6 C7 the engine in a Web Worker replies with a legal move within 2 seconds: club (4.6s)
+  ✓   17 [game] › test/browser/computer.spec.mjs:37:1 › C6 the board stays responsive while the computer thinks (2.5s)
+  ✓   18 [game] › test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: checkmate (2.8s)
+  ✓   15 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 412x811: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (14.0s)
+  ✓   19 [game] › test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: stalemate (3.4s)
+  ✓   20 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 412x811 (6.0s)
+  ✓   21 [game] › test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: insufficient (4.3s)
+  ✓   23 [game] › test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: fifty (5.4s)
+  ✓   22 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 390x844: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (7.1s)
+  ✓   24 [game] › test/browser/endings.spec.mjs:16:3 › C5 the game stops and shows the result and reason: threefold (4.7s)
+  ✓   26 [game] › test/browser/endings.spec.mjs:37:1 › C5 a lost game shows that the computer won and why (2.4s)
+  ✓   27 [game] › test/browser/layout-fonts.spec.mjs:56:3 › C15 with a wide font, the game screen fits with the storage note showing at 320x568 (1.4s)
+  ✓   28 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 320x568 (6.6s)
+  ✓   25 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 390x844: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (17.4s)
+  ✓   29 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a very wide font, the lesson screen fits with the storage note showing at 320x568 (5.5s)
+  ✓   31 [game] › test/browser/layout-fonts.spec.mjs:56:3 › C15 with a wide font, the game screen fits with the storage note showing at 360x640 (982ms)
+  ✓   30 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 390x844 (6.4s)
+  ✓   32 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 360x640 (4.3s)
+  ✓   33 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 360x740: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (5.5s)
+  ✓   34 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a very wide font, the lesson screen fits with the storage note showing at 360x640 (5.1s)
+  ✓   36 [game] › test/browser/layout-fonts.spec.mjs:56:3 › C15 with a wide font, the game screen fits with the storage note showing at 390x844 (1.2s)
+  ✓   37 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 390x844 (4.2s)
+  ✓   38 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a very wide font, the lesson screen fits with the storage note showing at 390x844 (4.6s)
+  ✓   39 [game] › test/browser/layout-fonts.spec.mjs:56:3 › C15 with a wide font, the game screen fits with the storage note showing at 412x915 (928ms)
+  ✓   35 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 360x740: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (13.3s)
+  ✓   40 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 412x915 (4.3s)
+  ✓   41 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 360x740 (6.2s)
+  ✓   42 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a very wide font, the lesson screen fits with the storage note showing at 412x915 (4.6s)
+  ✓   44 [game] › test/browser/layout-fonts.spec.mjs:56:3 › C15 with a wide font, the game screen fits with the storage note showing at 1280x800 (2.3s)
+  ✓   43 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 360x640: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (7.2s)
+  ✓   45 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a wide font, the lesson screen fits with the storage note showing at 1280x800 (5.6s)
+  ✓   47 [game] › test/browser/layout-fonts.spec.mjs:67:3 › C15 with a very wide font, the lesson screen fits with the storage note showing at 1280x800 (4.0s)
+  ✓   48 [game] › test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 360x640 (981ms)
+  ✓   49 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 360x640 (3.4s)
+  ✓   46 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 360x640: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (12.3s)
+  ✓   50 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 360x640 (3.3s)
+  ✓   52 [game] › test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 390x844 (686ms)
+  ✓   53 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 390x844 (2.8s)
+  ✓   51 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 360x640 (5.1s)
+  ✓   54 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 390x844 (3.8s)
+  ✓   56 [game] › test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 412x915 (860ms)
+  ✓   55 [game] › test/browser/board-steady.spec.mjs:39:3 › C1 steady board: the game screen at 1280x800: captures by both sides, check, many taken pieces, a long opening name, More, a confirm, the checklist, a move and the computer's reply, undo (4.7s)
+  ✓   57 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 412x915 (3.7s)
+  ✓   59 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 412x915 (3.5s)
+  ✓   60 [game] › test/browser/layout-lesson.spec.mjs:42:3 › C15 the game screen fits without scrolling with the storage note showing at 1280x800 (692ms)
+  ✓   61 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling at 1280x800 (2.8s)
+  ✓   58 [game] › test/browser/board-steady.spec.mjs:90:3 › C1 steady board: the lesson at 1280x800: the finished game, every step, tries, Show me, the mate's second half and Show the checkmate (12.1s)
+  ✓   62 [game] › test/browser/layout-lesson.spec.mjs:52:5 › C15 the lesson screen fits without scrolling with the storage note showing at 1280x800 (3.4s)
+  ✓   64 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 320x568 (602ms)
+  ✓   65 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 320x568 (1.9s)
+  ✓   63 [game] › test/browser/board-steady.spec.mjs:141:3 › C1 steady board: a practice card, a puzzle and checkmate practice at 1280x800 (5.1s)
+  ✓   66 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 320x568 (1.5s)
+  ✓   68 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 320x568 (887ms)
+  ✓   69 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 320x568 (779ms)
+  ✓   67 [game] › test/browser/board-steady.spec.mjs:181:1 › C2 steady board: the box changes when the phone turns or the window is resized, and is then steady again (2.7s)
+  ✓   70 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 360x640 (762ms)
+  ✓   71 [game] › test/browser/board-steady.spec.mjs:212:1 › C3 steady board: what a dynamic viewport height (Chrome's address bar) would change does not move the board (878ms)
+  ✓   73 [game] › test/browser/layout.spec.mjs:36:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 360x640 (846ms)
+  ✓   74 [game] › test/browser/layout.spec.mjs:36:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 390x844 (739ms)
+  ✓   72 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 360x640 (2.2s)
+  ✓   75 [game] › test/browser/layout.spec.mjs:36:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 412x915 (813ms)
+  ✓   77 [game] › test/browser/layout.spec.mjs:36:3 › C1 an 8 by 8 board in the starting position fits without scrolling at 1280x800 (708ms)
+  ✓   76 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 360x640 (1.5s)
+  ✓   79 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 360x640 (679ms)
+  ✓   80 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 360x640 (550ms)
+  ✓   81 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 390x844 (608ms)
+  ✓   82 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 390x844 (1.9s)
+  ✓   83 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 390x844 (1.4s)
+  ✓   84 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 390x844 (588ms)
+  ✓   85 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 390x844 (542ms)
+  ✓   86 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 412x915 (600ms)
+  ✓   87 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 412x915 (1.8s)
+  ✓   78 [game] › test/browser/loading.spec.mjs:49:1 › C14 a slow engine download shows "Still loading the computer..." and then the game plays, with no false failure (10.1s)
+  ✓   88 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 412x915 (1.4s)
+  ✓   90 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 412x915 (588ms)
+  ✓   91 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 412x915 (549ms)
+  ✓   92 [game] › test/browser/layout-practice.spec.mjs:48:3 › C10 with a wide font, the start screen with the practice offer, the suggestion and the storage note fits at 1280x800 (568ms)
+  ✓   93 [game] › test/browser/layout-practice.spec.mjs:62:3 › C10 with a wide font, a practice card with its explanation fits at 1280x800 (1.9s)
+  ✓   94 [game] › test/browser/layout-practice.spec.mjs:77:3 › C10 with a wide font, a puzzle fits at 1280x800 (1.4s)
+  ✓   95 [game] › test/browser/layout-practice.spec.mjs:86:3 › C10 with a wide font, checkmate practice fits, choosing and playing, at 1280x800 (555ms)
+  ✓   96 [game] › test/browser/layout-practice.spec.mjs:98:3 › C10 with a wide font, the progress view with every row fits at 1280x800 (550ms)
+  ✓   97 [game] › test/browser/look-2g-fixes.spec.mjs:14:3 › F1 card: the resign question is wholly in view after a capture at 360x640 (651ms)
+  ✓   98 [game] › test/browser/look-2g-fixes.spec.mjs:14:3 › F1 card: the resign question is wholly in view after a capture at 393x700 (672ms)
+  ✓   99 [game] › test/browser/look-2g-fixes.spec.mjs:25:1 › F3 card: at 360x640 the game info and the opening name can be scrolled to, but the note does not come for them alone (620ms)
+  ✓  100 [game] › test/browser/look-2g-fixes.spec.mjs:47:1 › F8 update offer: its words are written only when they change, not at every drawing of the screen (657ms)
+  ✓  101 [game] › test/browser/look-2g-fixes.spec.mjs:60:1 › F11 overscroll: the page and every box that scrolls have overscroll-behavior none (no pull-to-refresh or scroll chaining) (555ms)
+  ✓  102 [game] › test/browser/look-2g.spec.mjs:36:1 › C4 board colours: chosen from How you are doing, shown at once on every board screen (game, checklist, lesson, practice card, puzzles, checkmate practice), kept after a reload (14.4s)
+  ✓   89 [game] › test/browser/loading.spec.mjs:64:1 › C14 while the page is hidden, a stalled engine download does not count towards the load timeout (25.6s)
+  ✓  103 [game] › test/browser/look-2g.spec.mjs:84:1 › C4 board colours: a corrupt or unknown saved choice gives Warm (2.0s)
+  ✓  105 [game] › test/browser/look-2g.spec.mjs:94:1 › C4 board colours: never during a game (no tabs, and the screen does not open) (809ms)
+  ✓  106 [game] › test/browser/look-2g.spec.mjs:103:1 › C4 board colours: the coordinates are dark on their light halo on every board colour (so 4.5:1 on every square and mark) (1.4s)
+  ✓  107 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 320x568 (662ms)
+  ✓  108 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 320x568 (637ms)
+  ✓  109 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x640 (675ms)
+  ✓  110 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x640 (641ms)
+  ✓  111 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 390x844 (721ms)
+  ✓  112 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 390x844 (588ms)
+  ✓  113 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 412x915 (675ms)
+  ✓  114 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 412x915 (683ms)
+  ✓  115 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 1280x800 (649ms)
+  ✓  104 [game] › test/browser/loading.spec.mjs:83:1 › C14 while the page is hidden, a search that stops answering does not show "could not start" (9.1s)
+  ✓  116 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 1280x800 (823ms)
+  ✓  118 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 8, 14 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (853ms)
+  ✓  119 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x740 (572ms)
+  ✓  120 [game] › test/browser/look-2g.spec.mjs:187:1 › C6b copy: the newest five finished games go to the clipboard as PGN that loads back to the same positions, newest first; "Copied." says so (2.1s)
+  ✓  121 [game] › test/browser/look-2g.spec.mjs:215:1 › C6b copy: when the clipboard is refused, the text shows in a box, already selected, to copy by hand (1.1s)
+  ✓  117 [game] › test/browser/loading.spec.mjs:104:1 › C14 a search that stops answering while the page is visible still ends with the failure message (6.3s)
+  ✓  122 [game] › test/browser/look-2g.spec.mjs:236:1 › C6c all time: filled from the history the first time, shown per level and in total with a bar, and a finished game is counted once, a reload adding nothing (1.8s)
+  ✓  123 [game] › test/browser/look-fixes.spec.mjs:10:1 › S6 focus: it moves to the checklist's question, stays there on each step, and returns to the Checklist button; More and Close move it too (1.8s)
+  ✓  125 [game] › test/browser/look-fixes.spec.mjs:32:1 › S6 roles: the taken pieces are labelled images, the capture sentence and the facts are read out when they change (640ms)
+  ✓  124 [game] › test/browser/look-2g.spec.mjs:273:1 › C6c all time: a played game (a real move and a resignation) is counted, and its moves are kept for copying (2.3s)
+  ✓  127 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (859ms)
+  ✓  128 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (773ms)
+  ✓  129 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (755ms)
+  ✓  130 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (2.4s)
+  ✓  131 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (957ms)
+  ✓  132 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (2.5s)
+  ✓  133 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (1.9s)
+  ✓  134 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (1.4s)
+  ✓  135 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (615ms)
+  ✓  136 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (646ms)
+  ✓  137 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 320x568 (591ms)
+  ✓  138 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (708ms)
+  ✓  139 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (694ms)
+  ✓  140 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (752ms)
+  ✓  141 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (2.4s)
+  ✓  142 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (943ms)
+  ✓  126 [game] › test/browser/look-fixes.spec.mjs:44:1 › N1 status: the start screen shows the engine's failure message while a finished game is kept (20.7s)
+  ✓  144 [game] › test/browser/look-fixes.spec.mjs:60:1 › N5 checklist: a game saved before the coach data existed says plainly that Show me is not available (1.0s)
+  ✓  143 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (3.1s)
+  ✓  145 [game] › test/browser/look-fixes.spec.mjs:70:1 › N6 checklist: a list of facts longer than its box says it scrolls, until it is scrolled to the end (1.2s)
+  ✓  147 [game] › test/browser/look-fixes.spec.mjs:85:1 › N3 checklist: on a 320 px wide phone the step names are at least 11 px and each fits its box (792ms)
+  ✓  148 [game] › test/browser/look-fixes.spec.mjs:101:1 › R1 Coach switch: a tap anywhere on its 44 px row, even at the far edge, turns it off and on (379ms)
+  ✓  146 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (2.3s)
+  ✓  149 [game] › test/browser/marks.spec.mjs:14:1 › C2 C3b bars: en passant, castling and a promotion taken back; the bars and the last capture follow undo and a reload (1.7s)
+  ✓  150 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (1.8s)
+  ✓  152 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (791ms)
+  ✓  151 [game] › test/browser/marks.spec.mjs:52:1 › C3b capture: the player's capture with promotion names the piece taken; a move without a capture says nothing (1.8s)
+  ✓  153 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (928ms)
+  ✓  154 [game] › test/browser/marks.spec.mjs:74:1 › C3b capture: en passant by the computer names the pawn and the square it stood on (701ms)
+  ✓  155 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 360x640 (885ms)
+  ✓  157 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (949ms)
+  ✓  156 [game] › test/browser/marks.spec.mjs:82:1 › C3 marks: the last move, the legal moves of a piece picked up, and check, following undo (1.9s)
+  ✓  158 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.2s)
+  ✓  159 [game] › test/browser/marks.spec.mjs:113:1 › C3 marks: in a new game the computer's first move is marked; the marks never use the coach's marker classes (1.8s)
+  ✓  160 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.0s)
+  ✓  162 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (2.7s)
+  ✓  161 [game] › test/browser/mate-line-fixes.spec.mjs:39:1 › C2 S1 mate line review: a try still being checked when Next is pressed never touches the next moment (3.5s)
+  ✓  163 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.3s)
+  ✓  165 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (2.7s)
+  ✓  164 [game] › test/browser/mate-line-fixes.spec.mjs:58:3 › C2 S4 mate line review: Next while the computer is choosing its reply leaves the new step untouched (4.0s)
+  ✓  166 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (2.0s)
+  ✓  168 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (1.4s)
+  ✓  169 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (648ms)
+  ✓  167 [game] › test/browser/mate-line-fixes.spec.mjs:58:3 › C2 S4 mate line review: Back while the computer is choosing its reply leaves the new step untouched (3.6s)
+  ✓  170 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (936ms)
+  ✓  172 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 390x844 (771ms)
+  ✓  173 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (734ms)
+  ✓  174 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (692ms)
+  ✓  171 [game] › test/browser/mate-line-fixes.spec.mjs:58:3 › C2 S4 mate line review: Try again while the computer is choosing its reply leaves the new step untouched (3.8s)
+  ✓  175 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (895ms)
+  ✓  177 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (2.7s)
+  ✓  178 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (939ms)
+  ✓  176 [game] › test/browser/mate-line-fixes.spec.mjs:58:3 › C2 S4 mate line review: closing the lesson while the computer is choosing its reply leaves the new step untouched (4.1s)
+  ✓  179 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (3.2s)
+  ✓  180 [game] › test/browser/mate-line-fixes.spec.mjs:91:1 › C5 S4 mate line review: Next card while the computer is choosing its reply leaves the next card untouched (3.6s)
+  ✓  181 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (2.1s)
+  ✓  183 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (1.4s)
+  ✓  184 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (642ms)
+  ✓  185 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (639ms)
+  ✓  186 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 412x915 (651ms)
+  ✓  187 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the start screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (743ms)
+  ✓  188 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (737ms)
+  ✓  189 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the game screen with the More row has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (748ms)
+  ✓  182 [game] › test/browser/mate-line-fixes.spec.mjs:111:1 › C3 N3 mate line review: with the fallback reply the "choosing" line never shows, and the pause stays (9.4s)
+  ✓  190 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a finished game has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (2.5s)
+  ✓  192 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the checklist with the most facts has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (1.3s)
+  ✓  193 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a lesson moment has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (2.5s)
+  ✓  191 [game] › test/browser/mate-line-fixes.spec.mjs:139:1 › C2 N5 mate line review: Try again waits while the checkmate is asked for, and comes back when the second half ends (4.4s)
+  ✓  194 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a practice card with its explanation has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (2.1s)
+  ✓  196 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: a puzzle has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (1.5s)
+  ✓  197 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the Practise screen has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (711ms)
+  ✓  198 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: checkmate practice has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (815ms)
+  ✓  195 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 320x568 (5.1s)
+  ✓  199 [game] › test/browser/look.spec.mjs:136:5 › C1 C8 look: the progress view has its parts, fits without scrolling or overlap with a wide font, and labels its icon buttons, with 44 px controls, at 1280x800 (774ms)
+  ✓  200 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 320x568 (4.3s)
+  ✓  201 [game] › test/browser/mate-line-practice.spec.mjs:17:1 › C5 mate line cards: a right first try moves the card on; two wrong checkmate tries then the answer leave it as it was (5.3s)
+  ✓  203 [game] › test/browser/mate-line-practice.spec.mjs:50:1 › C5 mate line cards: a wrong first try sends the card back to 1 day; finding the checkmate after Show me does not change that (2.8s)
+  ✓  202 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 360x640 (4.8s)
+  ✓  204 [game] › test/browser/mate-line.spec.mjs:13:1 › C2 mate line: after a right first move the board plays the computer's reply and asks for the checkmate; any checkmate is accepted (3.3s)
+  ✓  205 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 360x640 (4.3s)
+  ✓  206 [game] › test/browser/mate-line.spec.mjs:44:1 › C2 mate line: a move that is not checkmate is refused; Show me only after a wrong try; two wrong tries show a checkmate (4.8s)
+  ✓  207 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 390x844 (4.9s)
+  ✓  208 [game] › test/browser/mate-line.spec.mjs:65:1 › C2 mate line: after Show me in the first half the board goes on to the reply; Show me after one wrong checkmate try shows it (4.6s)
+  ✓  209 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 390x844 (4.2s)
+  ✓  211 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 412x915 (4.8s)
+  ✓  210 [game] › test/browser/mate-line.spec.mjs:86:1 › C4 mate line: Show the checkmate steps through the whole line with an arrow and one sentence per step, as often as wanted (6.1s)
+  ✓  213 [game] › test/browser/mate-line.spec.mjs:125:1 › C1 C2 mate line: a quiet first move gets the same second half, and the replay says nothing about check (3.5s)
+  ✓  212 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 412x915 (4.7s)
+  ✓  214 [game] › test/browser/mate-line.spec.mjs:137:1 › C2 mate line: another first move that plain code proves carries on from the player's own move (3.7s)
+  ✓  216 [game] › test/browser/mate-line.spec.mjs:151:1 › C2 mate line: a first try that is checkmate at once needs no second half, and Show the checkmate plays the moment's own line (1.9s)
+  ✓  215 [game] › test/browser/mate-line-layout.spec.mjs:30:3 › C7 mate line layout: the lesson's second half and Show the checkmate fit at 1280x800 (5.3s)
+  ✓  218 [game] › test/browser/mate-line-layout.spec.mjs:50:3 › C7 mate line layout: a mate-in-two practice card's second half and Show the checkmate fit at 1280x800 (4.2s)
+  ✓  219 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-capture (2.7s)
+  ✓  220 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-capture (2.0s)
+  ✓  217 [game] › test/browser/mate-line.spec.mjs:168:1 › C3 mate line: when the engine stops answering, the fixed fallback reply is shown, a checkmate follows, and nothing false is said (11.1s)
+  ✓  221 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-promote (2.1s)
+  ✓  223 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-promote (2.0s)
+  ✓  224 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-capture-promote (2.0s)
+  ✓  222 [game] › test/browser/mate-line.spec.mjs:195:1 › C2 mate line: Back, Next and Try again leave a second half cleanly; the same game shows the same reply again (5.5s)
+  ✓  226 [game] › test/browser/mates.spec.mjs:42:1 › C4 mates: the three kinds are offered by name, never called drills, each with its method (722ms)
+  ✓  225 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-capture-promote (1.9s)
+  ✓  227 [game] › test/browser/mates.spec.mjs:63:1 › C4 mates: the engine defends with a legal king move after each of the player's moves (1.7s)
+  ✓  228 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-en-passant (2.7s)
+  ✓  230 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-en-passant (1.9s)
+  ✓  231 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m1-castle (2.1s)
+  ✓  232 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m1-castle (2.0s)
+  ✓  233 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-capture (2.7s)
+  ✓  234 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-capture (1.9s)
+  ✓  235 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-capture-promote (2.2s)
+  ✓  229 [game] › test/browser/mates.spec.mjs:84:1 › C4 mates: queen and king is won by correct play; a stalemate move is warned before it is played, and stalemate is never a win (15.5s)
+  ✓  236 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-capture-promote (1.9s)
+  ✓  237 [game] › test/browser/moves.spec.mjs:6:1 › C3 a legal move by dragging (1.1s)
+  ✓  239 [game] › test/browser/moves.spec.mjs:13:1 › C3 a legal move by tapping the piece then the square (1.1s)
+  ✓  238 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-en-passant (3.0s)
+  ✓  240 [game] › test/browser/moves.spec.mjs:20:1 › C3 an illegal drag puts the piece back on its square (1.7s)
+  ✓  242 [game] › test/browser/moves.spec.mjs:33:1 › C3 an illegal tap move is refused (1.5s)
+  ✓  241 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-en-passant (2.1s)
+  ✓  243 [game] › test/browser/moves.spec.mjs:42:1 › C3 the player cannot move the computer's pieces, even while it is thinking (1.6s)
+  ✓  245 [game] › test/browser/moves.spec.mjs:59:3 › on a touch screen › C3 tapping the piece then the square works by touch (1.0s)
+  ✓  244 [game] › test/browser/mate-words.spec.mjs:19:3 › C6b words in the lesson: m2-castle (2.3s)
+  ✓  246 [game] › test/browser/moves.spec.mjs:69:3 › on a touch screen › C3 dragging works by touch (1.2s)
+  ✓  248 [game] › test/browser/openings.spec.mjs:4:1 › C10 the opening name shows after the player's move (994ms)
+  ✓  247 [game] › test/browser/mate-words.spec.mjs:43:3 › C6b words on a practice card: m2-castle (2.2s)
+  ✓  249 [game] › test/browser/openings.spec.mjs:12:1 › C10 the last matched name stays once the game leaves known positions (1.2s)
+  ✓  251 [game] › test/browser/practice-fixes.spec.mjs:31:1 › C1 practice review S1: a warning card whose fresh search shows the player far behind is dropped quietly, never shown (1.3s)
+  ✓  250 [game] › test/browser/post-deploy.spec.mjs:7:1 › C14 the post-deploy check loads a URL, starts a game and plays one legal move (3.1s)
+  ✓  253 [game] › test/browser/post-deploy.spec.mjs:16:1 › C14 the post-deploy check fails when the site does not work (425ms)
+  ✓  254 [game] › test/browser/practice.spec.mjs:31:1 › C1 practice: the start screen offers practice only when cards are due (953ms)
+  ✓  255 [game] › test/browser/practice.spec.mjs:42:1 › C2 practice: a card shows the position and the played move, and nothing of the answer before a try (706ms)
+  ✓  256 [game] › test/browser/practice.spec.mjs:60:1 › C2 practice: the played move is refused; Show me comes only then; the card goes back to the 1-day gap (1.8s)
+  ✓  252 [game] › test/browser/practice-fixes.spec.mjs:49:1 › C1 practice recheck R3: while a warning card's search runs, the text box says the card is being got ready (6.2s)
+  ✓  257 [game] › test/browser/practice.spec.mjs:80:1 › C2 practice: the better move is right at once and moves the card to the 3-day gap (1.7s)
+  ✓  258 [game] › test/browser/practice-fixes.spec.mjs:60:1 › C8 practice review S2: a damaged card store is thrown away and never imported again (965ms)
+  ✓  260 [game] › test/browser/practice-fixes.spec.mjs:68:1 › C8 practice review S2: one bad card is dropped and the other cards and the cleared count are kept (612ms)
+  ✓  261 [game] › test/browser/practice-fixes.spec.mjs:81:1 › C5 progress review S3: lesson counts say how many games they come from, and the bars are per game (634ms)
+  ✓  259 [game] › test/browser/practice.spec.mjs:96:1 › C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day (3.5s)
+  ✓  262 [game] › test/browser/practice-fixes.spec.mjs:101:1 › C5 progress review N1: the same moves played in two games, in one page load, are two entries in the history (2.1s)
+  ✓  263 [game] › test/browser/practice.spec.mjs:118:1 › C2 practice: two wrong tries show the answer (2.9s)
+  ✓  265 [game] › test/browser/practice.spec.mjs:133:1 › C1 practice: a finished game's lesson moments become cards, and the game goes into the history (2.8s)
+  ✓  266 [game] › test/browser/practice.spec.mjs:164:1 › C1 practice: a warning shown during play becomes a card (3.0s)
+  ✓  264 [game] › test/browser/practice-fixes.spec.mjs:136:1 › C2 practice review N3: the end of a session says more are waiting when cards are still due (8.4s)
+  ✓  267 [game] › test/browser/practice.spec.mjs:178:1 › C1 practice: the first time, warnings kept since Phase 2b become cards (762ms)
+  ✓  268 [game] › test/browser/practice-fixes.spec.mjs:169:1 › C3 puzzles review N3: after the first move of a longer puzzle the prompt changes to a true line (1.8s)
+  ✓  269 [game] › test/browser/practice.spec.mjs:187:1 › C2 practice: when the computer is not working, the better move is still right and other moves are not judged (1.1s)
+  ✓  271 [game] › test/browser/progress.spec.mjs:32:1 › C5 progress: the last 10 games against the 10 before show the right counts (827ms)
+  ✓  272 [game] › test/browser/progress.spec.mjs:71:1 › C5 progress: with 10 to 19 games only the last 10 are shown (542ms)
+  ✓  270 [game] › test/browser/practice-fixes.spec.mjs:186:1 › C3 puzzles review N3: the tenth puzzle of the day says at once that all ten are done (1.8s)
+  ✓  273 [game] › test/browser/progress.spec.mjs:81:1 › C5 progress: nothing is shown when there is too little data (744ms)
+  ✓  275 [game] › test/browser/progress.spec.mjs:99:1 › C7 levels: 7 out of 10 unaided games at a level suggests moving up; the choice is the player's (1.1s)
+  ✓  276 [game] › test/browser/progress.spec.mjs:120:1 › C7 levels: below 3 out of 10 suggests moving down; exactly the thresholds' other side shows nothing (1.7s)
+  ✓  277 [game] › test/browser/puzzles.spec.mjs:32:1 › C3 puzzles: the day's first puzzle comes from the file, after the opponent's move (1.3s)
+  ✓  278 [game] › test/browser/puzzles.spec.mjs:49:1 › C3 puzzles: the correct solution is accepted and counted (1.6s)
+  ✓  274 [game] › test/browser/practice-fixes.spec.mjs:200:1 › C2 practice review N6: leaving practice in the middle of a search sends no more practice searches, and the computer's first reply stays under 2 s (7.2s)
+  ✓  280 [game] › test/browser/practice-fixes.spec.mjs:234:1 › C1 practice review N7: the first time, the saved lesson's moments become cards (476ms)
+  ✓  279 [game] › test/browser/puzzles.spec.mjs:62:1 › C3 puzzles: a wrong move is refused, the position stays, and Show me plays the answer (not counted as solved) (1.8s)
+  ✓  281 [game] › test/browser/practice-fixes.spec.mjs:248:1 › C3 puzzles review N7: another checkmate in a mate-in-one puzzle gets "That works too!" (1.6s)
+  ✓  282 [game] › test/browser/puzzles.spec.mjs:81:1 › C3 puzzles: a puzzle of several moves is solved step by step, the computer playing the puzzle's replies (2.6s)
+  ✓  283 [game] › test/browser/resign-new.spec.mjs:4:1 › C12 resign asks to confirm, then ends the game (2.7s)
+  ✓  284 [game] › test/browser/puzzles.spec.mjs:115:1 › C3 puzzles: the day's set changes by date (1.4s)
+  ✓  286 [game] › test/browser/puzzles.spec.mjs:123:1 › C3 puzzles: a puzzle file that cannot be read shows a plain message (741ms)
+  ✓  285 [game] › test/browser/resign-new.spec.mjs:25:1 › C12 resigning while the computer is thinking stops the game at once (2.5s)
+  ✓  287 [game] › test/browser/restore.spec.mjs:4:1 › C11 reloading mid-game restores the position, colour, level and undo count (4.1s)
+  ✓  288 [game] › test/browser/resign-new.spec.mjs:37:1 › C12 a new game can be started at any time (3.9s)
+  ✓  289 [game] › test/browser/restore.spec.mjs:29:1 › C11 reloading while the computer is thinking: the computer still replies (2.4s)
+  ✓  291 [game] › test/browser/restore.spec.mjs:40:1 › C11 broken saved data is thrown away and a fresh start is shown (790ms)
+  ✓  292 [game] › test/browser/robustness.spec.mjs:6:1 › C4 C12 the promotion chooser closes when a new game starts, and tapping where it was is safe (2.8s)
+  ✓  290 [game] › test/browser/review-engine.spec.mjs:26:1 › C8 if the engine stops answering while it looks at the game, the lesson says it could not look at the game (6.2s)
+  ✓  293 [game] › test/browser/robustness.spec.mjs:26:1 › C11 C12 when the device cannot save, the game still plays and says it will not be saved (1.8s)
+  ✓  294 [game] › test/browser/review-engine.spec.mjs:38:1 › C7 if the engine stops answering during a try, the lesson says so and offers no more tries (8.4s)
+  ✓  296 [game] › test/browser/security-lesson.spec.mjs:10:1 › security: the lesson asks no other site for anything and breaks no Content Security Policy rule (3.7s)
+  ✓  297 [game] › test/browser/security-lesson.spec.mjs:31:1 › security: tampered saved lesson data is thrown away, never shown as page content (2.7s)
+  ✓  298 [game] › test/browser/security-look.spec.mjs:9:1 › C6 security: the fonts come from this site, and every new screen asks no other site for anything and breaks no policy (1.5s)
+  ✓  299 [game] › test/browser/security-look.spec.mjs:49:1 › J25 security: tampered checks counts in a saved game are thrown away, never shown (1.5s)
+  ✓  300 [game] › test/browser/security-practice.spec.mjs:31:1 › C8 security: hostile saved data in every new key is thrown away and never becomes part of the page (757ms)
+  ✓  301 [game] › test/browser/security-practice.spec.mjs:65:1 › C8 security: data that is not even JSON is thrown away (674ms)
+  ✓  295 [game] › test/browser/robustness.spec.mjs:46:1 › C6 if the engine's WebAssembly cannot load, the game says so and stops thinking (20.5s)
+  ✓  302 [game] › test/browser/security-practice.spec.mjs:75:1 › C8 security: the new screens ask no other site for anything and break no policy (1.9s)
+  ✓  303 [game] › test/browser/robustness.spec.mjs:57:1 › C6 if the engine script cannot load, the game says so at once (773ms)
+  ✓  305 [game] › test/browser/setup.spec.mjs:4:1 › C2 the player chooses white, black or random, and Beginner, Learner, Improver or Club (651ms)
+  ✓  304 [game] › test/browser/security.spec.mjs:4:1 › security: the game asks no other site for anything (2.1s)
+  ✓  306 [game] › test/browser/setup.spec.mjs:12:1 › C2 playing black turns the board round and the computer moves first (1.8s)
+  ✓  308 [game] › test/browser/setup.spec.mjs:25:1 › C2 random gives the player white or black, and the choice is remembered (1.1s)
+  ✓  307 [game] › test/browser/security.spec.mjs:15:1 › security: the page is served with a Content Security Policy and nothing breaks it (2.2s)
+  ✓  309 [game] › test/browser/setup.spec.mjs:41:1 › C2 the board takes no moves until a game is started (1.3s)
+  ✓  310 [game] › test/browser/security.spec.mjs:33:1 › security: tampered saved data is thrown away, not shown (1.0s)
+  ✓  312 [game] › test/browser/security.spec.mjs:47:1 › licences: the page lists every third-party part with its licence and the Stockfish source (1.2s)
+  ✓  311 [game] › test/browser/special.spec.mjs:4:1 › C4 castling: dragging the king two squares also moves the rook (1.6s)
+  ✓  313 [game] › test/browser/tabs.spec.mjs:21:1 › C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked when chosen; not on a practice card or checkmate practice (1.5s)
+  ✓  314 [game] › test/browser/special.spec.mjs:11:1 › C4 castling queen's side by tapping (1.5s)
+  ✓  316 [game] › test/browser/special.spec.mjs:17:1 › C4 en passant removes the captured pawn (1.8s)
+  ✓  315 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back (2.2s)
+  ✓  317 [game] › test/browser/special.spec.mjs:24:1 › C4 promotion lets the player choose the piece (1.6s)
+  ✓  318 [game] › test/browser/tabs.spec.mjs:85:1 › C5 tabs: after a game ends, the start screen keeps it for the "last game" row, practice can open, and Start deletes it (3.7s)
+  ✓  319 [game] › test/browser/undo.spec.mjs:4:1 › C9 undo takes back the player's move and the computer's reply, and the count is saved (3.3s)
+  ✓  320 [game] › test/browser/tabs.spec.mjs:119:1 › C5 tabs: during a game started from the start screen there are none, and a played move keeps them away (1.9s)
+  ✓  321 [game] › test/browser/undo.spec.mjs:24:1 › C9 undo while the computer is thinking takes back the player's move and the reply never arrives (3.5s)
+  ✓  322 [game] › test/browser/undo.spec.mjs:41:1 › C9 undo is not offered after the game ends (1.9s)
+lesson for the messy game (80 half-moves, player white) ready in 10611 ms with 3 moments
+  ✓  323 [lesson timing 1] › test/browser/review-messy.spec.mjs:7:1 › C8 the lesson for a messy 40-move beginner-style game is ready within 20 seconds (11.1s)
+lesson for 80 half-moves ready in 12423 ms; progress steps seen 27; longest frame wait 34 ms
+long tasks over 50 ms during the test: [67,54]
+  ✓  324 [lesson timing 2] › test/browser/review.spec.mjs:26:1 › C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes (12.9s)
+  ✓  325 [lesson timing 2] › test/browser/review.spec.mjs:65:1 › C5 C6 the lesson shows one named lesson and at most three moments in priority order, each with the position, both moves and a filled sentence (6.9s)
+  ✓  326 [lesson timing 2] › test/browser/review.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (6.4s)
+  ✓  327 [lesson timing 2] › test/browser/review.spec.mjs:154:1 › C9 the lesson is kept after a reload without looking at the game again; corrupt saved lesson data is thrown away (5.5s)
+  ✓  328 [lesson timing 2] › test/browser/review.spec.mjs:181:1 › C10 a game with no mistakes found shows the encouraging message and one good point (887ms)
+  ✓  329 [lesson timing 2] › test/browser/review.spec.mjs:195:1 › C10 a lost game with no mistakes found gets the softer message (1.1s)
+  ✓  330 [lesson timing 2] › test/browser/review.spec.mjs:204:1 › C8 the lesson starts after a resignation in a game played on the board (1.8s)
+  ✓  331 [lesson timing 2] › test/browser/review.spec.mjs:217:1 › C8 if the engine cannot load, the lesson says the computer could not look at the game (22.8s)
+  ✓  332 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 (4.6s)
+  ✓  334 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 with a wide font (3.8s)
+  ✓  335 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700 (3.6s)
+  ✓  333 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 412x915: a nudge, a hint through its three steps, a warning with Show me and Take it back (14.1s)
+  ✓  336 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700 with a wide font (4.3s)
+  ✓  338 [coach] › test/browser/z-coach-engines.spec.mjs:11:1 › C11 coach engines: three engines during a coached game, back to one once it ends; one only for a finished game's lesson (4.5s)
+  ✓  339 [coach] › test/browser/z-coach-engines.spec.mjs:26:1 › C11 coach engines: a game with the coach off never starts them (2.5s)
+  ✓  337 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 412x811: a nudge, a hint through its three steps, a warning with Show me and Take it back (13.1s)
+  ✓  340 [coach] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (mate): the idea, then the piece, then after the pause the move (5.8s)
+  ✓  342 [coach] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (free capture): the idea, then the piece, then after the pause the move (6.9s)
+  ✓  341 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 390x844: a nudge, a hint through its three steps, a warning with Show me and Take it back (13.2s)
+  ✓  343 [coach] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (danger): the idea, then the piece, then after the pause the move (6.9s)
+  ✓  345 [coach] › test/browser/z-coach-hints.spec.mjs:20:3 › C2 coach hint (opening reminder): the idea, then the piece, then after the pause the move (6.0s)
+  ✓  346 [coach] › test/browser/z-coach-hints.spec.mjs:58:1 › C2 coach hint: with nothing confirmed, the hint says so plainly, shows nothing more and uses no budget (1.5s)
+  ✓  344 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 360x740: a nudge, a hint through its three steps, a warning with Show me and Take it back (13.4s)
+  ✓  347 [coach] › test/browser/z-coach-hints.spec.mjs:73:1 › C2 coach hint: the per-game budget is enforced, and a hint already paid for on this turn is not charged again (5.8s)
+  ✓  349 [coach] › test/browser/z-coach-hints.spec.mjs:94:1 › C8 coach hint: after a hint, an Undo and a reload the game is kept (the hint's turn is forgotten) (3.4s)
+  ✓  350 [coach] › test/browser/z-coach-hints.spec.mjs:116:1 › C7 coach nudge: shown when the computer's move left a confirmed free piece, without naming the square (2.6s)
+  ✓  351 [coach] › test/browser/z-coach-hints.spec.mjs:131:1 › C7 coach nudge: a reload on the same turn does not spend a second nudge (5.2s)
+  ✓  348 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 360x640: a nudge, a hint through its three steps, a warning with Show me and Take it back (14.6s)
+  ✓  352 [coach] › test/browser/z-coach-hints.spec.mjs:144:1 › C7 coach nudge: not when its budget is used, not when a mate is there, not for a piece that was already free (8.8s)
+  ✓  353 [coach] › test/browser/z-coach-board-steady.spec.mjs:17:3 › C1 steady board: the coach at 1280x800: a nudge, a hint through its three steps, a warning with Show me and Take it back (13.2s)
+  ✓  354 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing at 320x568 (6.6s)
+  ✓  356 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) at 320x568 (2.0s)
+  ✓  355 [coach] › test/browser/z-coach-lesson.spec.mjs:28:1 › C1 coach lesson: a moment asks for the better move first; a wrong first try reveals nothing; the second shows the answer (5.7s)
+  ✓  357 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me at 320x568 (4.3s)
+  ✓  358 [coach] › test/browser/z-coach-lesson.spec.mjs:55:1 › C1 coach lesson: finding the better move shows the arrow at once; "Show me" after a wrong try shows it too (4.7s)
+  ✓  360 [coach] › test/browser/z-coach-lesson.spec.mjs:79:3 › C9 coach lesson: the fast-move note appears after a move under 3 seconds (4.1s)
+  ✓  359 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing with a wide font at 320x568 (7.0s)
+  ✓  362 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 320x568 (2.2s)
+  ✓  361 [coach] › test/browser/z-coach-lesson.spec.mjs:79:3 › C9 coach lesson: the fast-move note appears not after a slower move (4.3s)
+  ✓  363 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me with a wide font at 320x568 (4.6s)
+  ✓  364 [coach] › test/browser/z-coach-security.spec.mjs:9:1 › security: coaching (hint, warning, take-back) asks no other site for anything and breaks no Content Security Policy rule (4.3s)
+  ✓  366 [coach] › test/browser/z-coach-security.spec.mjs:30:1 › security: markup hidden in saved coach data, the record or the mistakes is never shown as page content (1.8s)
+  ✓  367 [coach] › test/browser/z-coach-settings.spec.mjs:9:1 › C10 coach settings: the Coach switch shows each level's default, and the game gets that level's coach (823ms)
+  ✓  368 [coach] › test/browser/z-coach-settings.spec.mjs:27:1 › C10 coach settings: a changed switch is remembered for its level after a reload; with the coach off nothing coaches (2.1s)
+  ✓  365 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing at 360x640 (7.4s)
+  ✓  370 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) at 360x640 (2.6s)
+  ✓  369 [coach] › test/browser/z-coach-settings.spec.mjs:56:1 › C8 coach record: a finished game says "on your own" or "with help", with its counts saved (6.1s)
+  ✓  372 [coach] › test/browser/z-coach-settings.spec.mjs:77:1 › C8 coach record: corrupt saved coach data is thrown away and a fresh start is shown (1.3s)
+  ✓  371 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me at 360x640 (4.8s)
+  ✓  373 [coach] › test/browser/z-coach-warning.spec.mjs:24:1 › C4 coach warning: shown after a move that leaves a piece to be won; names it only after Show me; the computer waits (7.2s)
+  ✓  374 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing with a wide font at 360x640 (7.0s)
+  ✓  376 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 360x640 (2.2s)
+  ✓  375 [coach] › test/browser/z-coach-warning.spec.mjs:62:1 › C4 coach warning: "Play on" lets the computer reply, and the mistake is still recorded (4.8s)
+  ✓  377 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me with a wide font at 360x640 (4.2s)
+  ✓  378 [coach] › test/browser/z-coach-warning.spec.mjs:77:1 › C4 coach warning: if Resign is pressed while the move is checked, only the resign confirm shows until it is answered (4.4s)
+  ✓  380 [coach] › test/browser/z-coach-warning.spec.mjs:102:1 › C4 coach warning: never shown for a Phase 2a look-alike; the computer simply replies (3.7s)
+  ✓  379 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing at 390x844 (7.3s)
+  ✓  381 [coach] › test/browser/z-coach-warning.spec.mjs:111:1 › C5 coach warning: when the game's warning budget is used up, no warning is shown and nothing is checked (1.6s)
+  ✓  382 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) at 390x844 (2.7s)
+  ✓  383 [coach] › test/browser/z-coach-warning.spec.mjs:121:1 › C5 coach warning: the budget shrinks with each clean recent game at the level, and grows back (6.3s)
+  ✓  384 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me at 390x844 (5.0s)
+  ✓  385 [coach] › test/browser/z-coach-warning.spec.mjs:147:1 › C6 coach reminder: shown after a very fast move, never on the next turn too, and never from a timer (6.6s)
+  ✓  386 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing with a wide font at 390x844 (7.0s)
+  ✓  387 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 390x844 (1.8s)
+  ✓  388 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me with a wide font at 390x844 (3.3s)
+  ✓  389 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing at 412x915 (6.6s)
+  ✓  390 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) at 412x915 (1.7s)
+  ✓  391 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me at 412x915 (3.3s)
+  ✓  392 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing with a wide font at 412x915 (6.7s)
+  ✓  393 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 412x915 (1.7s)
+  ✓  394 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me with a wide font at 412x915 (3.8s)
+  ✓  395 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing at 1280x800 (6.6s)
+  ✓  396 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) at 1280x800 (1.6s)
+  ✓  397 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me at 1280x800 (3.7s)
+  ✓  398 [coach] › test/browser/z-coach-layout.spec.mjs:67:5 › C14 coach layout: fits with a hint's third step showing with a wide font at 1280x800 (6.6s)
+  ✓  399 [coach] › test/browser/z-coach-layout.spec.mjs:82:5 › C14 coach layout: fits with the longest coach message (nothing found) with a wide font at 1280x800 (1.8s)
+  ✓  400 [coach] › test/browser/z-coach-layout.spec.mjs:93:5 › C14 coach layout: fits with the warning showing, before and after Show me with a wide font at 1280x800 (4.0s)
+C11 warning check after the move: 318 ms of 1300 ms
+  ✓  401 [coach timing] › test/browser/z-coach-speed.spec.mjs:21:1 › C11 coach speed: here the check after a move finishes within the budget, 30 per cent to spare, and the warning shows (3.1s)
+C11 CPU slowed 4x: warning check after the move: 552 ms of 1300 ms
+  ✓  402 [coach timing] › test/browser/z-coach-speed.spec.mjs:33:1 › C11 coach speed: with Chromium's CPU slowed 4x, the check still finishes within the budget and the warning shows (4.0s)
+C11 held engine: computer replied 1629 ms after the move
+  ✓  403 [coach timing] › test/browser/z-coach-speed.spec.mjs:56:1 › C11 coach speed: with the engine's answers held back after the move the check runs out of time: nothing shows, the computer replies within 2 s (4.3s)
+C11 quick move: check timeout in 1301 ms, warning shown: false
+  ✓  404 [coach timing] › test/browser/z-coach-speed.spec.mjs:71:1 › C11 coach speed: a move made before the coach's early searches finish never delays the reply past 2 s (2.5s)
+C11 CPU slowed 4x, 12 fixtures: median 511 ms, max 597 ms of 1300 ms; 001u3 514, 002bK 511, 0071K 399, 00aZ3 407, 00hbV 365, 00kS9 597, 00lL3 559, 00mST 457, 00pRN 507, 00tN4 464, 00xyk 577, 0139J 563
+  ✓  405 [coach timing] › test/browser/z-coach-speed.spec.mjs:86:1 › C11 coach speed: with Chromium's CPU slowed 4x, every Phase 2a lost-piece fixture's check finishes within the budget, the median with 30 per cent to spare (46.1s)
+  ✓  406 [offline app] › test/browser/z-offline-install.spec.mjs:10:1 › C1 install: Chrome finds the game installable: the manifest has no errors and there are no installability errors (2.2s)
+  ✓  407 [offline app] › test/browser/z-offline-deploy.spec.mjs:17:1 › C14 C2 post-deploy check (fresh review 3): the worker installs every listed file and the game loads again offline from it (3.3s)
+  ✓  408 [offline app] › test/browser/z-offline-install.spec.mjs:34:1 › C1 install: the check can fail: with the manifest taken away Chrome reports the game is not installable (1.3s)
+  ✓  410 [offline app] › test/browser/z-offline-play.spec.mjs:20:1 › C2 offline: after one visit the game, its engine, a finished game's lesson, practice, puzzles, checkmate practice, progress and Licences all work with no network (7.0s)
+  ✓  411 [offline app] › test/browser/z-offline-play.spec.mjs:104:1 › C5 offline: with the service worker in charge the Content Security Policy still holds, the page asks no other site for anything, and the cached page keeps its headers (2.7s)
+  ✓  412 [offline app] › test/browser/z-offline-update.spec.mjs:74:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (7.0s)
+  ✓  413 [offline app] › test/browser/z-offline-update.spec.mjs:141:1 › C4 update: when the app starts again with a new version waiting, it is used at once if no game is in progress (3.3s)
+  ✓  414 [offline app] › test/browser/z-offline-update.spec.mjs:161:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (6.0s)
+  ✓  415 [offline app] › test/browser/z-offline-update.spec.mjs:202:1 › C4 update: the start screen with the offer, the practice offer and the last game row fits every screen size, and every control is at least 44 by 44 px (3.3s)
+  ✓  409 [offline app] › test/browser/z-offline-deploy.spec.mjs:31:1 › C14 C2 post-deploy check (fresh review 3): a site whose worker cannot install (a file that does not match its list) fails the check (32.5s)
+  ✓  417 [offline app] › test/browser/z-offline-version.spec.mjs:51:3 › C5 version: a waiting Version 9 is offered as "Version 9 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 9 and the board colour is kept, offline too, at 412x915 (3.6s)
+  ✓  416 [offline app] › test/browser/z-offline-update.spec.mjs:248:1 › C4 update (fresh review 1): when Chrome lets the new version in only after the player has started a game, the game is never loaded again under the player (7.9s)
+  ✓  418 [offline app] › test/browser/z-offline-version.spec.mjs:51:3 › C5 version: a waiting Version 9 is offered as "Version 9 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 9 and the board colour is kept, offline too, at 360x640 (2.7s)
+  ✓  420 [offline app] › test/browser/z-offline-version.spec.mjs:87:1 › C5 version: a waiting version that cannot say its number is offered with the plain "A new version is ready." (1.2s)
+  ✓  419 [offline app] › test/browser/z-offline-update.spec.mjs:285:1 › C4 update (fresh review 9): with B waiting, a third version C arrives and replaces it; "Use it now" brings in C, its cache is whole and it works offline (4.2s)
+
+  420 passed (14.1m)
+===== exit 0
