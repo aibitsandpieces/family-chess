@@ -170,3 +170,43 @@ The coordinates are drawn on their light halo, so they keep 4.5:1 on any square.
 - 7.3 to 7.6 Agreed.
 - 7.7 No strength run needed.
 - 8 Agreed, plus the stats key and the games key.
+
+## After the fresh review (2026-12-14)
+
+The fresh review's verdict was "merge after fixes"; nothing moved the board, showed a false sentence,
+lost data or reloaded mid-game. Fixed on the same branch (still Version 8):
+
+1. The coach's message could hide below the fold of the fixed card on short phones (at 360x640 the
+   scroll box is 66 px; a two-line capture sentence pushed the warning's question out of view). The
+   card's lines are now: the confirm question, the coach's message, the status, the capture sentence,
+   the game info, the opening name. When the coach's message or the question appears or changes, the
+   card scrolls so all of it shows. Tests at 360x640 and 393x700 after a real capture with a real
+   warning, and the steady-board screen check now requires the coach's line and a confirm question
+   to be wholly in view.
+2. Adding a level must never wipe the all-time numbers: a store may hold any of the known levels (the
+   missing ones start at zero and the store is written back whole); an entry for an unknown level is
+   dropped on its own; a known level with wrong numbers still makes the store corrupt (rebuilt from
+   the history). In `family-chess:games` a bad entry (an unknown level, an illegal move, a result that
+   does not fit) is dropped on its own and the rest kept, as practice cards are.
+3. "Scroll down for more." counts only the question, the coach's message, the status and the capture
+   sentence, not the game info and the opening name (still readable by scrolling).
+4. The comment in `version.js` says the worker reads the number from its own cache.
+5. As 2.
+6. A saved game's result must fit its final position where that can be decided (checkmate,
+   stalemate, too little material, threefold repetition, the fifty-move rule); a resignation is
+   accepted as saved.
+7. The worker's release answer checks `caches.has` before opening its cache (so it never makes an
+   empty one).
+8. The update offer's words are written only when they change.
+9. A mate in one or two by castling has its own words: "You could have castled, moving your king from
+   e1 to g1, and given checkmate at once." and "After you castle, moving your king from e1 to g1,
+   whatever the computer replies, ...". Fixtures in `test/fixtures/mate-words.mjs`; the Phase 2e truth
+   script also checks that castling says so.
+10. The taken pieces are fitted again once `document.fonts.ready` resolves.
+11. `overscroll-behavior: none` on html, body and every box that scrolls, so Chrome for Android's
+    pull-to-refresh cannot slide the screen.
+12. The steady-board lesson test no longer skips Show me if it does not come: it plays the moment's
+    played move (always refused), waits for Show me and presses it.
+
+One Phase 2g unit test case changed meaning with fix 2: a store holding only some levels is now kept,
+so it left the list of corrupt stores (replaced by two other corrupt shapes).

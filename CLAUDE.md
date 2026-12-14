@@ -782,6 +782,20 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   Fixtures: `test/fixtures/mate-words.mjs`; `docs/phases/phase-2e-truth.mjs` checks the words of every
   mate moment and mate-in-one puzzle (0 flags). Three Phase 2e tests that quoted the old sentences were
   brought to the new words (agreed wording change).
+- 2026-12-14: **After the Phase 2g fresh review** (`docs/phases/phase-2g-clarify.md`, "After the
+  fresh review"). The card's lines, in order: the confirm question, the coach's message, the status,
+  the capture sentence, the game info, the opening name; the card scrolls the coach's message and the
+  question wholly into view when they change; "Scroll down for more." counts only the first four.
+  `family-chess:stats` may hold any of the known levels: missing ones start at zero (the store is
+  written back whole), an entry for a level this version does not know is dropped on its own, and only
+  a known level with wrong numbers makes the store corrupt, so adding a level never wipes the all-time
+  numbers. `family-chess:games` drops a bad entry on its own (an unknown level, an illegal move, or a
+  result that does not fit the final position where it can be decided: checkmate, stalemate, too
+  little material, threefold repetition, the fifty-move rule; a resignation is accepted as saved).
+  Castling mates have their own words (`MOMENT.mate1Castle`, `mate2Castle`). The worker checks its
+  cache exists before reading its number. The update offer's words are written only when they change.
+  The taken pieces are fitted again when the fonts arrive. `overscroll-behavior: none` on html, body
+  and every box that scrolls (no pull-to-refresh).
 - 2026-12-14: **Phase 2g test hooks (agreed).** `body` `data-board-colour` and `data-screen` `colours`;
   `#colours` `data-colour`; `#version-line` and `#progress-version` `data-number`; `#update-offer`
   `data-version`; `#copy-games` `data-state` and `data-count`; `#progress` `data-view`; the All time
