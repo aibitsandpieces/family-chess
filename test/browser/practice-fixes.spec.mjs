@@ -70,7 +70,7 @@ test("C8 practice review S2: one bad card is dropped and the other cards and the
   store.cleared = 5;
   store.cards.push({ ...store.cards[0], key: "x", gap: 4 });
   await openWith(page, { [CARDS_KEY]: store, "family-chess:mistakes": { version: 1, items: [LOST_ROOK] } });
-  await expect(page.locator("#practice-offer-text")).toHaveText("You have 1 mistake to practise.");
+  await expect(page.locator("#practice-offer-text")).toHaveText("Some of your mistakes are ready to practise.");
   const s = await stored(page, CARDS_KEY);
   expect(s.cards).toHaveLength(1);
   expect(s.cleared).toBe(5);
@@ -161,7 +161,7 @@ test("C2 practice review N3: the end of a session says more are waiting when car
   await expect(practice(page)).toHaveAttribute("data-state", "done");
   await expect(page.locator("#practice-heading")).toHaveText("Well done");
   // "Well done" only once, in the heading (changed after the re-check)
-  await expect(page.locator("#practice-text")).toHaveText("More mistakes are waiting. Press Back, then Practise, to do the next ones.");
+  await expect(page.locator("#practice-text")).toHaveText("Well done. There are more when you want them: press Back, then Practise.");
 });
 
 const data = JSON.parse(readFileSync(new URL("../../public/data/puzzles.json", import.meta.url), "utf8"));

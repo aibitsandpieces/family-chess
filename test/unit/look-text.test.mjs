@@ -80,7 +80,7 @@ test("C7 look templates: the new code and page hold no words of their own", () =
   const ids = [
     "home-greeting", "head-title", "head-note", "computer-name", "computer-level", "computer-taken", "player-name", "player-taken",
     "checklist-open-label", "hint-label", "more-label", "more-close", "tab-play-label", "tab-practise-label", "tab-puzzles-label", "tab-progress-label",
-    "last-game-result", "last-game-see", "hub-label", "hub-text", "hub-note", "hub-practise", "practice-offer-count", "mates-title",
+    "last-game-result", "last-game-see", "hub-label", "hub-text", "hub-note", "hub-practise", "mates-title",
     "checklist-steps", "checklist-question", "checklist-think", "checklist-facts", "checklist-show-me", "checklist-prev", "checklist-next",
     "game-back", "checklist-close", "practice-back", "puzzles-back", "mates-back", "progress-back", "lesson-exit",
   ];

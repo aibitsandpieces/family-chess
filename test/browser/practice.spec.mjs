@@ -31,7 +31,7 @@ const practice = (page) => page.locator("#practice");
 test("C1 practice: the start screen offers practice only when cards are due", async ({ page }) => {
   await openWith(page, { [CARDS_KEY]: cards({ made: "2026-12-09" }) });
   await expect(page.locator("#practice-offer")).toBeVisible();
-  await expect(page.locator("#practice-offer-text")).toHaveText("You have 2 mistakes to practise.");
+  await expect(page.locator("#practice-offer-text")).toHaveText("Some of your mistakes are ready to practise.");
   await expect(page.locator("#practice-start")).toHaveText("Practise");
   // made today: the cards are first due tomorrow
   await openWith(page, { [CARDS_KEY]: cards({ made: TODAY }) });
@@ -112,7 +112,7 @@ test("C2 practice: another move is judged by the engine with the Try again rules
   await expect(practice(page)).toHaveAttribute("data-try", "waiting");
   await page.locator("#practice-back").click();
   await expect(page.locator("#setup")).toBeVisible();
-  await expect(page.locator("#practice-offer-text")).toHaveText("You have 1 mistake to practise.");
+  await expect(page.locator("#practice-offer-text")).toHaveText("Some of your mistakes are ready to practise.");
 });
 
 test("C2 practice: two wrong tries show the answer", async ({ page }) => {
