@@ -31,7 +31,7 @@ const squareColours = (page) => page.evaluate(() => [
   getComputedStyle(document.querySelector("#board rect.square.white")).fill,
   getComputedStyle(document.querySelector("#board rect.square.black")).fill,
 ]);
-const VERSION_LINE = "Version 9, 15 December 2026";
+const VERSION_LINE = "Version 10, 15 December 2026";
 
 test("C4 board colours: chosen from How you are doing, shown at once on every board screen (game, checklist, lesson, practice card, puzzles, checkmate practice), kept after a reload", async ({ page }) => {
   test.setTimeout(120_000);
