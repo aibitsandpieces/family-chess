@@ -1,10 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Family chess icon: our own simple pawn, cream on the warm club green. Drawn for this project. -->
-  <rect width="512" height="512" rx="112" fill="#2f6b4f"/>
-  <g fill="#f4efe6">
-    <circle cx="256" cy="150" r="58"/>
-    <rect x="176" y="214" width="160" height="30" rx="15"/>
-    <path d="M206 244H306C312 300 332 340 362 372H150C180 340 200 300 206 244Z"/>
-    <rect x="128" y="364" width="256" height="52" rx="20"/>
+  <!-- Family chess icon: our own knight in cream on the felt green. Drawn for this project. -->
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#3d9150"/>
+      <stop offset="0.55" stop-color="#2a7339"/>
+      <stop offset="1" stop-color="#163f1e"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#08200e" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#felt)"/>
+  <g filter="url(#shadow)">
+    <path d="M290 78L298 104C318 112 336 128 348 150C366 182 372 222 370 262C368 312 358 356 350 400L180 400C178 364 192 330 222 300C232 290 234 280 226 272C214 264 198 266 184 272C170 278 152 276 144 264C136 252 138 236 148 222C170 192 196 166 226 142C236 134 244 124 250 112L262 84L274 104Z" fill="#f4efe6"/>
+    <path d="M298 104C318 112 336 128 348 150C366 182 372 222 370 262C368 312 358 356 350 400L318 400C330 356 340 308 338 260C336 206 322 160 298 128Z" fill="#e2d8c4"/>
+    <path d="M164 404H360A10 10 0 0 1 370 414V424A10 10 0 0 1 360 434H164A10 10 0 0 1 154 424V414A10 10 0 0 1 164 404Z" fill="#f4efe6"/>
+    <path d="M150 438H374A12 12 0 0 1 386 450V456A12 12 0 0 1 374 468H150A12 12 0 0 1 138 456V450A12 12 0 0 1 150 438Z" fill="#f4efe6"/>
   </g>
+  <path d="M230 160C238 150 252 148 260 156C252 160 240 164 230 160Z" fill="#23472c"/>
+  <path d="M158 236a7 6 0 1 0 0.1 0Z" fill="#b9ad96"/>
+  <path d="M166 266C176 262 186 258 196 262" fill="none" stroke="#c9bea8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M302 118C312 124 320 132 326 142M316 150C328 158 336 168 340 180M326 186C338 196 344 208 346 222M332 228C342 240 346 252 346 266" fill="none" stroke="#cfc4ad" stroke-width="7" stroke-linecap="round"/>
 </svg>

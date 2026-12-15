@@ -25,7 +25,9 @@ versioned service worker), with new versions brought in only from the start scre
 start of the app. Phase 2g keeps the board in one size and place on every screen with a board
 (worked out from the screen size only), adds three board colours, a version number the owner can see,
 all-time numbers on Progress, a button that copies the last games as text, and the owner's three
-wording fixes for the mate words. The game must never use Chess.com's name or feature names.
+wording fixes for the mate words. Phase 2h (Version 9) gives it a new home-screen icon: our own cream
+knight on the felt green, drawn as a pair with family-solitaire's icon. The game must never use
+Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
 the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
@@ -642,7 +644,7 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     description, id, start URL and scope "./", display standalone, orientation portrait (locks the
     installed app upright; a computer ignores it), background and theme colour #f4efe6 (and a
     matching theme-color meta tag), lang en-GB. Its words are the templates file's `APP`, and a test
-    checks they match. Icons: our own cream pawn on the green, 192 and 512 px for any use and for
+    checks they match. Icons: our own cream pawn on the green (changed 2026-12-15 by Phase 2h to the knight, see below), 192 and 512 px for any use and for
     masking (full-bleed, the pawn inside the central safe zone), drawn from `assets/icons/*.svg` by
     `scripts/build-icons.mjs` with the Playwright Chromium; `assets/icons/made-from.json` records each
     SVG's hash and a test fails if an SVG changes without `npm run icons`. The tab icon is the 192 px
@@ -802,6 +804,20 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   rows' data attributes above; `.taken` `data-squeeze`. The Phase 2g board tests record `#board`'s box
   at every step (`test/browser/steady-helpers.mjs`).
 
+- 2026-12-15: **The knight icon (Phase 2h, Version 9, agreed by the owner).** The pawn is replaced by
+  our own cream knight (#f4efe6, its shaded side #e2d8c4) on the felt green (a radial gradient,
+  #3d9150, #2a7339, #163f1e) with a soft shadow, drawn as a matching pair with family-solitaire's icon.
+  `assets/icons/icon.svg` (rounded corners, clear outside) and `icon-maskable.svg` (full-bleed, the
+  knight scaled to 0.78 inside the central safe zone) come from the solitaire builder's drawings; the
+  PNGs and `made-from.json` are rebuilt with `npm run icons`. Agreed test edit: the icon test now
+  allows `defs`, gradients, `stop` and the filter elements (as family-solitaire's does), with `url()`
+  only to the file's own ids and no `href`, picture or text; its pixel checks look for the felt green
+  and the cream knight. The manifest's background and theme colours stay #f4efe6: the splash is a
+  green tile on cream, as it was with the pawn. Version 9, 15 December 2026. The offline version
+  test now offers the release after this one (worked out from `RELEASE`), and
+  `test/browser/z-offline-v8.spec.mjs` serves Version 8's own files (fce1ded, by `git archive`) then
+  Version 9, and proves the update: "Version 9 is ready.", everything saved kept, the knight icons,
+  offline after; so CI's test job checks out the full history (`fetch-depth: 0`).
 
 ## Conventions
 
