@@ -14,7 +14,7 @@ const repo = (p) => new URL(`../../${p}`, import.meta.url);
 const manifest = JSON.parse(readFileSync(repo("public/manifest.webmanifest"), "utf8"));
 const index = readFileSync(repo("public/index.html"), "utf8");
 const icon = (src) => readPng(readFileSync(repo(`public/${src}`)));
-const LOOK = { background: "#f4efe6", green: [0x2f, 0x6b, 0x4f], cream: [0xf4, 0xef, 0xe6] };
+const LOOK = { background: "#f4efe6", cream: [0xf4, 0xef, 0xe6] };
 const near = (a, b, d = 6) => b.every((v, i) => Math.abs(a[i] - v) <= d);
 
 test("C1 manifest: name, short name, start address, standalone display, portrait, the look's colours", () => {
@@ -70,40 +70,55 @@ test("C6 manifest words: they are the templates file's APP words, which match th
   assert.equal(UPDATE.use, "Use it now");
 });
 
-test("C6 icons: drawn from the committed SVGs (made-from.json matches them), plain shapes of our own, no picture or text from elsewhere", () => {
+// Phase 2h (agreed test edit, 2026-12-15): the icon is now the knight drawn as a pair with the
+// solitaire icon (felt green with a soft light, the knight with a soft shadow), so the sources may use
+// a gradient and a shadow filter, as family-solitaire's test allows, referring only to their own ids.
+const ALLOWED_TAGS = ["svg", "rect", "g", "path", "circle", "defs", "radialGradient", "linearGradient", "stop", "filter", "feGaussianBlur", "feOffset", "feDropShadow", "feMerge", "feMergeNode"];
+
+test("C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter", () => {
   const made = JSON.parse(readFileSync(repo("assets/icons/made-from.json"), "utf8"));
   assert.deepEqual(Object.keys(made).sort(), ["icon-maskable.svg", "icon.svg"]);
   for (const [svg, hash] of Object.entries(made)) {
     const text = readFileSync(repo(`assets/icons/${svg}`), "utf8");
     assert.equal(createHash("sha256").update(text).digest("hex"), hash, `${svg} changed: run npm run icons`);
     const tags = [...text.matchAll(/<([a-zA-Z]+)/g)].map((m) => m[1]);
-    assert.deepEqual([...new Set(tags)].filter((t) => !["svg", "rect", "g", "circle", "path"].includes(t)), [], `${svg} uses only plain shapes`);
-    assert.ok(!/href|<image|<text|url\(/.test(text), `${svg} refers to nothing outside`);
-    assert.match(text, /fill="#2f6b4f"/);
-    assert.match(text, /fill="#f4efe6"/);
+    assert.deepEqual([...new Set(tags)].filter((t) => !ALLOWED_TAGS.includes(t)), [], `${svg} uses only allowed shapes`);
+    assert.ok(!/href|<image|<text/.test(text), `${svg} has no picture, link or text`);
+    const ids = new Set([...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, ref] of text.matchAll(/url\(([^)]*)\)/g)) assert.ok(/^#/.test(ref) && ids.has(ref.slice(1)), `${svg}: url(${ref}) is one of its own ids`);
+    assert.match(text, /<radialGradient id="felt"/, "the felt green with a soft light");
+    assert.match(text, /stop-color="#2a7339"/);
+    assert.match(text, /fill="#f4efe6"/, "the cream knight");
   }
 });
 
-test("C6 icons: cream pawn on the green; the maskable icon is full-bleed and keeps the pawn inside the central safe zone", () => {
+// felt: green stronger than red and blue (the gradient and the knight's shadow on it)
+const isFelt = ([r, g, b]) => g > r && g > b + 8;
+
+test("C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone", () => {
   for (const size of [192, 512]) {
     const any = icon(`icons/icon-${size}.png`);
+    const at = (fx, fy) => any.pixel(Math.round(size * fx), Math.round(size * fy));
     assert.equal(any.pixel(0, 0)[3], 0, "rounded corners are clear");
-    assert.ok(near(any.pixel(size / 2, Math.round(size * 0.6)), LOOK.cream), "the pawn's body is cream");
-    assert.ok(near(any.pixel(Math.round(size * 0.12), size / 2), LOOK.green), "the background is the green");
+    assert.ok(near(at(0.5, 0.6), LOOK.cream), "the knight's body is cream");
+    assert.ok(near(at(0.5, 0.84), LOOK.cream), "its base is cream");
+    assert.ok(isFelt(at(0.12, 0.5)) && isFelt(at(0.5, 0.08)) && isFelt(at(0.88, 0.5)), "the felt around it");
     const mask = icon(`icons/icon-maskable-${size}.png`);
+    assert.ok(isFelt(mask.pixel(0, 0)) && isFelt(mask.pixel(size - 1, size - 1)), "the felt reaches the corners");
+    assert.ok(near(mask.pixel(size / 2, Math.round(size * 0.6)), LOOK.cream), "the knight in the middle is cream");
     let outside = 0;
-    let cream = 0;
+    let drawn = 0;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const p = mask.pixel(x, y);
         assert.equal(p[3], 255, `opaque at ${x},${y}`);
-        if (!near(p.slice(0, 3), LOOK.green, 2)) {
-          cream++;
+        if (!isFelt(p)) {
+          drawn++;
           if (Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) > size * 0.4) outside++;
         }
       }
     }
-    assert.equal(outside, 0, `pawn inside the safe zone (${size})`);
-    assert.ok(cream > size * size * 0.08, "the pawn is there");
+    assert.equal(outside, 0, `the knight inside the safe zone (${size})`);
+    assert.ok(drawn > size * size * 0.08, `the knight is there (${drawn})`);
   }
 });
