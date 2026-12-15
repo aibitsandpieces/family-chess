@@ -27,6 +27,7 @@
       <button type="button" id="puzzles-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" id="mates-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" id="progress-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="colours-back" class="icon-button back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <div class="head-titles">
         <p id="home-greeting" class="greeting" hidden></p>
         <h1 id="head-title" class="head-title"></h1>
@@ -34,6 +35,7 @@
         <h2 id="puzzles-heading" class="head-title" hidden></h2>
         <h2 id="progress-heading" class="head-title" hidden></h2>
         <h2 id="mates-title" class="head-title" hidden></h2>
+        <h2 id="colours-heading" class="head-title" hidden></h2>
       </div>
       <p id="head-note" class="head-note"></p>
     </header>
@@ -46,6 +48,12 @@
         <span id="computer-taken" class="taken" role="img"></span>
       </div>
       <div id="puzzle-dots" class="dots" aria-hidden="true" hidden></div>
+      <!-- Phase 2g: the checklist's step bar and the lesson's heading sit here, so the board stays put. -->
+      <ol id="checklist-steps" class="step-bar" hidden></ol>
+      <div id="lesson-top" class="lesson-top" hidden>
+        <h2 id="lesson-heading"></h2>
+        <p id="lesson-name" class="lesson-name"></p>
+      </div>
     </div>
 
     <div class="board-area"><div id="board" class="board" aria-label="Chess board"></div></div>
@@ -54,7 +62,7 @@
     <div id="below" class="below panel">
       <div id="player-bar" class="name-bar" data-taken="" data-ahead="" hidden>
         <span class="avatar you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></span>
-        <span class="who"><span id="player-name" class="who-name"></span><span id="opening" class="who-sub opening"></span></span>
+        <span class="who"><span id="player-name" class="who-name"></span></span>
         <span id="player-taken" class="taken" role="img"></span>
       </div>
     </div>
@@ -65,19 +73,23 @@
       <div id="game-card" class="card game-card">
         <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 20h8M9 16h6l1-4-2-1 1-4-3-2-4 3 1 3-2 1z"/></svg></span>
         <div class="card-body">
-          <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
-          <p id="capture-note" class="capture-note" data-by="" role="status" aria-live="polite" hidden></p>
-          <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
+          <!-- Phase 2g: the card keeps one height; what does not fit scrolls inside it. -->
+          <div id="card-scroll" class="card-scroll">
+            <!-- the question and the coach's message come first, so they are never below the fold -->
+            <p id="confirm-text" class="confirm-text" hidden></p>
+            <p id="coach" class="coach" role="status" aria-live="polite" data-coach="" hidden></p>
+            <p id="status" class="status" role="status" aria-live="polite">Loading the game.</p>
+            <p id="capture-note" class="capture-note" data-by="" role="status" aria-live="polite" hidden></p>
+            <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
+            <p id="opening" class="opening"></p>
+          </div>
           <section id="review" class="review" data-review="none" aria-label="Lesson" hidden>
             <div id="review-progress" class="review-progress" hidden>
               <p id="review-progress-text"></p>
               <progress id="review-bar" max="1" value="0"></progress>
             </div>
             <p id="review-failed" class="note" hidden></p>
-            <button type="button" id="see-lesson" class="primary" hidden></button>
             <div id="lesson" class="lesson" hidden>
-              <h2 id="lesson-heading"></h2>
-              <p id="lesson-name" class="lesson-name"></p>
               <p id="lesson-text" class="lesson-text"></p>
               <p id="try-feedback" class="feedback" role="status" aria-live="polite"></p>
               <div class="buttons">
@@ -92,7 +104,7 @@
               </div>
             </div>
           </section>
-          <p class="meta"><span id="game-info"></span> <span>Undos used: <span id="undo-count">0</span></span></p>
+          <p id="card-more" class="card-more" hidden></p>
         </div>
       </div>
 
@@ -123,6 +135,8 @@
         </button>
         <!-- Phase 2f: a new version of the game is ready (only on the start screen). -->
         <div id="update-offer" class="update-offer" data-state="" role="status" hidden><span id="update-offer-text"></span> <button type="button" id="update-use"></button></div>
+        <!-- Phase 2g: which version this is (the update offer takes its place when a new one waits). -->
+        <p id="version-line" class="version-line" data-number=""></p>
       </div>
 
       <!-- The Practise tab: the mistakes card, then checkmate practice (the #mates section's choose state). -->
@@ -170,14 +184,30 @@
         </div>
       </section>
 
-      <section id="progress" class="extra" data-state="none" aria-label="Progress" hidden>
+      <section id="progress" class="extra" data-state="none" data-view="recent" aria-label="Progress" hidden>
         <div id="progress-body" class="progress-body"></div>
-        <p class="footer"><a href="licences.html" id="licences-link">Licences</a></p>
+        <!-- Phase 2g: the switch between the last games and the all-time numbers, the board colours,
+             copying the last games (in the all-time view), the version and the Licences link. -->
+        <div class="buttons progress-actions">
+          <button type="button" id="view-switch" data-view="recent"></button>
+          <button type="button" id="open-colours"></button>
+        </div>
+        <div id="copy-row" class="buttons progress-actions" hidden>
+          <button type="button" id="copy-games" data-state="" data-count="0"></button>
+        </div>
+        <p id="copy-note" class="copy-note" role="status" aria-live="polite" hidden></p>
+        <textarea id="copy-text" class="copy-text" readonly hidden></textarea>
+        <p class="footer"><span id="progress-version" class="version-line" data-number=""></span> <a href="licences.html" id="licences-link">Licences</a></p>
+      </section>
+
+      <!-- Phase 2g: the board colours (only the squares change). -->
+      <section id="colours" class="extra" data-state="none" data-colour="" aria-labelledby="colours-heading" hidden>
+        <p id="colours-intro" class="colours-intro"></p>
+        <div id="board-choices" class="board-choices" role="radiogroup" aria-labelledby="colours-heading"></div>
       </section>
 
       <!-- The checklist before a move. -->
       <section id="checklist" class="extra card checklist" data-step="" data-revealed="false" data-lit="" data-count="" aria-labelledby="checklist-question" hidden>
-        <ol id="checklist-steps" class="step-bar"></ol>
         <p id="checklist-question" class="card-label" tabindex="-1"></p>
         <p id="checklist-think" class="think"></p>
         <div id="checklist-facts" class="facts" aria-live="polite"></div>
@@ -197,6 +227,7 @@
           <button type="button" id="more" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="more-label"></span></button>
         </div>
         <div class="buttons more-row" id="more-buttons" hidden>
+          <button type="button" id="see-lesson" class="primary" hidden></button>
           <button type="button" id="resign">Resign</button>
           <button type="button" id="new-game">New game</button>
           <button type="button" id="more-close"></button>
@@ -207,7 +238,6 @@
           <button type="button" id="show-me"></button>
         </div>
         <div class="buttons confirm" id="confirm" hidden>
-          <span id="confirm-text"></span>
           <button type="button" id="confirm-yes" class="primary"></button>
           <button type="button" id="confirm-no">Keep playing</button>
         </div>

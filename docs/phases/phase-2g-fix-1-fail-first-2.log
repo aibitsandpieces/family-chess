@@ -1,0 +1,22 @@
+
+===== F01: The card's old order (the capture sentence before the coach's message) and no scrolling to it
+command: npx playwright test test/browser/z-coach-card.spec.mjs --reporter=list --no-deps --project=coach  (worker list written again first)
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 (5.4s)
+  ✘  2 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 with a wide font (5.3s)
+  ✘  3 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700 (4.8s)
+  ✘  4 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 393x700 with a wide font (4.0s)
+  4 failed
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== F14: The code before the fresh review: the old order, the old scroll note and no scrolling to the coach's message (the reviewer's case: the warning's question below the fold)
+command: npx playwright test test/browser/z-coach-card.spec.mjs --reporter=list --no-deps --project=coach -g 360x640$  (worker list written again first)
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-card.spec.mjs:22:3 › F1 card: after the player's capture, the coach's warning is wholly in the card, with the capture sentence below it, at 360x640 (4.1s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+F01: FAILED AS EXPECTED
+F14: FAILED AS EXPECTED
+all 2 mutations failed as expected

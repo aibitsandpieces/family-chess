@@ -29,6 +29,13 @@ import { createPuzzlesScreen } from "./puzzles-screen.js";
 import { createMatesScreen } from "./mates-screen.js";
 import { createProgressScreen } from "./progress-screen.js";
 import { takeAfterUpdate, watchForUpdates } from "./updates.js";
+import { loadBoardColour } from "./board-colours.js";
+import { applyBoardColour, createColoursScreen } from "./colours-screen.js";
+import { loadStats, saveStats, addStatsGame } from "./stats.js";
+import { addFinishedGame, emptyGames, entryFor } from "./games.js";
+import { gamesKept, loadGames, saveGames } from "./storage.js";
+import { versionLine } from "./version-line.js";
+import { RELEASE } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -136,6 +143,11 @@ const ui = {
   updateOffer: $("update-offer"),
   updateOfferText: $("update-offer-text"),
   updateUse: $("update-use"),
+  // Phase 2g
+  lessonTop: $("lesson-top"),
+  versionLine: $("version-line"),
+  cardScroll: $("card-scroll"),
+  cardMore: $("card-more"),
 };
 
 // The game plays on without saving if the device storage is full or blocked.
@@ -524,6 +536,12 @@ function render() {
   // Phase 2f: a new version is offered only on the start screen, never in a game or a lesson
   ui.updateOffer.dataset.state = updates.ready() ? "ready" : "";
   ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();
+  // Phase 2g: the version this is; a new version waiting takes its place, saying its number if it can
+  const waitingNumber = updates.ready() ? updates.waitingNumber?.() ?? null : null;
+  ui.updateOffer.dataset.version = waitingNumber === null ? "" : String(waitingNumber);
+  const offerText = waitingNumber === null ? UPDATE.ready : fill(UPDATE.readyNumber, { n: waitingNumber });
+  if (ui.updateOfferText.textContent !== offerText) ui.updateOfferText.textContent = offerText;
+  ui.versionLine.hidden = !ui.updateOffer.hidden;
   ui.status.hidden = Boolean(extra) || listOpen;
   if (shown) {
     const over = game.isOver();
@@ -537,6 +555,7 @@ function render() {
     ui.gameButtons.hidden = over || Boolean(pendingConfirm) || moreOpen || warning;
     ui.moreButtons.hidden = Boolean(pendingConfirm) || !(moreOpen || over);
     ui.confirm.hidden = !pendingConfirm;
+    ui.confirmText.hidden = !pendingConfirm; // the question sits at the top of the card (Phase 2g)
     ui.checklistOpen.disabled = !game.isPlayerTurn() || Boolean(pendingConfirm) || warning || over;
     ui.gameInfo.textContent = `You play ${game.colour}. Level: ${LEVELS[game.level].label}.`;
     // after a game started with the coach's record, say whether it was played with help
@@ -544,6 +563,7 @@ function render() {
     if (over && game.coach) ui.gameInfo.textContent = onYourOwn(game) ? COACH.onYourOwn : COACH.withHelp;
     ui.undoCount.textContent = String(game.undoCount);
   }
+  if (!shown) ui.confirmText.hidden = true;
   setInput(Boolean(shown?.isPlayerTurn()) && !pendingConfirm && !engineFailed && !coach.isWarning() && !listOpen);
   ui.controls.hidden = !shown || screen.isOpen() || listOpen || Boolean(extra);
   noteGameEnd();
@@ -560,6 +580,11 @@ function render() {
   drawBars();
   drawMarks();
   drawChrome();
+  if (toFit) {
+    toFit = false;
+    fitTaken(ui.computerTaken);
+    fitTaken(ui.playerTaken);
+  }
 }
 
 // ---- Phase 2d: the header, name bars, board marks, tabs and the Practise screen ----
@@ -568,8 +593,8 @@ function showOnly(elements, visible) {
   for (const el of elements) el.hidden = el !== visible;
 }
 
-const BACKS = [ui.gameBack, ui.lessonExit, $("checklist-close"), $("practice-back"), $("puzzles-back"), $("mates-back"), $("progress-back")];
-const TITLES = [ui.headTitle, ui.practiceHeading, ui.puzzlesHeading, ui.progressHeading, ui.matesTitle];
+const BACKS = [ui.gameBack, ui.lessonExit, $("checklist-close"), $("practice-back"), $("puzzles-back"), $("mates-back"), $("progress-back"), $("colours-back")];
+const TITLES = [ui.headTitle, ui.practiceHeading, ui.puzzlesHeading, ui.progressHeading, ui.matesTitle, $("colours-heading")];
 
 // The parts of the screen around the board that depend on which screen shows.
 function drawChrome() {
@@ -603,6 +628,9 @@ function drawChrome() {
   } else if (screenName === "progress") {
     back = $("progress-back");
     title = ui.progressHeading;
+  } else if (screenName === "colours") {
+    back = $("colours-back");
+    title = $("colours-heading");
   } else if (screenName === "mates") {
     back = $("mates-back");
     back.setAttribute("aria-label", hub ? A11Y.backToStart : A11Y.backToPractise);
@@ -627,7 +655,7 @@ function drawChrome() {
     else t.removeAttribute("aria-current");
   }
   // screens with no board: the start screen, the Practise screen and Progress
-  const layout = screenName === "setup" || screenName === "progress" || hub ? "plain" : "board";
+  const layout = screenName === "setup" || screenName === "progress" || screenName === "colours" || hub ? "plain" : "board";
   const shownAgain = layout === "board" && document.body.dataset.layout !== "board";
   document.body.dataset.layout = layout;
   // the board was hidden (no size); size it again at once rather than when the browser reports the
@@ -650,8 +678,38 @@ function drawChrome() {
       dot.className = i < index ? "dot done" : i === index ? "dot now" : "dot";
     });
   }
-  $("above").hidden = ui.computerBar.hidden && ui.puzzleDots.hidden;
+  // Phase 2g: on every screen with a board the strip above it is there, used or empty, so the board
+  // is always in the same place; the lesson's heading and the checklist's steps sit in it
+  $("above").hidden = layout === "plain";
   $("below").hidden = ui.playerBar.hidden;
+  ui.lessonTop.hidden = screenName !== "lesson" || ui.lesson.hidden;
+  updateCardMore();
+}
+
+// Phase 2g: the card keeps one height, so when its words are longer than it is, they scroll and the
+// card says so (the checklist's words) until they are scrolled to the end.
+// After the fresh review: only the question, the coach's message, the status and the capture
+// sentence count; the game info and the opening name (the last lines) can be scrolled to, but the
+// note does not come and go for them.
+function updateCardMore() {
+  const box = ui.cardScroll;
+  let shown = false;
+  if (box.offsetParent !== null) {
+    const bottom = box.getBoundingClientRect().bottom;
+    shown = [ui.confirmText, ui.coach, ui.status, ui.captureNote].some((el) => !el.hidden && el.offsetParent !== null && el.getBoundingClientRect().bottom > bottom + 2);
+  }
+  if (ui.cardMore.hidden === !shown) return;
+  ui.cardMore.hidden = !shown;
+}
+
+// After the fresh review: when the coach's message or a question appears or changes, the card
+// scrolls so all of it shows.
+function showInCard(el) {
+  if (el.hidden || el.offsetParent === null) return;
+  const box = ui.cardScroll.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < box.top) ui.cardScroll.scrollTop -= box.top - r.top;
+  else if (r.bottom > box.bottom) ui.cardScroll.scrollTop += Math.min(r.bottom - box.bottom, r.top - box.top);
 }
 
 const TAKEN_ORDER_WORDS = (list) => {
@@ -689,6 +747,18 @@ function drawTaken(el, bar, side, colourLetter, latest = null) {
   }
   bar.dataset.taken = side.taken.join(",");
   bar.dataset.ahead = side.ahead > 0 ? String(side.ahead) : "";
+  toFit = true;
+}
+let toFit = false;
+
+// Phase 2g: the taken pieces stay on one row: with many, they are drawn smaller and closer, as little
+// as the bar's width needs (worked out again when the screen changes size).
+function fitTaken(el) {
+  el.dataset.squeeze = "0";
+  if (el.offsetParent === null) return;
+  const bar = el.closest(".name-bar");
+  const fits = () => el.scrollWidth <= el.clientWidth + 0.5 && bar.scrollWidth <= bar.clientWidth + 0.5;
+  for (let level = 1; level <= 4 && !fits(); level++) el.dataset.squeeze = String(level);
 }
 
 // The two name bars around the board, with the pieces each side has taken and who is ahead.
@@ -807,10 +877,16 @@ function noteHistory() {
   // (the time and a random number: a fixed clock alone, as in tests, would give the same id twice)
   const entryId = gameId(`${id}|${game.level}|${today()}`, [String(Date.now()), String(Math.random())]);
   if (history.games.some((g) => g.id === entryId)) return;
-  saveHistory(storage, addHistoryGame(history, {
+  const entry = {
     id: entryId, date: today(), level: game.level, result: resultFor(game.result(), game.colour), onYourOwn: onYourOwn(game),
     coach: Boolean(game.coach?.on), playerMoves, counts: null,
-  }));
+  };
+  // Phase 2g: the all-time numbers (filled from the history before this game the first time) and the
+  // game's moves, counted once at the same moment as the history entry
+  const stats = loadStats(storage, history);
+  saveHistory(storage, addHistoryGame(history, entry));
+  saveStats(storage, addStatsGame(stats, entry));
+  saveGames(storage, addFinishedGame(loadGames(storage), entryFor(game, entryId, entry.date, entry.result)));
   saveLast(storage, { version: 1, game: id, id: entryId });
 }
 
@@ -831,6 +907,17 @@ function importCards() {
   if (lesson) cards = addLessonCards(cards, lesson.id, lesson.moments, date);
   // nothing is written when there is nothing to import, so opening the game saves nothing
   if (cards.cards.length > 0) saveCards(storage, cards);
+}
+
+// Phase 2g: the first time (no games key yet), the finished game still saved is taken in once, if the
+// history already counted it (otherwise noteHistory adds it with its history entry).
+function importFinishedGame() {
+  if (gamesKept(storage) || !game?.isOver()) return;
+  const last = loadLast(storage);
+  if (last?.game !== gameId(game.startFen, game.moves)) return;
+  const entry = loadHistory(storage).games.find((g) => g.id === last.id);
+  if (!entry) return;
+  saveGames(storage, addFinishedGame(emptyGames(), entryFor(game, entry.id, entry.date, entry.result)));
 }
 
 // The start screen's offer of practice and the level suggestion.
@@ -1057,7 +1144,8 @@ const extras = {
   practice: createPracticeScreen(extraArgs),
   puzzles: createPuzzlesScreen(extraArgs),
   mates: createMatesScreen(extraArgs),
-  progress: createProgressScreen(extraArgs),
+  progress: createProgressScreen({ ...extraArgs, onColours: () => openExtra("colours") }),
+  colours: createColoursScreen({ storage, onBack: () => openExtra("progress") }),
 };
 
 // ---- Wiring ----
@@ -1167,7 +1255,29 @@ ui.confirmYes.addEventListener("click", () => {
   else showSetup(); // a new game, or back to the start screen: the game is abandoned
 });
 
+ui.cardMore.textContent = CHECKLIST.scrollMore;
+ui.cardScroll.addEventListener("scroll", updateCardMore);
+for (const el of [ui.coach, ui.confirmText]) {
+  new MutationObserver(() => {
+    showInCard(el);
+    updateCardMore();
+  }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+}
+// the fonts arrive after the first drawing: the taken pieces are fitted again with them
+document.fonts?.ready.then(() => {
+  barsDrawn = "";
+  render();
+});
+new MutationObserver(updateCardMore).observe(ui.cardScroll, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+// the screen changed size (a phone turned, a window resized): the bars are fitted again
+window.addEventListener("resize", () => {
+  barsDrawn = "";
+  render();
+});
+
 ui.updateOfferText.textContent = UPDATE.ready;
+ui.versionLine.textContent = versionLine(RELEASE);
+ui.versionLine.dataset.number = String(RELEASE.number);
 ui.updateUse.textContent = UPDATE.use;
 ui.updateUse.addEventListener("click", () => {
   if (atHome() && !extra && updates.useNow()) render();
@@ -1180,8 +1290,10 @@ fetch("data/openings.json")
     render();
   });
 
+applyBoardColour(loadBoardColour(storage));
 importCards();
 game = loadGame(storage);
+importFinishedGame();
 // Phase 2f: straight after "Use it now" the game opens on the start screen, a finished game kept
 if (takeAfterUpdate() && game?.isOver()) view = "home";
 refreshStart();
@@ -1205,4 +1317,5 @@ updates = watchForUpdates({
   canSwitchAtStart: quietMoment,
   canReload: quietMoment,
   startAfter: engineReady,
+  release: RELEASE.number,
 });

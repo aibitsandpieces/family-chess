@@ -22,11 +22,15 @@ facts come from plain code only. Phase 2e shows the whole checkmate of a mate in
 the computer's reply on the board, the player finding the mate, and a step-by-step replay. Phase 2f
 makes it a home-screen app that works with no internet at all (a manifest, our own icons and a
 versioned service worker), with new versions brought in only from the start screen or at the next
-start of the app. The game must never use Chess.com's name or feature names.
+start of the app. Phase 2g keeps the board in one size and place on every screen with a board
+(worked out from the screen size only), adds three board colours, a version number the owner can see,
+all-time numbers on Progress, a button that copies the last games as text, and the owner's three
+wording fixes for the mate words. The game must never use Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
 the talking coach, forks and opening lessons (Phase 3), opening repertoire and drills, pins,
-skewers and other endgame patterns, sound, themes, clocks, timers, streaks, bot personalities,
+skewers and other endgame patterns, sound, themes of the whole app (board colours are allowed since
+Phase 2g, see below), clocks, timers, streaks, bot personalities,
 online play, an APK or Play Store package, push notifications, background sync.
 
 ## Where things are
@@ -62,6 +66,9 @@ online play, an APK or Play Store package, push notifications, background sync.
     `scripts/build-sw.mjs`), `public/js/updates.js` (its page side: registering, the new version
     waiting, "Use it now"), `public/manifest.webmanifest` and `public/icons/` (the home-screen
     icons, drawn by `scripts/build-icons.mjs` from the SVG sources in `assets/icons/`): Phase 2f.
+  - `public/js/version.js` (the release number and date, the one place they live), `version-line.js`,
+    `board-colours.js` (the colours and their saved choice), `colours-screen.js`, `stats.js` (all-time
+    numbers), `games.js` (the last finished games and their PGN): Phase 2g.
   - `public/vendor/<name>@<version>/`: third-party files with their licences (fonts:
     `public/vendor/inter@5.3.1/`, `public/vendor/fraunces@5.3.1/`).
   - `public/data/openings.json`: opening names, generated (see below).
@@ -692,6 +699,109 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
       installs, so if a new version is put up in those seconds the page open then may be the older
       version while the cache holds the newer one (or the install fails its checks and is tried
       again). From the next start everything comes from one version.
+
+- 2026-12-14: **A board that keeps its size (Phase 2g).** Rules agreed at the clarify gate:
+  `docs/phases/phase-2g-clarify.md` (option A). The board's side is `--board` in `public/css/app.css`,
+  worked out from `100vw` and `100svh` only (`--vh`: `100vh` where the browser has no `svh`), never from
+  the content around it; no `dvh`, `lvh` or bare `vh` sizing anywhere (a unit test checks). Every
+  screen with a board (game, finished game, checklist, lesson, practice card, puzzles, checkmate
+  practice) puts it in the same box for a given screen size. One column: padding, header 48 px (a
+  title up to two lines), the strip above the board (44 px, 40 at 600 px high or less: the computer's
+  name bar, the checklist's step bar, the lesson's heading and name, the puzzles' dots, or empty), the
+  board, the strip below (the player's name bar, or the panel's room when there is none), then the
+  panel: the rest. The room kept for the panel is 200 px (168 at 760 px high or less, 196 at 600 or
+  less). Wide screens: the board on the left between the header's row and a row for the player's bar
+  (the tab bar sits in the right column, so it never takes the board's height). On the game screen
+  the action row (the game's buttons, More, the warning, a confirm, the finished game's New game and
+  See your lesson) is one fixed height (60, 52 or 46 px); the card fills the room above it and its
+  words scroll inside it (`.card-scroll`), with the checklist's "Scroll down for more." until scrolled
+  to the end. The confirm question sits at the top of the card (`#confirm-text`), "See your lesson" in
+  the action row, the opening name in the card (`#opening`, under the game info and undo count; ids
+  kept). Taken pieces stay on one row: when they would not fit, they are drawn smaller and closer
+  (`data-squeeze` 1 to 4 on `.taken`). The board's size changes only when the screen does.
+  Sizes (px): 412x915 and 412x811 380 (unchanged), 390x844 358, 360x740 328, 360x640 300 (was 246 to
+  328), 320x568 216, 1280x800 646 (was 647 to 702), 1440x900 720. Headless Chromium cannot slide Chrome's address bar
+  (its `svh`, `dvh` and `lvh` are always equal), so the tests change what such a height would change
+  instead, and a unit test checks the stylesheet.
+  The compact rules for short screens now start at 760 px high (was 700), so the busiest start
+  screen fits a 360x740 phone (it overflowed by 50 px before; flagged as a change nobody asked for).
+- 2026-12-14: **Board colours (Phase 2g, the owner's request; themes of the whole app stay out of
+  scope).** Warm (#efe5cf, #b08a62, the default), Blue (#f3f7ff, #8fb3e8, from the Friendly look) and
+  Green (#d9e4dd, #5f8f86, from the Evening look); only the squares change. Chosen on the Board
+  colours screen (three boards side by side as large choices, applied and saved at once, back arrow
+  to How you are doing), opened from the Progress footer, so never during a game. Kept in
+  `family-chess:board` (version 1, `{ version, colour }`, checked field by field; missing, corrupt or
+  unknown means Warm and is removed); `body[data-board-colour]` applies it. The coordinates keep
+  their halo, so 4.5:1 on every square and mark. Every mark (last move, legal-move dots and rings,
+  check, lit squares, the coach's circles, the puzzles' squares, the lesson's arrows) must differ from
+  its square at least as much on Blue and Green as on Warm (CIE76 colour difference, Warm's own
+  minimum per mark; `test/unit/board-look.test.mjs`); where one would not, it is made stronger on that
+  board only: Green's legal-move dots and rings, its puzzle squares and green arrows, and the blue
+  arrow and coach circle on Blue and Green.
+- 2026-12-14: **The version number (Phase 2g).** One number that goes up by one with every release,
+  and the date of the release's final commit (it does not change at merge), in `public/js/version.js`
+  only; Phases 1 to 2f were Versions 1 to 7, Phase 2g is Version 8. **Every future release raises it
+  by one and sets the date.** The words are `VERSION` in the templates file ("Version 8, 14 December
+  2026"); shown in a muted line at the bottom of the start screen (`#version-line`) and on Progress by
+  the Licences link (`#progress-version`), each with `data-number`. A waiting new version says its own
+  number: the page asks it (`{ type: "release" }` through a MessageChannel) and the worker reads it
+  from `js/version.js` in its own cache; the offer then says "Version {n} is ready." (`UPDATE.readyNumber`,
+  `#update-offer` `data-version`), or "A new version is ready." when no whole number above this one
+  comes within 2 seconds. While the offer shows it takes the version line's place.
+- 2026-12-14: **Phase 2f follow-ups (Phase 2g).** After a start switch that Chrome holds back, the
+  page still registers and keeps watching for versions; the worker serves a checked file even when it
+  cannot keep it (`cache.put` failing, for example with no room).
+- 2026-12-14: **All time (Phase 2g, the owner's request).** `family-chess:stats` (version 1, checked
+  field by field): per level, the games won, drawn and lost (a resignation is a loss) and those played
+  on your own; played, the totals and the win percentage are worked out from them. A finished game
+  with at least one player move is counted once, at the same moment as its history entry (the
+  history's last-recorded mark keeps a reload from counting it twice). The first time, and whenever
+  the store is missing or corrupt, it is filled from the history; games older than the history's 60
+  cannot be recovered (said here, not on screen). No time played, no streaks or days in a row.
+  Progress has two views behind one button (`#view-switch`): the last 10 games (as before) and "All
+  time" (each level played and all levels, with a bar for the win percentage, then puzzles solved,
+  mistakes cleared and checkmate practice wins together; mistakes cleared and puzzles solved moved
+  there from the first view). Hooks: `#progress` `data-view`; `#all-time` rows `data-row` (`all-<level>`,
+  `all-total`), `data-played`, `data-won`, `data-drawn`, `data-lost`, `data-own`, `data-pct`.
+- 2026-12-14: **Copy my last games (Phase 2g, the owner's request).** `family-chess:games` (version 1,
+  the last 20 finished games with at least one player move: id and date of their history entry, level,
+  colour, result, resigned, start FEN, moves; checked field by field, every move replayed), added at
+  the same moment as the history entry; the finished game still saved when Version 8 first starts is
+  taken in once. "Copy my last games" (in the All time view, when there is a game) copies the newest 5,
+  newest first, as standard PGN (the seven tags with "You" and "Computer", a `Level` tag, `SetUp` and
+  `FEN` only for another start, a `{You resigned.}` comment), and says "Copied."; if the clipboard is
+  refused, the text shows in a read-only box, already selected, with "Select the text and copy it."
+  Nothing leaves the device unless the player pastes it. Hooks: `#copy-games` `data-state` (`""`,
+  `copied`, `fallback`) and `data-count`.
+- 2026-12-14: **The mate words (Phase 2g, the owner's Phase 2e follow-ups).** From the position, by
+  plain code: a mate-in-two first move that takes says so ("After your rook takes the bishop on c8,
+  whatever the computer replies, ..."), with a promotion too, and en passant; a mate in one names a
+  capture, the new piece of a promotion, both, and en passant ("Your pawn could have moved from c7 to
+  c8, become a queen and given checkmate at once."); en passant reads "takes the pawn on d5 en
+  passant" in the mate line (never "by en passant"; the checklist's own words are unchanged).
+  Fixtures: `test/fixtures/mate-words.mjs`; `docs/phases/phase-2e-truth.mjs` checks the words of every
+  mate moment and mate-in-one puzzle (0 flags). Three Phase 2e tests that quoted the old sentences were
+  brought to the new words (agreed wording change).
+- 2026-12-14: **After the Phase 2g fresh review** (`docs/phases/phase-2g-clarify.md`, "After the
+  fresh review"). The card's lines, in order: the confirm question, the coach's message, the status,
+  the capture sentence, the game info, the opening name; the card scrolls the coach's message and the
+  question wholly into view when they change; "Scroll down for more." counts only the first four.
+  `family-chess:stats` may hold any of the known levels: missing ones start at zero (the store is
+  written back whole), an entry for a level this version does not know is dropped on its own, and only
+  a known level with wrong numbers makes the store corrupt, so adding a level never wipes the all-time
+  numbers. `family-chess:games` drops a bad entry on its own (an unknown level, an illegal move, or a
+  result that does not fit the final position where it can be decided: checkmate, stalemate, too
+  little material, threefold repetition, the fifty-move rule; a resignation is accepted as saved).
+  Castling mates have their own words (`MOMENT.mate1Castle`, `mate2Castle`). The worker checks its
+  cache exists before reading its number. The update offer's words are written only when they change.
+  The taken pieces are fitted again when the fonts arrive. `overscroll-behavior: none` on html, body
+  and every box that scrolls (no pull-to-refresh).
+- 2026-12-14: **Phase 2g test hooks (agreed).** `body` `data-board-colour` and `data-screen` `colours`;
+  `#colours` `data-colour`; `#version-line` and `#progress-version` `data-number`; `#update-offer`
+  `data-version`; `#copy-games` `data-state` and `data-count`; `#progress` `data-view`; the All time
+  rows' data attributes above; `.taken` `data-squeeze`. The Phase 2g board tests record `#board`'s box
+  at every step (`test/browser/steady-helpers.mjs`).
+
 
 ## Conventions
 

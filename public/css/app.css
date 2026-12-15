@@ -7,7 +7,11 @@
 
 /* Phase 2d: the look ("warm club"). Calm and the same every time: one column on a phone held
    upright (header, name bar, board, name bar, card, buttons, tab bar), board and panel side by side
-   on wide screens. The board takes the room the rest of the screen leaves. */
+   on wide screens.
+   Phase 2g: the board's size and place come from the screen size only (100vw and 100svh, never the
+   content around it), and are the same on every screen with a board. Everything around it has a
+   fixed height: the header, the strip above the board, the strip below it, the action row; the card
+   fills what is left and scrolls inside itself. svh does not follow Chrome's address bar. */
 :root {
   --bg: #f4efe6;
   --card: #ffffff;
@@ -28,13 +32,25 @@
   --pad-x: 16px;
   --pad-y: 12px;
   --gap: 10px;
+  --vh: 100vh; /* replaced by 100svh below wherever the browser knows it */
+  --head-h: 48px; /* the header on a board screen: room for a title on two lines */
+  --strip: 44px; /* the strips above and below the board */
+  --row: 60px; /* the action row (the game's buttons, More, the warning, a confirm) */
+  --panel-min: 200px; /* the room kept under the board's lower strip */
+  --tabs-l: 62px; /* the tab bar's row on wide screens */
+  --board: min(min(100vw, 560px) - 2 * var(--pad-x), 720px,
+    var(--vh) - 2 * var(--pad-y) - env(safe-area-inset-bottom, 0px) - var(--head-h) - 2 * var(--strip) - 4 * var(--gap) - var(--panel-min));
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   background: var(--bg);
 }
 
+@supports (height: 100svh) { :root { --vh: 100svh; } }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* After the Phase 2g fresh review: no pull-to-refresh or scroll chaining can slide the screen */
+.card-scroll, .lesson-text, .facts, .extra-text, .progress-body, .copy-text { overscroll-behavior: none; }
 [hidden] { display: none !important; }
 p, h1, h2 { margin: 0; }
 a { color: var(--green); }
@@ -42,7 +58,7 @@ a:hover { color: var(--green-dark); }
 :focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
 
 .layout {
-  height: 100dvh;
+  height: var(--vh);
   max-width: 560px;
   margin: 0 auto;
   display: flex;
@@ -64,10 +80,14 @@ a:hover { color: var(--green-dark); }
 .greeting { font-size: 14px; color: var(--muted); }
 body[data-screen="setup"] .head-title { font-size: 28px; }
 .head-note { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
+body[data-layout="board"] .head { height: var(--head-h); min-height: 0; overflow: hidden; }
+body[data-layout="board"] .head-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
 
 /* ---- Name bars ---- */
 .above, .below { flex: none; display: flex; flex-direction: column; gap: 6px; }
+body[data-layout="board"] .above, body[data-layout="board"] .below { height: var(--strip); justify-content: center; }
 .name-bar { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+body[data-layout="board"] .name-bar { height: var(--strip); min-height: 0; }
 .avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 .avatar svg { width: 22px; height: 22px; }
 .avatar.computer { background: var(--border-2); color: #5b4f3e; }
@@ -76,26 +96,31 @@ body[data-screen="setup"] .head-title { font-size: 28px; }
 .who-name { font-weight: 600; font-size: 15px; }
 .who-sub { font-size: 12px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
 .who-sub:empty { display: none; }
-.taken { flex: 0 1 auto; max-width: 55%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; row-gap: 2px; }
-.taken-piece { width: 20px; height: 20px; margin-left: -5px; }
+.who-name, .who-sub { white-space: nowrap; }
+/* Phase 2g: the taken pieces always stay on one row; with many they are drawn smaller and closer */
+.taken { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+.taken-piece { flex: none; width: 20px; height: 20px; margin-left: -5px; }
 .taken-piece:first-child { margin-left: 0; }
-.ahead { margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-pale); border-radius: 10px; padding: 2px 8px; }
+.taken[data-squeeze="1"] .taken-piece { width: 18px; height: 18px; margin-left: -7px; }
+.taken[data-squeeze="2"] .taken-piece { width: 16px; height: 16px; margin-left: -8px; }
+.taken[data-squeeze="3"] .taken-piece { width: 16px; height: 16px; margin-left: -10px; }
+.taken[data-squeeze="4"] .taken-piece { width: 14px; height: 14px; margin-left: -9px; }
+.taken:is([data-squeeze="3"], [data-squeeze="4"]) .ahead { padding: 2px 5px; font-size: 12px; }
+.taken .taken-piece:first-child { margin-left: 0; }
+.ahead { flex: none; margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-pale); border-radius: 10px; padding: 2px 8px; }
 
 /* ---- Board ---- */
-/* In one column the board is as wide as the screen allows; when the screen is short it shrinks first
-   (down to about half the screen), before any text box has to scroll. */
+/* Phase 2g: the board's side is var(--board), worked out from the screen size only. */
 .board-area {
-  flex: 0 1000 auto; /* shrinks long before the panel does */
-  height: min(calc(100vw - 2 * var(--pad-x)), 720px);
-  min-height: calc(min(100vw, 100dvh) * 0.52);
-  container-type: size;
+  flex: none;
+  height: var(--board);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .board {
-  width: min(100cqw, 100cqh, 720px);
-  height: min(100cqw, 100cqh, 720px);
+  width: var(--board);
+  height: var(--board);
   flex: none;
   touch-action: none;
   border-radius: 6px;
@@ -108,6 +133,12 @@ body[data-screen="setup"] .head-title { font-size: 28px; }
 .cm-chessboard.default .coordinates .coordinate.white, .cm-chessboard.default .coordinates .coordinate.black {
   fill: #2b2a26; stroke: #f6efe0; stroke-width: 1.6px; stroke-linejoin: round; paint-order: stroke fill;
 }
+/* Phase 2g: the board colours (only the squares change; Warm above is the default). The values match
+   js/board-colours.js (a unit test checks). */
+body[data-board-colour="blue"] .cm-chessboard.default .board .square.white { fill: #f3f7ff; }
+body[data-board-colour="blue"] .cm-chessboard.default .board .square.black { fill: #8fb3e8; }
+body[data-board-colour="green"] .cm-chessboard.default .board .square.white { fill: #d9e4dd; }
+body[data-board-colour="green"] .cm-chessboard.default .board .square.black { fill: #5f8f86; }
 .fc-highlights { pointer-events: none; }
 .fc-last { fill: rgba(240, 196, 70, 0.55); }
 .fc-moved { fill: rgba(240, 196, 70, 0.65); }
@@ -115,11 +146,20 @@ body[data-screen="setup"] .head-title { font-size: 28px; }
 .fc-lit { fill: rgba(214, 70, 50, 0.45); }
 .fc-dot { fill: rgba(40, 60, 40, 0.35); }
 .fc-ring { fill: none; stroke: rgba(40, 60, 40, 0.35); }
+/* Phase 2g: a mark that would be less clear on Blue or Green than on Warm is made stronger there, and
+   only there (test/unit/board-colours.test.mjs checks every mark on every square) */
+body[data-board-colour="green"] .fc-dot { fill: rgba(20, 40, 20, 0.45); }
+body[data-board-colour="green"] .fc-ring { stroke: rgba(20, 40, 20, 0.45); }
+body[data-board-colour="green"] .cm-chessboard .markers .marker.marker-square { opacity: 0.14; }
+body[data-board-colour="green"] .cm-chessboard .arrow-success .arrow-line { opacity: 0.7; }
+body:is([data-board-colour="blue"], [data-board-colour="green"]) .cm-chessboard .arrow-info .arrow-line { opacity: 0.55; }
+body:is([data-board-colour="blue"], [data-board-colour="green"]) .cm-chessboard .markers .marker.marker-circle-primary { opacity: 0.55; }
 body[data-layout="plain"] .board-area { display: none; }
 
 /* ---- The panel under the board ---- */
 .main-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); overflow: hidden; font-size: 15px; }
 .main-panel > * { flex: none; }
+body[data-layout="board"] .main-panel { flex: 1 1 0; }
 body[data-layout="plain"] .main-panel { flex: 1 1 auto; }
 .card { background: var(--card); border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(60, 45, 20, 0.10); }
 .card-label { font-size: 13px; font-weight: 600; color: var(--green); }
@@ -133,57 +173,73 @@ button:disabled { opacity: 0.45; cursor: default; }
 .buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .buttons button { flex: 1 1 0; min-width: 0; line-height: 1.2; }
 
-/* The one card: status, then the coach's message, then the lesson's progress, then the foot line. */
-.game-card { display: flex; gap: 10px; align-items: flex-start; min-height: 0; }
+/* The one card: status, then the coach's message, then the lesson's progress, then the foot line.
+   Phase 2g: on the game screen and in the lesson it fills the room above the action row (a fixed
+   height for each screen size); what does not fit scrolls inside it, with a note saying so. */
+.game-card { display: flex; gap: 10px; align-items: stretch; min-height: 0; }
+body[data-layout="board"] .main-panel > .game-card { flex: 1 1 0; }
+.game-card > .card-icon { align-self: flex-start; }
+.card-body > .card-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.card-scroll > * { flex: none; }
+.card-more { font-size: 13px; color: var(--muted); }
+.confirm-text { font-size: 15px; line-height: 1.35; font-weight: 600; }
+.opening { font-size: 12px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+.opening:empty { display: none; }
 .card-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--green-pale); color: var(--green); display: flex; align-items: center; justify-content: center; }
 .card-icon svg { width: 18px; height: 18px; }
-.card-body { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; max-height: 100%; }
+.card-body { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
 .card-body > * { flex: none; }
 .status { font-size: 13px; font-weight: 600; color: var(--green); min-height: 1.3em; line-height: 1.3; }
 .coach { font-size: 15px; line-height: 1.35; }
 .capture-note { font-size: 15px; line-height: 1.35; font-weight: 600; }
 .taken-piece.latest { border-radius: 50%; background: var(--gold-pale); box-shadow: 0 0 0 2px var(--gold); margin-right: 2px; margin-left: 0; }
 .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
-.note { font-size: 13px; color: var(--red); }
+.note { font-size: 13px; line-height: 1.25; color: var(--red); }
 body[data-screen="setup"] .game-card { background: none; box-shadow: none; padding: 0; }
-body[data-screen="setup"] .card-icon, body[data-screen="setup"] .meta { display: none; }
+body[data-screen="setup"] .card-icon, body[data-screen="setup"] .meta, body[data-screen="setup"] .opening { display: none; }
 body[data-screen="setup"] .status { font-size: 14px; font-weight: 400; color: var(--muted); }
-body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"]) .game-card { display: none; }
+body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"], [data-screen="progress"], [data-screen="checklist"], [data-screen="colours"]) .game-card { display: none; }
 
 /* The lesson's progress and the lesson itself sit in the card. */
 .review { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .review-progress { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .review-progress progress { width: 100%; height: 10px; accent-color: var(--green); }
-#see-lesson { width: 100%; }
+.lesson-top { display: flex; flex-direction: column; gap: 2px; justify-content: center; min-width: 0; }
+.lesson-top h2 { font-size: 13px; font-weight: 600; color: var(--green); line-height: 1.25; }
+body:has(#review[data-moment-type="unprotected"]) .lesson-top h2 { color: var(--red); }
+.lesson-top .lesson-name { line-height: 1.25; }
 .lesson { display: flex; flex-direction: column; gap: 6px; min-height: 0; font-size: 15px; line-height: 1.35; }
 .lesson > * { flex: none; }
-.lesson h2 { font-size: 13px; font-weight: 600; color: var(--green); }
-.review[data-moment-type="unprotected"] .lesson h2 { color: var(--red); }
 .lesson-name { font-weight: 700; font-size: 16px; }
 .lesson-name:empty { display: none; }
 .feedback { font-weight: 600; color: var(--green); min-height: 1.35em; }
 .lesson button { white-space: nowrap; }
 /* Phase 2e: "Show the checkmate" may wrap on a narrow phone rather than be cut off. */
 .lesson #show-line { white-space: normal; }
-body[data-screen="lesson"] .card-icon, body[data-screen="lesson"] .status, body[data-screen="lesson"] .meta { display: none; }
-body[data-screen="lesson"] .game-card { flex: 0 1 auto; }
-body[data-screen="lesson"] .card-body > .review { flex: 0 1 auto; }
-body[data-screen="lesson"] .lesson { flex: 0 1 auto; }
-body[data-screen="lesson"] .lesson-text { flex: 0 1 auto; min-height: calc(3 * 1.35em); overflow-y: auto; }
+body[data-screen="lesson"] .card-icon, body[data-screen="lesson"] .card-scroll { display: none; }
+body[data-screen="lesson"] .game-card { padding-top: 8px; padding-bottom: 8px; }
+body[data-screen="lesson"] .lesson { gap: 4px; }
+body[data-screen="lesson"] .card-body > .review { flex: 1 1 0; }
+body[data-screen="lesson"] .lesson { flex: 1 1 0; }
+body[data-screen="lesson"] .lesson-text { flex: 1 1 0; min-height: 1.35em; overflow-y: auto; }
 
 /* ---- The game's buttons ---- */
 .controls { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+/* Phase 2g: one action row of one height, whichever row shows */
+body[data-layout="board"] .controls { height: var(--row); }
+body[data-layout="board"] .controls > .buttons { height: 100%; flex-wrap: nowrap; }
+body[data-layout="board"] .controls > .buttons > button { height: 100%; min-height: 44px; }
 .row-buttons { margin-top: auto; }
 .game-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .tool {
-  height: 60px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: var(--row); padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   font-size: 12px; line-height: 1.15; text-align: center; overflow-wrap: anywhere;
 }
 .tool svg { width: 20px; height: 20px; flex: none; }
 .tool.hint { background: var(--green); color: #ffffff; }
 .more-row button, .warning button, .confirm button, .row-buttons button { min-height: 52px; }
 .warning button { white-space: nowrap; }
-.confirm span { flex-basis: 100%; font-size: 14px; }
+#see-lesson { flex: 1.4 1 0; }
 
 /* ---- Start screen ---- */
 .setup { display: flex; flex-direction: column; gap: 10px; border-radius: 16px; padding: 14px 16px; }
@@ -206,7 +262,7 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .level-hint { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; color: var(--green-dark); background: var(--green-pale); border-radius: 12px; padding: 6px 10px; }
 .level-hint span { flex: 1 1 auto; min-width: 0; }
 .level-hint button { flex: none; min-height: 44px; padding: 4px 10px; font-size: 13px; background: #ffffff; }
-.start-extras { display: flex; flex-direction: column; gap: 10px; }
+.start-extras { display: flex; flex-direction: column; gap: 8px; }
 .offer { display: flex; align-items: center; gap: 12px; background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
 .offer > span:not(.badge) { flex: 1 1 auto; min-width: 0; }
 .offer button { flex: none; min-height: 44px; }
@@ -218,7 +274,7 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .row-title { font-weight: 600; font-size: 15px; }
 .row-sub { font-size: 13px; color: var(--muted); }
 /* Phase 2f: a new version is ready (a slim, calm row like the "last game" row) */
-.update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 6px 14px; font-size: 14px; }
+.update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 0 14px; font-size: 14px; }
 .update-offer > span { flex: 1 1 auto; min-width: 0; }
 .update-offer button { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }
 
@@ -248,6 +304,7 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 /* The progress view. */
 .progress-body { display: flex; flex-direction: column; gap: 8px; background: var(--card); border-radius: 16px; padding: 12px 14px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 #progress { flex: 1 1 auto; }
+#progress .buttons button { min-width: 0; }
 .progress-body .row, .progress-body .row-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
 .progress-body .row-head { font-size: 12px; color: var(--muted); }
 .progress-body .label { font-size: 14px; font-weight: 600; }
@@ -257,11 +314,45 @@ body:is([data-screen="practice"], [data-screen="puzzles"], [data-screen="mates"]
 .progress-note { font-size: 14px; }
 .footer { text-align: center; font-size: 13px; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+/* Phase 2g: the version line, copying games, the board colours */
+.version-line { font-size: 12px; color: var(--muted); }
+.start-extras > .version-line { text-align: center; }
+.progress-actions button { background: var(--card); }
+.all-time { display: flex; flex-direction: column; gap: 8px; }
+.at-heading { margin: 0; font-size: 15px; font-weight: 700; color: var(--green-dark); }
+.all-time .at-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 8px; align-items: center; }
+.all-time .at-label { font-size: 14px; font-weight: 600; }
+.all-time .at-cell { display: flex; flex-direction: column; gap: 3px; font-size: 13px; min-width: 0; }
+.all-time .bar { display: block; height: 8px; border-radius: 4px; background: var(--green); min-width: 4px; }
+.all-time .at-note { font-size: 14px; }
+.recent-part { display: contents; }
+.copy-note { font-size: 14px; font-weight: 600; color: var(--green); }
+.copy-text { width: 100%; height: 7.5em; min-height: 0; resize: none; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+#progress[data-copy="fallback"] .progress-body { flex: 0 1 auto; }
+.colours-intro { font-size: 15px; line-height: 1.35; }
+.board-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.board-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px; min-height: 44px; border: 1px solid var(--border);
+  border-radius: 14px; background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer; text-align: center;
+}
+.board-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.board-choice:has(input:checked) { border: 2px solid var(--green); background: var(--green-pale); color: var(--green-dark); }
+.board-choice:has(input:focus-visible) { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+.swatch { width: 100%; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 1px 4px rgba(60, 45, 20, 0.18); background: repeating-conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%) 0 0 / 25% 25%; }
+.swatch[data-colour="warm"] { --sq-light: #efe5cf; --sq-dark: #b08a62; }
+.swatch[data-colour="blue"] { --sq-light: #f3f7ff; --sq-dark: #8fb3e8; }
+.swatch[data-colour="green"] { --sq-light: #d9e4dd; --sq-dark: #5f8f86; }
 
 /* The checklist. */
 .checklist { display: flex; flex-direction: column; gap: 8px; }
 .step-bar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .step-bar li { font-size: 11px; font-weight: 600; text-align: center; padding: 6px 1px; border-radius: 8px; background: var(--step); color: #5f584d; white-space: nowrap; overflow: hidden; line-height: 1.15; }
+/* Phase 2g: in the strip above the board (two rows of three fit its height) */
+.above > .step-bar { flex: none; align-content: center; }
+@media (max-width: 480px), (min-aspect-ratio: 1/1) {
+  .above > .step-bar { row-gap: 2px; }
+  .above > .step-bar li { padding: 3px 1px; }
+}
 .step-bar li.done { background: var(--green-pale); color: var(--green-dark); }
 .step-bar li.current { background: var(--green); color: #ffffff; }
 #checklist-question { font-size: 14px; line-height: 1.35; }
@@ -298,11 +389,10 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
 .tab[aria-current="page"] { font-weight: 700; color: var(--green-dark); background: var(--green-pale); }
 
 /* ---- Smaller phones ---- */
-@media (max-height: 700px) {
-  :root { --gap: 6px; --pad-y: 6px; }
+@media (max-height: 760px) { /* Phase 2g: was 700 px, so a 360x740 phone gets the compact start screen too */
+  :root { --gap: 6px; --pad-y: 6px; --row: 52px; --panel-min: 168px; --tabs-l: 54px; }
   .head-title { font-size: 18px; }
   body[data-screen="setup"] .head-title { font-size: 22px; }
-  .tool { height: 52px; }
   .setup { gap: 6px; padding: 8px 12px; }
   .offer, .row-link { padding: 6px 12px; }
   .update-offer { padding: 2px 12px; font-size: 13px; }
@@ -321,16 +411,25 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   /* the greeting and the heading share one line */
   body[data-screen="setup"] .head-titles { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
   .more-row button, .warning button, .confirm button, .row-buttons button { min-height: 44px; }
+  /* Phase 2g: room on the start screen for the version line (and a new version's offer) */
+  .start-extras { gap: 4px; }
+  .big { min-height: 46px; }
+  .offer { line-height: 1.25; }
+  .row-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .update-offer { padding-top: 0; padding-bottom: 0; }
+  .level-hint { font-size: 12px; line-height: 1.2; }
+  .level-hint button { max-width: 40%; }
+  legend { margin-bottom: 3px; }
 }
 @media (max-height: 600px) {
   /* every control keeps a 44 px hit area (after the Phase 2d fresh review); the room comes from
      the gaps, the paddings and the heading */
-  :root { --gap: 4px; --pad-x: 12px; --pad-y: 6px; }
+  :root { --gap: 4px; --pad-x: 12px; --pad-y: 6px; --strip: 40px; --row: 46px; --panel-min: 196px; }
   body[data-screen="setup"] .head { min-height: 0; }
   .name-bar { min-height: 34px; }
   .avatar { width: 30px; height: 30px; border-radius: 9px; }
   .avatar svg { width: 18px; height: 18px; }
-  .tool { height: 46px; gap: 2px; }
+  .tool { gap: 2px; }
   .card { padding: 8px 12px; }
   .level-hint { font-size: 12px; padding: 2px 8px; }
   .level-hint button { max-width: 45%; white-space: normal; }
@@ -347,7 +446,8 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .level-hint button { min-height: 44px; }
   .row-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
   .row-title { font-size: 14px; }
-  .progress-body { gap: 4px; padding: 8px 10px; }
+  .progress-body { gap: 3px; padding: 4px 10px; }
+  .progress-actions button { font-size: 14px; padding: 4px 8px; }
   .progress-body .row, .progress-body .row-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
   .progress-body .label, .progress-body .cell, .progress-note { font-size: 12px; line-height: 1.25; }
   .progress-body .bar { height: 6px; }
@@ -356,23 +456,38 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
 }
 
 /* ---- Computer screens and landscape: board on the left, panel on the right ---- */
+/* Phase 2g: the board's side again comes from the screen size only: the rows are the header's height,
+   the board, then a row for the strip below the board (and, on the right, the tab bar). */
 @media (min-aspect-ratio: 1/1) {
-  .layout {
+  :root {
+    --board: min(min(100vw, 1180px) - 2 * var(--pad-x) - 340px - 20px, 720px,
+      var(--vh) - 2 * var(--pad-y) - env(safe-area-inset-bottom, 0px) - var(--head-h) - var(--tabs-l) - 2 * var(--gap));
+  }
+  body[data-layout="board"] .layout {
     max-width: 1180px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "above head" "board panel" "below panel" "tabs tabs";
+    grid-template-columns: var(--board) 340px;
+    grid-template-rows: var(--head-h) var(--board) var(--tabs-l);
+    grid-template-areas: "above head" "board panel" "below tabs";
+    align-content: start;
     column-gap: 20px;
+    justify-content: center;
   }
+  body[data-layout="board"]:not(:has(#tabs:not([hidden]))) .main-panel { grid-row: 2 / 4; }
+  body[data-layout="board"] .below { align-self: start; }
   .head { grid-area: head; }
-  .above { grid-area: above; }
-  .board-area { grid-area: board; min-height: 0; height: auto; }
+  .above { grid-area: above; align-self: center; }
+  .board-area { grid-area: board; min-height: 0; }
   .below { grid-area: below; }
   .main-panel { grid-area: panel; align-self: start; max-height: 100%; }
+  body[data-layout="board"] .main-panel { align-self: stretch; }
   .tabs { grid-area: tabs; }
+  body[data-layout="board"] .tabs { margin: 0; padding: 4px; height: var(--tabs-l); border: 1px solid var(--border-2); border-radius: 14px; }
+  body[data-layout="board"] .tab { min-height: 44px; height: 100%; }
   body[data-layout="plain"] .layout {
     max-width: 520px;
+    display: grid;
+    column-gap: 20px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas: "head" "panel" "tabs";

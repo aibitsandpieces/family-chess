@@ -20,6 +20,11 @@
 //   - the fallback reply is legal and leaves a checkmate;
 //   - a long time-limited search (2 s by default) of the position after the first move says the side
 //     to move is mated after its reply (mate -1), else FLAG.
+// Phase 2g (the owner's wording fixes): the explanation's words are checked against an independent
+// look at the first move: a capture names what it takes ("takes the bishop on c8"), a promotion names
+// the new piece, en passant says "en passant" (never "by en passant"), and a plain move says "goes
+// from". The same for every mate-in-one moment of the games and fixtures and the 120 mate-in-one
+// starter puzzles (where the move must also be checkmate by the independent check).
 import { readFileSync } from "node:fs";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { createNodeEngine } from "../../test/engine/node-engine.mjs";
@@ -33,7 +38,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")
 const counts = {};
 const count = (source, key) => {
   counts[source] ??= { moments: 0, checks: 0, quiet: 0, replies: 0, matesJudged: 0, engineReplies: 0, flags: 0 };
-  counts[source][key]++;
+  counts[source][key] = (counts[source][key] ?? 0) + 1;
 };
 let flags = 0;
 const flag = (source, text) => {
@@ -68,12 +73,35 @@ async function deep(fen) {
   return r.lines.find((l) => l.multipv === 1) ?? r.lines[0];
 }
 
+// Phase 2g: what the words must say about the move, worked out here independently of review.js.
+const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+function checkWords(source, label, fen, uci, words) {
+  count(source, "wordsChecked");
+  const ok = [];
+  const board = new Chess(fen);
+  const piece = board.get(uci.slice(0, 2));
+  const target = board.get(uci.slice(2, 4));
+  const enPassant = piece.type === "p" && uci[0] !== uci[2] && !target;
+  // after the Phase 2g fresh review: castling says so
+  const castle = piece.type === "k" && Math.abs(uci.charCodeAt(0) - uci.charCodeAt(2)) === 2;
+  ok.push(castle === /castle/.test(words));
+  const promo = uci[4] ? NAMES[uci[4]] : null;
+  if (enPassant) ok.push(words.includes(`takes the pawn on ${uci[2]}${uci[1]} en passant`) || words.includes(`taken the pawn on ${uci[2]}${uci[1]} en passant`));
+  else if (target) ok.push(words.includes(`the ${NAMES[target.type]} on ${uci.slice(2, 4)}`) && /tak(es|en) the/.test(words));
+  else ok.push(words.includes(`${uci.slice(0, 2)} to ${uci.slice(2, 4)}`));
+  ok.push(promo ? words.includes(`a ${promo}`) : !/becomes? a /.test(words));
+  ok.push(!words.includes("by en passant"));
+  ok.push(!/\{|\}/.test(words));
+  if (ok.includes(false)) flag(source, `${label}: the words do not match the move ${uci}: ${words}`);
+}
+
 async function checkMoment(source, label, fen, first) {
   count(source, "moments");
   const afterFirst = fenAfter(fen, first);
   count(source, new Chess(afterFirst).inCheck() ? "checks" : "quiet");
-  const words = momentSentences({ type: "mate", mateIn: 2, played: first, better: first, playedPiece: "p", betterPiece: new Chess(fen).get(first.slice(0, 2)).type, moveNumber: 1 })[1];
+  const words = momentSentences({ type: "mate", mateIn: 2, fenBefore: fen, played: first, better: first, playedPiece: "p", betterPiece: new Chess(fen).get(first.slice(0, 2)).type, moveNumber: 1 })[1];
   if (!words.includes("whatever the computer replies")) flag(source, `${label}: unexpected words: ${words}`);
+  checkWords(source, label, fen, first, words);
   if (!forcesMateInTwo(fen, first)) flag(source, `${label}: plain code does not prove the first move ${first}`);
   if (!everyReplyAllowsMate(fen, first)) flag(source, `${label}: the independent count finds a reply with no checkmate after ${first}`);
   const legalReplies = new Chess(afterFirst).moves({ verbose: true }).map(uciOf);
@@ -105,6 +133,16 @@ async function checkMoment(source, label, fen, first) {
   console.log(`${source} ${label}: ${first} ${new Chess(afterFirst).inCheck() ? "check" : "quiet"}, reply ${a.reply} (${legalReplies.length} legal), mate ${shown?.move}, fallback ${fb}, long mate ${long?.mate}`);
 }
 
+// Phase 2g: a mate-in-one moment: the move is checkmate (independent check) and the words match it.
+function checkMateInOne(source, label, fen, uci) {
+  counts[source] ??= { moments: 0, checks: 0, quiet: 0, replies: 0, matesJudged: 0, engineReplies: 0, flags: 0 };
+  count(source, "mateInOne");
+  if (!isMate(fen, uci)) flag(source, `${label}: ${uci} is not checkmate`);
+  const words = momentSentences({ type: "mate", mateIn: 1, fenBefore: fen, played: uci, better: uci, playedPiece: "p", betterPiece: new Chess(fen).get(uci.slice(0, 2)).type, moveNumber: 1 })[1];
+  if (!words.endsWith("and given checkmate at once.")) flag(source, `${label}: unexpected words: ${words}`);
+  checkWords(source, label, fen, uci, words);
+}
+
 // ---- games ----
 const games = [
   ...read("../../test/fixtures/messy-games.json").games.map((g) => ({ ...g, from: "messy" })),
@@ -116,12 +154,20 @@ for (const g of games) {
   const mates = findings.filter((f) => f.type === "mate" && f.mateIn === 2);
   console.log(`game ${g.from} ${g.seed}: ${findings.length} findings, ${mates.length} mate in two`);
   for (const f of mates) await checkMoment(g.from, `${g.seed} ply ${f.ply} played ${f.played}`, f.fenBefore, f.better);
+  for (const f of findings.filter((x) => x.type === "mate" && x.mateIn === 1)) checkMateInOne(g.from, `${g.seed} ply ${f.ply}`, f.fenBefore, f.better);
   counts[g.from] ??= { moments: 0, checks: 0, quiet: 0, replies: 0, matesJudged: 0, engineReplies: 0, flags: 0 };
 }
 
 // ---- pattern fixtures and puzzles ----
 for (const x of read("../../test/fixtures/patterns.json").positives.filter((p) => p.type === "mate" && p.mateIn === 2)) {
   await checkMoment("pattern", x.id, x.fen, x.answer);
+}
+for (const x of read("../../test/fixtures/patterns.json").positives.filter((p) => p.type === "mate" && p.mateIn === 1)) {
+  checkMateInOne("pattern", x.id, x.fen, x.answer);
+}
+for (const x of read("../../public/data/puzzles.json").mate1) {
+  const moves = x.moves.split(" ");
+  checkMateInOne("puzzle", x.id, fenAfter(x.fen, moves[0]), moves[1]);
 }
 for (const x of read("../../public/data/puzzles.json").mate2) {
   const moves = x.moves.split(" ");

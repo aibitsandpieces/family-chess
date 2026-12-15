@@ -93,3 +93,11 @@ long (2 s) time-limited search in `scripts/coach-deep.mjs` bears the claim out.
   `docs/phases/phase-2b-truth-games.json`, games of the Beginner settings against each other),
   each 580 to 690 cp behind for the player; under the behind rule (2026-12-06) they must give no
   capture or danger hint and no nudge.
+
+## mate-words.mjs (Phase 2g)
+
+Hand-built positions for the owner's wording fixes: a mating move that takes, promotes, does both,
+or takes en passant, in mate in one and mate in two (one, `m2-capture`, is the Phase 2e `TWO_MATES`
+position). Each claim is proved by plain code in `test/unit/mate-words.test.mjs`. The en passant mate
+in two was found by trying one more white piece on each empty square of the mate-in-one position and
+keeping one where plain code proves a mate in two and no mate in one.

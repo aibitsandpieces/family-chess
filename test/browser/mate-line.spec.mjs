@@ -16,7 +16,7 @@ test("C2 mate line: after a right first move the board plays the computer's repl
   await expect(page.locator("#lesson-text")).toHaveText("You moved your pawn from h3 to h4. Can you find a better move?");
   await drag(page, "a8", "c8");
   await expect(review(page)).toHaveAttribute("data-try", "right");
-  await expect(page.locator("#lesson-text")).toContainText("After your rook goes from a8 to c8, whatever the computer replies, you can give checkmate on your next move.");
+  await expect(page.locator("#lesson-text")).toContainText("After your rook takes the bishop on c8, whatever the computer replies, you can give checkmate on your next move.");
   await expect(review(page)).toHaveAttribute("data-mate-state", "waiting", { timeout: 15_000 });
   await expect(review(page)).toHaveAttribute("data-half", "second");
   await expect(review(page)).toHaveAttribute("data-defence", "g8h7");

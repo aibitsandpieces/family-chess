@@ -134,6 +134,7 @@ export function createChecklist({ board, getGame, saveGame, onClose }) {
 
   function draw() {
     el.root.hidden = !open;
+    el.steps.hidden = !open; // in the strip above the board (Phase 2g)
     el.buttons.hidden = !open;
     el.close.hidden = !open;
     if (!open) return;

@@ -511,6 +511,15 @@ export function lessonWords(review) {
   return { name: base.name, text: base.text, positive: POSITIVE[review.positive] };
 }
 
+// What a mating move takes and becomes, worked out by playing it on the position.
+function mateMoveFacts(fen, uci) {
+  const chess = new Chess(fen);
+  const mv = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  const enPassant = mv.flags.includes("e");
+  const castle = mv.flags.includes("k") || mv.flags.includes("q");
+  return { captured: mv.captured ?? null, promo: mv.promotion ?? null, enPassant, castle, square: enPassant ? `${mv.to[0]}${mv.from[1]}` : null };
+}
+
 // The sentences for one moment, filled with its real pieces and squares.
 export function momentSentences(m) {
   const values = {
@@ -526,10 +535,14 @@ export function momentSentences(m) {
   } else if (m.type === "capture") {
     out.push(fill(m.free ? MOMENT.captureFree : MOMENT.captureTrade, { ...values, captured: name(m.captured) }));
   } else if (m.type === "mate") {
-    // a first move that promotes names the new piece (after the Phase 2e fresh review)
-    const promotes = m.mateIn === 2 && m.better.length === 5;
-    const template = m.mateIn === 1 ? MOMENT.mate1 : promotes ? MOMENT.mate2Promote : MOMENT.mate2;
-    out.push(fill(template, { ...values, promo: promotes ? name(m.better[4]) : "" }));
+    // a first move that promotes names the new piece (after the Phase 2e fresh review); Phase 2g: one
+    // that takes names what it takes, en passant included, and castling says so (after the Phase 2g
+    // fresh review), in mate in one and in two. The facts come
+    // from playing the better move on the position (plain code), never from the engine.
+    const f = mateMoveFacts(m.fenBefore, m.better);
+    const kind = f.castle ? "Castle" : f.enPassant ? "EnPassant" : f.promo && f.captured ? "CapturePromote" : f.promo ? "Promote" : f.captured ? "Capture" : "";
+    const template = MOMENT[`mate${m.mateIn === 1 ? 1 : 2}${kind}`];
+    out.push(fill(template, { ...values, promo: f.promo ? name(f.promo) : "", captured: f.captured ? name(f.captured) : "", square: f.square ?? "" }));
   } else {
     out.push(fill(MOMENT[m.rule], values), fill(MOMENT.better, values));
   }

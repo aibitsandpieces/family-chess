@@ -1,0 +1,8 @@
+412x915: one box on every board screen: 16,124,380,380
+412x811: one box on every board screen: 16,124,380,380
+390x844: one box on every board screen: 16,124,358,358
+360x740: one box on every board screen: 16,110,328,328
+360x640: one box on every board screen: 30,110,300,300
+320x568: one box on every board screen: 52,102,216,216
+1280x800: one box on every board screen: 137,70,646,646
+1440x900: one box on every board screen: 180,70,720,720

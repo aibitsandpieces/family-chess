@@ -9,9 +9,43 @@
 // - In the installed app only, asks once, silently, that the browser keep this game's files and saved
 //   data when the phone runs low on space (Chrome decides without asking the player).
 // Saved data in localStorage is never read or written here.
+// Phase 2g: given this page's release number, asks a waiting version for its own (it reads it from its
+// cache) and offers it as "Version {n} is ready." once it answers, or after 2 seconds without its
+// number. After a start switch that is held back, the page still registers and keeps watching.
 
 export const AFTER_UPDATE_KEY = "family-chess:after-update"; // sessionStorage, one start only
 export const CHECK_EVERY_MS = 60 * 60 * 1000;
+export const RELEASE_WAIT_MS = 2000;
+
+// Asks a waiting worker for its release number: the number, or null after ms without a whole number.
+export function askRelease(worker, ms = RELEASE_WAIT_MS) {
+  return new Promise((resolve) => {
+    let channel;
+    try {
+      channel = new MessageChannel();
+    } catch {
+      resolve(null);
+      return;
+    }
+    // both ends are closed when done (the far end, once handed over, is not this page's any more)
+    const done = (n) => {
+      clearTimeout(timer);
+      channel.port1.close();
+      channel.port2.close();
+      resolve(n);
+    };
+    const timer = setTimeout(() => done(null), ms);
+    channel.port1.onmessage = (event) => {
+      const n = event.data?.release;
+      done(Number.isInteger(n) ? n : null);
+    };
+    try {
+      worker.postMessage({ type: "release" }, [channel.port2]);
+    } catch {
+      done(null);
+    }
+  });
+}
 
 // True once, on the first start after "Use it now", so the game opens on the start screen.
 export function takeAfterUpdate(session = globalThis.sessionStorage) {
@@ -39,6 +73,8 @@ export function watchForUpdates({
   session = globalThis.sessionStorage,
   now = () => Date.now(),
   startAfter = Promise.resolve(),
+  release = null, // this page's release number (Phase 2g); without it no number is asked for
+  ask = askRelease,
 } = {}) {
   const sw = nav?.serviceWorker;
   let registration = null;
@@ -47,12 +83,27 @@ export function watchForUpdates({
   let toStart = false;
   let lastCheck = now();
 
-  const ready = () => Boolean(waiting) && !asked;
+  let told = null; // { worker, number } once the waiting version's number is known (or not given)
+  const settled = () => release === null || told?.worker === waiting;
+  const ready = () => Boolean(waiting) && !asked && settled();
+  const waitingNumber = () => (ready() && told?.worker === waiting ? told.number : null);
   const setWaiting = (worker) => {
     // a new version only counts when an old one is in charge (not on the very first install)
     const next = worker && sw.controller ? worker : null;
     if (next === waiting) return;
     waiting = next;
+    told = null;
+    if (next && release !== null) {
+      ask(next).then((n) => {
+        if (waiting !== next) return;
+        told = { worker: next, number: Number.isInteger(n) && n > release ? n : null };
+        onChange();
+      }, () => {
+        if (waiting !== next) return;
+        told = { worker: next, number: null };
+        onChange();
+      });
+    }
     onChange();
   };
   const follow = (worker) => {
@@ -80,7 +131,7 @@ export function watchForUpdates({
     return true;
   }
 
-  if (!sw) return { ready, useNow };
+  if (!sw) return { ready, useNow, waitingNumber };
 
   sw.addEventListener("controllerchange", () => {
     if (asked && canReload()) {
@@ -109,10 +160,9 @@ export function watchForUpdates({
       const existing = await sw.getRegistration();
       if (existing?.waiting && sw.controller) {
         registration = existing;
-        if (canSwitchAtStart()) {
-          useNow({ start: false });
-          return;
-        }
+        // (Phase 2g, after the Phase 2f fresh review) if Chrome holds the switch back, the page still
+        // registers below and keeps watching for versions, as after any start
+        if (canSwitchAtStart()) useNow({ start: false });
       }
       registration = await sw.register("sw.js", { updateViaCache: "none" });
       follow(registration.waiting);
@@ -130,5 +180,5 @@ export function watchForUpdates({
     registration.update().catch(() => {});
   });
 
-  return { ready, useNow };
+  return { ready, useNow, waitingNumber };
 }
