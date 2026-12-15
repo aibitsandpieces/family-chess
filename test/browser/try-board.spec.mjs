@@ -1,0 +1,197 @@
+// Phase 2j (Version 11) criterion 1: a wrong try is taken back on the screen, not only in the board's
+// model. The owner, on his Pixel (412x915, upright, tapping the piece, then the square): "If I do and
+// get it wrong, it doesn't move it back when giving me another attempt or when showing me the right
+// move." These tests read the pieces the board has actually drawn (its SVG), never only the data
+// attributes: at the moment the words for the next try appear, the drawing must already be the
+// position before the move; before the answer is played, the drawing must go back to it; and at the
+// end the drawing must be the answer's position. In the lesson, on a practice card and in a mate
+// line's second half; on a 412x915 touch screen with taps and on a computer with a drag.
+import { test, expect } from "@playwright/test";
+import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
+import { addCard, cardFromMoment, emptyCards } from "../../public/js/practice.js";
+import { centre, drag, openSaved } from "./helpers.mjs";
+import { CARDS_KEY, openWith } from "./practice-helpers.mjs";
+import { QUIET, controlSearches, openMoment } from "./mate-line-helpers.mjs";
+
+test.use({ timezoneId: "Europe/London" });
+
+const QUEEN_LOST = ["e2e4", "e7e5", "d1g4", "d7d5", "a2a3"];
+const FREE_QUEEN = "4k3/8/8/3q4/8/8/3R4/4K3 w - - 0 1";
+const placement = (fen) => fen.split(" ")[0];
+const after = (fen, uci) => {
+  const c = new Chess(fen);
+  c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return c.fen();
+};
+
+const TOUCH = { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2.625 };
+const WAYS = [
+  { name: "a 412x915 touch screen, tapping the piece, then the square", use: TOUCH, move: tapTap },
+  { name: "a computer, dragging the piece", use: {}, move: (page, uci) => drag(page, uci.slice(0, 2), uci.slice(2, 4)) },
+];
+
+async function tapTap(page, uci) {
+  for (const square of [uci.slice(0, 2), uci.slice(2, 4)]) {
+    const p = await centre(page, square);
+    await page.touchscreen.tap(p.x, p.y);
+  }
+}
+
+// In the page: the placement of the pieces drawn (hidden ones are not drawn), every new drawing in
+// order, and the drawing at each moment the feedback's words change.
+const DRAWN = () => {
+    window.__drawn = () => {
+      const grid = Array.from({ length: 8 }, () => Array(8).fill(""));
+      for (const g of document.querySelectorAll("#board .pieces > g[data-square][data-piece]")) {
+        if (g.getAttribute("visibility") === "hidden") continue;
+        const sq = g.dataset.square;
+        const p = g.dataset.piece;
+        grid[8 - Number(sq[1])]["abcdefgh".indexOf(sq[0])] += p[0] === "w" ? p[1].toUpperCase() : p[1];
+      }
+      return grid.map((row) => {
+        let out = "";
+        let n = 0;
+        for (const c of row) {
+          if (!c) n++;
+          else {
+            out += (n || "") + (c.length === 1 ? c : `(${c})`);
+            n = 0;
+          }
+        }
+        return out + (n || "");
+      }).join("/");
+    };
+};
+test.beforeEach(async ({ page }) => {
+  page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+  await page.addInitScript(DRAWN);
+});
+async function watch(page, feedbackSelector) {
+  await page.evaluate((sel) => {
+    window.__seq = [window.__drawn()];
+    window.__words = [];
+    new MutationObserver(() => {
+      const d = window.__drawn();
+      if (window.__seq.at(-1) !== d) window.__seq.push(d);
+    }).observe(document.querySelector("#board .pieces"), { childList: true, subtree: true, attributes: true, attributeFilter: ["visibility"] });
+    const el = document.querySelector(sel);
+    new MutationObserver(() => window.__words.push([el.textContent, window.__drawn()])).observe(el, { childList: true, characterData: true, subtree: true });
+  }, feedbackSelector);
+}
+const drawn = (page) => page.evaluate(() => window.__drawn());
+const seq = (page) => page.evaluate(() => window.__seq);
+// the drawing at the moment the words first became `text`
+async function drawnWhenSaid(page, text) {
+  await expect.poll(() => page.evaluate((t) => window.__words.some(([w]) => w === t), text)).toBe(true);
+  return page.evaluate((t) => window.__words.find(([w]) => w === t)[1], text);
+}
+// a, then b, then c, in that order, among the drawings
+function inOrder(list, ...wanted) {
+  let at = -1;
+  for (const w of wanted) {
+    at = list.indexOf(w, at + 1);
+    if (at < 0) return false;
+  }
+  return true;
+}
+
+for (const way of WAYS) {
+  test.describe(way.name, () => {
+    test.use(way.use);
+
+    test(`2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (${way.name})`, async ({ page }) => {
+      await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+      await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+      await page.locator("#see-lesson").click();
+      await page.locator("#lesson-next").click();
+      await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+      const fen = await page.locator("#review").getAttribute("data-fen");
+      const better = await page.locator("#review").getAttribute("data-better");
+      await expect.poll(() => drawn(page)).toBe(placement(fen));
+      await watch(page, "#try-feedback");
+      // first wrong try: the same mistake again
+      await way.move(page, "a2a3");
+      expect(await drawnWhenSaid(page, "Not quite. Have one more go.")).toBe(placement(fen));
+      await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+      expect(await drawn(page)).toBe(placement(fen));
+      await expect(page.locator("#board")).toHaveAttribute("data-board", placement(fen));
+      // second wrong try: the board goes back first, then the better move is played
+      await way.move(page, "h2h3");
+      await expect(page.locator("#review")).toHaveAttribute("data-try", "answer", { timeout: 15_000 });
+      await expect.poll(() => drawn(page)).toBe(placement(after(fen, better)));
+      expect(inOrder(await seq(page), placement(after(fen, "a2a3")), placement(fen), placement(after(fen, "h2h3")), placement(fen), placement(after(fen, better)))).toBe(true);
+      await expect(page.locator("#board")).toHaveAttribute("data-board", placement(after(fen, better)));
+    });
+
+    test(`2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (${way.name})`, async ({ page }) => {
+      await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+      await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+      await page.locator("#see-lesson").click();
+      await page.locator("#lesson-next").click();
+      await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+      const fen = await page.locator("#review").getAttribute("data-fen");
+      const better = await page.locator("#review").getAttribute("data-better");
+      await watch(page, "#try-feedback");
+      await way.move(page, "e4d5"); // a wrong try that takes a piece
+      expect(await drawnWhenSaid(page, "Not quite. Have one more go.")).toBe(placement(fen));
+      await page.locator("#lesson-show-me").click();
+      await expect(page.locator("#review")).toHaveAttribute("data-try", "revealed");
+      await expect.poll(() => drawn(page)).toBe(placement(after(fen, better)));
+      expect(inOrder(await seq(page), placement(after(fen, "e4d5")), placement(fen), placement(after(fen, better)))).toBe(true);
+    });
+
+    test(`2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (${way.name})`, async ({ page }) => {
+      const moment = {
+        type: "capture", ply: 20, moveNumber: 11, fenBefore: FREE_QUEEN, played: "e1f1", playedPiece: "k", better: "d2d5", betterPiece: "r",
+        betterScore: 900, betterOutcome: 9, points: 9, captured: "q", free: true,
+      };
+      await openWith(page, { [CARDS_KEY]: addCard(emptyCards(), cardFromMoment(moment, "2026-12-08")) });
+      await page.locator("#practice-start").click();
+      await expect(page.locator("#practice")).toHaveAttribute("data-try", "waiting");
+      await expect.poll(() => drawn(page)).toBe(placement(FREE_QUEEN));
+      await watch(page, "#practice-feedback");
+      await way.move(page, "e1f1");
+      expect(await drawnWhenSaid(page, "Not quite. Have one more go.")).toBe(placement(FREE_QUEEN));
+      await expect(page.locator("#board")).toHaveAttribute("data-board", placement(FREE_QUEEN));
+      await way.move(page, "d2d1");
+      await expect(page.locator("#practice")).toHaveAttribute("data-try", "answer", { timeout: 15_000 });
+      await expect.poll(() => drawn(page)).toBe(placement(after(FREE_QUEEN, "d2d5")));
+      expect(inOrder(await seq(page), placement(after(FREE_QUEEN, "e1f1")), placement(FREE_QUEEN), placement(after(FREE_QUEEN, "d2d1")), placement(FREE_QUEEN), placement(after(FREE_QUEEN, "d2d5")))).toBe(true);
+    });
+
+    test(`2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (${way.name})`, async ({ page }) => {
+      await openMoment(page, QUIET);
+      await way.move(page, QUIET.better);
+      await expect(page.locator("#review")).toHaveAttribute("data-mate-state", "waiting", { timeout: 15_000 });
+      const reply = await page.locator("#review").getAttribute("data-defence");
+      const afterReply = after(after(QUIET.fen, QUIET.better), reply);
+      await expect.poll(() => drawn(page)).toBe(placement(afterReply));
+      await watch(page, "#try-feedback");
+      await way.move(page, "h1h2");
+      expect(await drawnWhenSaid(page, "That is not checkmate. Have one more go.")).toBe(placement(afterReply));
+      await way.move(page, "h1h3");
+      await expect(page.locator("#review")).toHaveAttribute("data-mate-state", "answer");
+      const mate = await page.locator("#review").getAttribute("data-mate");
+      await expect.poll(() => drawn(page)).toBe(placement(after(afterReply, mate)));
+      expect(inOrder(await seq(page), placement(after(afterReply, "h1h2")), placement(afterReply), placement(after(afterReply, "h1h3")), placement(afterReply), placement(after(afterReply, mate)))).toBe(true);
+    });
+  });
+}
+
+test("2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn", async ({ page }) => {
+  test.setTimeout(60_000);
+  await controlSearches(page, false);
+  await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+  await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+  await page.locator("#see-lesson").click();
+  await page.locator("#lesson-next").click();
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+  const fen = await page.locator("#review").getAttribute("data-fen");
+  await watch(page, "#try-feedback");
+  await page.evaluate(() => (window.__holdGo = true));
+  await drag(page, "h2", "h3");
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "failed", { timeout: 30_000 });
+  await expect(page.locator(".arrow-success")).toHaveCount(1);
+  expect(await drawn(page)).toBe(placement(fen));
+  await expect(page.locator("#board")).toHaveAttribute("data-board", placement(fen));
+});
