@@ -293,6 +293,15 @@ export const HOME = {
   schedule: "A mistake comes back after 1, 3, 7 and 14 days. A wrong first try starts it again at 1 day.",
   startPractising: "Start practising",
   startOf: "Start position {n} of {count}",
+  // Version 11 (the owner): the back arrow keeps a game in progress
+  start: "Start",
+  newGame: "New game",
+  keptText: "Your game is saved.",
+  continue: "Continue your game",
+  keptPrompt: "Press Continue your game, or choose your colour and level for a new game.",
+  keptConfirm: "Start a new game? The game you left will be lost.",
+  keptYes: "Yes, new game",
+  keptNo: "No, keep it",
 };
 
 // The game screen: its title, the two name bars and the button row.
@@ -311,8 +320,6 @@ export const BOARD_BARS = {
   checklist: "Checklist",
   more: "More",
   close: "Close",
-  backConfirm: "Go back to the start screen? This game will be lost.",
-  backYes: "Yes, go back",
   // after a move that takes a piece (until the next move)
   youTook: "You took the computer's {piece} on {square}.",
   computerTook: "The computer took your {piece} on {square}.",

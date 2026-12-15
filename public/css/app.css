@@ -275,6 +275,14 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .row-title { font-weight: 600; font-size: 15px; }
 .row-sub { font-size: 13px; color: var(--muted); }
 /* Phase 2f: a new version is ready (a slim, calm row like the "last game" row) */
+/* Version 11: a game in progress kept on the start screen, and the question before a new game */
+.kept-row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 4px 14px; font-weight: 600; font-size: 15px; }
+.kept-row > span { flex: 1 1 auto; min-width: 0; }
+.kept-row button { flex: none; min-height: 44px; }
+.kept-confirm { display: flex; flex-direction: column; gap: 6px; }
+.kept-confirm p { margin: 0; font-weight: 600; }
+.kept-buttons { display: flex; gap: 8px; }
+.kept-buttons button { flex: 1 1 0; min-height: 44px; }
 .update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 0 14px; font-size: 14px; }
 .update-offer > span { flex: 1 1 auto; min-width: 0; }
 .update-offer button { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }

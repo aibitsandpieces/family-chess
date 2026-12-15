@@ -113,6 +113,24 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
     draw();
   }
 
+  // Version 11: the game is kept while the start screen shows. Background work stops (the coach's
+  // engines are shut down meanwhile) and the hint's pause stops counting; nothing else changes.
+  function away() {
+    cancel();
+    pauseTimer?.hold();
+  }
+
+  // Version 11: the kept game is continued. The pause goes on, and on the player's turn the turn check
+  // runs again: its results are remembered per position and its searches are node-limited with a
+  // clean memory, so the answers are the same. A warning that showed shows again as it was.
+  function back() {
+    pauseTimer?.release();
+    const game = getGame();
+    const coach = coachOf();
+    if (game && coach && game.isPlayerTurn() && !warning && (coach.features.hints || coach.features.nudge || coach.features.warning)) startTurnCheck(game);
+    draw();
+  }
+
   // ---- The player's turn ----
 
   // Called when the player's turn begins: the reminder, then the turn check in the background
@@ -438,6 +456,8 @@ export function createCoach({ ui, board, engines, storage, getGame, saveGame, re
     cancel,
     onPlayerTurn,
     playerMoved,
+    away,
+    back,
     checkMove,
     showWarning,
     warningsLeft,

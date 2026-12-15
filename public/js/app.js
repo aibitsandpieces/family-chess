@@ -128,6 +128,15 @@ const ui = {
   lastGame: $("last-game"),
   lastGameResult: $("last-game-result"),
   lastGameSee: $("last-game-see"),
+  // Version 11: a game in progress kept while the start screen shows
+  start: $("start"),
+  keptGame: $("kept-game"),
+  keptGameText: $("kept-game-text"),
+  keptContinue: $("kept-continue"),
+  keptConfirm: $("kept-confirm"),
+  keptConfirmText: $("kept-confirm-text"),
+  keptYes: $("kept-yes"),
+  keptNo: $("kept-no"),
   hubMistakes: $("hub-mistakes"),
   hubLabel: $("hub-label"),
   hubText: $("hub-text"),
@@ -165,9 +174,11 @@ let engineIsReady = false;
 let stillLoading = false;
 let turnWatch = null; // visible time since the player's turn began
 let extra = null; // the practice screen open instead of the setup: practice | puzzles | mates | progress
-// Phase 2d: "home" while the start screen shows with a finished game kept (for the "last game" row);
-// a game in progress always shows the game screen.
+// Phase 2d: "home" while the start screen shows with a finished game kept (for the "last game" row).
+// Version 11 (the owner, 15 December 2026): also with a game in progress kept, after the back arrow;
+// its row's button opens it again as it was.
 let view = "game";
+let keptAsk = false; // the start screen asks before a new game replaces the kept one
 // Phase 2f: the service worker's page side (set up at the end, once everything it asks about exists)
 let updates = { ready: () => false, useNow: () => false };
 let moreOpen = false; // the More row (Resign, New game, Close) shows instead of the game buttons
@@ -426,13 +437,22 @@ function showSetup() {
 // and its lesson stay saved (for the "last game" row) until the next game starts. A lesson analysis
 // still running stops; it runs again if the player opens the lesson (the same answers every time).
 function goHome() {
-  if (!game?.isOver()) return showSetup();
+  if (!game) return showSetup();
   closePromotion();
+  checklist.close();
   cancelComputer();
   setInput(false);
   screen.leave();
   moreOpen = false;
   pendingConfirm = null;
+  picked = null;
+  keptAsk = false;
+  // Version 11: a game in progress is kept exactly as saved; its move time and the hint's pause stop
+  // counting until it is continued (the computer's and the coach's searches stopped above)
+  if (!game.isOver()) {
+    turnWatch?.hold();
+    coach.away();
+  }
   view = "home";
   board.removeArrows();
   board.setOrientation(COLOR.white);
@@ -450,6 +470,39 @@ function backToLastGame() {
   board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
   showPosition();
   render();
+}
+
+// Version 11: back to the kept game, as it was. The computer searches again if it was its turn
+// (its moves use a time limit); the coach's turn check runs again (remembered results, node-limited
+// searches with a clean memory: the same answers); a warning that showed shows again.
+function continueGame() {
+  if (!kept() || extra) return;
+  view = "game";
+  keptAsk = false;
+  board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
+  showPosition();
+  render(); // the coach's engines start again (matchCoachEngines)
+  turnWatch?.release();
+  coach.back();
+  render();
+  if (!coach.isWarning()) computerTurn();
+}
+
+// Version 11: New game on the start screen while a game is kept asks first; Yes abandons the kept
+// game as New game does, then starts the new one with the choices made.
+function startFromForm() {
+  if (kept() && !keptAsk) {
+    keptAsk = true;
+    refreshStart();
+    render();
+    ui.keptYes.focus();
+    return;
+  }
+  keptAsk = false;
+  checklist.close();
+  turnWatch?.stop();
+  turnWatch = null;
+  startGame(ui.setup.elements.colour.value, ui.setup.elements.level.value);
 }
 
 function undo() {
@@ -476,13 +529,8 @@ function resign() {
 function askToConfirm(kind) {
   pendingConfirm = kind;
   moreOpen = false;
-  if (kind === "back") {
-    ui.confirmText.textContent = BOARD_BARS.backConfirm;
-    ui.confirmYes.textContent = BOARD_BARS.backYes;
-  } else {
-    ui.confirmText.textContent = kind === "resign" ? "Resign this game?" : "Start a new game? This one will be lost.";
-    ui.confirmYes.textContent = kind === "resign" ? "Yes, resign" : "Yes, new game";
-  }
+  ui.confirmText.textContent = kind === "resign" ? "Resign this game?" : "Start a new game? This one will be lost.";
+  ui.confirmYes.textContent = kind === "resign" ? "Yes, resign" : HOME.keptYes; // one template for both (Version 11)
   render();
 }
 
@@ -492,6 +540,7 @@ function statusText() {
   // (also on the start screen while a finished game is kept, after the Phase 2d fresh review)
   if (engineFailed && (!game?.isOver() || atHome())) return { text: ENGINE_FAILED_TEXT, outcome: "", reason: "engine" };
   if (stillLoading && !engineIsReady && !engineFailed && (!game?.isOver() || atHome())) return { text: TEXT.stillLoading };
+  if (kept()) return { text: HOME.keptPrompt, prompt: true };
   if (atHome()) return { text: "Choose your colour and level, then press Start.", prompt: true };
   const result = game.result();
   if (result) {
@@ -506,10 +555,14 @@ function statusText() {
   return { text: game.chess.isCheck() ? "Your move. You are in check." : "Your move." };
 }
 
-// A game that is not finished: the game screen always shows, and the tabs never do.
+// A game that is not finished (on the game screen, or kept while the start screen shows).
 const inProgress = () => Boolean(game) && !game.isOver();
-// The start screen shows: no game, or a finished game kept while the player is on the start screen.
-const atHome = () => !game || (view === "home" && game.isOver());
+// Version 11: a game in progress kept while the start screen shows (after the back arrow).
+const kept = () => inProgress() && view === "home";
+// A game in progress on its own screen: the tabs never show there.
+const playing = () => inProgress() && view !== "home";
+// The start screen shows: no game, or a game kept (finished or not) while the player is on it.
+const atHome = () => !game || view === "home";
 
 function render() {
   const status = statusText();
@@ -534,7 +587,8 @@ function render() {
   ui.startExtras.hidden = !home || Boolean(extra);
   // Phase 2f: a new version is offered only on the start screen, never in a game or a lesson
   ui.updateOffer.dataset.state = updates.ready() ? "ready" : "";
-  ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();
+  // never while a game in progress is kept (an update is never used during a game)
+  ui.updateOffer.hidden = !home || kept() || Boolean(extra) || !updates.ready();
   // Phase 2g: the version this is; a new version waiting takes its place, saying its number if it can
   const waitingNumber = updates.ready() ? updates.waitingNumber?.() ?? null : null;
   ui.updateOffer.dataset.version = waitingNumber === null ? "" : String(waitingNumber);
@@ -646,7 +700,7 @@ function drawChrome() {
   showOnly(TITLES, title);
   ui.headNote.textContent = note;
   // the tab bar: only where it belongs, and never with a game in progress
-  const tabs = !inProgress() && (screenName === "setup" || screenName === "puzzles" || screenName === "progress" || hub);
+  const tabs = !playing() && (screenName === "setup" || screenName === "puzzles" || screenName === "progress" || hub);
   ui.tabs.hidden = !tabs;
   const active = screenName === "setup" ? ui.tabPlay : hub ? ui.openMates : screenName === "puzzles" ? ui.openPuzzles : screenName === "progress" ? ui.openProgress : null;
   for (const t of [ui.tabPlay, ui.openMates, ui.openPuzzles, ui.openProgress]) {
@@ -932,6 +986,13 @@ function refreshStart() {
     ui.lastGameResult.textContent = HOME.last[last];
     ui.lastGameSee.textContent = TEXT.seeLesson;
   }
+  // Version 11: the kept game's row, the form's button and the question before a new game
+  const keeping = kept();
+  if (!keeping) keptAsk = false;
+  ui.keptGame.hidden = !keeping;
+  ui.start.textContent = keeping ? HOME.newGame : HOME.start;
+  ui.start.hidden = keptAsk;
+  ui.keptConfirm.hidden = !keptAsk;
   showLevelHint();
 }
 
@@ -952,7 +1013,8 @@ function showLevelHint() {
 // Practice screens open only when no game is in progress (a finished game kept for the "last game"
 // row is not in progress). Another practice screen open is closed first (the tabs switch directly).
 function openExtra(name, from = "home") {
-  if (game && !(game.isOver() && view === "home")) return;
+  if (game && view !== "home") return; // Version 11: also with a game in progress kept
+  keptAsk = false;
   if (extra === name && name !== "practice") return;
   if (extra) closeExtra({ toHome: false });
   closePromotion();
@@ -972,7 +1034,7 @@ function closeExtra({ toHome = true } = {}) {
   board.removeArrows();
   board.removeMarkers();
   board.setOrientation(COLOR.white);
-  if (game?.isOver() && view === "home") {
+  if (game && view === "home") {
     board.setPosition(START_FEN, false).then(() => {
       ui.board.dataset.board = board.getPosition();
     });
@@ -1063,7 +1125,8 @@ function startCoachEngine() {
 
 // Starts or shuts down the coach's engines to match the game (called whenever the screen is drawn).
 function matchCoachEngines() {
-  const wanted = engineIsReady && !engineFailed && Boolean(game?.coach?.on) && !game.isOver();
+  // Version 11: only while the game's own screen shows (shut down while the game is kept)
+  const wanted = engineIsReady && !engineFailed && Boolean(game?.coach?.on) && !game.isOver() && view !== "home";
   if (wanted && coachWorkers.length === 0) {
     for (let i = 0; i < COACH_ENGINES; i++) startCoachEngine();
   } else if (!wanted && coachWorkers.length > 0) {
@@ -1228,7 +1291,22 @@ ui.coachSwitch.closest(".switch").addEventListener("click", (event) => {
 
 ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();
-  startGame(ui.setup.elements.colour.value, ui.setup.elements.level.value);
+  startFromForm();
+});
+ui.keptGameText.textContent = HOME.keptText;
+ui.keptContinue.textContent = HOME.continue;
+ui.keptConfirmText.textContent = HOME.keptConfirm;
+ui.keptYes.textContent = HOME.keptYes;
+ui.keptNo.textContent = HOME.keptNo;
+ui.keptContinue.addEventListener("click", continueGame);
+ui.keptYes.addEventListener("click", () => {
+  if (keptAsk) startFromForm();
+});
+ui.keptNo.addEventListener("click", () => {
+  keptAsk = false;
+  refreshStart();
+  render();
+  ui.start.focus();
 });
 ui.undo.addEventListener("click", undo);
 ui.resign.addEventListener("click", () => askToConfirm("resign"));
@@ -1244,7 +1322,8 @@ ui.moreClose.addEventListener("click", () => {
   render();
   ui.more.focus();
 });
-ui.gameBack.addEventListener("click", () => (inProgress() ? askToConfirm("back") : goHome()));
+// Version 11: the back arrow keeps a game in progress (no question; it is never lost from here)
+ui.gameBack.addEventListener("click", goHome);
 ui.checklistOpen.addEventListener("click", () => {
   if (!game?.isPlayerTurn() || pendingConfirm || coach.isWarning()) return;
   closePromotion();
@@ -1262,7 +1341,7 @@ ui.confirmYes.addEventListener("click", () => {
   const kind = pendingConfirm;
   pendingConfirm = null;
   if (kind === "resign") resign();
-  else showSetup(); // a new game, or back to the start screen: the game is abandoned
+  else showSetup(); // a new game: the game is abandoned
 });
 
 ui.cardMore.textContent = CHECKLIST.scrollMore;
@@ -1290,7 +1369,7 @@ ui.versionLine.textContent = versionLine(RELEASE);
 ui.versionLine.dataset.number = String(RELEASE.number);
 ui.updateUse.textContent = UPDATE.use;
 ui.updateUse.addEventListener("click", () => {
-  if (atHome() && !extra && updates.useNow()) render();
+  if (atHome() && !kept() && !extra && updates.useNow()) render();
 });
 
 fetch("data/openings.json")

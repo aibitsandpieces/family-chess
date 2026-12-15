@@ -11,14 +11,16 @@ function browserEnv() {
   };
 }
 
-// Calls onTimeout after ms milliseconds of visible time. Returns { cancel }.
+// Calls onTimeout after ms milliseconds of visible time. Returns { cancel, hold, release }: hold()
+// stops it counting as if the page were hidden until release() (Version 11: a kept game).
 export function visibleTimer(ms, onTimeout, env = browserEnv()) {
   const { doc, setTimer, clearTimer, now } = env;
   let remaining = ms;
   let started = null;
   let timer = null;
   let done = false;
-  const hidden = () => doc?.visibilityState === "hidden";
+  let held = false;
+  const hidden = () => held || doc?.visibilityState === "hidden";
   const run = () => {
     if (done || timer !== null) return;
     started = now();
@@ -47,6 +49,14 @@ export function visibleTimer(ms, onTimeout, env = browserEnv()) {
       pause();
       doc?.removeEventListener("visibilitychange", onChange);
     },
+    hold() {
+      held = true;
+      pause();
+    },
+    release() {
+      held = false;
+      if (!hidden()) run();
+    },
   };
 }
 
@@ -64,22 +74,32 @@ export function withVisibleTimeout(promise, ms, env) {
 export function visibleStopwatch(env = browserEnv()) {
   const { doc, now } = env;
   let total = 0;
-  let since = doc?.visibilityState === "hidden" ? null : now();
-  function onChange() {
-    if (doc.visibilityState === "hidden") {
+  let held = false; // Version 11: not counting while a kept game waits on the start screen
+  let stopped = false;
+  const counting = () => !held && !stopped && doc?.visibilityState !== "hidden";
+  let since = counting() ? now() : null;
+  function update() {
+    if (!counting()) {
       if (since !== null) total += now() - since;
       since = null;
     } else if (since === null) since = now();
   }
-  doc?.addEventListener("visibilitychange", onChange);
+  doc?.addEventListener("visibilitychange", update);
   return {
     elapsed: () => total + (since === null ? 0 : now() - since),
     stop() {
-      doc?.removeEventListener("visibilitychange", onChange);
-      const t = total + (since === null ? 0 : now() - since);
-      since = null;
-      total = t;
-      return t;
+      doc?.removeEventListener("visibilitychange", update);
+      stopped = true;
+      update();
+      return total;
+    },
+    hold() {
+      held = true;
+      update();
+    },
+    release() {
+      held = false;
+      update();
     },
   };
 }
