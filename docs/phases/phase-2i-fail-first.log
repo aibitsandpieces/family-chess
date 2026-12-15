@@ -1,0 +1,11 @@
+not ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+    + actual - expected
+  expected: 'Chess'
+  actual: 'Family chess'
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+    Expected: "Chess"
+    Received: "Family chess"
+  1 failed
