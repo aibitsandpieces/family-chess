@@ -1,5 +1,5 @@
 // Phase 2g criteria 4, 5 and 7 with the service worker (the "offline app" project): a waiting new
-// version says its number ("Version 9 is ready.") on the start screen, which still fits; a version
+// version says its number ("Version {n} is ready.") on the start screen, which still fits; a version
 // that cannot say its number gets the plain "A new version is ready."; after "Use it now" the version
 // line shows the new number, the board colour chosen before is kept, and the game still works with
 // no internet. Each test runs its own server and switches it between copies of public/.
@@ -9,11 +9,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PUBLIC_DIR, buildServiceWorker } from "../../scripts/build-sw.mjs";
 import { openGame } from "./helpers.mjs";
+import { RELEASE } from "../../public/js/version.js";
+import { versionLine } from "../../public/js/version-line.js";
 import { ownServer, workerInCharge } from "./offline-helpers.mjs";
 import { hitAreasAtLeast44 } from "./look-helpers.mjs";
 import { nothingOffScreen } from "./steady-helpers.mjs";
 
 test.use({ timezoneId: "Europe/London" });
+
+// Phase 2h (agreed test edit): the waiting version is the one after this release, whatever this
+// release's number is, so the test does not need changing at every release.
+const NEXT = RELEASE.number + 1;
 
 // A copy of public/ whose version.js says the number given (or no number at all).
 const dirs = {};
@@ -25,9 +31,9 @@ function makeVersion(name, versionFile) {
   return dir;
 }
 test.beforeAll(() => {
-  dirs.nine = makeVersion("nine", readFileSync(join(PUBLIC_DIR, "js", "version.js"), "utf8").replace(/number: \d+/, "number: 9").replace(/date: "[^"]+"/, 'date: "2027-01-03"'));
+  dirs.next = makeVersion("next", readFileSync(join(PUBLIC_DIR, "js", "version.js"), "utf8").replace(/number: \d+/, `number: ${NEXT}`).replace(/date: "[^"]+"/, 'date: "2027-01-03"'));
   // its number is written in a form the worker does not read
-  dirs.unsaid = makeVersion("unsaid", 'export const RELEASE = { "number": 9, date: "2027-01-03" };\n');
+  dirs.unsaid = makeVersion("unsaid", `export const RELEASE = { "number": ${NEXT}, date: "2027-01-03" };\n`);
 });
 test.afterAll(() => {
   for (const dir of Object.values(dirs)) rmSync(dir, { recursive: true, force: true });
@@ -48,31 +54,31 @@ const lookForUpdate = (page) => page.evaluate(async () => (await navigator.servi
 const offer = (page) => page.locator("#update-offer");
 
 for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }]) {
-  test(`C5 version: a waiting Version 9 is offered as "Version 9 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 9 and the board colour is kept, offline too, at ${size.width}x${size.height}`, async ({ browser }) => {
+  test(`C5 version: a waiting Version ${NEXT} is offered as "Version ${NEXT} is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version ${NEXT} and the board colour is kept, offline too, at ${size.width}x${size.height}`, async ({ browser }) => {
     test.setTimeout(180_000);
     const { site, context, page, switchTo } = await setUp(browser, size);
     try {
-      await expect(page.locator("#version-line")).toHaveText("Version 8, 14 December 2026");
+      await expect(page.locator("#version-line")).toHaveText(versionLine(RELEASE));
       expect(await page.locator("body").getAttribute("data-board-colour")).toBe("green");
-      switchTo("nine");
+      switchTo("next");
       await lookForUpdate(page);
       await expect(offer(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
       await expect(offer(page)).toBeVisible();
-      await expect(page.locator("#update-offer-text")).toHaveText("Version 9 is ready.");
-      await expect(offer(page)).toHaveAttribute("data-version", "9");
+      await expect(page.locator("#update-offer-text")).toHaveText(`Version ${NEXT} is ready.`);
+      await expect(offer(page)).toHaveAttribute("data-version", String(NEXT));
       await expect(page.locator("#version-line")).toBeHidden(); // the offer takes its place
       await nothingOffScreen(page);
       await hitAreasAtLeast44(page);
       await Promise.all([page.waitForEvent("load"), page.locator("#update-use").click()]);
       await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
-      await expect(page.locator("#version-line")).toHaveText("Version 9, 3 January 2027");
+      await expect(page.locator("#version-line")).toHaveText(`Version ${NEXT}, 3 January 2027`);
       expect(await page.locator("body").getAttribute("data-board-colour")).toBe("green");
       // no internet at all: the new version, with the colour, still opens and works
       await site.stop();
       await context.setOffline(true);
       await page.reload();
       await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
-      await expect(page.locator("#version-line")).toHaveText("Version 9, 3 January 2027");
+      await expect(page.locator("#version-line")).toHaveText(`Version ${NEXT}, 3 January 2027`);
       await page.locator("#start").click();
       await expect(page.locator("#controls")).toBeVisible();
       const fill = await page.evaluate(() => getComputedStyle(document.querySelector("#board rect.square.black")).fill);
