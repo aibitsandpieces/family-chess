@@ -136,6 +136,13 @@ test("2j C3 kept game: practice cards, puzzles and checkmate practice while the 
   await page.locator("#mates-choices button[data-drill=kq]").click();
   await expect(page.locator("#mates")).toHaveAttribute("data-input", "on", { timeout: 15_000 });
   await expect(page.locator("#mates-feedback")).toHaveText("Your move.");
+  // as a player would, once the board has turned back from the puzzle and shows the start position
+  await expect.poll(() => page.evaluate(() => {
+    const a1 = document.querySelector("#board rect[data-square=a1]").getBoundingClientRect();
+    const a8 = document.querySelector("#board rect[data-square=a8]").getBoundingClientRect();
+    const drawn = [...document.querySelectorAll("#board .pieces > g[data-square]")].map((g) => g.dataset.square + g.dataset.piece).sort().join(",");
+    return a1.top > a8.top && drawn === "d1wq,e1wk,e5bk";
+  })).toBe(true);
   await drag(page, "d1", "d3");
   await expect(page.locator("#mates")).toHaveAttribute("data-last-reply", /^[a-h][1-8][a-h][1-8]$/, { timeout: 15_000 });
   expect(await savedText(page)).toBe(kept);
