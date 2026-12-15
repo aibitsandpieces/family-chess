@@ -133,7 +133,6 @@ const ui = {
   hubText: $("hub-text"),
   hubNote: $("hub-note"),
   hubPractise: $("hub-practise"),
-  practiceOfferCount: $("practice-offer-count"),
   practiceHeading: $("practice-heading"),
   puzzlesHeading: $("puzzles-heading"),
   progressHeading: $("progress-heading"),
@@ -665,7 +664,7 @@ function drawChrome() {
   ui.hubMistakes.hidden = !hub;
   if (hub) {
     const due = dueCards(loadCards(storage), today()).length;
-    ui.hubText.textContent = due === 0 ? HOME.noneDue : due === 1 ? START.offerOne : fill(START.offerMany, { count: due });
+    ui.hubText.textContent = due === 0 ? HOME.noneDue : START.offer;
     ui.hubPractise.hidden = due === 0;
     ui.hubMistakes.dataset.due = String(due);
   }
@@ -925,8 +924,7 @@ function refreshStart() {
   const due = dueCards(loadCards(storage), today()).length;
   ui.practiceOffer.hidden = due === 0;
   ui.practiceOffer.dataset.due = String(due);
-  ui.practiceOfferText.textContent = due === 1 ? START.offerOne : fill(START.offerMany, { count: due });
-  ui.practiceOfferCount.textContent = String(due);
+  ui.practiceOfferText.textContent = START.offer; // no number (Version 11, the owner)
   // the "last game" row, while a finished game is kept on the start screen
   const last = game?.isOver() && view === "home" ? resultFor(game.result(), game.colour) : null;
   ui.lastGame.hidden = !last;

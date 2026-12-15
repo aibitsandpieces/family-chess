@@ -264,8 +264,9 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .level-hint button { flex: none; min-height: 44px; padding: 4px 10px; font-size: 13px; background: #ffffff; }
 .start-extras { display: flex; flex-direction: column; gap: 8px; }
 .offer { display: flex; align-items: center; gap: 12px; background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
-.offer > span:not(.badge) { flex: 1 1 auto; min-width: 0; }
+.offer > span { flex: 1 1 auto; min-width: 0; }
 .offer button { flex: none; min-height: 44px; }
+/* The gold count badge went in Version 11 (no number in the practice offer); its colour stays for any later badge. */
 .badge { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: #3d2a00; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .row-link { min-height: 44px; width: 100%; display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 14px; text-align: left; font-weight: 400; }
 .row-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green-pale); color: var(--green-dark); display: flex; align-items: center; justify-content: center; }
@@ -396,7 +397,7 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .setup { gap: 6px; padding: 8px 12px; }
   .offer, .row-link { padding: 6px 12px; }
   .update-offer { padding: 2px 12px; font-size: 13px; }
-  .badge, .row-icon { width: 30px; height: 30px; }
+  .row-icon { width: 30px; height: 30px; }
   .tab { min-height: 44px; }
   .tabs { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
   /* the Coach switch and Start share one row */
@@ -406,7 +407,6 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .setup > #start { grid-column: 2; }
   /* the start screen's prompt is left out (the form says the same); loading messages still show */
   body[data-screen="setup"] #status[data-prompt="true"] { display: none; }
-  .badge { display: none; } /* the number is in the words too */
   .level-hint button { max-width: 45%; white-space: normal; }
   /* the greeting and the heading share one line */
   body[data-screen="setup"] .head-titles { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }

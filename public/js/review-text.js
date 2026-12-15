@@ -144,8 +144,8 @@ export const COACH = {
 
 // The start screen's offers.
 export const START = {
-  offerOne: "You have 1 mistake to practise.",
-  offerMany: "You have {count} mistakes to practise.",
+  // Version 11 (the owner): no number, only an invitation
+  offer: "Some of your mistakes are ready to practise.",
   practise: "Practise",
   puzzles: "Puzzles",
   mates: "Checkmate practice",
@@ -171,7 +171,7 @@ export const PRACTICE = {
   warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
   doneHeading: "Well done",
   done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
-  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",
+  moreWaiting: "Well done. There are more when you want them: press Back, then Practise.",
   noneDue: "No mistakes to practise today.",
 };
 
