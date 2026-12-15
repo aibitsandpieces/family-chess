@@ -1,0 +1,22 @@
+
+Running 16 tests using 2 workers
+
+  ✓   2 [offline app] › test/browser/z-offline-deploy.spec.mjs:17:1 › C14 C2 post-deploy check (fresh review 3): the worker installs every listed file and the game loads again offline from it (4.9s)
+  ✓   1 [offline app] › test/browser/z-offline-install.spec.mjs:10:1 › C1 install: Chrome finds the game installable: the manifest has no errors and there are no installability errors (16.3s)
+  ✓   4 [offline app] › test/browser/z-offline-install.spec.mjs:34:1 › C1 install: the check can fail: with the manifest taken away Chrome reports the game is not installable (1.1s)
+  ✓   5 [offline app] › test/browser/z-offline-play.spec.mjs:20:1 › C2 offline: after one visit the game, its engine, a finished game's lesson, practice, puzzles, checkmate practice, progress and Licences all work with no network (6.4s)
+  ✓   6 [offline app] › test/browser/z-offline-play.spec.mjs:104:1 › C5 offline: with the service worker in charge the Content Security Policy still holds, the page asks no other site for anything, and the cached page keeps its headers (2.8s)
+  ✓   7 [offline app] › test/browser/z-offline-update.spec.mjs:74:1 › C4 update: a new version found mid-game waits, unseen, through the game and the lesson; on the start screen "Use it now" brings it in and every saved thing is kept (8.1s)
+  ✓   3 [offline app] › test/browser/z-offline-deploy.spec.mjs:31:1 › C14 C2 post-deploy check (fresh review 3): a site whose worker cannot install (a file that does not match its list) fails the check (32.3s)
+
+  ✓   8 [offline app] › test/browser/z-offline-update.spec.mjs:141:1 › C4 update: when the app starts again with a new version waiting, it is used at once if no game is in progress (4.1s)
+  ✓   9 [offline app] › test/browser/z-offline-v8.spec.mjs:46:1 › 2h update: from Version 8 to Version 9 through "Use it now"; everything saved is kept, the icons are the new knight, and Version 9 then works offline (3.5s)
+  ✓  11 [offline app] › test/browser/z-offline-version.spec.mjs:57:3 › C5 version: a waiting Version 10 is offered as "Version 10 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 10 and the board colour is kept, offline too, at 412x915 (4.5s)
+  ✓  10 [offline app] › test/browser/z-offline-update.spec.mjs:161:1 › C4 update: with a game in progress a new version is not used when the page loads again; once the app is closed and opened, the saved game goes on in the new version (8.0s)
+  ✓  12 [offline app] › test/browser/z-offline-version.spec.mjs:57:3 › C5 version: a waiting Version 10 is offered as "Version 10 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 10 and the board colour is kept, offline too, at 360x640 (3.1s)
+  ✓  14 [offline app] › test/browser/z-offline-version.spec.mjs:93:1 › C5 version: a waiting version that cannot say its number is offered with the plain "A new version is ready." (1.5s)
+  ✓  13 [offline app] › test/browser/z-offline-update.spec.mjs:202:1 › C4 update: the start screen with the offer, the practice offer and the last game row fits every screen size, and every control is at least 44 by 44 px (4.3s)
+  ✓  15 [offline app] › test/browser/z-offline-update.spec.mjs:248:1 › C4 update (fresh review 1): when Chrome lets the new version in only after the player has started a game, the game is never loaded again under the player (8.0s)
+  ✓  16 [offline app] › test/browser/z-offline-update.spec.mjs:285:1 › C4 update (fresh review 9): with B waiting, a third version C arrives and replaces it; "Use it now" brings in C, its cache is whole and it works offline (4.2s)
+
+  16 passed (1.1m)

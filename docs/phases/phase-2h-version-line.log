@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 320x568 (929ms)
+  ✓   2 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 320x568 (894ms)
+  ✓   3 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x640 (846ms)
+  ✓   4 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x640 (709ms)
+  ✓   5 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 390x844 (830ms)
+  ✓   6 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 390x844 (723ms)
+  ✓   7 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 412x915 (913ms)
+  ✓   8 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 412x915 (705ms)
+  ✓   9 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 1280x800 (933ms)
+  ✓  10 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 1280x800 (774ms)
+  ✓  11 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (784ms)
+  ✓  12 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x740 (784ms)
+
+  12 passed (10.9s)
