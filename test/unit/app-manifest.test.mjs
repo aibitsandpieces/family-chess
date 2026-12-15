@@ -18,8 +18,8 @@ const LOOK = { background: "#f4efe6", cream: [0xf4, 0xef, 0xe6] };
 const near = (a, b, d = 6) => b.every((v, i) => Math.abs(a[i] - v) <= d);
 
 test("C1 manifest: name, short name, start address, standalone display, portrait, the look's colours", () => {
-  assert.equal(manifest.name, "Family chess");
-  assert.equal(manifest.short_name, "Family chess");
+  assert.equal(manifest.name, "Chess");
+  assert.equal(manifest.short_name, "Chess");
   assert.ok(manifest.short_name.length <= 12, "short enough to fit under the icon");
   assert.equal(manifest.id, "./");
   assert.equal(manifest.start_url, "./");

@@ -26,7 +26,7 @@ start of the app. Phase 2g keeps the board in one size and place on every screen
 (worked out from the screen size only), adds three board colours, a version number the owner can see,
 all-time numbers on Progress, a button that copies the last games as text, and the owner's three
 wording fixes for the mate words. Phase 2h (Version 9) gives it a new home-screen icon: our own cream
-knight on the felt green, drawn as a pair with family-solitaire's icon. The game must never use
+knight on the felt green, drawn as a pair with family-solitaire's icon. Version 10 names the app "Chess". The game must never use
 Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
@@ -818,6 +818,16 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   `test/browser/z-offline-v8.spec.mjs` serves Version 8's own files (fce1ded, by `git archive`) then
   Version 9, and proves the update: "Version 9 is ready.", everything saved kept, the knight icons,
   offline after; so CI's test job checks out the full history (`fetch-depth: 0`).
+
+- 2026-12-15: **The name "Chess" (Version 10, the owner's request).** The home-screen app is called just
+  "Chess": the manifest's name and short name, `APP.name` and `APP.shortName`, the game screen's title
+  (`BOARD_BARS.title`, which a test keeps equal to `APP.name`) and the page's `<title>`. The manifest's id,
+  start URL and scope are unchanged, so the installed app is the same app and updates in place. The
+  Licences page keeps the project's name, Family Chess, and the copied games' PGN `Event` tag stays
+  "Family chess" (unchanged data). Agreed test edits: the manifest test's two names, and the release
+  test's number. `test/browser/z-offline-v8.spec.mjs` is replaced by `z-offline-v9.spec.mjs`, the same
+  steps from Version 9's own files (31b75c0) to Version 10, which also checks the new name, the same id
+  and start URL, and the unchanged knight icons. Version 10, 15 December 2026.
 
 ## Conventions
 

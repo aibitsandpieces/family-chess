@@ -297,7 +297,7 @@ export const HOME = {
 
 // The game screen: its title, the two name bars and the button row.
 export const BOARD_BARS = {
-  title: "Family chess",
+  title: "Chess",
   computer: "Computer",
   you: "You",
   ahead: "+{n}",
@@ -438,8 +438,8 @@ export const MATE_LINE = {
 // Phase 2f: the app's name for the home screen. The manifest (public/manifest.webmanifest) is static
 // JSON the browser reads, so it repeats these words; test/unit/app-manifest.test.mjs checks they match.
 export const APP = {
-  name: "Family chess",
-  shortName: "Family chess",
+  name: "Chess",
+  shortName: "Chess",
   description: "A chess game that helps a beginner improve.",
 };
 

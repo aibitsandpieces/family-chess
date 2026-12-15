@@ -21,7 +21,7 @@ test("C1 install: Chrome finds the game installable: the manifest has no errors 
     const manifest = await cdp.send("Page.getAppManifest");
     expect(manifest.url).toBe(`${site.url}manifest.webmanifest`);
     expect(manifest.errors).toEqual([]);
-    expect(JSON.parse(manifest.data)).toMatchObject({ name: "Family chess", display: "standalone" });
+    expect(JSON.parse(manifest.data)).toMatchObject({ name: "Chess", display: "standalone" });
     const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
     expect(installabilityErrors).toEqual([]);
   } finally {
