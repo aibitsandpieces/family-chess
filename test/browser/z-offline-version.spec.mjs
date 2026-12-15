@@ -104,3 +104,37 @@ test("C5 version: a waiting version that cannot say its number is offered with t
     await site.stop();
   }
 });
+
+// Phase 2j (Version 11), agreed at the clarify gate (Q13): a game in progress kept on the start screen
+// counts as a game in progress for updates. A waiting version is not offered ("Use it now" stays
+// hidden, the version line shows) and the page is never loaded again under the player.
+test("2j C3 kept game: with a game in progress kept on the start screen, a waiting version is not offered and the page is not loaded again", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { site, context, page, switchTo } = await setUp(browser);
+  try {
+    let loads = 0;
+    page.on("load", () => loads++);
+    await page.locator("#start").click();
+    await expect(page.locator("body")).toHaveAttribute("data-screen", "game");
+    await page.locator("#game-back").click();
+    await expect(page.locator("#kept-game")).toBeVisible();
+    switchTo("next");
+    await lookForUpdate(page);
+    await expect(offer(page)).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+    await page.waitForTimeout(3000);
+    await expect(offer(page)).toBeHidden();
+    await expect(page.locator("#version-line")).toBeVisible();
+    await expect(page.locator("#kept-game")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-screen", "setup");
+    expect(loads).toBe(0);
+    // once the kept game is given up for a new one and that one ends, the offer can come again: not
+    // tested here; continuing keeps the game, with no offer on the game screen either
+    await page.locator("#kept-continue").click();
+    await expect(page.locator("body")).toHaveAttribute("data-screen", "game");
+    await expect(offer(page)).toBeHidden();
+    expect(loads).toBe(0);
+  } finally {
+    await context.close();
+    await site.stop();
+  }
+});
