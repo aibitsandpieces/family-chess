@@ -1119,6 +1119,18 @@ const extraBoard = {
   removeArrows: () => board.removeArrows(),
   addMarker: (...args) => board.addMarker(...args),
   removeMarkers: () => board.removeMarkers(),
+  // Phase 2j: what board-show.js needs to check the pieces drawn and draw them again
+  get view() {
+    return board.view;
+  },
+  get state() {
+    return board.state;
+  },
+  get positionAnimationsQueue() {
+    return board.positionAnimationsQueue;
+  },
+  props: board.props,
+  context: board.context,
 };
 // Their searches wait until the engine has loaded, so a move made while it loads is never taken for
 // an engine that stopped working. Leaving a practice screen stops the search running, and any
