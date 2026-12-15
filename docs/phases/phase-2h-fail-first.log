@@ -1,0 +1,278 @@
+
+===== I01: The pawn icons of Version 8 are kept (no felt gradient)
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I02: The felt refers to a file on another site
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: made-from.json written again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I03: The shadow refers to an id the file does not have
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: made-from.json written again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I04: A picture from elsewhere is drawn in
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: made-from.json written again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I05: Text is written in the icon
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: made-from.json written again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I06: Some other element (foreignObject) is used
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: made-from.json written again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== I07: An SVG changed without npm run icons (stale made-from.json)
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P01: The maskable knight is not scaled into the safe zone
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: icons drawn again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P02: The knight is white, not cream
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: icons drawn again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+not ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 5
+# fail 2
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P03: The any icon has square corners
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: icons drawn again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P04: The maskable felt fades to grey at the corners
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs  (first: icons drawn again)
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== P05: The PNGs are the old pawn while the sources are the knight (npm run icons not run)
+command: node --test --test-timeout=60000 test/unit/app-manifest.test.mjs
+exit code: 1
+ok 1 - C1 manifest: name, short name, start address, standalone display, portrait, the look's colours
+ok 2 - C1 manifest: icons of 192 and 512 px for any use and for masking, each a PNG that exists at that size
+ok 3 - C1 manifest: the page links it (with cookies, for a preview behind a sign-in), the bar colour matches, and the tab icon is ours
+ok 4 - C1 manifest (fresh review nit 6): the Licences page has the same tab icon
+ok 5 - C6 manifest words: they are the templates file's APP words, which match the game's title, in the house style
+ok 6 - C6 icons: drawn from the committed SVGs (made-from.json matches them), shapes of our own, referring only to their own gradient and filter
+not ok 7 - C6 icons: cream knight on the felt green; the maskable icon is full-bleed and keeps the knight inside the central safe zone
+# tests 7
+# pass 6
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== V01: Still Version 8 (version.js of Version 8)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs  (first: worker list written again)
+exit code: 1
+not ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 9
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+ok 10 - F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== V02: Still Version 8: the version line on the start screen and on Progress
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g busiest start screen|on Progress  (first: worker list written again)
+exit code: 1
+  ✘   1 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 320x568 (6.0s)
+  ✘   2 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 320x568 (5.7s)
+  ✘   3 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x640 (5.8s)
+  ✘   4 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x640 (5.7s)
+  ✘   5 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 390x844 (5.9s)
+  ✘   6 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 390x844 (5.7s)
+  ✘   7 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 412x915 (5.8s)
+  ✘   8 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 412x915 (5.6s)
+  ✘   9 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 1280x800 (5.8s)
+  ✘  10 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 1280x800 (5.7s)
+  ✘  11 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 9, 15 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (5.9s)
+  ✘  12 [game] › test/browser/look-2g.spec.mjs:148:3 › C5 version: the line shows on Progress by the Licences link, which fits with every row, at 360x740 (5.6s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  12 failed
+expected to fail: 12 test(s); FAILED AS EXPECTED
+
+===== O01: The worker cannot read a waiting version's number (the changed offline version test)
+command: npx playwright test test/browser/z-offline-version.spec.mjs --reporter=list --no-deps --project=offline app -g 412x915  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-version.spec.mjs:57:3 › C5 version: a waiting Version 10 is offered as "Version 10 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 10 and the board colour is kept, offline too, at 412x915 (6.2s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U01: This copy still says Version 8, so Version 8 offers nothing new by number
+command: npx playwright test test/browser/z-offline-v8.spec.mjs --reporter=list --no-deps --project=offline app  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-v8.spec.mjs:46:1 › 2h update: from Version 8 to Version 9 through "Use it now"; everything saved is kept, the icons are the new knight, and Version 9 then works offline (8ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U02: Version 9 ships the pawn pictures (icons not rebuilt)
+command: npx playwright test test/browser/z-offline-v8.spec.mjs --reporter=list --no-deps --project=offline app  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-v8.spec.mjs:46:1 › 2h update: from Version 8 to Version 9 through "Use it now"; everything saved is kept, the icons are the new knight, and Version 9 then works offline (13ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U03: Version 9's worker forgets the saved board colour (clears localStorage when it takes over)
+command: npx playwright test test/browser/z-offline-v8.spec.mjs --reporter=list --no-deps --project=offline app  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-v8.spec.mjs:46:1 › 2h update: from Version 8 to Version 9 through "Use it now"; everything saved is kept, the icons are the new knight, and Version 9 then works offline (2.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+I01: FAILED AS EXPECTED
+I02: FAILED AS EXPECTED
+I03: FAILED AS EXPECTED
+I04: FAILED AS EXPECTED
+I05: FAILED AS EXPECTED
+I06: FAILED AS EXPECTED
+I07: FAILED AS EXPECTED
+P01: FAILED AS EXPECTED
+P02: FAILED AS EXPECTED
+P03: FAILED AS EXPECTED
+P04: FAILED AS EXPECTED
+P05: FAILED AS EXPECTED
+V01: FAILED AS EXPECTED
+V02: FAILED AS EXPECTED
+O01: FAILED AS EXPECTED
+U01: FAILED AS EXPECTED
+U02: FAILED AS EXPECTED
+U03: FAILED AS EXPECTED
+all 18 mutations failed as expected
