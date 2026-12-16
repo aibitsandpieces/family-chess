@@ -1,7 +1,7 @@
 // Version 11 (replacing the test of 9 to 10, the same steps): a player on Version 10 (the release
 // merged at 95b8461, taken from git) gets Version 11 the agreed way: "Version 11 is ready." and
 // "Use it now" on the start screen. Everything saved is kept as it was (the board colour, the practice
-// cards); the practice offer now has no number ("Some of your mistakes are ready to practise."); the
+// cards); the practice offer now has no number ("A mistake is ready to practise." for one card); the
 // app keeps its name, id, start address and knight icons; and Version 11 then works with no internet,
 // where the back arrow keeps a game in progress for "Continue your game".
 import { test, expect } from "@playwright/test";
@@ -89,7 +89,8 @@ test("2j update: from Version 10 to Version 11 through \"Use it now\"; everythin
     await expect(page.locator("body")).toHaveAttribute("data-screen", "setup");
     expect(await page.locator("body").getAttribute("data-board-colour")).toBe("green");
     expect(await storageSnapshot(page)).toEqual(saved);
-    await expect(page.locator("#practice-offer-text")).toHaveText("Some of your mistakes are ready to practise.");
+    // one card due reads as one (agreed edit after the Phase 2j fresh review)
+    await expect(page.locator("#practice-offer-text")).toHaveText("A mistake is ready to practise.");
     const after = await served(page, ICONS);
     expect(after.icons).toEqual(ten);
     expect(after.name).toBe("Chess");
