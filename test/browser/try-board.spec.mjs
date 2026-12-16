@@ -285,3 +285,40 @@ test("2j C1 lesson (fresh review): Show me, then Next at once: the next moment's
   await expect(page.locator("#board")).toHaveAttribute("data-board", placement(next));
   await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
 });
+
+// After the Phase 2j re-check: the same forced case with a drag. The board draws a piece being dragged
+// as its own picture on the page (outside its pieces) and takes it away only once the move has been
+// drawn; with its drawing stuck, the picture of the second wrong try stayed where the player let go.
+// When the guard draws the board again because it did not finish in time, that picture goes too.
+test("2j C1 lesson (re-check): a dragged wrong try leaves no picture of the piece behind when the board's drawing is stuck", async ({ page }) => {
+  test.setTimeout(60_000);
+  const file = new URL("../../public/vendor/cm-chessboard@8.15.8/src/view/PositionAnimationsQueue.js", import.meta.url);
+  const needle = "            cancelAnimationFrame(this.frameHandle)\n";
+  const source = readFileSync(file, "utf8");
+  expect(source.split(needle).length).toBe(2);
+  const body = source.replace(needle, `${needle}            if (window.__stick && this.duration > 0) { window.__stick = false; window.__stuck = true; return }\n`);
+  await page.route("**/cm-chessboard@8.15.8/src/view/PositionAnimationsQueue.js", (route) => route.fulfill({ body, contentType: "text/javascript" }));
+  await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+  await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+  await page.locator("#see-lesson").click();
+  await page.locator("#lesson-next").click();
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+  const fen = await page.locator("#review").getAttribute("data-fen");
+  const better = await page.locator("#review").getAttribute("data-better");
+  await expect.poll(() => drawn(page)).toBe(placement(fen));
+  const ghosts = page.locator(".cm-chessboard-draggable-piece");
+  // the first wrong try: its glide back is the animation that never ends
+  await page.evaluate(() => (window.__stick = true));
+  await drag(page, "a2", "a3");
+  await expect(page.locator("#try-feedback")).toHaveText("Not quite. Have one more go.", { timeout: 15_000 });
+  expect(await page.evaluate(() => window.__stuck)).toBe(true);
+  expect(await drawn(page)).toBe(placement(fen));
+  // the second: the board never draws its move, so its dragged picture is left where it was let go
+  await drag(page, "h2", "h3");
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "answer", { timeout: 15_000 });
+  await expect.poll(() => drawn(page), { timeout: 10_000 }).toBe(placement(after(fen, better)));
+  await expect(ghosts).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(ghosts).toHaveCount(0);
+  expect(await drawn(page)).toBe(placement(after(fen, better)));
+});

@@ -30,6 +30,12 @@ test("2j C1 board-show: the vendored board still has what board-show.js uses (vi
   const anim = vendor("view/PositionAnimationsQueue.js");
   assert.match(anim, /animatedItem\.element\.transform\.baseVal\.appendItem\(transform\)/, "a moving piece is moved by its transform");
   assert.match(anim, /animatedItem\.element\.style\.opacity = /, "a piece fades by its opacity");
+  // added after the Phase 2j re-check: a dragged piece left behind is found and taken away
+  const input = vendor("view/VisualMoveInput.js");
+  assert.match(view, /this\.visualMoveInput = new VisualMoveInput\(this\)/, "view.visualMoveInput");
+  assert.match(input, /isDragging\(\) \{/, "visualMoveInput.isDragging()");
+  assert.match(input, /this\.draggablePiece = Svg\.createSvg\(document\.body\)\n\s*this\.draggablePiece\.classList\.add\("cm-chessboard-draggable-piece"\)/, "the dragged piece: its own picture on the page, with its class");
+  assert.match(input, /if \(this\.draggablePiece\) \{\n\s*Svg\.removeElement\(this\.draggablePiece\)\n\s*this\.draggablePiece = null/, "the board takes it away only when it holds it");
   const board = vendor("Chessboard.js");
   assert.match(board, /this\.view = new ChessboardView\(this\)/, "chessboard.view");
   assert.match(board, /this\.positionAnimationsQueue = new PositionAnimationsQueue\(this\)/, "chessboard.positionAnimationsQueue");
