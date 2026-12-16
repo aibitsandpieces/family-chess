@@ -98,9 +98,9 @@ const DRAWING_BEHIND = { file: BOARD, find: `        return this.positionAnimati
     }
 
     async setOrientation` };
-const NO_GUARD = { file: SHOW, find: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
+const NO_GUARD = { file: SHOW, find: `  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
   board.view.redrawPieces();
-  return true;`, replace: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
+  return true;`, replace: `  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
   return true; // mutation: never drawn again` };
 
 // After the Phase 2j fresh review (16 December 2026): the first animated change on the page ends
