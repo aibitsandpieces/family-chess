@@ -180,7 +180,7 @@ let extra = null; // the practice screen open instead of the setup: practice | p
 let view = "game";
 let keptAsk = false; // the start screen asks before a new game replaces the kept one
 let keptAskedAt = 0; // when the question about the kept game appeared (performance.now())
-const KEPT_YES_WAIT_MS = 400; // "Yes, new game" waits this long after the question appears
+const KEPT_YES_WAIT_MS = 400; // the yes button (keptYes) waits this long after the question appears
 // Phase 2f: the service worker's page side (set up at the end, once everything it asks about exists)
 let updates = { ready: () => false, useNow: () => false };
 let moreOpen = false; // the More row (Resign, New game, Close) shows instead of the game buttons
@@ -494,8 +494,9 @@ function continueGame() {
 // game as New game does, then starts the new one with the choices made.
 function startFromForm() {
   if (kept()) {
-    // after the Phase 2j re-check: only "Yes, new game" ever abandons a kept game; the form (a second
-    // tap on New game, Enter on a choice) only opens the question, with the safe answer focused
+    // after the Phase 2j re-check: only the yes button (keptYes) ever abandons a kept game; the
+    // form (a second tap on New game, Enter on a choice) only opens the question, with the safe
+    // answer focused
     if (!keptAsk) {
       keptAsk = true;
       keptAskedAt = performance.now();
@@ -508,7 +509,7 @@ function startFromForm() {
   newFromForm();
 }
 
-// Version 11: a new game from the form's choices (with a kept game, only after "Yes, new game").
+// Version 11: a new game from the form's choices (with a kept game, only after its yes button).
 function newFromForm() {
   keptAsk = false;
   checklist.close();
