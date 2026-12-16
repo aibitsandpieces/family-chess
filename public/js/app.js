@@ -995,7 +995,7 @@ function refreshStart() {
   // Version 11: the kept game's row, the form's button and the question before a new game
   const keeping = kept();
   if (!keeping) keptAsk = false;
-  ui.keptGame.hidden = !keeping;
+  ui.keptGame.hidden = !keeping || !atHome() || Boolean(extra);
   if (keeping) ui.keptGameText.textContent = fill(HOME.keptText, { level: LEVELS[game.level]?.label ?? "", colour: HOME.colours[game.colour] ?? "" });
   // with a game kept, Continue is the large main button and the form's New game the second one
   ui.start.textContent = keeping ? HOME.newGame : HOME.start;
