@@ -47,6 +47,7 @@ const C1 = {
   failed: "2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn",
   vendor: "2j C1 board-show: the vendored board still has what board-show.js uses (view.redrawPieces, view.piecesGroup, the pieces' data-square and data-piece, the animation queue)",
   behind: "2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy",
+  neverEnds: "2j C1 lesson (fresh review): a tapped wrong try whose animation never ends is still taken back on the screen when the next try is asked for",
   drawnWhere: "2j C1 board-show (fresh review): a piece is read where it is drawn, not where its data-square says; a fading or off-board piece never matches",
   race: (w) => `2j C1 lesson (CI fix): a try made straight after a moment opens, or straight after Try again, counts (${w})`,
 };
@@ -95,11 +96,12 @@ const NO_GUARD = { file: SHOW, find: `  if (drawnPlacement(board) === modelPlace
   return true;`, replace: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
   return true; // mutation: never drawn again` };
 
-// After the Phase 2j fresh review (16 December 2026): the board's first animation that should take
-// time never ends (the reviewer's forced case: a tapped move whose animation never finishes, so the
-// pawn is drawn on a3 while its data-square still says a2, and nothing after it in the board's queue
-// is ever drawn).
-const STUCK = { file: ANIM, find: "            cancelAnimationFrame(this.frameHandle)\n", replace: "            cancelAnimationFrame(this.frameHandle)\n            if (this.duration > 0 && !window.__stuckOnce) { window.__stuckOnce = true; return } // mutation: this animation never ends\n" };
+// After the Phase 2j fresh review (16 December 2026): the first animated change on the page ends
+// without the board's own final drawing, so a piece it moved stays drawn where the animation took it
+// while its data-square still names the square it left (the reviewer's finding: a tapped move). The
+// board's queue goes on. (The reviewer's other forced case, an animation that never ends and a queue
+// that never draws again, is a test of its own: try-board.spec's "animation never ends", S05.)
+const HALF = { file: ANIM, find: "                        if (this.chessboard.view) { // if destroyed, no view anymore\n                            this.chessboard.view.redrawPieces(positionTo.squares)", replace: "                        if (this.chessboard.view && !(animated && !window.__halfOnce && (window.__halfOnce = true))) { // mutation: the first animated change is never drawn at its end\n                            this.chessboard.view.redrawPieces(positionTo.squares)" };
 // The guard as first pushed: a piece read by its data-square, and no redraw without a difference.
 const BY_ATTRIBUTE = { file: SHOW, find: "    const square = drawnSquare(board, g);", replace: "    const square = g.getAttribute(\"data-square\"); // mutation: read by its attribute" };
 const NO_FORCE = { file: SHOW, find: "  redrawIfBehind(board, !inTime);", replace: "  redrawIfBehind(board); // mutation: never drawn again without a difference" };
@@ -130,8 +132,10 @@ const MUTATIONS = [
   { id: "G01", what: "PROOF: the vendored board's setPosition draws nothing; with the guard the try boards are still drawn right", expect: "pass", edits: [DRAWING_BEHIND], run: browser("try-board.spec.mjs", "") , fails: [] },
   { id: "G02", what: "The same broken board without the guard (never drawn again)", edits: [DRAWING_BEHIND, NO_GUARD], run: browser("try-board.spec.mjs", ""), fails: [...BOTH(C1.lesson), ...BOTH(C1.showMe), ...BOTH(C1.card), ...BOTH(C1.mate), C1.failed] },
   { id: "G03", what: "The guard never draws again (unit)", edits: [NO_GUARD], run: unit("board-show.test.mjs"), fails: [C1.behind] },
-  { id: "S01", what: "PROOF: the first animation that takes time never ends (a tapped wrong try stays drawn on its square); the try boards are still drawn right", expect: "pass", edits: [STUCK], run: browser("try-board.spec.mjs", ""), fails: [] },
-  { id: "S02", what: "The same stuck animation with the guard as first pushed (data-square, no forced redraw)", edits: [STUCK, BY_ATTRIBUTE, NO_FORCE], run: browser("try-board.spec.mjs", ""), fails: [] },
+  { id: "S01", what: "PROOF: the first animated change keeps its moved piece drawn on its new square under its old data-square; the try boards are still drawn right", expect: "pass", edits: [HALF], run: browser("try-board.spec.mjs", "2j C1 (lesson|practice card|mate line): after a wrong try|Show me after"), fails: [] },
+  { id: "S02", what: "The same, with a piece read by its data-square (the guard as first pushed)", edits: [HALF, BY_ATTRIBUTE], run: browser("try-board.spec.mjs", "2j C1 (lesson|practice card|mate line): after a wrong try|Show me after"), fails: [C1.lesson(TOUCH), C1.showMe(TOUCH), C1.card(TOUCH), C1.mate(TOUCH)] },
+  { id: "S05", what: "The tapped wrong try's animation never ends (the test forces it), with the guard as first pushed (data-square, no forced redraw)", edits: [BY_ATTRIBUTE, NO_FORCE], run: browser("try-board.spec.mjs", "animation never ends"), fails: [C1.neverEnds] },
+  { id: "S06", what: "PROOF: the same forced case with today's guard", expect: "pass", edits: [], run: browser("try-board.spec.mjs", "animation never ends"), fails: [] },
   { id: "S03", what: "A piece read by its data-square (unit)", edits: [BY_ATTRIBUTE], run: unit("board-show.test.mjs"), fails: [C1.drawnWhere] },
   { id: "S04", what: "No forced redraw (unit)", edits: [{ file: SHOW, find: "  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;", replace: "  if (drawnPlacement(board) === modelPlacement(board)) return false;" }], run: unit("board-show.test.mjs"), fails: [C1.drawnWhere] },
   { id: "G04", what: "A new cm-chessboard without redrawPieces (a bump that breaks the guard)", edits: [{ file: VIEW, find: "    redrawPieces(squares = this.chessboard.state.position.squares) {", replace: "    drawAllPieces(squares = this.chessboard.state.position.squares) {" }], run: unit("board-show.test.mjs"), fails: [C1.vendor] },
