@@ -298,7 +298,9 @@ export const HOME = {
   // Version 11 (the owner): the back arrow keeps a game in progress
   start: "Start",
   newGame: "New game",
-  keptText: "Your game is saved.",
+  // which game is kept, by its level and colour (after the Phase 2j fresh review)
+  keptText: "Your {level} game as {colour} is saved.",
+  colours: { white: "White", black: "Black" },
   continue: "Continue your game",
   keptPrompt: "Press Continue your game, or choose your colour and level for a new game.",
   keptConfirm: "Start a new game? The game you left will be lost.",

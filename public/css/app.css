@@ -276,9 +276,9 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .row-sub { font-size: 13px; color: var(--muted); }
 /* Phase 2f: a new version is ready (a slim, calm row like the "last game" row) */
 /* Version 11: a game in progress kept on the start screen, and the question before a new game */
-.kept-row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 4px 14px; font-weight: 600; font-size: 15px; }
-.kept-row > span { flex: 1 1 auto; min-width: 0; }
-.kept-row button { flex: none; min-height: 44px; }
+/* after the fresh review: the kept game's row comes above the form, its Continue the large main button */
+.kept-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; border-radius: 16px; padding: 12px 16px; }
+.kept-row p { margin: 0; font-weight: 600; font-size: 15px; }
 .kept-confirm { display: flex; flex-direction: column; gap: 6px; }
 .kept-confirm p { margin: 0; font-weight: 600; }
 .kept-buttons { display: flex; gap: 8px; }
@@ -403,6 +403,7 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .head-title { font-size: 18px; }
   body[data-screen="setup"] .head-title { font-size: 22px; }
   .setup { gap: 6px; padding: 8px 12px; }
+  .kept-row { gap: 6px; padding: 8px 12px; }
   .offer, .row-link { padding: 6px 12px; }
   .update-offer { padding: 2px 12px; font-size: 13px; }
   .row-icon { width: 30px; height: 30px; }
@@ -449,6 +450,8 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .row-link { padding: 4px 12px; }
   .row-icon { width: 26px; height: 26px; }
   .setup { padding: 4px 10px; row-gap: 4px; }
+  .kept-row { gap: 4px; padding: 4px 10px; }
+  .kept-row p { font-size: 13px; }
   legend { margin-bottom: 2px; font-size: 12px; }
   .choices { gap: 4px; }
   .level-hint button { min-height: 44px; }

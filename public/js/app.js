@@ -585,6 +585,7 @@ function render() {
 
   ui.setup.hidden = !home || Boolean(extra);
   ui.startExtras.hidden = !home || Boolean(extra);
+  ui.keptGame.hidden = !home || Boolean(extra) || !kept();
   // Phase 2f: a new version is offered only on the start screen, never in a game or a lesson
   ui.updateOffer.dataset.state = updates.ready() ? "ready" : "";
   // never while a game in progress is kept (an update is never used during a game)
@@ -995,9 +996,15 @@ function refreshStart() {
   const keeping = kept();
   if (!keeping) keptAsk = false;
   ui.keptGame.hidden = !keeping;
+  if (keeping) ui.keptGameText.textContent = fill(HOME.keptText, { level: LEVELS[game.level]?.label ?? "", colour: HOME.colours[game.colour] ?? "" });
+  // with a game kept, Continue is the large main button and the form's New game the second one
   ui.start.textContent = keeping ? HOME.newGame : HOME.start;
+  ui.start.classList.toggle("primary", !keeping);
   ui.start.hidden = keptAsk;
   ui.keptConfirm.hidden = !keptAsk;
+  // while the question about the kept game shows, its own answers stand in for Continue ("No, keep
+  // it" goes back to it), so a short phone still fits the question
+  ui.keptContinue.hidden = keptAsk;
   showLevelHint();
 }
 
@@ -1298,7 +1305,6 @@ ui.setup.addEventListener("submit", (event) => {
   event.preventDefault();
   startFromForm();
 });
-ui.keptGameText.textContent = HOME.keptText;
 ui.keptContinue.textContent = HOME.continue;
 ui.keptConfirmText.textContent = HOME.keptConfirm;
 ui.keptYes.textContent = HOME.keptYes;

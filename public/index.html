@@ -108,6 +108,9 @@
         </div>
       </div>
 
+      <!-- Phase 2j: a game in progress kept after the back arrow, above the form (after the fresh review) -->
+      <div id="kept-game" class="kept-row card" hidden><p id="kept-game-text"></p><button type="button" id="kept-continue" class="primary big"></button></div>
+
       <form id="setup" class="setup card" hidden>
         <fieldset>
           <legend>Your colour</legend>
@@ -133,8 +136,6 @@
 
       <div id="start-extras" class="start-extras" hidden>
         <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
-        <!-- Phase 2j: a game in progress kept after the back arrow -->
-        <div id="kept-game" class="kept-row" hidden><span id="kept-game-text"></span> <button type="button" id="kept-continue" class="primary"></button></div>
         <button type="button" id="last-game" class="row-link" hidden>
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h11"/></svg></span>
           <span class="row-text"><span id="last-game-result" class="row-title"></span><span id="last-game-see" class="row-sub"></span></span>
