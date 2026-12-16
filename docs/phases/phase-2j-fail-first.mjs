@@ -49,6 +49,7 @@ const C1 = {
   behind: "2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy",
   neverEnds: "2j C1 lesson (fresh review): a tapped wrong try whose animation never ends is still taken back on the screen when the next try is asked for",
   drawnWhere: "2j C1 board-show (fresh review): a piece is read where it is drawn, not where its data-square says; a fading or off-board piece never matches",
+  gone: "2j C1 lesson (fresh review): Show me, then Next at once: the next moment's position stays on the board",
   race: (w) => `2j C1 lesson (CI fix): a try made straight after a moment opens, or straight after Try again, counts (${w})`,
 };
 const BOTH = (f) => [f(TOUCH), f(DRAG)];
@@ -59,6 +60,7 @@ const C2 = {
   offer2: "C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day",
   offer3: "C8 practice review S2: one bad card is dropped and the other cards and the cleared count are kept",
   more: "C2 practice review N3: the end of a session says more are waiting when cards are still due",
+  one: "C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day",
 };
 const C3 = {
   back: "2j C3 kept game: the back arrow keeps a game in progress with no question; Continue opens it exactly as it was, and it plays on",
@@ -69,6 +71,10 @@ const C3 = {
   fits: (s) => `2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at ${s}`,
   coach: "2j C3 kept game: the coach's engines stop while the game is kept and start again on Continue; the coach's counts and the hint showing are unchanged",
   offline: "2j C3 kept game: with a game in progress kept on the start screen, a waiting version is not offered and the page is not loaded again",
+  marksHint: "2j C3 kept game (fresh review): the hint's circle and arrow are drawn again on Continue, after the start screen and Progress",
+  marksWarning: "2j C3 kept game (fresh review): a warning's circle after Show me is drawn again on Continue, after the start screen and Progress",
+  moveTime: "2j C3 kept game (fresh review): the player's move time stops counting while the game is kept",
+  late: "2j C3 kept game (fresh review): when Chrome lets the new version in only after a game has been started and kept on the start screen, the page is never loaded again",
   watch: "2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden",
   pause: "2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released",
   tabs: "C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it",
@@ -142,7 +148,19 @@ const MUTATIONS = [
   // C2: the practice offer's words
   { id: "W01", what: "The offer counts again", edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 2 mistakes to practise.",' }], run: browser("practice.spec.mjs practice-fixes.spec.mjs", "offers practice only|another move is judged|one bad card"), fails: [C2.offer, C2.offer2, C2.offer3] },
   { id: "W02", what: "The offer counts again (unit)", edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 2 mistakes to practise.",' }], run: unit("offer-words.test.mjs"), fails: [C2.words] },
-  { id: "W03", what: "The old words at the end of a session", edits: [{ file: WORDS, find: '  moreWaiting: "Well done. There are more when you want them: press Back, then Practise.",', replace: '  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",' }], run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: [C2.more] },
+  { id: "W03", what: "The old words at the end of a session", edits: [{ file: WORDS, find: '  moreWaiting: "There are more when you want them: press Back, then Practise.",', replace: '  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",' }], run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: [C2.more] },
+  // After the Phase 2j fresh review (16 December 2026)
+  { id: "W05", what: "One card due still reads as many", edits: [{ file: APP, find: "  return due === 1 ? START.oneReady : START.offer;", replace: "  return START.offer;" }], run: browser("practice.spec.mjs practice-fixes.spec.mjs", "another move is judged|one bad card"), fails: [C2.one, C2.offer3] },
+  { id: "W06", what: "\"Well done\" twice at the end of a session", edits: [{ file: WORDS, find: '  moreWaiting: "There are more when you want them: press Back, then Practise.",', replace: '  moreWaiting: "Well done. There are more when you want them: press Back, then Practise.",' }], run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: [C2.more] },
+  { id: "W07", what: "The words for one card (unit)", edits: [{ file: WORDS, find: '  oneReady: "A mistake is ready to practise.",', replace: '  oneReady: "You have 1 mistake to practise.",' }], run: unit("offer-words.test.mjs"), fails: [C2.words] },
+  { id: "M01", what: "Continue does not draw the coach's marks again", edits: [{ file: COACH, find: `    clearBoardMarks();
+    if (hint.step >= 2 && hint.facts) board.addMarker(MARKER_TYPE.circlePrimary, hint.facts.focus);
+    if (hint.step === 3 && hint.facts) board.addArrow(ARROW_TYPE.info, hint.facts.from, hint.facts.to);
+    if (warning?.named) board.addMarker(MARKER_TYPE.circleDanger, warning.finding.lostSquare);
+`, replace: "" }], run: browser("z-coach-kept.spec.mjs", "drawn again", "coach"), fails: [C3.marksHint, C3.marksWarning] },
+  { id: "M02", what: "The move time is not held while the game is kept (the reviewer's surviving mutation)", edits: [{ file: APP, find: "    turnWatch?.hold();\n", replace: "" }], run: browser("z-coach-kept.spec.mjs", "move time", "coach"), fails: [C3.moveTime] },
+  { id: "M03", what: "An answer for a moment that has gone is set anyway (the reviewer's surviving mutation)", edits: [{ file: SHOW, find: "  await Promise.resolve();\n  if (!still()) return;\n", replace: "  await Promise.resolve();\n" }], run: browser("try-board.spec.mjs", "Next at once"), fails: [C1.gone] },
+  { id: "M04", what: "A kept game does not count as in progress for a late takeover (the reviewer's surviving mutation)", regen: true, edits: [{ file: APP, find: "const quietMoment = () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen();", replace: "const quietMoment = () => !playing() && !extra && !screen.isOpen() && !checklist.isOpen();" }], run: browser("z-offline-update.spec.mjs", "kept on the start screen", "offline app"), fails: [C3.late] },
   { id: "W04", what: "The count badge is back", edits: [{ file: "public/index.html", find: '<div id="practice-offer" class="offer" data-due="0" hidden>', replace: '<div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span>' }], run: unit("offer-words.test.mjs"), fails: [C2.badge] },
   // C3: the kept game
   { id: "K01", what: "The back arrow abandons a game in progress (as Version 10, without the question)", edits: [{ file: APP, find: "ui.gameBack.addEventListener(\"click\", goHome);", replace: "ui.gameBack.addEventListener(\"click\", () => (inProgress() ? showSetup() : goHome()));" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "kept game|unfinished game"), fails: [...KEPT_ALL, C3.tabs] },
