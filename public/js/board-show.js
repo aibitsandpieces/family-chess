@@ -64,10 +64,20 @@ export function redrawIfBehind(board) {
   return true;
 }
 
+// Waits until the board has nothing more to draw, or ms have passed. True if it is idle.
+async function idleWithin(board, ms) {
+  const end = Date.now() + ms;
+  while (!boardIdle(board)) {
+    if (Date.now() >= end) return false;
+    await wait(16);
+  }
+  return true;
+}
+
 // Sets the board to fen (with the board's own animation when animated), waits until the board has
-// drawn it (after any move still being drawn before it, such as the player's own try), then makes
-// sure the pieces drawn are the position's. A drawing that never finishes is repaired after a short
-// limit, and again whenever it finishes.
+// drawn it and has nothing more to draw (the player's own try included), then makes sure the pieces
+// drawn are the position's. A drawing that never finishes is repaired after a short limit, and again
+// whenever it finishes.
 // still(): false once the screen, moment or card this was asked for has gone (nothing is set then).
 export async function showOnBoard(board, fen, { animated = false, still = () => true } = {}) {
   // A try is judged inside the board's own move handler, before the board has moved the piece in its
@@ -77,11 +87,12 @@ export async function showOnBoard(board, fen, { animated = false, still = () => 
   if (!still()) return;
   const done = board.setPosition(fen, animated).then(() => true, () => true);
   const limit = (animated ? board.props.style.animationDuration : 0) + STUCK_MS;
-  const inTime = await Promise.race([done, wait(limit).then(() => false)]);
+  const started = Date.now();
+  const inTime = (await Promise.race([done, wait(limit).then(() => false)])) && (await idleWithin(board, Math.max(0, limit - (Date.now() - started))));
   if (!still()) return; // the screen has gone meanwhile: what it shows now is not ours to repair
-  // Repaired only when nothing more is waiting to be drawn (a later change draws itself, and drawing
-  // under it would break its animation), or when the drawing has not finished in time (stuck).
-  if (!inTime || boardIdle(board)) redrawIfBehind(board);
+  // Repaired once nothing more is waiting to be drawn (drawing under a change still to come would
+  // break its animation), or when the drawing has not finished in time (stuck).
+  redrawIfBehind(board);
   if (!inTime) done.then(() => still() && boardIdle(board) && redrawIfBehind(board));
   board.context.dataset.board = board.getPosition();
 }
