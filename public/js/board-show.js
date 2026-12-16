@@ -46,7 +46,8 @@ function drawnSquare(board, g) {
 }
 
 // The placement part of a FEN for the pieces drawn on the board, where they are really drawn
-// (hidden ones are not drawn; a piece off the board, faded or two on one square never match).
+// (hidden or fully faded ones are not drawn; a piece off the board, part faded or two on one
+// square never match).
 export function drawnPlacement(board) {
   const grid = Array.from({ length: 8 }, () => Array(8).fill(""));
   let off = "";
@@ -55,7 +56,8 @@ export function drawnPlacement(board) {
     const piece = g.getAttribute("data-piece");
     let letter = piece[0] === "w" ? piece[1].toUpperCase() : piece[1].toLowerCase();
     const opacity = g.style && g.style.opacity !== "" && g.style.opacity !== undefined ? Number(g.style.opacity) : 1;
-    if (opacity < 1) letter = `~${letter}`; // fading in or out: not drawn as the position
+    if (opacity <= 0) continue; // faded out: not seen
+    if (opacity < 1) letter = `~${letter}`; // part way in or out: not drawn as the position
     const square = drawnSquare(board, g);
     if (!square) {
       off += letter;
