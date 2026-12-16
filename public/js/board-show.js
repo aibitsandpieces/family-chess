@@ -11,26 +11,59 @@
 //
 // After every position set here, once the board has nothing more to draw, the pieces actually drawn
 // are compared with the board's model and, if they differ, drawn again from the model with the
-// vendored board's own view.redrawPieces(). That and the other parts read here (view.piecesGroup,
-// the pieces' data-square and data-piece, positionAnimationsQueue) are internals of cm-chessboard
-// 8.15.8: test/unit/board-show.test.mjs fails if a new version no longer has them. The position is
-// also written to the board's data-board hook every time.
+// vendored board's own view.redrawPieces(); if the board has not finished drawing in time, they are
+// drawn again without comparing. "Drawn" means where each piece really is on the screen: the board
+// moves a piece by its transform and changes its data-square only when the animation ends, so an
+// animation that never ends leaves a piece drawn on one square and named on another (found by the
+// Phase 2j fresh review, a tapped move). A piece fading in or out is not counted as drawn right.
+// That and the other parts read here (view.piecesGroup, view.squareToPoint, view.squareWidth and
+// squareHeight, the pieces' data-piece and transform, positionAnimationsQueue) are internals of
+// cm-chessboard 8.15.8: test/unit/board-show.test.mjs fails if a new version no longer has them.
+// The position is also written to the board's data-board hook every time.
 const STUCK_MS = 1000; // beyond its own animation, how long a position may take to be drawn
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const FILES = "abcdefgh";
 
-// The placement part of a FEN for the pieces drawn on the board (hidden ones are not drawn).
+// The square a piece is drawn on, from where its transform puts it (null: off every square).
+function drawnSquare(board, g) {
+  const list = g.transform.baseVal;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < list.numberOfItems; i++) {
+    const m = list.getItem(i).matrix;
+    x += m.e;
+    y += m.f;
+  }
+  const { view } = board;
+  for (let f = 0; f < 8; f++) {
+    for (let r = 1; r <= 8; r++) {
+      const square = FILES[f] + r;
+      const p = view.squareToPoint(square);
+      if (Math.abs(p.x - x) < view.squareWidth / 2 && Math.abs(p.y - y) < view.squareHeight / 2) return square;
+    }
+  }
+  return null;
+}
+
+// The placement part of a FEN for the pieces drawn on the board, where they are really drawn
+// (hidden ones are not drawn; a piece off the board, faded or two on one square never match).
 export function drawnPlacement(board) {
   const grid = Array.from({ length: 8 }, () => Array(8).fill(""));
-  for (const g of board.view.piecesGroup.querySelectorAll("g[data-square][data-piece]")) {
+  let off = "";
+  for (const g of board.view.piecesGroup.querySelectorAll("g[data-piece]")) {
     if (g.getAttribute("visibility") === "hidden") continue;
-    const square = g.getAttribute("data-square");
     const piece = g.getAttribute("data-piece");
+    let letter = piece[0] === "w" ? piece[1].toUpperCase() : piece[1].toLowerCase();
+    const opacity = g.style && g.style.opacity !== "" && g.style.opacity !== undefined ? Number(g.style.opacity) : 1;
+    if (opacity < 1) letter = `~${letter}`; // fading in or out: not drawn as the position
+    const square = drawnSquare(board, g);
+    if (!square) {
+      off += letter;
+      continue;
+    }
     const file = FILES.indexOf(square[0]);
     const rank = Number(square[1]);
-    if (file < 0 || !(rank >= 1 && rank <= 8)) continue;
-    const letter = piece[1];
-    grid[8 - rank][file] += piece[0] === "w" ? letter.toUpperCase() : letter.toLowerCase();
+    grid[8 - rank][file] += letter;
   }
   return grid.map((row) => {
     let out = "";
@@ -45,7 +78,7 @@ export function drawnPlacement(board) {
       out += cell.length === 1 ? cell : `(${cell})`; // two pieces drawn on one square never match
     }
     return out + (empty ? String(empty) : "");
-  }).join("/");
+  }).join("/") + (off ? ` off ${off}` : "");
 }
 
 const modelPlacement = (board) => board.getPosition().split(" ")[0];
@@ -56,10 +89,11 @@ export function boardIdle(board) {
   return !q || (q.queue.length === 0 && !q.workingOnPromise);
 }
 
-// Draws the pieces again from the board's model if the drawing differs from it. True if it did.
-export function redrawIfBehind(board) {
+// Draws the pieces again from the board's model if the drawing differs from it, or always when
+// force is set (the board has not finished drawing in time). True if it did.
+export function redrawIfBehind(board, force = false) {
   if (!board.view || !board.state) return false; // the board was destroyed
-  if (drawnPlacement(board) === modelPlacement(board)) return false;
+  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
   board.view.redrawPieces();
   return true;
 }
@@ -76,8 +110,8 @@ async function idleWithin(board, ms) {
 
 // Sets the board to fen (with the board's own animation when animated), waits until the board has
 // drawn it and has nothing more to draw (the player's own try included), then makes sure the pieces
-// drawn are the position's. A drawing that never finishes is repaired after a short limit, and again
-// whenever it finishes.
+// drawn are the position's. A drawing that does not finish in time is drawn again after a short limit,
+// and checked again whenever it finishes.
 // still(): false once the screen, moment or card this was asked for has gone (nothing is set then).
 export async function showOnBoard(board, fen, { animated = false, still = () => true } = {}) {
   // A try is judged inside the board's own move handler, before the board has moved the piece in its
@@ -97,8 +131,9 @@ export async function showOnBoard(board, fen, { animated = false, still = () => 
   const inTime = (await Promise.race([done, wait(limit).then(() => false)])) && (await idleWithin(board, Math.max(0, limit - (Date.now() - started))));
   if (!still()) return; // the screen has gone meanwhile: what it shows now is not ours to repair
   // Repaired once nothing more is waiting to be drawn (drawing under a change still to come would
-  // break its animation), or when the drawing has not finished in time (stuck).
-  redrawIfBehind(board);
+  // break its animation), or when the drawing has not finished in time (stuck): then it is drawn
+  // again from the model without comparing, since a drawing stuck part way cannot be trusted.
+  redrawIfBehind(board, !inTime);
   if (!inTime) done.then(() => still() && boardIdle(board) && redrawIfBehind(board));
   board.context.dataset.board = board.getPosition();
 }
