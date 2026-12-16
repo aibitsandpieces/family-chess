@@ -112,7 +112,8 @@ test("C2 practice: another move is judged by the engine with the Try again rules
   await expect(practice(page)).toHaveAttribute("data-try", "waiting");
   await page.locator("#practice-back").click();
   await expect(page.locator("#setup")).toBeVisible();
-  await expect(page.locator("#practice-offer-text")).toHaveText("Some of your mistakes are ready to practise.");
+  // one card due reads as one (agreed edit after the Phase 2j fresh review)
+  await expect(page.locator("#practice-offer-text")).toHaveText("A mistake is ready to practise.");
 });
 
 test("C2 practice: two wrong tries show the answer", async ({ page }) => {
