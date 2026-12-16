@@ -50,7 +50,8 @@ test("2j C3 kept game: the back arrow keeps a game in progress with no question;
   await screenIs(page, "setup");
   await expect(tabs(page)).toBeVisible();
   await expect(page.locator("#kept-game")).toBeVisible();
-  await expect(page.locator("#kept-game-text")).toHaveText("Your game is saved.");
+  // which game is kept, by its level and colour (agreed edit after the Phase 2j fresh review)
+  await expect(page.locator("#kept-game-text")).toHaveText("Your Beginner game as White is saved.");
   await expect(page.locator("#kept-continue")).toHaveText("Continue your game");
   await expect(page.locator("#start")).toHaveText("New game");
   await expect(page.locator("#status")).toHaveText("Press Continue your game, or choose your colour and level for a new game.");
@@ -201,7 +202,8 @@ test("2j C3 kept game: a reload with a game kept opens the game screen, as with 
   expect(await savedText(page)).toBe(kept);
 });
 
-for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 412, height: 915 }, { width: 1280, height: 800 }]) {
+// 360x740 added after the Phase 2j fresh review
+for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 360, height: 740 }, { width: 412, height: 915 }, { width: 1280, height: 800 }]) {
   test(`2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await openKept(page);
@@ -217,3 +219,37 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { 
     await hitAreasAtLeast44(page);
   });
 }
+
+// After the Phase 2j fresh review: with a game kept, its row comes first, above the form, saying which
+// game it is, with "Continue your game" as the large main button; the form's "New game" is the second
+// button and still asks first. While the question shows, its answers stand in for Continue.
+test("2j C3 kept game (fresh review): the kept game's row is above the form, names the game, and Continue is the main button", async ({ page }) => {
+  const moves = ["e2e4", "e7e5", "g1f3"];
+  await openWith(page, { [GAME_KEY]: { ...inProgress(moves), colour: "black", level: "learner" } });
+  await screenIs(page, "game");
+  await page.locator("#game-back").click();
+  await screenIs(page, "setup");
+  await expect(page.locator("#kept-game-text")).toHaveText("Your Learner game as Black is saved.");
+  const row = await page.locator("#kept-game").boundingBox();
+  const form = await page.locator("#setup").boundingBox();
+  expect(row.y + row.height).toBeLessThanOrEqual(form.y);
+  const cont = page.locator("#kept-continue");
+  await expect(cont).toHaveText("Continue your game");
+  await expect(cont).toHaveClass(/\bprimary\b/);
+  await expect(cont).toHaveClass(/\bbig\b/);
+  await expect(page.locator("#start")).toHaveText("New game");
+  await expect(page.locator("#start")).not.toHaveClass(/\bprimary\b/);
+  expect((await cont.boundingBox()).height).toBeGreaterThan((await page.locator("#start").boundingBox()).height - 1);
+  // the question: its answers stand in for Continue; No brings Continue back
+  await page.locator("#start").click();
+  await expect(page.locator("#kept-confirm")).toBeVisible();
+  await expect(cont).toBeHidden();
+  await expect(page.locator("#kept-game-text")).toBeVisible();
+  await page.locator("#kept-no").click();
+  await expect(cont).toBeVisible();
+  await expect(page.locator("#start")).toBeVisible();
+  // with no game kept the row is gone and Start is the main button again
+  await cont.click();
+  await screenIs(page, "game");
+  await expect(page.locator("#kept-game")).toBeHidden();
+});
