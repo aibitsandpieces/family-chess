@@ -282,6 +282,39 @@ test("C4 update (fresh review 1): when Chrome lets the new version in only after
   }
 });
 
+test("2j C3 kept game (fresh review): when Chrome lets the new version in only after a game has been started and kept on the start screen, the page is never loaded again", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { site, context, page, switchToB } = await setUp(browser);
+  try {
+    switchToB();
+    await lookForUpdate(page);
+    await expect(offer(page)).toBeVisible({ timeout: 30_000 });
+    await markPage(page);
+    const release = await holdOldVersion(context, page);
+    await page.locator("#update-use").click();
+    await page.waitForTimeout(1500);
+    expect(await sameLoad(page)).toBe(true); // held back: nothing has switched yet
+    expect(await waitingVersion(page)).toBe(true);
+    // the player starts a game meanwhile, makes a move and goes back: the game is kept
+    await playOneMove(page);
+    await page.locator("#game-back").click();
+    await expect(page.locator("#kept-game")).toBeVisible();
+    const saved = await page.evaluate(() => localStorage.getItem("family-chess:game"));
+    release();
+    // the new version takes over now, but the page is not loaded again under the kept game
+    await expect.poll(() => waitingVersion(page), { timeout: 20_000 }).toBe(false);
+    await page.waitForTimeout(1500);
+    expect(await sameLoad(page)).toBe(true);
+    expect(await versionOf(page)).toBe("A");
+    await expect(page.locator("#kept-game")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("family-chess:game"))).toBe(saved);
+    expect(await page.evaluate(() => sessionStorage.getItem("family-chess:after-update"))).toBeNull();
+  } finally {
+    await context.close();
+    await site.stop();
+  }
+});
+
 test("C4 update (fresh review 9): with B waiting, a third version C arrives and replaces it; \"Use it now\" brings in C, its cache is whole and it works offline", async ({ browser }) => {
   test.setTimeout(120_000);
   const { site, context, page, switchTo } = await setUp(browser);

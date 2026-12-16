@@ -122,3 +122,25 @@ test("2j C3 kept game (fresh review): a warning's circle after Show me is drawn 
   await expect(page.locator("#board .marker-circle-danger")).toHaveCount(1);
   expect(await savedText(page)).toBe(kept);
 });
+
+test("2j C3 kept game (fresh review): the player's move time stops counting while the game is kept", async ({ page }) => {
+  test.setTimeout(90_000);
+  await openCoached(page, { startFen: START_FEN });
+  await waitForPlayerTurn(page);
+  const started = Date.now();
+  await page.locator("#game-back").click();
+  await screenIs(page, "setup");
+  const left = Date.now();
+  await page.waitForTimeout(4000);
+  await page.locator("#kept-continue").click();
+  await screenIs(page, "game");
+  const back = Date.now();
+  await drag(page, "e2", "e4");
+  const moved = Date.now();
+  await expect.poll(async () => JSON.parse(await savedText(page)).coach.moveTimes[0], { timeout: 10_000 }).not.toBeNull();
+  const time = JSON.parse(await savedText(page)).coach.moveTimes[0];
+  console.log(`move time saved ${time} ms; on the game screen about ${left - started + (moved - back)} ms; kept ${back - left} ms`);
+  // the 4 seconds or more kept on the start screen are not counted
+  expect(back - left).toBeGreaterThanOrEqual(4000);
+  expect(time).toBeLessThan(moved - started - 2500);
+});

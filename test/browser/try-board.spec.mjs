@@ -258,3 +258,30 @@ test("2j C1 lesson (fresh review): a tapped wrong try whose animation never ends
   expect(await drawn(page)).toBe(placement(fen));
   await expect(page.locator("#board")).toHaveAttribute("data-board", placement(fen));
 });
+
+// After the Phase 2j fresh review: an answer still on its way for a moment that has gone is never set
+// over the next moment. Show me starts the answer (the board back, then the better move played);
+// Next, pressed in the same moment, opens the next moment; the answer's later steps must set nothing.
+test("2j C1 lesson (fresh review): Show me, then Next at once: the next moment's position stays on the board", async ({ page }) => {
+  test.setTimeout(60_000);
+  await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+  await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+  await page.locator("#see-lesson").click();
+  await page.locator("#lesson-next").click();
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+  await drag(page, "a2", "a3");
+  await expect(page.locator("#lesson-show-me")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+  expect(Number(await page.locator("#review").getAttribute("data-moments"))).toBeGreaterThanOrEqual(2);
+  await page.evaluate(() => {
+    document.querySelector("#lesson-show-me").click();
+    document.querySelector("#lesson-next").click();
+  });
+  await expect(page.locator("#lesson-heading")).toHaveText(/^Moment 2 of /);
+  const next = await page.locator("#review").getAttribute("data-fen");
+  await page.waitForTimeout(2500);
+  await expect(page.locator("#review")).toHaveAttribute("data-fen", next);
+  expect(await drawn(page)).toBe(placement(next));
+  await expect(page.locator("#board")).toHaveAttribute("data-board", placement(next));
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+});
