@@ -852,17 +852,20 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     its drawing, so a drawing behind the model is never repaired, which fits his report (the words had
     changed, the piece had not). `public/js/board-show.js` (`showOnBoard`) sets every position on the
     try boards (the lesson, practice cards, the mate line, and puzzles' take-back, flagged): it waits
-    one task (a try is judged inside the board's own move handler, before the board moves the piece),
+    for a microtask (a try is judged inside the board's own move handler, before the board moves the
+    piece; it waited one task until the CI fix of 2026-12-16 below),
     does nothing for a screen, moment or card that has gone, sets the position, and once the board is
     idle (or its drawing has not finished within the animation plus 1 s) compares the pieces drawn
-    with the model and draws them again with `view.redrawPieces()` if they differ; it writes `#board`
+    with the model and draws them again with `view.redrawPieces()` if they differ (changed 2026-12-16
+    after the fresh review: where each piece is really drawn, and always when not finished in time;
+    see below); it writes `#board`
     `data-board` every time. The wrong try glides back (the board's 150 ms) as soon as it is judged
     (the 600 ms pause and the snap went); the words for the next try come with the board back. Before
     the answer, the board glides back too; a try whose search fails is taken back before the answer's
     arrows. Tests read the board's drawn SVG, on a 412x915 touch screen with taps and on a computer
     with a drag (`test/browser/try-board.spec.mjs`); the redraw guard is proved by a broken copy of the
     vendored board whose `setPosition` draws nothing (`docs/phases/phase-2j-fail-first.mjs`, G01, G02).
-  - The practice offer has no number: "Some of your mistakes are ready to practise." with "Practise"
+  - The practice offer has no number (one card due: see the fresh review below): "Some of your mistakes are ready to practise." with "Practise"
     (`START.offer`, also the Practise screen's card); the gold count badge is gone (`.badge` stays in
     the stylesheet only because a Phase 2d contrast test checks its colour); the end of a session
     with more due: "Well done. There are more when you want them: press Back, then Practise.". The
@@ -870,7 +873,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   - The back arrow keeps a game in progress (the owner: "why is it that if I go back to the main
     screen, the game is lost? That's the only way to change the board colour"). No question; the game
     is kept exactly as saved (`view` "home" with a game in progress). The start screen shows "Your
-    game is saved." with "Continue your game" (`HOME`), its form's button reads "New game" (otherwise
+    game is saved." with "Continue your game" (`HOME`; changed 2026-12-16 after the fresh review: the
+    row comes first and names the game, see below), its form's button reads "New game" (otherwise
     "Start"), and pressing it asks "Start a new game? The game you left will be lost." with "Yes, new
     game" and "No, keep it" in its place; choosing a colour, level or the Coach switch alone changes
     nothing; Yes abandons the kept game as New game does. "Yes, new game" is now one template
@@ -898,6 +902,62 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     which can be while the board is still turning back from a puzzle (Phase 2c behaviour); the
     puzzles' take-back now glides, so that moment is about 150 ms longer. A test moves only once the
     board has turned and is drawn.
+  - 2026-12-16, after CI failed on pull request #11 (review.spec C7, "lesson timing 2": `data-try`
+    stayed "waiting" after Try again and the better move). Root cause: Try again and a moment opening
+    switch the board's input on at once, but `showOnBoard` set the position in the board's model one
+    task later (a timer). Chrome handles a press before a waiting timer, so a press that came first
+    found the answer's position (or the final position) on the board: no piece on the square, the
+    move dropped, and the position then set under it. A player tapping at once on a slow phone could
+    lose a move the same way. Fix: `showOnBoard` sets the position in a microtask, which runs once the
+    event's code has finished (the board's own move in a move handler included) and before the
+    browser handles anything else, so the model always holds the position a try is judged on before
+    the next press; the drawing follows in the next frame and is checked as before. Reproduced by
+    making Try again's timer come 150 ms late in a byte-identical copy of review.spec (C7 failed 3 of
+    3 with CI's error; passes with the fix); not reproduced by CPU throttling or a busy machine.
+    New test `test/browser/try-board-race.spec.mjs` (Playwright's clock paused from just before the
+    button is pressed until the move is made, so the press comes before any timer), on a 412x915
+    touch screen and a computer; fail-first R01 and R02 in `docs/phases/phase-2j-fail-first.mjs`
+    (B05's text follows the change; `PW_PORT` runs the copy on another port). Record:
+    `docs/phases/phase-2j-ci-fix.log`. C7 is unchanged.
+  - 2026-12-16, after the Phase 2j fresh review ("merge after fixes"; the overseer's list):
+    * The redraw guard read a piece's `data-square`, which the board changes only when a move's
+      animation ends (it moves the piece by its transform), so a tapped wrong try whose animation
+      never ended stayed drawn on a3 under "Not quite." (the owner's report). It now reads where each
+      piece is drawn (its transform against `view.squareToPoint` and the square's size; a piece faded
+      right out is not drawn, one part faded never matches), and when the board has not finished
+      drawing in time it draws again from the model without comparing. The vendor test checks
+      `squareToPoint`, `squareWidth`, `squareHeight`, the pieces' transform and opacity. The
+      try-board tests read the pieces' screen position (never `data-square`) and also read the
+      drawing every frame; a new test serves the vendored animation file with one line added (test
+      only) so the tapped wrong try's animation never ends, the reviewer's forced case. Fail-first
+      S01 to S06 (S01 and S06 proof runs).
+    * On "Continue your game" the coach draws its marks again: the hint's circle (step 2 on) and
+      arrow (step 3), and a named warning's circle (the start screen and Progress take them away).
+    * Words: one card due reads "A mistake is ready to practise." (`START.oneReady`), two or more
+      "Some of your mistakes are ready to practise."; the end of a session with more due says "There
+      are more when you want them: press Back, then Practise." ("Well done" is the heading only).
+    * The start screen with a game kept: its row comes first, above the form, says which game ("Your
+      {level} game as {colour} is saved.", `HOME.keptText` and `HOME.colours`), with "Continue your
+      game" as the large main button; the form's "New game" is the second button and still asks
+      first. While that question shows, its answers stand in for Continue (hidden until "No, keep
+      it"), so it fits at 320x568, 360x640, 360x740, 412x915 and 1280x800 with 44 px targets.
+    * Tests for the reviewer's surviving mutations: the move time is held while kept
+      (`z-coach-kept.spec.mjs`), an answer for a moment that has gone is never set over the next one
+      (Show me, then Next at once; `try-board.spec.mjs`), and a version that takes over late never
+      reloads a kept game (`z-offline-update.spec.mjs`). Fail-first M01 to M04, W05 to W07, K21 to
+      K24.
+    * Agreed test edits: the offer for one card in `practice.spec.mjs` (C2 "another move is judged")
+      and `practice-fixes.spec.mjs` (C8 "one bad card") and `z-offline-v10.spec.mjs` (one card kept
+      across the update, and its header comment); the end of a session in
+      `practice-fixes.spec.mjs` (N3) and its comment; the kept row's words in `kept-game.spec.mjs` (the
+      first kept-game test) and 360x740 added to its fit sizes; `offer-words.test.mjs`'s words and the
+      code it reads; the Phase 2j `board-show.test.mjs` and `try-board.spec.mjs` read pieces by where
+      they are drawn.
+    * Test hooks: tests may serve a changed copy of a vendored file with `page.route` (the forced
+      animation case only), and may pause Playwright's clock (`page.clock.pauseAt`, the race test).
+    * Record: `docs/phases/phase-2j-ci-fix.log` (the reproduction, the repeated runs, every project
+      and the unit tests) and `docs/phases/phase-2j-fail-first-2.log` (every mutation of the script,
+      run again after these fixes).
 
 ## Conventions
 
