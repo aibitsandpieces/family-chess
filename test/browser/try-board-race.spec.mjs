@@ -65,8 +65,16 @@ async function tapTap(page, uci) {
 // once, with the page's timers held from before the press until the move is made.
 async function pressThenMove(page, way, button, uci) {
   const box = await page.locator(button).boundingBox();
-  const now = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(now + 20);
+  // pause just ahead of the page's clock (it runs on meanwhile, so try again further ahead if passed)
+  for (let ahead = 50; ; ahead *= 2) {
+    const now = await page.evaluate(() => Date.now());
+    try {
+      await page.clock.pauseAt(now + ahead);
+      break;
+    } catch (error) {
+      if (ahead >= 1600 || !/past/.test(String(error))) throw error;
+    }
+  }
   if (way.use.hasTouch) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await way.move(page, uci);
