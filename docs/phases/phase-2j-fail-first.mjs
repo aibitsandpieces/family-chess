@@ -12,6 +12,7 @@
 //   node docs/phases/phase-2j-fail-first.mjs            run every mutation
 //   node docs/phases/phase-2j-fail-first.mjs K01 B02    run chosen mutations
 //   node docs/phases/phase-2j-fail-first.mjs --check    check every mutation still applies
+//   PW_PORT=4273 node docs/phases/phase-2j-fail-first.mjs R01   another port for the browser tests
 // Output: raw test output for each mutation, then a summary.
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -34,6 +35,7 @@ const WORDS = "public/js/review-text.js";
 const VIEW = "public/vendor/cm-chessboard@8.15.8/src/view/ChessboardView.js";
 const BOARD = "public/vendor/cm-chessboard@8.15.8/src/Chessboard.js";
 const V10 = "95b8461";
+const ANIM = "public/vendor/cm-chessboard@8.15.8/src/view/PositionAnimationsQueue.js";
 
 const TOUCH = "a 412x915 touch screen, tapping the piece, then the square";
 const DRAG = "a computer, dragging the piece";
@@ -45,6 +47,8 @@ const C1 = {
   failed: "2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn",
   vendor: "2j C1 board-show: the vendored board still has what board-show.js uses (view.redrawPieces, view.piecesGroup, the pieces' data-square and data-piece, the animation queue)",
   behind: "2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy",
+  drawnWhere: "2j C1 board-show (fresh review): a piece is read where it is drawn, not where its data-square says; a fading or off-board piece never matches",
+  race: (w) => `2j C1 lesson (CI fix): a try made straight after a moment opens, or straight after Try again, counts (${w})`,
 };
 const BOTH = (f) => [f(TOUCH), f(DRAG)];
 const C2 = {
@@ -91,6 +95,15 @@ const NO_GUARD = { file: SHOW, find: `  if (drawnPlacement(board) === modelPlace
   return true;`, replace: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
   return true; // mutation: never drawn again` };
 
+// After the Phase 2j fresh review (16 December 2026): the board's first animation that should take
+// time never ends (the reviewer's forced case: a tapped move whose animation never finishes, so the
+// pawn is drawn on a3 while its data-square still says a2, and nothing after it in the board's queue
+// is ever drawn).
+const STUCK = { file: ANIM, find: "            cancelAnimationFrame(this.frameHandle)\n", replace: "            cancelAnimationFrame(this.frameHandle)\n            if (this.duration > 0 && !window.__stuckOnce) { window.__stuckOnce = true; return } // mutation: this animation never ends\n" };
+// The guard as first pushed: a piece read by its data-square, and no redraw without a difference.
+const BY_ATTRIBUTE = { file: SHOW, find: "    const square = drawnSquare(board, g);", replace: "    const square = g.getAttribute(\"data-square\"); // mutation: read by its attribute" };
+const NO_FORCE = { file: SHOW, find: "  redrawIfBehind(board, !inTime);", replace: "  redrawIfBehind(board); // mutation: never drawn again without a difference" };
+
 const MUTATIONS = [
   // C1: the try boards
   { id: "B01", what: "The lesson does not take a wrong try back before the second try", edits: [{ file: REVIEW, find: `    if (tries < 2) {
@@ -107,11 +120,20 @@ const MUTATIONS = [
   { id: "B04", what: "A try whose search fails is not taken back before the answer's arrows", edits: [{ file: REVIEW, find: `      await showOnBoard(board, m.fenBefore, { animated: true, still: () => my === token && open });
       if (my !== token || !open) return;
       reveal(m, "failed");`, replace: `      reveal(m, "failed");` }], run: browser("try-board.spec.mjs", "cannot be checked"), fails: [C1.failed] },
-  { id: "B05", what: "The take-back is set inside the board's own move handler (before the board has moved the piece)", edits: [{ file: SHOW, find: "  await wait(0);\n  if (!still()) return;", replace: "  if (!still()) return;" }], run: browser("try-board.spec.mjs", "mate line"), fails: BOTH(C1.mate) },
+  { id: "B05", what: "The take-back is set inside the board's own move handler (before the board has moved the piece)", edits: [{ file: SHOW, find: "  await Promise.resolve();\n  if (!still()) return;", replace: "  if (!still()) return;" }], run: browser("try-board.spec.mjs", "mate line"), fails: BOTH(C1.mate) },
+  // After CI on pull request #11 (16 December 2026): a move made straight after Try again, or straight
+  // after a moment opens, must count. Both put the board's input on at once; the position must be in
+  // the board's model before the browser can handle the next press.
+  { id: "R01", what: "The position is set one task later again (Version 11 as first pushed): a press handled first is judged against the old position and lost", edits: [{ file: SHOW, find: "  await Promise.resolve();\n  if (!still()) return;", replace: "  await wait(0);\n  if (!still()) return;" }], run: browser("try-board-race.spec.mjs", ""), fails: BOTH(C1.race) },
+  { id: "R02", what: "Only Try again sets its position one task later (a moment opening is right)", edits: [{ file: REVIEW, find: "    showOnBoard(board, m.fenBefore, { still: () => my === token && open });\n    tries = 0;", replace: "    setTimeout(() => showOnBoard(board, m.fenBefore, { still: () => my === token && open }), 0);\n    tries = 0;" }], run: browser("try-board-race.spec.mjs", ""), fails: BOTH(C1.race) },
   // C1: the redraw guard, proved by a board whose drawing falls behind its model
   { id: "G01", what: "PROOF: the vendored board's setPosition draws nothing; with the guard the try boards are still drawn right", expect: "pass", edits: [DRAWING_BEHIND], run: browser("try-board.spec.mjs", "") , fails: [] },
   { id: "G02", what: "The same broken board without the guard (never drawn again)", edits: [DRAWING_BEHIND, NO_GUARD], run: browser("try-board.spec.mjs", ""), fails: [...BOTH(C1.lesson), ...BOTH(C1.showMe), ...BOTH(C1.card), ...BOTH(C1.mate), C1.failed] },
   { id: "G03", what: "The guard never draws again (unit)", edits: [NO_GUARD], run: unit("board-show.test.mjs"), fails: [C1.behind] },
+  { id: "S01", what: "PROOF: the first animation that takes time never ends (a tapped wrong try stays drawn on its square); the try boards are still drawn right", expect: "pass", edits: [STUCK], run: browser("try-board.spec.mjs", ""), fails: [] },
+  { id: "S02", what: "The same stuck animation with the guard as first pushed (data-square, no forced redraw)", edits: [STUCK, BY_ATTRIBUTE, NO_FORCE], run: browser("try-board.spec.mjs", ""), fails: [] },
+  { id: "S03", what: "A piece read by its data-square (unit)", edits: [BY_ATTRIBUTE], run: unit("board-show.test.mjs"), fails: [C1.drawnWhere] },
+  { id: "S04", what: "No forced redraw (unit)", edits: [{ file: SHOW, find: "  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;", replace: "  if (drawnPlacement(board) === modelPlacement(board)) return false;" }], run: unit("board-show.test.mjs"), fails: [C1.drawnWhere] },
   { id: "G04", what: "A new cm-chessboard without redrawPieces (a bump that breaks the guard)", edits: [{ file: VIEW, find: "    redrawPieces(squares = this.chessboard.state.position.squares) {", replace: "    drawAllPieces(squares = this.chessboard.state.position.squares) {" }], run: unit("board-show.test.mjs"), fails: [C1.vendor] },
   // C2: the practice offer's words
   { id: "W01", what: "The offer counts again", edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 2 mistakes to practise.",' }], run: browser("practice.spec.mjs practice-fixes.spec.mjs", "offers practice only|another move is judged|one bad card"), fails: [C2.offer, C2.offer2, C2.offer3] },
@@ -169,6 +191,8 @@ function freshCopy(id) {
   const dir = mkdtempSync(join(repo, "scratch", `fail-first-${id}-`));
   execFileSync("bash", ["-c", `git -C "${repo}" archive HEAD | tar -x -C "${dir}"`]);
   symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"));
+  // PW_PORT: run the copy's browser tests on another port when 4173 is taken by another run.
+  if (process.env.PW_PORT) applyEdit(dir, { file: "playwright.config.mjs", find: "const PORT = 4173;", replace: `const PORT = ${Number(process.env.PW_PORT)};` });
   return dir;
 }
 
