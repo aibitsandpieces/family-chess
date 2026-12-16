@@ -1,0 +1,264 @@
+// Phase 2j (Version 11) fail-first evidence.
+//
+// For every new or changed test of Phase 2j, this script shows that it FAILS against a deliberately
+// broken copy of the code. Each mutation is applied to a fresh throwaway copy of the committed code
+// (git archive HEAD into scratch/, which is never committed), never to the repo itself, and nothing
+// broken is ever committed. The same runner as docs/phases/phase-2h-fail-first.mjs, plus proof runs
+// (expect: "pass"): the redraw guard is proved by breaking the vendored board so that setPosition
+// changes its model but draws nothing (the drawing falls behind the model, as on the owner's Pixel),
+// which the try-board tests must survive with the guard (G01) and fail without it (G02).
+//
+// Usage (from the repo root):
+//   node docs/phases/phase-2j-fail-first.mjs            run every mutation
+//   node docs/phases/phase-2j-fail-first.mjs K01 B02    run chosen mutations
+//   node docs/phases/phase-2j-fail-first.mjs --check    check every mutation still applies
+// Output: raw test output for each mutation, then a summary.
+
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync as copy, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+const repo = process.cwd();
+const NODE = process.execPath;
+const unit = (file) => [NODE, "--test", "--test-timeout=60000", `test/unit/${file}`];
+const browser = (files, grep, project = "game") => ["npx", "playwright", "test", ...files.split(" ").map((f) => `test/browser/${f}`), "--reporter=list", "--no-deps", `--project=${project}`, ...(grep ? ["-g", grep] : [])];
+
+const APP = "public/js/app.js";
+const REVIEW = "public/js/review-screen.js";
+const PRACTICE = "public/js/practice-screen.js";
+const MATE = "public/js/mate-line-screen.js";
+const SHOW = "public/js/board-show.js";
+const TIMERS = "public/js/timers.js";
+const COACH = "public/js/coach-screen.js";
+const WORDS = "public/js/review-text.js";
+const VIEW = "public/vendor/cm-chessboard@8.15.8/src/view/ChessboardView.js";
+const BOARD = "public/vendor/cm-chessboard@8.15.8/src/Chessboard.js";
+const V10 = "95b8461";
+
+const TOUCH = "a 412x915 touch screen, tapping the piece, then the square";
+const DRAG = "a computer, dragging the piece";
+const C1 = {
+  lesson: (w) => `2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (${w})`,
+  showMe: (w) => `2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (${w})`,
+  card: (w) => `2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (${w})`,
+  mate: (w) => `2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (${w})`,
+  failed: "2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn",
+  vendor: "2j C1 board-show: the vendored board still has what board-show.js uses (view.redrawPieces, view.piecesGroup, the pieces' data-square and data-piece, the animation queue)",
+  behind: "2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy",
+};
+const BOTH = (f) => [f(TOUCH), f(DRAG)];
+const C2 = {
+  words: "2j C2 practice offer: the words, with no number and nothing to fill in",
+  badge: "2j C2 practice offer: no count badge on the page, and no count written into the offer or the Practise card",
+  offer: "C1 practice: the start screen offers practice only when cards are due",
+  offer2: "C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day",
+  offer3: "C8 practice review S2: one bad card is dropped and the other cards and the cleared count are kept",
+  more: "C2 practice review N3: the end of a session says more are waiting when cards are still due",
+};
+const C3 = {
+  back: "2j C3 kept game: the back arrow keeps a game in progress with no question; Continue opens it exactly as it was, and it plays on",
+  colour: "2j C3 kept game: a board colour chosen while the game is kept shows when it is continued",
+  extras: "2j C3 kept game: practice cards, puzzles and checkmate practice while the game is kept never change the saved game, and Continue draws the game again",
+  ask: "2j C3 kept game: New game while a game is kept asks first; No keeps it; Yes abandons it and starts the game chosen",
+  reload: "2j C3 kept game: a reload with a game kept opens the game screen, as with any game in progress",
+  fits: (s) => `2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at ${s}`,
+  coach: "2j C3 kept game: the coach's engines stop while the game is kept and start again on Continue; the coach's counts and the hint showing are unchanged",
+  offline: "2j C3 kept game: with a game in progress kept on the start screen, a waiting version is not offered and the page is not loaded again",
+  watch: "2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden",
+  pause: "2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released",
+  tabs: "C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it",
+};
+const V = {
+  number: "C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 11",
+  start: (s) => `C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at ${s}`,
+  update: '2j update: from Version 10 to Version 11 through "Use it now"; everything saved is kept, the practice offer has no number, and Version 11 then works offline, keeping a game in progress behind the back arrow',
+};
+const FIT_SIZES = ["320x568", "360x640", "412x915", "1280x800"];
+const LINE_SIZES = ["320x568", "360x640", "390x844", "412x915", "1280x800", "360x740"];
+const KEPT_ALL = [C3.back, C3.colour, C3.extras, C3.ask, C3.reload, ...FIT_SIZES.map(C3.fits)];
+
+// The vendored board draws nothing when its position is set (setPosition changes the model only): the
+// drawing falls behind the model, as the owner saw. Only board-show.js's guard can repair it.
+const DRAWING_BEHIND = { file: BOARD, find: `        return this.positionAnimationsQueue.enqueuePositionChange(positionFrom, this.state.position.clone(), animated)
+    }
+
+    async setOrientation`, replace: `        return Promise.resolve() // mutation: the drawing is never updated
+    }
+
+    async setOrientation` };
+const NO_GUARD = { file: SHOW, find: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
+  board.view.redrawPieces();
+  return true;`, replace: `  if (drawnPlacement(board) === modelPlacement(board)) return false;
+  return true; // mutation: never drawn again` };
+
+const MUTATIONS = [
+  // C1: the try boards
+  { id: "B01", what: "The lesson does not take a wrong try back before the second try", edits: [{ file: REVIEW, find: `    if (tries < 2) {
+      await showOnBoard(board, m.fenBefore, { animated: true, still: () => my === token && open });
+      if (my !== token || !open) return;
+      waitForTry(m);`, replace: `    if (tries < 2) {
+      waitForTry(m);` }], run: browser("try-board.spec.mjs", "lesson"), fails: [...BOTH(C1.lesson), ...BOTH(C1.showMe)] },
+  { id: "B02", what: "A practice card does not take a wrong try back before the second try", edits: [{ file: PRACTICE, find: `    await showOnBoard(board, c.m.fenBefore, { animated: true, still: () => my === token });
+    if (my !== token) return;
+    if (tries < 2) {`, replace: `    if (tries < 2) {` }], run: browser("try-board.spec.mjs", "practice card"), fails: BOTH(C1.card) },
+  { id: "B03", what: "The mate line does not take a wrong checkmate try back", edits: [{ file: MATE, find: `    // Phase 2j: the wrong try glides back at once (it used to snap back after a 600 ms pause)
+    await showOnBoard(board, afterReply, { animated: true, still: () => !gone(my) });
+    if (gone(my)) return;`, replace: "" }], run: browser("try-board.spec.mjs", "mate line"), fails: BOTH(C1.mate) },
+  { id: "B04", what: "A try whose search fails is not taken back before the answer's arrows", edits: [{ file: REVIEW, find: `      await showOnBoard(board, m.fenBefore, { animated: true, still: () => my === token && open });
+      if (my !== token || !open) return;
+      reveal(m, "failed");`, replace: `      reveal(m, "failed");` }], run: browser("try-board.spec.mjs", "cannot be checked"), fails: [C1.failed] },
+  { id: "B05", what: "The take-back is set inside the board's own move handler (before the board has moved the piece)", edits: [{ file: SHOW, find: "  await wait(0);\n  if (!still()) return;", replace: "  if (!still()) return;" }], run: browser("try-board.spec.mjs", "mate line"), fails: BOTH(C1.mate) },
+  // C1: the redraw guard, proved by a board whose drawing falls behind its model
+  { id: "G01", what: "PROOF: the vendored board's setPosition draws nothing; with the guard the try boards are still drawn right", expect: "pass", edits: [DRAWING_BEHIND], run: browser("try-board.spec.mjs", "") , fails: [] },
+  { id: "G02", what: "The same broken board without the guard (never drawn again)", edits: [DRAWING_BEHIND, NO_GUARD], run: browser("try-board.spec.mjs", ""), fails: [...BOTH(C1.lesson), ...BOTH(C1.showMe), ...BOTH(C1.card), ...BOTH(C1.mate), C1.failed] },
+  { id: "G03", what: "The guard never draws again (unit)", edits: [NO_GUARD], run: unit("board-show.test.mjs"), fails: [C1.behind] },
+  { id: "G04", what: "A new cm-chessboard without redrawPieces (a bump that breaks the guard)", edits: [{ file: VIEW, find: "    redrawPieces(squares = this.chessboard.state.position.squares) {", replace: "    drawAllPieces(squares = this.chessboard.state.position.squares) {" }], run: unit("board-show.test.mjs"), fails: [C1.vendor] },
+  // C2: the practice offer's words
+  { id: "W01", what: "The offer counts again", edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 2 mistakes to practise.",' }], run: browser("practice.spec.mjs practice-fixes.spec.mjs", "offers practice only|another move is judged|one bad card"), fails: [C2.offer, C2.offer2, C2.offer3] },
+  { id: "W02", what: "The offer counts again (unit)", edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 2 mistakes to practise.",' }], run: unit("offer-words.test.mjs"), fails: [C2.words] },
+  { id: "W03", what: "The old words at the end of a session", edits: [{ file: WORDS, find: '  moreWaiting: "Well done. There are more when you want them: press Back, then Practise.",', replace: '  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",' }], run: browser("practice-fixes.spec.mjs", "more are waiting"), fails: [C2.more] },
+  { id: "W04", what: "The count badge is back", edits: [{ file: "public/index.html", find: '<div id="practice-offer" class="offer" data-due="0" hidden>', replace: '<div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span>' }], run: unit("offer-words.test.mjs"), fails: [C2.badge] },
+  // C3: the kept game
+  { id: "K01", what: "The back arrow abandons a game in progress (as Version 10, without the question)", edits: [{ file: APP, find: "ui.gameBack.addEventListener(\"click\", goHome);", replace: "ui.gameBack.addEventListener(\"click\", () => (inProgress() ? showSetup() : goHome()));" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "kept game|unfinished game"), fails: [...KEPT_ALL, C3.tabs] },
+  { id: "K02", what: "Continue takes a move back", edits: [{ file: APP, find: `  board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
+  showPosition();
+  render(); // the coach's engines start again (matchCoachEngines)`, replace: `  board.setOrientation(game.colour === "white" ? COLOR.white : COLOR.black);
+  game.undo();
+  saveGame(storage, game);
+  showPosition();
+  render(); // the coach's engines start again (matchCoachEngines)` }], run: browser("kept-game.spec.mjs", "Continue"), fails: [C3.back, C3.colour, C3.extras] },
+  { id: "K03", what: "Leaving a practice screen writes to the kept game", edits: [{ file: APP, find: `  extra = null; // from now on practice searches are refused`, replace: `  extra = null; // from now on practice searches are refused
+  if (game && !game.isOver()) {
+    game.undoCount++;
+    saveGame(storage, game);
+  }` }], run: browser("kept-game.spec.mjs", "board colour|never change"), fails: [C3.colour, C3.extras] },
+  { id: "K04", what: "New game while a game is kept does not ask", edits: [{ file: APP, find: "  if (kept() && !keptAsk) {", replace: "  if (false && kept() && !keptAsk) {" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "asks first|question|unfinished game"), fails: [C3.ask, ...FIT_SIZES.map(C3.fits), C3.tabs] },
+  { id: "K05", what: "No, keep it abandons the game", edits: [{ file: APP, find: `ui.keptNo.addEventListener("click", () => {
+  keptAsk = false;`, replace: `ui.keptNo.addEventListener("click", () => {
+  showSetup();
+  keptAsk = false;` }], run: browser("kept-game.spec.mjs", "asks first"), fails: [C3.ask] },
+  { id: "K06", what: "The coach's engines keep running while the game is kept", edits: [{ file: APP, find: " && !game.isOver() && view !== \"home\";", replace: " && !game.isOver();" }], run: browser("z-coach-kept.spec.mjs", "", "coach"), fails: [C3.coach] },
+  { id: "K07", what: "Continue forgets the hint showing", edits: [{ file: COACH, find: `  function back() {
+    pauseTimer?.release();`, replace: `  function back() {
+    hint = { step: 0, kind: "" };
+    message = null;
+    pauseTimer?.release();` }], run: browser("z-coach-kept.spec.mjs", "", "coach"), fails: [C3.coach] },
+  { id: "K08", what: "The move time keeps counting while held", edits: [{ file: TIMERS, find: `    hold() {
+      held = true;
+      update();
+    },`, replace: `    hold() {
+      update();
+    },` }], run: unit("timers-hold.test.mjs"), fails: [C3.watch] },
+  { id: "K09", what: "The hint's pause keeps running while held", edits: [{ file: TIMERS, find: `    hold() {
+      held = true;
+      pause();
+    },`, replace: `    hold() {
+    },` }], run: unit("timers-hold.test.mjs"), fails: [C3.pause] },
+  { id: "K10", what: "A waiting version is offered while a game is kept", regen: true, edits: [{ file: APP, find: "  ui.updateOffer.hidden = !home || kept() || Boolean(extra) || !updates.ready();", replace: "  ui.updateOffer.hidden = !home || Boolean(extra) || !updates.ready();" }], run: browser("z-offline-version.spec.mjs", "kept", "offline app"), fails: [C3.offline] },
+  { id: "K11", what: "A reload with a game kept opens the start screen", edits: [{ file: APP, find: "game = loadGame(storage);\n", replace: "game = loadGame(storage);\nif (game && !game.isOver()) view = \"home\";\n" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "reload|unfinished game"), fails: [C3.reload, C3.tabs] },
+  // Version 11
+  { id: "V01", what: "Still Version 10 (version.js of Version 10)", regen: true, edits: [{ file: "public/js/version.js", fromCommit: V10 }], run: unit("release.test.mjs"), fails: [V.number] },
+  { id: "V02", what: "Still Version 10: the version line on the start screen", regen: true, edits: [{ file: "public/js/version.js", fromCommit: V10 }], run: browser("look-2g.spec.mjs", "busiest start screen"), fails: LINE_SIZES.map(V.start) },
+  { id: "U01", what: "This copy still says Version 10, so Version 10 offers nothing new by number", regen: true, edits: [{ file: "public/js/version.js", fromCommit: V10 }], run: browser("z-offline-v10.spec.mjs", "", "offline app"), fails: [V.update] },
+  { id: "U02", what: "Version 11 still counts in the offer (the Version 10 words)", regen: true, edits: [{ file: WORDS, find: '  offer: "Some of your mistakes are ready to practise.",', replace: '  offer: "You have 1 mistake to practise.",' }], run: browser("z-offline-v10.spec.mjs", "", "offline app"), fails: [V.update] },
+];
+
+// Throwaway copies live in the repo's scratch/ folder (never committed: listed in .git/info/exclude).
+function freshCopy(id) {
+  mkdirSync(join(repo, "scratch"), { recursive: true });
+  const dir = mkdtempSync(join(repo, "scratch", `fail-first-${id}-`));
+  execFileSync("bash", ["-c", `git -C "${repo}" archive HEAD | tar -x -C "${dir}"`]);
+  symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"));
+  return dir;
+}
+
+function applyEdit(dir, edit) {
+  const path = join(dir, edit.file);
+  if (edit.remove) return unlinkSync(path);
+  if (edit.copyFrom) return copy(join(dir, edit.copyFrom), path);
+  if (edit.fromCommit) return writeFileSync(path, execFileSync("git", ["-C", repo, "show", `${edit.fromCommit}:${edit.file}`]));
+  if (edit.create !== undefined) {
+    mkdirSync(join(path, ".."), { recursive: true });
+    return writeFileSync(path, edit.create);
+  }
+  const text = readFileSync(path, "utf8");
+  if (edit.find instanceof RegExp) {
+    if (!edit.find.test(text)) throw new Error(`${edit.file}: the pattern is not there: ${edit.find}`);
+    return writeFileSync(path, text.replace(edit.find, edit.replace));
+  }
+  if (edit.append) return writeFileSync(path, text + edit.append);
+  const count = text.split(edit.find).length - 1;
+  if (count !== 1) throw new Error(`${edit.file}: expected the text once, found it ${count} times: ${edit.find}`);
+  writeFileSync(path, text.replace(edit.find, edit.replace));
+}
+
+function failedTests(output) {
+  const names = new Set();
+  for (const line of output.split("\n")) {
+    const tap = line.match(/^\s*not ok \d+ - (.*)$/);
+    if (tap) names.add(tap[1].trim().replace(/\\"/g, '"').replace(/\\#/g, "#"));
+    // the title after the last "›" (a test inside a describe block has one more)
+    const pw = line.match(/✘\s+\d+\s+.*›\s+(.*?)\s+\(\d+(?:\.\d+)?(?:ms|s|m)\)\s*$/);
+    if (pw) names.add(pw[1].trim());
+  }
+  return names;
+}
+
+const args = process.argv.slice(2);
+
+if (args.includes("--check")) {
+  let bad = 0;
+  for (const m of MUTATIONS) {
+    const dir = freshCopy(m.id);
+    try {
+      for (const edit of m.edits) applyEdit(dir, edit);
+      console.log(`${m.id}: applies`);
+    } catch (error) {
+      bad++;
+      console.log(`${m.id}: DOES NOT APPLY: ${error.message}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  console.log(bad ? `${bad} mutation(s) no longer apply` : `all ${MUTATIONS.length} mutations apply`);
+  process.exit(bad ? 1 : 0);
+}
+const chosen = args.length ? MUTATIONS.filter((m) => args.includes(m.id)) : MUTATIONS;
+
+const results = [];
+for (const m of chosen) {
+  const dir = freshCopy(m.id);
+  let output;
+  let status;
+  try {
+    for (const edit of m.edits) applyEdit(dir, edit);
+    if (m.regen) execFileSync(NODE, ["scripts/build-sw.mjs"], { cwd: dir });
+    // GIT_DIR: the Version 10 update test takes Version 10's files from the repo's own history.
+    const r = spawnSync(m.run[0], m.run.slice(1), { cwd: dir, env: { ...process.env, CI: "", GIT_DIR: join(repo, ".git") }, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    output = `${r.stdout}\n${r.stderr}`;
+    status = r.status;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const failed = failedTests(output);
+  const missing = m.fails.filter((name) => !failed.has(name));
+  const passes = /\b(\d+) passed\b|^# pass (\d+)/m.test(output);
+  const verdict = m.expect === "pass"
+    ? (status === 0 && failed.size === 0 && passes ? "PASSED AS EXPECTED" : "DID NOT PASS AS EXPECTED")
+    : (status !== 0 && missing.length === 0 ? "FAILED AS EXPECTED" : "DID NOT FAIL AS EXPECTED");
+  results.push({ id: m.id, verdict, failed: [...failed], missing });
+  const lines = output.split("\n").filter((l) => /^\s*(not ok|ok) \d+ - |✘|✓|^# (tests|pass|fail)|failed|passed/.test(l));
+  console.log(`\n===== ${m.id}: ${m.what}`);
+  const first = [m.regen && "worker list written again"].filter(Boolean);
+  console.log(`command: ${m.run.map((a) => (a === NODE ? "node" : a)).join(" ")}${first.length ? `  (first: ${first.join(", ")})` : ""}`);
+  console.log(`exit code: ${status}`);
+  console.log(lines.join("\n"));
+  if (m.expect === "pass") console.log(`expected to pass (a proof run): ${verdict}`);
+  else console.log(`expected to fail: ${m.fails.length} test(s); ${verdict}${missing.length ? `; did not fail: ${missing.join(" | ")}` : ""}`);
+}
+
+console.log("\n===== SUMMARY");
+for (const r of results) console.log(`${r.id}: ${r.verdict}`);
+const bad = results.filter((r) => r.verdict !== "FAILED AS EXPECTED" && r.verdict !== "PASSED AS EXPECTED");
+console.log(bad.length ? `${bad.length} mutation(s) did not behave as expected` : `all ${results.length} mutations behaved as expected (failed, or passed for the proof runs)`);
+process.exit(bad.length ? 1 : 0);
