@@ -181,6 +181,9 @@ test("2j C3 kept game: New game while a game is kept asks first; No keeps it; Ye
   expect(await savedText(page)).toBe(kept);
   // Yes: the kept game goes, and the game chosen starts
   await page.locator("#start").click();
+  // "Yes, new game" ignores presses for 400 ms after the question appears (agreed edit after the
+  // Phase 2j re-check)
+  await page.waitForTimeout(500);
   await page.locator("#kept-yes").click();
   await screenIs(page, "game");
   const now = JSON.parse(await savedText(page));
@@ -252,4 +255,81 @@ test("2j C3 kept game (fresh review): the kept game's row is above the form, nam
   await cont.click();
   await screenIs(page, "game");
   await expect(page.locator("#kept-game")).toBeHidden();
+});
+
+// After the Phase 2j re-check: a quick second tap on New game must never abandon the kept game. When
+// the question opens, Continue hides and the form moves up, so the reviewer's second tap at 412x915
+// (119, 518) landed on "Yes, new game". Now "No, keep it" comes first, under where New game was, and
+// is focused; "Yes, new game" ignores presses for 400 ms after the question appears; and the form
+// itself (a tap on New game, Enter on a choice) never abandons a kept game.
+for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }]) {
+  test.describe(`a ${size.width}x${size.height} touch screen`, () => {
+    test.use({ viewport: size, hasTouch: true, isMobile: true });
+    for (const where of ["the centre of New game", "the reviewer's point (119, 518)"]) {
+      test(`2j C3 kept game (re-check): two quick taps at ${where} never lose the kept game (${size.width}x${size.height})`, async ({ page }) => {
+        await openKept(page);
+        await page.locator("#game-back").click();
+        await screenIs(page, "setup");
+        const kept = await savedText(page);
+        let x = 119;
+        let y = 518;
+        if (where.startsWith("the centre")) {
+          const box = await page.locator("#start").boundingBox();
+          x = box.x + box.width / 2;
+          y = box.y + box.height / 2;
+        }
+        await page.touchscreen.tap(x, y);
+        await page.touchscreen.tap(x, y);
+        await page.waitForTimeout(1000);
+        await screenIs(page, "setup");
+        await expect(page.locator("#kept-game")).toBeVisible();
+        expect(await savedText(page)).toBe(kept);
+        // the question shows (or was answered "No"), and "Yes, new game" never holds the focus, so
+        // Enter cannot confirm the loss
+        if (!(await page.locator("#kept-confirm").isVisible())) await expect(page.locator("#start")).toBeVisible();
+        await expect(page.locator("#kept-yes")).not.toBeFocused();
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(600);
+        await screenIs(page, "setup");
+        expect(await savedText(page)).toBe(kept);
+      });
+    }
+  });
+}
+
+test("2j C3 kept game (re-check): Enter on New game, then Enter again at once, keeps the game; the question's safe answer comes first and is focused", async ({ page }) => {
+  await openKept(page);
+  await page.locator("#game-back").click();
+  await screenIs(page, "setup");
+  const kept = await savedText(page);
+  await page.locator("#start").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(800);
+  await screenIs(page, "setup");
+  expect(await savedText(page)).toBe(kept);
+  await expect(page.locator("#kept-game")).toBeVisible();
+  // the second Enter answered "No, keep it"; ask again and look at the question
+  await page.locator("#start").click();
+  await expect(page.locator("#kept-confirm")).toBeVisible();
+  await expect(page.locator("#kept-no")).toBeFocused();
+  const no = await page.locator("#kept-no").boundingBox();
+  const yes = await page.locator("#kept-yes").boundingBox();
+  expect(no.x).toBeLessThan(yes.x);
+  // Enter on a choice in the form while the question shows never starts a new game
+  await page.locator("#setup input[value=black]").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  await screenIs(page, "setup");
+  expect(await savedText(page)).toBe(kept);
+  // a press on Yes as soon as the question appears is ignored; a later one starts the new game
+  await page.locator("#kept-no").click();
+  await page.locator("#start").click();
+  await page.locator("#kept-yes").click();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(kept);
+  await screenIs(page, "setup");
+  await page.locator("#kept-yes").click();
+  await screenIs(page, "game");
+  expect(await savedText(page)).not.toBe(kept);
 });

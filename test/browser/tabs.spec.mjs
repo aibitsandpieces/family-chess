@@ -79,6 +79,9 @@ test("C5 tabs: never on an unfinished game's screen; its back arrow keeps the ga
   await page.locator("#game-back").click();
   await page.locator("#start").click();
   await expect(page.locator("#kept-confirm-text")).toHaveText("Start a new game? The game you left will be lost.");
+  // "Yes, new game" ignores presses for 400 ms after the question appears (agreed edit after the
+  // Phase 2j re-check)
+  await page.waitForTimeout(500);
   await page.locator("#kept-yes").click();
   await screenIs(page, "game");
   await expect(tabs(page)).toBeHidden();
