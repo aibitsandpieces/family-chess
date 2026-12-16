@@ -1,0 +1,110 @@
+Phase 2j (Version 11): the CI failure on pull request #11 and the fresh review's fixes, 16 December 2026.
+Raw output, trimmed to the result lines. Machine: 2 CPUs, shared with other sessions' test runs.
+
+=== CI job 153064228331, project "lesson timing 2" (from gh api .../jobs/153064228331/logs)
+  ✘  344 [lesson timing 2] › test/browser/review.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (13.5s)
+  ✓  345 [lesson timing 2] › test/browser/review.spec.mjs:154:1 › C9 the lesson is kept after a reload without looking at the game again; corrupt saved lesson data is thrown away (3.7s)
+  ✓  346 [lesson timing 2] › test/browser/review.spec.mjs:181:1 › C10 a game with no mistakes found shows the encouraging message and one good point (687ms)
+  ✓  347 [lesson timing 2] › test/browser/review.spec.mjs:195:1 › C10 a lost game with no mistakes found gets the softer message (722ms)
+  ✓  348 [lesson timing 2] › test/browser/review.spec.mjs:204:1 › C8 the lesson starts after a resignation in a game played on the board (1.7s)
+  ✓  349 [lesson timing 2] › test/browser/review.spec.mjs:217:1 › C8 if the engine cannot load, the lesson says the computer could not look at the game (22.3s)
+  1) [lesson timing 2] › test/browser/review.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" 
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Locator:  locator('#review')
+    Expected: "right"
+    Received: "waiting"
+    Timeout:  10000ms
+    Call log:
+      - Expect "toHaveAttribute" locator('#review') with timeout 10000ms
+      - waiting for locator('#review')
+        24 × locator resolved to <section id="review" data-half="" data-mate="" class="review" data-defence="" data-moments="2" data-mate-try="" data-line-step="" data-try="waiting" data-step="moment" data-mate-state="" data-defence-by="" data-played="a2a3" data-better="g4g3" data-review="ready" aria-label="Lesson" data-progress="3/3" data-revealed="true" data-last-try="h2h3" data-fast-note="false" data-lesson="unprotected" data-moment-type="unprotected" data-fen="rnbqkbnr/ppp2ppp/8/3pp3/4P1Q1/8/PPPP1PPP/RNB1KBNR w KQkq - 0 3" data-ga…>…</section>
+           - unexpected value "waiting"
+      142 |   await page.locator("#try-again").click();
+      143 |   await drag(page, better.slice(0, 2), better.slice(2, 4));
+    > 144 |   await expect(review(page)).toHaveAttribute("data-try", "right", { timeout: 10_000 });
+          |                              ^
+      145 |   await expect(page.locator("#try-feedback")).toHaveText("That's it!");
+      146 |   // and a different safe queen retreat, which the engine rates as not losing material
+      147 |   await page.locator("#try-again").click();
+        at /home/runner/work/family-chess/family-chess/test/browser/review.spec.mjs:144:30
+    Error Context: test-results/review-C7-Try-again-a-wron-bbdb8-better-move-gets-That-s-it--lesson-timing-2/error-context.md
+  1 failed
+    [lesson timing 2] › test/browser/review.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" 
+  92 did not run
+  348 passed (7.5m)
+
+=== Tried first, did NOT reproduce (the real C7, unchanged code 9ec5f0e)
+C7 x20 on the busy machine: 20 passed. C7 x10 with Chromium's CPU throttled 4x: 10 passed. C7 x10 at 12x: 10 passed.
+C7 x20 on one CPU shared with two busy loops (taskset): 20 passed. Busy frames after Try again (300 ms, then 30 ms frames for 1.5 s): 5 + 5 passed.
+Measured (rate 1): Try again's 0 ms timer ran 9 to 13 ms after the click; the drag's press 46 to 52 ms after it. At 6x: 22 to 35 ms and 120 to 161 ms.
+
+=== Reproduced: docs/phases/phase-2j-ci-repro.mjs --at 9ec5f0e (Try again's timers 150 ms late; C7 byte for byte)
+code: 9ec5f0e; Try again's timers 150 ms late; repeat 3; -g C7 Try again
+  ✘  1 [late timer] › scratch/ci-repro-eGfiRt/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (15.2s)
+  ✘  2 [late timer] › scratch/ci-repro-eGfiRt/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (16.0s)
+  ✘  3 [late timer] › scratch/ci-repro-eGfiRt/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (16.0s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "right"
+    Received: "waiting"
+        at scratch/late/review-late.spec.mjs:144:30
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "right"
+    Received: "waiting"
+        at scratch/late/review-late.spec.mjs:144:30
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "right"
+    Received: "waiting"
+        at scratch/late/review-late.spec.mjs:144:30
+  3 failed
+exit code: 1
+
+=== The same with the fix (working tree)
+code: working tree; Try again's timers 150 ms late; repeat 3; -g C7 Try again
+  ✓  1 [late timer] › scratch/ci-repro-1PALQ0/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (5.9s)
+  ✓  2 [late timer] › scratch/ci-repro-1PALQ0/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (5.9s)
+  ✓  3 [late timer] › scratch/ci-repro-1PALQ0/late/review-late.spec.mjs:119:1 › C7 Try again: a wrong move gets one more try, then the answer; the better move gets "That's it!" (5.9s)
+  3 passed (19.1s)
+exit code: 0
+
+=== Fix, then review.spec x20 with Try again's timers 150 ms late (the whole file, 8 tests a round), final code
+  ✘  113 [throttled] › ../../../tmp/fcfix/spec/late-150-review.spec.mjs:26:1 › C8 the lesson for a 40-move game is ready within 20 seconds, with progress, and the page never freezes (20.8s)
+  1 failed
+  159 passed (19.9m)
+C7 passed 20 of 20.
+    Expected: < 20000
+    Received:   20126
+(the one C8 is the 40-move lesson's 20 s limit, 20126 ms, while another session's tests ran; it does not press Try again)
+Earlier round on the first fix (6fc324d):     Error: expect(locator).toHaveAttribute(expected) failed   2 failed   158 passed (20.9m)  C7 20 of 20; the two C8 failures the same 20 s limit.
+
+=== The real "lesson timing 2" project x5, unchanged review.spec, final code
+lesson for 80 half-moves ready in 11381 ms; progress steps seen 27; longest frame wait 19 ms
+lesson for 80 half-moves ready in 12084 ms; progress steps seen 28; longest frame wait 16 ms
+lesson for 80 half-moves ready in 11700 ms; progress steps seen 27; longest frame wait 18 ms
+lesson for 80 half-moves ready in 12748 ms; progress steps seen 27; longest frame wait 13 ms
+lesson for 80 half-moves ready in 11778 ms; progress steps seen 26; longest frame wait 19 ms
+  40 passed (4.7m)
+
+=== try-board, try-board-race, practice, practice-fixes, mate-line specs x3 (before the race test's clock fix)
+    Error: clock.pauseAt: Error: Cannot fast-forward to the past
+  1 failed
+  221 passed (7.2m)
+The one failure was the race test's own clock.pauseAt ("Cannot fast-forward to the past"); fixed, then:
+try-board-race.spec x10: 20 passed (1.0m)
+
+=== Every Playwright project once (before the update test's agreed edit)
+  1 failed
+  450 passed (17.3m)
+exit 1
+  ✘  445 [offline app] › test/browser/z-offline-v10.spec.mjs:55:1 › 2j update: from Version 10 to Version 11 through "Use it now"; everything saved is kept, the practice offer has no number, and
+Its one failure: z-offline-v10 expected the old offer words; the Version 10 save has one card, so it now reads "A mistake is ready to practise." (agreed edit); rerun: 1 passed.
+
+=== Unit tests (npm run test:unit, final code)
+# tests 356
+# pass 356
+# fail 0
+
+=== Fail-first (docs/phases/phase-2j-fail-first-2.log, every mutation run again)
+47 mutations: 44 failed as expected, the 3 proof runs (G01, S01, S06) passed as expected.
+New this round: R01, R02 (the race); S01 to S06 (the guard reads where pieces are drawn); W05 to W07
+(the words); M01 to M04 (the coach's marks and the reviewer's surviving mutations); K21 to K24 (the
+kept game's row). Changed: B05, NO_GUARD (G02, G03), W01, W03, U02 follow the changed code and words.
