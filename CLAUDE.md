@@ -958,6 +958,34 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     * Record: `docs/phases/phase-2j-ci-fix.log` (the reproduction, the repeated runs, every project
       and the unit tests) and `docs/phases/phase-2j-fail-first-2.log` (every mutation of the script,
       run again after these fixes).
+  - 2026-12-16, after the Phase 2j re-check ("merge after fixes"; the overseer's decisions):
+    * A quick second tap on the start screen's New game, with a game kept, could abandon it: the
+      question opens with Continue hidden, the form moves up, and "Yes, new game" lay under the second
+      tap (412x915: New game y 506 to 558, Yes y 490 to 534); focus also went to Yes, so Enter confirmed
+      the loss. Flagged, a change from the agreed order (Q9: "Yes, new game" and "No, keep it"): the
+      question now shows "No, keep it" first, as the main (green) button, wider (3 to 2) so it lies
+      under the middle of the New game it replaces, and focused; "Yes, new game" ignores presses for
+      400 ms after the question appears (`KEPT_YES_WAIT_MS`; an ignored press puts the focus back on
+      No); and the form itself (New game again, Enter on a choice) only ever opens the question, so
+      only Yes abandons a kept game. Fits with 44 px targets at 320x568, 360x640, 360x740, 412x915 and
+      1280x800 (the fit test). On a phone under 760 px high New game shares a row with the Coach switch,
+      so a second tap at its middle lands on the question's words (nothing happens). Tests: two real
+      touchscreen taps at New game's centre and at (119, 518), at 412x915 and 360x640, and Enter twice
+      at once, in `kept-game.spec.mjs`. Agreed test edits: the two tests that press Yes
+      (`kept-game.spec.mjs` "asks first" and `tabs.spec.mjs` C5) wait 500 ms first. Fail-first Q01 to
+      Q05.
+    * A dragged wrong try with the board's drawing stuck left a picture of the piece where it was let
+      go: the board draws a dragged piece as its own picture on the page (`.cm-chessboard-draggable-piece`,
+      outside its pieces) and takes it away only once the move is drawn. A forced redraw (not finished
+      in time) now also removes such a picture, never one the player is dragging now
+      (`clearLeftoverDrag`; it uses `view.visualMoveInput`, `isDragging()` and `draggablePiece`, which
+      the vendor test checks). Test: the forced-stuck route with drags (`try-board.spec.mjs`).
+      Fail-first D01, D02.
+    * Known, left as they are (the reviewer's notes 3 and 4): a cosmetic drawing note that was not
+      reproduced; and `#board` `data-board` is not written after a right try (a test hook only; the
+      board itself is right).
+    * Record: `docs/phases/phase-2j-recheck.log`. NO_GUARD (G02, G03) and K04 in the fail-first script
+      follow the changed code.
 
 ## Conventions
 
