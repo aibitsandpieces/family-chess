@@ -17,15 +17,26 @@ const WAYS = [
   { name: "a computer, dragging the piece", use: {}, move: (page, uci) => drag(page, uci.slice(0, 2), uci.slice(2, 4)) },
 ];
 const review = (page) => page.locator("#review");
-// The placement of the pieces the board has drawn (hidden ones are not drawn; two on one square
-// never match a position).
+// The placement of the pieces the board has drawn, where they really are on the screen (hidden ones
+// are not drawn; two on one square, a faded piece or one off the board never match a position).
 const drawn = (page) => page.evaluate(() => {
+  const squares = [...document.querySelectorAll("#board rect[data-square]")].map((r) => [r.dataset.square, r.getBoundingClientRect()]);
   const grid = Array.from({ length: 8 }, () => Array(8).fill(""));
-  for (const g of document.querySelectorAll("#board .pieces > g[data-square][data-piece]")) {
+  let off = "";
+  for (const g of document.querySelectorAll("#board .pieces > g[data-piece]")) {
     if (g.getAttribute("visibility") === "hidden") continue;
-    const sq = g.dataset.square;
     const p = g.dataset.piece;
-    grid[8 - Number(sq[1])]["abcdefgh".indexOf(sq[0])] += p[0] === "w" ? p[1].toUpperCase() : p[1];
+    let letter = p[0] === "w" ? p[1].toUpperCase() : p[1];
+    if (g.style.opacity !== "" && Number(g.style.opacity) < 1) letter = `~${letter}`;
+    const m = g.getScreenCTM();
+    const x = m.e + squares[0][1].width / 2;
+    const y = m.f + squares[0][1].height / 2;
+    const hit = squares.find(([, r]) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
+    if (!hit) {
+      off += letter;
+      continue;
+    }
+    grid[8 - Number(hit[0][1])]["abcdefgh".indexOf(hit[0][0])] += letter;
   }
   return grid.map((row) => {
     let out = "";
@@ -38,7 +49,7 @@ const drawn = (page) => page.evaluate(() => {
       }
     }
     return out + (n || "");
-  }).join("/");
+  }).join("/") + (off ? ` off ${off}` : "");
 });
 const placement = (fen) => fen.split(" ")[0];
 

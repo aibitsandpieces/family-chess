@@ -38,15 +38,31 @@ async function tapTap(page, uci) {
 }
 
 // In the page: the placement of the pieces drawn (hidden ones are not drawn), every new drawing in
-// order, and the drawing at each moment the feedback's words change.
+// order, and the drawing at each moment the feedback's words change. Changed after the Phase 2j fresh
+// review: a piece is placed where it really is on the screen (its group's screen position, against
+// the squares' rectangles), never by its data-square, which the board changes only when a move's
+// animation ends; a piece fading in or out, or off every square, never matches a position.
 const DRAWN = () => {
     window.__drawn = () => {
+      const squares = [...document.querySelectorAll("#board rect[data-square]")].map((r) => [r.dataset.square, r.getBoundingClientRect()]);
       const grid = Array.from({ length: 8 }, () => Array(8).fill(""));
-      for (const g of document.querySelectorAll("#board .pieces > g[data-square][data-piece]")) {
+      let off = "";
+      for (const g of document.querySelectorAll("#board .pieces > g[data-piece]")) {
         if (g.getAttribute("visibility") === "hidden") continue;
-        const sq = g.dataset.square;
         const p = g.dataset.piece;
-        grid[8 - Number(sq[1])]["abcdefgh".indexOf(sq[0])] += p[0] === "w" ? p[1].toUpperCase() : p[1];
+        let letter = p[0] === "w" ? p[1].toUpperCase() : p[1];
+        if (g.style.opacity !== "" && Number(g.style.opacity) < 1) letter = `~${letter}`;
+        const m = g.getScreenCTM();
+        const size = squares[0][1];
+        const x = m.e + size.width / 2;
+        const y = m.f + size.height / 2;
+        const hit = squares.find(([, r]) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
+        if (!hit) {
+          off += letter;
+          continue;
+        }
+        const sq = hit[0];
+        grid[8 - Number(sq[1])]["abcdefgh".indexOf(sq[0])] += letter;
       }
       return grid.map((row) => {
         let out = "";
@@ -59,7 +75,7 @@ const DRAWN = () => {
           }
         }
         return out + (n || "");
-      }).join("/");
+      }).join("/") + (off ? ` off ${off}` : "");
     };
 };
 test.beforeEach(async ({ page }) => {
