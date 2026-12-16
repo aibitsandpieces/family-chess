@@ -179,6 +179,8 @@ let extra = null; // the practice screen open instead of the setup: practice | p
 // its row's button opens it again as it was.
 let view = "game";
 let keptAsk = false; // the start screen asks before a new game replaces the kept one
+let keptAskedAt = 0; // when the question about the kept game appeared (performance.now())
+const KEPT_YES_WAIT_MS = 400; // "Yes, new game" waits this long after the question appears
 // Phase 2f: the service worker's page side (set up at the end, once everything it asks about exists)
 let updates = { ready: () => false, useNow: () => false };
 let moreOpen = false; // the More row (Resign, New game, Close) shows instead of the game buttons
@@ -491,13 +493,23 @@ function continueGame() {
 // Version 11: New game on the start screen while a game is kept asks first; Yes abandons the kept
 // game as New game does, then starts the new one with the choices made.
 function startFromForm() {
-  if (kept() && !keptAsk) {
-    keptAsk = true;
-    refreshStart();
-    render();
-    ui.keptYes.focus();
+  if (kept()) {
+    // after the Phase 2j re-check: only "Yes, new game" ever abandons a kept game; the form (a second
+    // tap on New game, Enter on a choice) only opens the question, with the safe answer focused
+    if (!keptAsk) {
+      keptAsk = true;
+      keptAskedAt = performance.now();
+      refreshStart();
+      render();
+      ui.keptNo.focus();
+    }
     return;
   }
+  newFromForm();
+}
+
+// Version 11: a new game from the form's choices (with a kept game, only after "Yes, new game").
+function newFromForm() {
   keptAsk = false;
   checklist.close();
   turnWatch?.stop();
@@ -1311,7 +1323,14 @@ ui.keptYes.textContent = HOME.keptYes;
 ui.keptNo.textContent = HOME.keptNo;
 ui.keptContinue.addEventListener("click", continueGame);
 ui.keptYes.addEventListener("click", () => {
-  if (keptAsk) startFromForm();
+  // a press in the first moments after the question appears is ignored: a quick second tap on New game
+  // can land on it (after the Phase 2j re-check)
+  if (!keptAsk) return;
+  if (performance.now() - keptAskedAt < KEPT_YES_WAIT_MS) {
+    ui.keptNo.focus(); // the press is ignored, and the safe answer keeps the focus
+    return;
+  }
+  newFromForm();
 });
 ui.keptNo.addEventListener("click", () => {
   keptAsk = false;

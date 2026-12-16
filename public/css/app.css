@@ -283,6 +283,10 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .kept-confirm p { margin: 0; font-weight: 600; }
 .kept-buttons { display: flex; gap: 8px; }
 .kept-buttons button { flex: 1 1 0; min-height: 44px; }
+/* after the Phase 2j re-check: the safe answer first and wider, so it lies under the middle of the New
+   game button it replaces (a quick second tap lands on it) */
+.kept-buttons #kept-no { flex-grow: 3; }
+.kept-buttons #kept-yes { flex-grow: 2; }
 .update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 0 14px; font-size: 14px; }
 .update-offer > span { flex: 1 1 auto; min-width: 0; }
 .update-offer button { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }
