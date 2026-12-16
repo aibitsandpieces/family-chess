@@ -101,9 +101,9 @@ const DRAWING_BEHIND = { file: BOARD, find: `        return this.positionAnimati
     }
 
     async setOrientation` };
-const NO_GUARD = { file: SHOW, find: `  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
+const NO_GUARD = { file: SHOW, find: `  if (force) clearLeftoverDrag(board);
   board.view.redrawPieces();
-  return true;`, replace: `  if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
+  return true;`, replace: `  if (force) clearLeftoverDrag(board);
   return true; // mutation: never drawn again` };
 
 // After the Phase 2j fresh review (16 December 2026): the first animated change on the page ends
@@ -203,7 +203,7 @@ const MUTATIONS = [
     game.undoCount++;
     saveGame(storage, game);
   }` }], run: browser("kept-game.spec.mjs", "board colour|never change"), fails: [C3.colour, C3.extras] },
-  { id: "K04", what: "New game while a game is kept does not ask", edits: [{ file: APP, find: "  if (kept() && !keptAsk) {", replace: "  if (false && kept() && !keptAsk) {" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "asks first|question|unfinished game"), fails: [C3.ask, ...FIT_SIZES.map(C3.fits), C3.tabs] },
+  { id: "K04", what: "New game while a game is kept does not ask", edits: [{ file: APP, find: "function startFromForm() {\n  if (kept()) {", replace: "function startFromForm() {\n  if (false && kept()) {" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "asks first|question|unfinished game"), fails: [C3.ask, ...FIT_SIZES.map(C3.fits), C3.tabs] },
   { id: "K05", what: "No, keep it abandons the game", edits: [{ file: APP, find: `ui.keptNo.addEventListener("click", () => {
   keptAsk = false;`, replace: `ui.keptNo.addEventListener("click", () => {
   showSetup();
