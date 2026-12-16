@@ -81,9 +81,15 @@ async function idleWithin(board, ms) {
 // still(): false once the screen, moment or card this was asked for has gone (nothing is set then).
 export async function showOnBoard(board, fen, { animated = false, still = () => true } = {}) {
   // A try is judged inside the board's own move handler, before the board has moved the piece in its
-  // model (it does that straight after the handler returns, in the same task). Setting the position
-  // before then would be undone by the board's own move, so wait for the next task first.
-  await wait(0);
+  // model (it does that straight after the handler returns, in the same call from the browser's
+  // event). Setting the position before then would be undone by the board's own move, so the position
+  // is set in a microtask: it runs once that event's code has finished (the board's own move
+  // included), and before the browser handles anything else. It used to wait for the next task, but
+  // the callers switch the board's input on at once (Try again, a moment opening), and Chrome handles
+  // a press before a waiting timer: a move made in that gap was judged against the old position and
+  // lost (found by CI on pull request #11). Now the board's model always holds the position the try
+  // is judged on before the next press can be handled; its drawing follows in the next frame.
+  await Promise.resolve();
   if (!still()) return;
   const done = board.setPosition(fen, animated).then(() => true, () => true);
   const limit = (animated ? board.props.style.animationDuration : 0) + STUCK_MS;
