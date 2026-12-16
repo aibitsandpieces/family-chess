@@ -74,6 +74,7 @@ const C3 = {
   marksHint: "2j C3 kept game (fresh review): the hint's circle and arrow are drawn again on Continue, after the start screen and Progress",
   marksWarning: "2j C3 kept game (fresh review): a warning's circle after Show me is drawn again on Continue, after the start screen and Progress",
   moveTime: "2j C3 kept game (fresh review): the player's move time stops counting while the game is kept",
+  above: "2j C3 kept game (fresh review): the kept game's row is above the form, names the game, and Continue is the main button",
   late: "2j C3 kept game (fresh review): when Chrome lets the new version in only after a game has been started and kept on the start screen, the page is never loaded again",
   watch: "2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden",
   pause: "2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released",
@@ -84,7 +85,7 @@ const V = {
   start: (s) => `C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at ${s}`,
   update: '2j update: from Version 10 to Version 11 through "Use it now"; everything saved is kept, the practice offer has no number, and Version 11 then works offline, keeping a game in progress behind the back arrow',
 };
-const FIT_SIZES = ["320x568", "360x640", "412x915", "1280x800"];
+const FIT_SIZES = ["320x568", "360x640", "360x740", "412x915", "1280x800"];
 const LINE_SIZES = ["320x568", "360x640", "390x844", "412x915", "1280x800", "360x740"];
 const KEPT_ALL = [C3.back, C3.colour, C3.extras, C3.ask, C3.reload, ...FIT_SIZES.map(C3.fits)];
 
@@ -161,6 +162,16 @@ const MUTATIONS = [
   { id: "M02", what: "The move time is not held while the game is kept (the reviewer's surviving mutation)", edits: [{ file: APP, find: "    turnWatch?.hold();\n", replace: "" }], run: browser("z-coach-kept.spec.mjs", "move time", "coach"), fails: [C3.moveTime] },
   { id: "M03", what: "An answer for a moment that has gone is set anyway (the reviewer's surviving mutation)", edits: [{ file: SHOW, find: "  await Promise.resolve();\n  if (!still()) return;\n", replace: "  await Promise.resolve();\n" }], run: browser("try-board.spec.mjs", "Next at once"), fails: [C1.gone] },
   { id: "M04", what: "A kept game does not count as in progress for a late takeover (the reviewer's surviving mutation)", regen: true, edits: [{ file: APP, find: "const quietMoment = () => !inProgress() && !extra && !screen.isOpen() && !checklist.isOpen();", replace: "const quietMoment = () => !playing() && !extra && !screen.isOpen() && !checklist.isOpen();" }], run: browser("z-offline-update.spec.mjs", "kept on the start screen", "offline app"), fails: [C3.late] },
+  { id: "K11", what: "The kept game's row below the form again", edits: [
+    { file: "public/index.html", find: `      <!-- Phase 2j: a game in progress kept after the back arrow, above the form (after the fresh review) -->
+      <div id="kept-game" class="kept-row card" hidden><p id="kept-game-text"></p><button type="button" id="kept-continue" class="primary big"></button></div>
+
+`, replace: "" },
+    { file: "public/index.html", find: '        <button type="button" id="last-game" class="row-link" hidden>', replace: '        <div id="kept-game" class="kept-row card" hidden><p id="kept-game-text"></p><button type="button" id="kept-continue" class="primary big"></button></div>\n        <button type="button" id="last-game" class="row-link" hidden>' },
+  ], run: browser("kept-game.spec.mjs", "above the form"), fails: [C3.above] },
+  { id: "K12", what: "The form's New game stays a main button while a game is kept", edits: [{ file: APP, find: '  ui.start.classList.toggle("primary", !keeping);\n', replace: "" }], run: browser("kept-game.spec.mjs", "above the form"), fails: [C3.above] },
+  { id: "K13", what: "The kept game's row does not say which game", edits: [{ file: WORDS, find: '  keptText: "Your {level} game as {colour} is saved.",', replace: '  keptText: "Your game is saved.",' }], run: browser("kept-game.spec.mjs", "above the form|keeps a game in progress"), fails: [C3.above, C3.back] },
+  { id: "K14", what: "Continue stays while the question shows (no room on a short phone)", edits: [{ file: APP, find: "  ui.keptContinue.hidden = keptAsk;\n", replace: "" }], run: browser("kept-game.spec.mjs", "above the form|fits"), fails: [C3.above, C3.fits("320x568"), C3.fits("360x640")] },
   { id: "W04", what: "The count badge is back", edits: [{ file: "public/index.html", find: '<div id="practice-offer" class="offer" data-due="0" hidden>', replace: '<div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span>' }], run: unit("offer-words.test.mjs"), fails: [C2.badge] },
   // C3: the kept game
   { id: "K01", what: "The back arrow abandons a game in progress (as Version 10, without the question)", edits: [{ file: APP, find: "ui.gameBack.addEventListener(\"click\", goHome);", replace: "ui.gameBack.addEventListener(\"click\", () => (inProgress() ? showSetup() : goHome()));" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "kept game|unfinished game"), fails: [...KEPT_ALL, C3.tabs] },
