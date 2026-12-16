@@ -1,0 +1,203 @@
+===== npm run test:patterns
+> family-chess@0.1.0 test:patterns
+> node --test --test-timeout=600000 test/engine/patterns.test.mjs
+TAP version 13
+# unprotected: 22 of 22 found
+# Subtest: C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+ok 1 - C1 patterns (a) left a piece unprotected: finds all 22 fixture positions (at least 10)
+  ---
+  duration_ms: 25560.237226
+  type: 'test'
+  ...
+# Subtest: C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+ok 2 - C2 patterns (a) left a piece unprotected: reports none of the 12 look-alike positions (at least 5)
+  ---
+  duration_ms: 8740.675749
+  type: 'test'
+  ...
+# capture: 14 of 14 found
+# Subtest: C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+ok 3 - C1 patterns (b) missed a free capture: finds all 14 fixture positions (at least 10)
+  ---
+  duration_ms: 6613.215006
+  type: 'test'
+  ...
+# Subtest: C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+ok 4 - C2 patterns (b) missed a free capture: reports none of the 8 look-alike positions (at least 5)
+  ---
+  duration_ms: 1745.532011
+  type: 'test'
+  ...
+# mate: 14 of 14 found
+# Subtest: C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+ok 5 - C1 patterns (c) missed a mate: finds all 14 fixture positions (at least 10)
+  ---
+  duration_ms: 4063.702187
+  type: 'test'
+  ...
+# Subtest: C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+ok 6 - C2 patterns (c) missed a mate: reports none of the 5 look-alike positions (at least 5)
+  ---
+  duration_ms: 291.467117
+  type: 'test'
+  ...
+# Subtest: C1 patterns: every positive fixture records its source
+ok 7 - C1 patterns: every positive fixture records its source
+  ---
+  duration_ms: 0.769126
+  type: 'test'
+  ...
+# Subtest: C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+ok 8 - C6 patterns (a): a queen lost after taking a pawn, with a rook won back later, is never called a queen for a pawn
+  ---
+  duration_ms: 1381.122319
+  type: 'test'
+  ...
+# Subtest: C6 patterns (a): pieces won back are named only when they add up to the loss
+ok 9 - C6 patterns (a): pieces won back are named only when they add up to the loss
+  ---
+  duration_ms: 4099.669626
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52706.578433
+exit 0
+===== npm run test:coach
+> family-chess@0.1.0 test:coach
+> node --test --test-timeout=2400000 test/engine/coach.test.mjs
+TAP version 13
+# Subtest: C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+ok 1 - C4 coach warning: shown for every Phase 2a fixture move that leaves a piece to be won, naming the lesson's piece
+  ---
+  duration_ms: 72643.69596
+  type: 'test'
+  ...
+# warning check after the move: median 257 ms, max 559 ms of 1300 ms (46 moves)
+# Subtest: C4 coach warning: never shown for the Phase 2a look-alike positions
+ok 2 - C4 coach warning: never shown for the Phase 2a look-alike positions
+  ---
+  duration_ms: 32621.031642
+  type: 'test'
+  ...
+# Subtest: C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+ok 3 - C11 coach warning: the check after the move stays within the Beginner budget (1.3 s) here, with at least 30 per cent to spare
+  ---
+  duration_ms: 0.432025
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: mate fixtures give the mate hint with a proved mating move
+ok 4 - C2 coach hints: mate fixtures give the mate hint with a proved mating move
+  ---
+  duration_ms: 3811.502389
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+ok 5 - C2 coach hints: free-capture fixtures give the free-piece hint, marking the capturing piece, never the target
+  ---
+  duration_ms: 6837.286884
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+ok 6 - C2 coach hints: danger fixtures give the danger hint, marking the piece in danger, with a move that keeps it
+  ---
+  duration_ms: 16018.069623
+  type: 'test'
+  ...
+# Subtest: C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+ok 7 - C2 coach hints: opening fixtures give the right reminder; quiet positions give the plain nothing-found hint
+  ---
+  duration_ms: 2374.936797
+  type: 'test'
+  ...
+# Subtest: C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+ok 8 - C3 coach hints: patterns plain code sees but the engine does not confirm give no such hint
+  ---
+  duration_ms: 494.026677
+  type: 'test'
+  ...
+# Subtest: C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+ok 9 - C7 coach nudge: only when the computer's last move left a confirmed free capture (and nothing more urgent)
+  ---
+  duration_ms: 2667.591088
+  type: 'test'
+  ...
+# Subtest: C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge
+ok 10 - C3 coach hints: 500 cp or more behind, the four positions the truth check flagged give no capture or danger hint and no nudge
+  ---
+  duration_ms: 1072.883636
+  type: 'test'
+  ...
+# Subtest: C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+ok 11 - C13 coach wording: a piece that can be taken back is never called free or unprotected (hint and nudge, exact words)
+  ---
+  duration_ms: 967.82571
+  type: 'test'
+  ...
+# C12 idle: warning check after the move: max 565 ms, median 248 ms of 1300 ms; every run: 245 248 225 232 175 302 538 260 259 234 239 188 320 565 247 256 232 256 178 308 554
+# C12 busy: warning check after the move: max 1142 ms, median 488 ms of 1300 ms; every run: 487 566 469 481 356 624 1142 480 525 466 482 356 681 1106 488 516 476 506 356 657 1037
+# Subtest: C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+ok 12 - C12 coach: the same position always gives the same hint and warning, 3 runs idle and 3 with both CPUs busy
+  ---
+  duration_ms: 160195.799457
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 300138.541597
+exit 0
+===== npm run test:legality
+> family-chess@0.1.0 test:legality
+> node --test --test-timeout=3600000 test/engine/legality.test.mjs
+TAP version 13
+# legality beginner: 20 games, about 934 computer moves, all legal. {"engine:checkmate":17,"draw:insufficient":3}
+# Subtest: C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+ok 1 - C7 legality: beginner plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 117279.868003
+  type: 'test'
+  ...
+# legality learner: 20 games, about 496 computer moves, all legal. {"engine:checkmate":20}
+# Subtest: C7 legality: learner plays only legal moves over 20 complete games against a random mover
+ok 2 - C7 legality: learner plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 81858.278638
+  type: 'test'
+  ...
+# legality improver: 20 games, about 378 computer moves, all legal. {"engine:checkmate":20}
+# Subtest: C7 legality: improver plays only legal moves over 20 complete games against a random mover
+ok 3 - C7 legality: improver plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 94632.065817
+  type: 'test'
+  ...
+# legality club: 20 games, about 304 computer moves, all legal. {"engine:checkmate":20}
+# Subtest: C7 legality: club plays only legal moves over 20 complete games against a random mover
+ok 4 - C7 legality: club plays only legal moves over 20 complete games against a random mover
+  ---
+  duration_ms: 146833.83568
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 440803.687263
+exit 0
+DONE
