@@ -17,7 +17,9 @@
 // animation that never ends leaves a piece drawn on one square and named on another (found by the
 // Phase 2j fresh review, a tapped move). A piece fading in or out is not counted as drawn right.
 // That and the other parts read here (view.piecesGroup, view.squareToPoint, view.squareWidth and
-// squareHeight, the pieces' data-piece and transform, positionAnimationsQueue) are internals of
+// squareHeight, the pieces' data-piece and transform, positionAnimationsQueue, and since the re-check
+// view.visualMoveInput with isDragging() and draggablePiece, and the dragged piece's class
+// cm-chessboard-draggable-piece) are internals of
 // cm-chessboard 8.15.8: test/unit/board-show.test.mjs fails if a new version no longer has them.
 // The position is also written to the board's data-board hook every time.
 const STUCK_MS = 1000; // beyond its own animation, how long a position may take to be drawn
@@ -91,11 +93,26 @@ export function boardIdle(board) {
   return !q || (q.queue.length === 0 && !q.workingOnPromise);
 }
 
+// Removes a dragged piece the board has left behind (after the Phase 2j re-check). The board draws a
+// piece being dragged as its own picture on the page, outside its pieces, and takes it away only once
+// its move has been drawn; when its drawing is stuck, the picture stays where the player let go. One
+// the player is dragging right now is never touched. True if one was removed.
+export function clearLeftoverDrag(board) {
+  const input = board.view?.visualMoveInput;
+  if (!input || input.isDragging()) return false;
+  const left = [...document.querySelectorAll(".cm-chessboard-draggable-piece")];
+  for (const element of left) element.remove();
+  input.draggablePiece = null; // so the board does not try to take it away again
+  return left.length > 0;
+}
+
 // Draws the pieces again from the board's model if the drawing differs from it, or always when
-// force is set (the board has not finished drawing in time). True if it did.
+// force is set (the board has not finished drawing in time; then a dragged piece left behind goes
+// too). True if it did.
 export function redrawIfBehind(board, force = false) {
   if (!board.view || !board.state) return false; // the board was destroyed
   if (!force && drawnPlacement(board) === modelPlacement(board)) return false;
+  if (force) clearLeftoverDrag(board);
   board.view.redrawPieces();
   return true;
 }
