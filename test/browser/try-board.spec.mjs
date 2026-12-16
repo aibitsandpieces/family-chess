@@ -88,10 +88,18 @@ async function watch(page, feedbackSelector) {
   await page.evaluate((sel) => {
     window.__seq = [window.__drawn()];
     window.__words = [];
-    new MutationObserver(() => {
+    const record = () => {
       const d = window.__drawn();
       if (window.__seq.at(-1) !== d) window.__seq.push(d);
-    }).observe(document.querySelector("#board .pieces"), { childList: true, subtree: true, attributes: true, attributeFilter: ["visibility", "transform", "style"] });
+    };
+    new MutationObserver(record).observe(document.querySelector("#board .pieces"), { childList: true, subtree: true, attributes: true, attributeFilter: ["visibility", "transform", "style"] });
+    // a piece moved by the board's animation changes only its transform, which the observer may not
+    // be told of, so the drawing is also read every frame
+    const frame = () => {
+      record();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
     const el = document.querySelector(sel);
     new MutationObserver(() => window.__words.push([el.textContent, window.__drawn()])).observe(el, { childList: true, characterData: true, subtree: true });
   }, feedbackSelector);
