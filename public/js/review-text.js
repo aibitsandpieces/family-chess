@@ -144,8 +144,10 @@ export const COACH = {
 
 // The start screen's offers.
 export const START = {
-  // Version 11 (the owner): no number, only an invitation
+  // Version 11 (the owner): no number, only an invitation; one card due reads as one (decided after
+  // the Phase 2j fresh review)
   offer: "Some of your mistakes are ready to practise.",
+  oneReady: "A mistake is ready to practise.",
   practise: "Practise",
   puzzles: "Puzzles",
   mates: "Checkmate practice",
@@ -171,7 +173,7 @@ export const PRACTICE = {
   warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
   doneHeading: "Well done",
   done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
-  moreWaiting: "Well done. There are more when you want them: press Back, then Practise.",
+  moreWaiting: "There are more when you want them: press Back, then Practise.",
   noneDue: "No mistakes to practise today.",
 };
 

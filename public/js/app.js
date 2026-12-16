@@ -718,7 +718,7 @@ function drawChrome() {
   ui.hubMistakes.hidden = !hub;
   if (hub) {
     const due = dueCards(loadCards(storage), today()).length;
-    ui.hubText.textContent = due === 0 ? HOME.noneDue : START.offer;
+    ui.hubText.textContent = due === 0 ? HOME.noneDue : offerWords(due);
     ui.hubPractise.hidden = due === 0;
     ui.hubMistakes.dataset.due = String(due);
   }
@@ -973,12 +973,17 @@ function importFinishedGame() {
   saveGames(storage, addFinishedGame(emptyGames(), entryFor(game, entry.id, entry.date, entry.result)));
 }
 
+// The offer's words: no number; one card due reads as one (after the Phase 2j fresh review).
+function offerWords(due) {
+  return due === 1 ? START.oneReady : START.offer;
+}
+
 // The start screen's offer of practice and the level suggestion.
 function refreshStart() {
   const due = dueCards(loadCards(storage), today()).length;
   ui.practiceOffer.hidden = due === 0;
   ui.practiceOffer.dataset.due = String(due);
-  ui.practiceOfferText.textContent = START.offer; // no number (Version 11, the owner)
+  ui.practiceOfferText.textContent = offerWords(due); // no number (Version 11, the owner)
   // the "last game" row, while a finished game is kept on the start screen
   const last = game?.isOver() && view === "home" ? resultFor(game.result(), game.colour) : null;
   ui.lastGame.hidden = !last;
