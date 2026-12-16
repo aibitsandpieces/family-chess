@@ -11,8 +11,7 @@ import { TEXT, fill } from "./review-text.js";
 import { fastNote } from "./coach.js";
 import { clearReview, loadReview, saveReview } from "./storage.js";
 import { createMateLine } from "./mate-line-screen.js";
-
-const ANSWER_PAUSE_MS = 600;
+import { showOnBoard } from "./board-show.js";
 
 export function createReviewScreen({ ui, board, engine, engineReady, engineFailed, storage, getGame, showFinalPosition, newGame, render, onReview = () => {} }) {
   let state = "none"; // none | analysing | ready | failed
@@ -197,9 +196,8 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       return;
     }
     const m = moments()[step - 1];
-    board.setPosition(m.fenBefore, false).then(() => {
-      ui.board.dataset.board = board.getPosition();
-    });
+    const my = token;
+    showOnBoard(board, m.fenBefore, { still: () => my === token && open });
     board.addArrow(ARROW_TYPE.danger, m.played.slice(0, 2), m.played.slice(2, 4));
     if (engineFailed()) {
       reveal(m, "failed");
@@ -225,10 +223,10 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
   function startTry() {
     const m = moments()[step - 1];
     if (!m || engineFailed()) return; // tries need the engine
-    token++;
+    const my = ++token;
     mateLine.begin(m);
     clearArrows();
-    board.setPosition(m.fenBefore, false);
+    showOnBoard(board, m.fenBefore, { still: () => my === token && open });
     tries = 0;
     waitForTry(m);
   }
@@ -240,16 +238,19 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     const my = token;
     setInputOn(false);
     ui.tryFeedback.textContent = TEXT.hereIs;
-    await playAnswer(m);
+    await playAnswer(m, my);
     if (my !== token || !open) return;
     reveal(m, "revealed");
   }
 
-  async function playAnswer(m) {
+  // Phase 2j: the wrong try glides back first (nothing to do if the board is already there), then the
+  // better move is played.
+  async function playAnswer(m, my) {
     const after = new Chess(m.fenBefore);
     after.move(moveOf(m.better));
-    await board.setPosition(m.fenBefore, false);
-    board.setPosition(after.fen(), true);
+    const still = () => my === token && open;
+    await showOnBoard(board, m.fenBefore, { animated: true, still });
+    await showOnBoard(board, after.fen(), { animated: true, still });
   }
 
   function waitForTry(m) {
@@ -282,9 +283,12 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
     try {
       right = await judgeTry({ engine, moment: m, uci, ctx });
     } catch {
-      // the engine stopped working: say so, and offer no more tries
+      // the engine stopped working: say so, and offer no more tries. The try is taken back first, so
+      // the answer's arrows are never drawn over it (Phase 2j).
       if (my !== token || !open) return;
       ui.tryFeedback.textContent = TEXT.failed;
+      await showOnBoard(board, m.fenBefore, { animated: true, still: () => my === token && open });
+      if (my !== token || !open) return;
       reveal(m, "failed");
       return;
     }
@@ -296,15 +300,16 @@ export function createReviewScreen({ ui, board, engine, engineReady, engineFaile
       return;
     }
     tries++;
-    await new Promise((resolve) => setTimeout(resolve, ANSWER_PAUSE_MS));
-    if (my !== token || !open) return;
+    // Phase 2j: the wrong try glides back at once, and the words for the next try come with the board
+    // back where it was (they used to change after a 600 ms pause, with the board snapping back).
     if (tries < 2) {
-      board.setPosition(m.fenBefore, false);
+      await showOnBoard(board, m.fenBefore, { animated: true, still: () => my === token && open });
+      if (my !== token || !open) return;
       waitForTry(m);
       return;
     }
     ui.tryFeedback.textContent = TEXT.answer;
-    await playAnswer(m);
+    await playAnswer(m, my);
     if (my !== token || !open) return;
     reveal(m, "answer");
   }

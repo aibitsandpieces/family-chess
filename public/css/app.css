@@ -264,8 +264,9 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .level-hint button { flex: none; min-height: 44px; padding: 4px 10px; font-size: 13px; background: #ffffff; }
 .start-extras { display: flex; flex-direction: column; gap: 8px; }
 .offer { display: flex; align-items: center; gap: 12px; background: var(--gold-pale); border: 1px solid var(--gold-border); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 15px; }
-.offer > span:not(.badge) { flex: 1 1 auto; min-width: 0; }
+.offer > span { flex: 1 1 auto; min-width: 0; }
 .offer button { flex: none; min-height: 44px; }
+/* The gold count badge went in Version 11 (no number in the practice offer); its colour stays for any later badge. */
 .badge { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: #3d2a00; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .row-link { min-height: 44px; width: 100%; display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 14px; text-align: left; font-weight: 400; }
 .row-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green-pale); color: var(--green-dark); display: flex; align-items: center; justify-content: center; }
@@ -274,6 +275,18 @@ legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); mar
 .row-title { font-weight: 600; font-size: 15px; }
 .row-sub { font-size: 13px; color: var(--muted); }
 /* Phase 2f: a new version is ready (a slim, calm row like the "last game" row) */
+/* Version 11: a game in progress kept on the start screen, and the question before a new game */
+/* after the fresh review: the kept game's row comes above the form, its Continue the large main button */
+.kept-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; border-radius: 16px; padding: 12px 16px; }
+.kept-row p { margin: 0; font-weight: 600; font-size: 15px; }
+.kept-confirm { display: flex; flex-direction: column; gap: 6px; }
+.kept-confirm p { margin: 0; font-weight: 600; }
+.kept-buttons { display: flex; gap: 8px; }
+.kept-buttons button { flex: 1 1 0; min-height: 44px; }
+/* after the Phase 2j re-check: the safe answer first and wider, so it lies under the middle of the New
+   game button it replaces (a quick second tap lands on it) */
+.kept-buttons #kept-no { flex-grow: 3; }
+.kept-buttons #kept-yes { flex-grow: 2; }
 .update-offer { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 0 14px; font-size: 14px; }
 .update-offer > span { flex: 1 1 auto; min-width: 0; }
 .update-offer button { flex: none; min-height: 44px; padding: 4px 12px; font-size: 14px; }
@@ -394,9 +407,10 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .head-title { font-size: 18px; }
   body[data-screen="setup"] .head-title { font-size: 22px; }
   .setup { gap: 6px; padding: 8px 12px; }
+  .kept-row { gap: 6px; padding: 8px 12px; }
   .offer, .row-link { padding: 6px 12px; }
   .update-offer { padding: 2px 12px; font-size: 13px; }
-  .badge, .row-icon { width: 30px; height: 30px; }
+  .row-icon { width: 30px; height: 30px; }
   .tab { min-height: 44px; }
   .tabs { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
   /* the Coach switch and Start share one row */
@@ -406,7 +420,6 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .setup > #start { grid-column: 2; }
   /* the start screen's prompt is left out (the form says the same); loading messages still show */
   body[data-screen="setup"] #status[data-prompt="true"] { display: none; }
-  .badge { display: none; } /* the number is in the words too */
   .level-hint button { max-width: 45%; white-space: normal; }
   /* the greeting and the heading share one line */
   body[data-screen="setup"] .head-titles { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
@@ -441,6 +454,8 @@ body[data-screen="checklist"] #board .markers, body[data-screen="checklist"] #bo
   .row-link { padding: 4px 12px; }
   .row-icon { width: 26px; height: 26px; }
   .setup { padding: 4px 10px; row-gap: 4px; }
+  .kept-row { gap: 4px; padding: 4px 10px; }
+  .kept-row p { font-size: 13px; }
   legend { margin-bottom: 2px; font-size: 12px; }
   .choices { gap: 4px; }
   .level-hint button { min-height: 44px; }

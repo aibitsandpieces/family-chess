@@ -12,8 +12,8 @@ import { PRACTICE, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadCards, saveCards } from "./storage.js";
 import { createMateLine } from "./mate-line-screen.js";
+import { showOnBoard } from "./board-show.js";
 
-const ANSWER_PAUSE_MS = 600;
 const $ = (id) => document.getElementById(id);
 
 export function createPracticeScreen({ board, engine, engineFailed, storage, onBack }) {
@@ -106,7 +106,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     el.text.textContent = `${playedSentence(c)} ${PRACTICE.findBetter}`;
     const turn = c.m.fenBefore.split(" ")[1];
     board.setOrientation(turn === "w" ? COLOR.white : COLOR.black);
-    await board.setPosition(c.m.fenBefore, false);
+    await showOnBoard(board, c.m.fenBefore, { still: () => my === token });
     if (my !== token) return;
     board.addArrow(ARROW_TYPE.danger, c.m.played.slice(0, 2), c.m.played.slice(2, 4));
     waitForTry();
@@ -150,29 +150,31 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
       // nothing is said about the move either way, and the card is not moved
       tryState = "unchecked";
       el.feedback.textContent = PRACTICE.unchecked;
-      board.setPosition(c.m.fenBefore, false);
       draw();
+      await showOnBoard(board, c.m.fenBefore, { animated: true, still: () => my === token });
       return;
     }
     tries++;
-    await new Promise((resolve) => setTimeout(resolve, ANSWER_PAUSE_MS));
+    // Phase 2j: the wrong try glides back at once, and the words for the next try come with the board
+    // back where it was (they used to change after a 600 ms pause, with the board snapping back).
+    await showOnBoard(board, c.m.fenBefore, { animated: true, still: () => my === token });
     if (my !== token) return;
-    board.setPosition(c.m.fenBefore, false);
     if (tries < 2) {
       waitForTry();
       return;
     }
     el.feedback.textContent = PRACTICE.answer;
-    await playAnswer(c);
+    await playAnswer(c, my);
     if (my !== token) return;
     reveal("answer");
   }
 
-  async function playAnswer(c) {
+  async function playAnswer(c, my) {
     const after = new Chess(c.m.fenBefore);
     after.move(moveOf(c.m.better));
-    await board.setPosition(c.m.fenBefore, false);
-    await board.setPosition(after.fen(), true);
+    const still = () => my === token;
+    await showOnBoard(board, c.m.fenBefore, { animated: true, still });
+    await showOnBoard(board, after.fen(), { animated: true, still });
   }
 
   async function showAnswer() {
@@ -181,7 +183,7 @@ export function createPracticeScreen({ board, engine, engineFailed, storage, onB
     const my = token;
     setInput(false);
     el.feedback.textContent = PRACTICE.hereIs;
-    await playAnswer(c);
+    await playAnswer(c, my);
     if (my !== token) return;
     reveal("revealed");
   }

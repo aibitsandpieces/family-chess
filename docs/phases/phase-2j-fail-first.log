@@ -1,0 +1,346 @@
+
+===== B01: The lesson does not take a wrong try back before the second try
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game -g lesson
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:102:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a 412x915 touch screen, tapping the piece, then the square) (5.4s)
+  ✘  2 [game] › test/browser/try-board.spec.mjs:126:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a 412x915 touch screen, tapping the piece, then the square) (5.5s)
+  ✘  3 [game] › test/browser/try-board.spec.mjs:102:5 › a computer, dragging the piece › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a computer, dragging the piece) (4.7s)
+  ✘  4 [game] › test/browser/try-board.spec.mjs:126:5 › a computer, dragging the piece › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a computer, dragging the piece) (5.3s)
+  ✓  5 [game] › test/browser/try-board.spec.mjs:181:1 › 2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn (10.4s)
+  4 failed
+  1 passed (35.5s)
+expected to fail: 4 test(s); FAILED AS EXPECTED
+
+===== B02: A practice card does not take a wrong try back before the second try
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game -g practice card
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:143:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a 412x915 touch screen, tapping the piece, then the square) (2.5s)
+  ✘  2 [game] › test/browser/try-board.spec.mjs:143:5 › a computer, dragging the piece › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a computer, dragging the piece) (1.2s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B03: The mate line does not take a wrong checkmate try back
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game -g mate line
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:162:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a 412x915 touch screen, tapping the piece, then the square) (8.4s)
+  ✘  2 [game] › test/browser/try-board.spec.mjs:162:5 › a computer, dragging the piece › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a computer, dragging the piece) (3.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== B04: A try whose search fails is not taken back before the answer's arrows
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game -g cannot be checked
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:181:1 › 2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn (9.0s)
+      193 |   await expect(page.locator("#review")).toHaveAttribute("data-try", "failed", { timeout: 30_000 });
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== B05: The take-back is set inside the board's own move handler (before the board has moved the piece)
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game -g mate line
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:162:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a 412x915 touch screen, tapping the piece, then the square) (3.3s)
+  ✘  2 [game] › test/browser/try-board.spec.mjs:162:5 › a computer, dragging the piece › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a computer, dragging the piece) (3.3s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== G01: PROOF: the vendored board's setPosition draws nothing; with the guard the try boards are still drawn right
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game
+exit code: 0
+  ✓  1 [game] › test/browser/try-board.spec.mjs:102:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a 412x915 touch screen, tapping the piece, then the square) (4.6s)
+  ✓  2 [game] › test/browser/try-board.spec.mjs:126:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a 412x915 touch screen, tapping the piece, then the square) (4.4s)
+  ✓  3 [game] › test/browser/try-board.spec.mjs:143:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a 412x915 touch screen, tapping the piece, then the square) (2.1s)
+  ✓  4 [game] › test/browser/try-board.spec.mjs:162:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a 412x915 touch screen, tapping the piece, then the square) (3.2s)
+  ✓  5 [game] › test/browser/try-board.spec.mjs:102:5 › a computer, dragging the piece › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a computer, dragging the piece) (5.2s)
+  ✓  6 [game] › test/browser/try-board.spec.mjs:126:5 › a computer, dragging the piece › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a computer, dragging the piece) (4.4s)
+  ✓  7 [game] › test/browser/try-board.spec.mjs:143:5 › a computer, dragging the piece › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a computer, dragging the piece) (1.9s)
+  ✓  8 [game] › test/browser/try-board.spec.mjs:162:5 › a computer, dragging the piece › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a computer, dragging the piece) (3.0s)
+  ✓  9 [game] › test/browser/try-board.spec.mjs:181:1 › 2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn (8.8s)
+  9 passed (38.8s)
+expected to pass (a proof run): PASSED AS EXPECTED
+
+===== G02: The same broken board without the guard (never drawn again)
+command: npx playwright test test/browser/try-board.spec.mjs --reporter=list --no-deps --project=game
+exit code: 1
+  ✘  1 [game] › test/browser/try-board.spec.mjs:102:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a 412x915 touch screen, tapping the piece, then the square) (8.4s)
+  ✘  2 [game] › test/browser/try-board.spec.mjs:126:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a 412x915 touch screen, tapping the piece, then the square) (4.3s)
+  ✘  3 [game] › test/browser/try-board.spec.mjs:143:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a 412x915 touch screen, tapping the piece, then the square) (5.6s)
+  ✘  4 [game] › test/browser/try-board.spec.mjs:162:5 › a 412x915 touch screen, tapping the piece, then the square › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a 412x915 touch screen, tapping the piece, then the square) (7.3s)
+  ✘  5 [game] › test/browser/try-board.spec.mjs:102:5 › a computer, dragging the piece › 2j C1 lesson: after a wrong try the board has gone back when the second try is asked for, and goes back again before the answer is played (a computer, dragging the piece) (8.3s)
+  ✘  6 [game] › test/browser/try-board.spec.mjs:126:5 › a computer, dragging the piece › 2j C1 lesson: Show me after a wrong try plays the answer from the position before the move (a computer, dragging the piece) (4.4s)
+  ✘  7 [game] › test/browser/try-board.spec.mjs:143:5 › a computer, dragging the piece › 2j C1 practice card: after a wrong try the board has gone back when the second try is asked for, and before the answer (a computer, dragging the piece) (5.7s)
+  ✘  8 [game] › test/browser/try-board.spec.mjs:162:5 › a computer, dragging the piece › 2j C1 mate line: after a wrong try at the checkmate the board has gone back when the next try is asked for, and before the checkmate is shown (a computer, dragging the piece) (7.5s)
+  ✘  9 [game] › test/browser/try-board.spec.mjs:181:1 › 2j C1 lesson: when a try cannot be checked (the engine stops answering), the try is taken back before the answer's arrows are drawn (8.9s)
+      193 |   await expect(page.locator("#review")).toHaveAttribute("data-try", "failed", { timeout: 30_000 });
+  9 failed
+expected to fail: 9 test(s); FAILED AS EXPECTED
+
+===== G03: The guard never draws again (unit)
+command: node --test --test-timeout=60000 test/unit/board-show.test.mjs
+exit code: 1
+ok 1 - 2j C1 board-show: the vendored board still has what board-show.js uses (view.redrawPieces, view.piecesGroup, the pieces' data-square and data-piece, the animation queue)
+ok 2 - 2j C1 board-show: the drawing is read as a placement; hidden pieces are not drawn; two pieces on one square never match
+not ok 3 - 2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== G04: A new cm-chessboard without redrawPieces (a bump that breaks the guard)
+command: node --test --test-timeout=60000 test/unit/board-show.test.mjs
+exit code: 1
+not ok 1 - 2j C1 board-show: the vendored board still has what board-show.js uses (view.redrawPieces, view.piecesGroup, the pieces' data-square and data-piece, the animation queue)
+ok 2 - 2j C1 board-show: the drawing is read as a placement; hidden pieces are not drawn; two pieces on one square never match
+ok 3 - 2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy
+# tests 3
+# pass 2
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W01: The offer counts again
+command: npx playwright test test/browser/practice.spec.mjs test/browser/practice-fixes.spec.mjs --reporter=list --no-deps --project=game -g offers practice only|another move is judged|one bad card
+exit code: 1
+  ✘  2 [game] › test/browser/practice-fixes.spec.mjs:68:1 › C8 practice review S2: one bad card is dropped and the other cards and the cleared count are kept (5.9s)
+  ✘  1 [game] › test/browser/practice.spec.mjs:31:1 › C1 practice: the start screen offers practice only when cards are due (6.0s)
+  ✘  3 [game] › test/browser/practice.spec.mjs:96:1 › C2 practice: another move is judged by the engine with the Try again rules; a right second try reveals but the card still goes back to 1 day (7.9s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== W02: The offer counts again (unit)
+command: node --test --test-timeout=60000 test/unit/offer-words.test.mjs
+exit code: 1
+not ok 1 - 2j C2 practice offer: the words, with no number and nothing to fill in
+ok 2 - 2j C2 practice offer: no count badge on the page, and no count written into the offer or the Practise card
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W03: The old words at the end of a session
+command: npx playwright test test/browser/practice-fixes.spec.mjs --reporter=list --no-deps --project=game -g more are waiting
+exit code: 1
+  ✘  1 [game] › test/browser/practice-fixes.spec.mjs:136:1 › C2 practice review N3: the end of a session says more are waiting when cards are still due (11.3s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== W04: The count badge is back
+command: node --test --test-timeout=60000 test/unit/offer-words.test.mjs
+exit code: 1
+ok 1 - 2j C2 practice offer: the words, with no number and nothing to fill in
+not ok 2 - 2j C2 practice offer: no count badge on the page, and no count written into the offer or the Practise card
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K01: The back arrow abandons a game in progress (as Version 10, without the question)
+command: npx playwright test test/browser/kept-game.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps --project=game -g kept game|unfinished game
+exit code: 1
+  ✘   2 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it (6.5s)
+  ✘   1 [game] › test/browser/kept-game.spec.mjs:44:1 › 2j C3 kept game: the back arrow keeps a game in progress with no question; Continue opens it exactly as it was, and it plays on (6.5s)
+  ✘   3 [game] › test/browser/kept-game.spec.mjs:89:1 › 2j C3 kept game: a board colour chosen while the game is kept shows when it is continued (979ms)
+  ✘   4 [game] › test/browser/kept-game.spec.mjs:108:1 › 2j C3 kept game: practice cards, puzzles and checkmate practice while the game is kept never change the saved game, and Continue draws the game again (1.8s)
+  ✘   5 [game] › test/browser/kept-game.spec.mjs:161:1 › 2j C3 kept game: New game while a game is kept asks first; No keeps it; Yes abandons it and starts the game chosen (825ms)
+  ✘   6 [game] › test/browser/kept-game.spec.mjs:192:1 › 2j C3 kept game: a reload with a game kept opens the game screen, as with any game in progress (6.1s)
+  ✘   7 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 320x568 (5.7s)
+  ✘   8 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 360x640 (5.7s)
+  ✘   9 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 412x915 (5.7s)
+  ✘  10 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 1280x800 (5.7s)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  10 failed
+expected to fail: 10 test(s); FAILED AS EXPECTED
+
+===== K02: Continue takes a move back
+command: npx playwright test test/browser/kept-game.spec.mjs --reporter=list --no-deps --project=game -g Continue
+exit code: 1
+  ✘  1 [game] › test/browser/kept-game.spec.mjs:44:1 › 2j C3 kept game: the back arrow keeps a game in progress with no question; Continue opens it exactly as it was, and it plays on (7.6s)
+  ✘  2 [game] › test/browser/kept-game.spec.mjs:89:1 › 2j C3 kept game: a board colour chosen while the game is kept shows when it is continued (1.1s)
+  ✘  3 [game] › test/browser/kept-game.spec.mjs:108:1 › 2j C3 kept game: practice cards, puzzles and checkmate practice while the game is kept never change the saved game, and Continue draws the game again (9.8s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  3 failed
+expected to fail: 3 test(s); FAILED AS EXPECTED
+
+===== K03: Leaving a practice screen writes to the kept game
+command: npx playwright test test/browser/kept-game.spec.mjs --reporter=list --no-deps --project=game -g board colour|never change
+exit code: 1
+  ✘  1 [game] › test/browser/kept-game.spec.mjs:89:1 › 2j C3 kept game: a board colour chosen while the game is kept shows when it is continued (979ms)
+  ✘  2 [game] › test/browser/kept-game.spec.mjs:108:1 › 2j C3 kept game: practice cards, puzzles and checkmate practice while the game is kept never change the saved game, and Continue draws the game again (2.9s)
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== K04: New game while a game is kept does not ask
+command: npx playwright test test/browser/kept-game.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps --project=game -g asks first|question|unfinished game
+exit code: 1
+  ✓  2 [game] › test/browser/kept-game.spec.mjs:44:1 › 2j C3 kept game: the back arrow keeps a game in progress with no question; Continue opens it exactly as it was, and it plays on (4.1s)
+  ✘  3 [game] › test/browser/kept-game.spec.mjs:161:1 › 2j C3 kept game: New game while a game is kept asks first; No keeps it; Yes abandons it and starts the game chosen (5.8s)
+  ✘  4 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 320x568 (5.8s)
+  ✘  5 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 360x640 (5.9s)
+  ✘  6 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 412x915 (5.8s)
+  ✘  7 [game] › test/browser/kept-game.spec.mjs:205:3 › 2j C3 kept game: the start screen with a game kept, the practice offer and the question before a new game fits, with 44 px controls, at 1280x800 (5.8s)
+  ✘  1 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it (1.0m)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+  6 failed
+  1 passed (1.0m)
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== K05: No, keep it abandons the game
+command: npx playwright test test/browser/kept-game.spec.mjs --reporter=list --no-deps --project=game -g asks first
+exit code: 1
+  ✘  1 [game] › test/browser/kept-game.spec.mjs:161:1 › 2j C3 kept game: New game while a game is kept asks first; No keeps it; Yes abandons it and starts the game chosen (5.8s)
+    Error: expect(locator).toBeVisible() failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K06: The coach's engines keep running while the game is kept
+command: npx playwright test test/browser/z-coach-kept.spec.mjs --reporter=list --no-deps --project=coach
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-kept.spec.mjs:31:1 › 2j C3 kept game: the coach's engines stop while the game is kept and start again on Continue; the coach's counts and the hint showing are unchanged (12.5s)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K07: Continue forgets the hint showing
+command: npx playwright test test/browser/z-coach-kept.spec.mjs --reporter=list --no-deps --project=coach
+exit code: 1
+  ✘  1 [coach] › test/browser/z-coach-kept.spec.mjs:31:1 › 2j C3 kept game: the coach's engines stop while the game is kept and start again on Continue; the coach's counts and the hint showing are unchanged (8.7s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K08: The move time keeps counting while held
+command: node --test --test-timeout=60000 test/unit/timers-hold.test.mjs
+exit code: 1
+not ok 1 - 2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden
+ok 2 - 2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K09: The hint's pause keeps running while held
+command: node --test --test-timeout=60000 test/unit/timers-hold.test.mjs
+exit code: 1
+ok 1 - 2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden
+not ok 2 - 2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released
+# tests 2
+# pass 1
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K10: A waiting version is offered while a game is kept
+command: npx playwright test test/browser/z-offline-version.spec.mjs --reporter=list --no-deps --project=offline app -g kept  (first: worker list written again)
+exit code: 1
+  ✓  1 [offline app] › test/browser/z-offline-version.spec.mjs:57:3 › C5 version: a waiting Version 12 is offered as "Version 12 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 12 and the board colour is kept, offline too, at 412x915 (3.0s)
+  ✓  2 [offline app] › test/browser/z-offline-version.spec.mjs:57:3 › C5 version: a waiting Version 12 is offered as "Version 12 is ready." in the version line's place; the start screen fits; after "Use it now" the line says Version 12 and the board colour is kept, offline too, at 360x640 (2.7s)
+  ✘  3 [offline app] › test/browser/z-offline-version.spec.mjs:111:1 › 2j C3 kept game: with a game in progress kept on the start screen, a waiting version is not offered and the page is not loaded again (9.3s)
+    Error: expect(locator).toBeHidden() failed
+  1 failed
+  2 passed (16.1s)
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== K11: A reload with a game kept opens the start screen
+command: npx playwright test test/browser/kept-game.spec.mjs test/browser/tabs.spec.mjs --reporter=list --no-deps --project=game -g reload|unfinished game
+exit code: 1
+  ✘  2 [game] › test/browser/kept-game.spec.mjs:192:1 › 2j C3 kept game: a reload with a game kept opens the game screen, as with any game in progress (11.0s)
+  ✘  1 [game] › test/browser/tabs.spec.mjs:52:1 › C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it (11.0s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  2 failed
+expected to fail: 2 test(s); FAILED AS EXPECTED
+
+===== V01: Still Version 10 (version.js of Version 10)
+command: node --test --test-timeout=60000 test/unit/release.test.mjs  (first: worker list written again)
+exit code: 1
+not ok 1 - C5 version: the release number is a whole number of 1 or more and the date is a real date; this is Version 11
+ok 2 - C5 version: the line reads "Version 8, 14 December 2026" from the templates' words, for any date
+ok 3 - C5 version: one source; the number is written nowhere else in the shipped code
+ok 4 - C4 update: a waiting version answers with the release number its own files say
+ok 5 - F2 worker (Phase 2f fresh review follow-up): a checked file that cannot be kept (no room) is still served, without asking the network for it again
+ok 6 - C4 update: with its number known, a waiting version is offered as "Version {n} is ready."; until it answers it is not offered
+ok 7 - C4 update: no answer, a number that is not whole, or one not above this version's: the plain "A new version is ready."
+ok 8 - C4 update: the question to the worker gives up after 2 seconds, so the offer comes anyway
+ok 9 - F1 updates (Phase 2f fresh review follow-up): after a start switch, the page still registers and keeps watching, so a switch Chrome holds back is not the end
+ok 10 - F7 worker (after the Phase 2g fresh review): asked for its number before its cache exists, it says it does not know and makes no empty cache
+# tests 10
+# pass 9
+# fail 1
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== V02: Still Version 10: the version line on the start screen
+command: npx playwright test test/browser/look-2g.spec.mjs --reporter=list --no-deps --project=game -g busiest start screen  (first: worker list written again)
+exit code: 1
+  ✘  1 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 320x568 (5.8s)
+  ✘  2 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x640 (5.9s)
+  ✘  3 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 390x844 (5.8s)
+  ✘  4 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 412x915 (5.8s)
+  ✘  5 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 1280x800 (5.8s)
+  ✘  6 [game] › test/browser/look-2g.spec.mjs:132:3 › C5 version: the line shows "Version 11, 16 December 2026" on the busiest start screen, which fits with 44 px controls, at 360x740 (5.9s)
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+    Error: expect(locator).toHaveText(expected) failed
+  6 failed
+expected to fail: 6 test(s); FAILED AS EXPECTED
+
+===== U01: This copy still says Version 10, so Version 10 offers nothing new by number
+command: npx playwright test test/browser/z-offline-v10.spec.mjs --reporter=list --no-deps --project=offline app  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-v10.spec.mjs:55:1 › 2j update: from Version 10 to Version 11 through "Use it now"; everything saved is kept, the practice offer has no number, and Version 11 then works offline, keeping a game in progress behind the back arrow (13ms)
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== U02: Version 11 still counts in the offer (the Version 10 words)
+command: npx playwright test test/browser/z-offline-v10.spec.mjs --reporter=list --no-deps --project=offline app  (first: worker list written again)
+exit code: 1
+  ✘  1 [offline app] › test/browser/z-offline-v10.spec.mjs:55:1 › 2j update: from Version 10 to Version 11 through "Use it now"; everything saved is kept, the practice offer has no number, and Version 11 then works offline, keeping a game in progress behind the back arrow (7.6s)
+    Error: expect(locator).toHaveText(expected) failed
+  1 failed
+expected to fail: 1 test(s); FAILED AS EXPECTED
+
+===== SUMMARY
+B01: FAILED AS EXPECTED
+B02: FAILED AS EXPECTED
+B03: FAILED AS EXPECTED
+B04: FAILED AS EXPECTED
+B05: FAILED AS EXPECTED
+G01: PASSED AS EXPECTED
+G02: FAILED AS EXPECTED
+G03: FAILED AS EXPECTED
+G04: FAILED AS EXPECTED
+W01: FAILED AS EXPECTED
+W02: FAILED AS EXPECTED
+W03: FAILED AS EXPECTED
+W04: FAILED AS EXPECTED
+K01: FAILED AS EXPECTED
+K02: FAILED AS EXPECTED
+K03: FAILED AS EXPECTED
+K04: FAILED AS EXPECTED
+K05: FAILED AS EXPECTED
+K06: FAILED AS EXPECTED
+K07: FAILED AS EXPECTED
+K08: FAILED AS EXPECTED
+K09: FAILED AS EXPECTED
+K10: FAILED AS EXPECTED
+K11: FAILED AS EXPECTED
+V01: FAILED AS EXPECTED
+V02: FAILED AS EXPECTED
+U01: FAILED AS EXPECTED
+U02: FAILED AS EXPECTED
+all 28 mutations behaved as expected (failed, or passed for the proof runs)
+EXIT 0

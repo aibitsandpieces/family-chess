@@ -108,6 +108,9 @@
         </div>
       </div>
 
+      <!-- Phase 2j: a game in progress kept after the back arrow, above the form (after the fresh review) -->
+      <div id="kept-game" class="kept-row card" hidden><p id="kept-game-text"></p><button type="button" id="kept-continue" class="primary big"></button></div>
+
       <form id="setup" class="setup card" hidden>
         <fieldset>
           <legend>Your colour</legend>
@@ -124,10 +127,15 @@
         <div id="level-hint" class="level-hint" data-suggest="" hidden><span id="level-hint-text"></span> <button type="button" id="level-hint-choose"></button></div>
         <div class="switch"><input type="checkbox" id="coach-switch" aria-labelledby="coach-switch-label"> <span id="coach-switch-label"></span></div>
         <button type="submit" id="start" class="primary big">Start</button>
+        <!-- Phase 2j: before a new game replaces the game in progress kept -->
+        <div id="kept-confirm" class="kept-confirm" role="group" aria-labelledby="kept-confirm-text" hidden>
+          <p id="kept-confirm-text"></p>
+          <div class="kept-buttons"><button type="button" id="kept-no" class="primary"></button><button type="button" id="kept-yes"></button></div>
+        </div>
       </form>
 
       <div id="start-extras" class="start-extras" hidden>
-        <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
+        <div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-text"></span> <button type="button" id="practice-start" class="primary"></button></div>
         <button type="button" id="last-game" class="row-link" hidden>
           <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 013 3v12H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h11"/></svg></span>
           <span class="row-text"><span id="last-game-result" class="row-title"></span><span id="last-game-see" class="row-sub"></span></span>

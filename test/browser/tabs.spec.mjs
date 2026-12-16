@@ -49,7 +49,7 @@ test("C5 tabs: on the start screen, Practise, Puzzles and Progress, each marked 
   await expect(page.locator("#setup")).toBeVisible();
 });
 
-test("C5 tabs: never with an unfinished game: the game screen shows, its back arrow asks first, and only then do the tabs come back", async ({ page }) => {
+test("C5 tabs: never on an unfinished game's screen; its back arrow keeps the game (Version 11) and the tabs show on the start screen; only a confirmed New game abandons it", async ({ page }) => {
   await openSavedGame(page, { moves: LONG_OPENING, extra: { [CARDS_KEY]: cards() } });
   await waitForPlayerTurn(page);
   await screenIs(page, "game");
@@ -60,25 +60,32 @@ test("C5 tabs: never with an unfinished game: the game screen shows, its back ar
   await page.locator("#checklist-open").click();
   await expect(tabs(page)).toBeHidden();
   await page.locator("#checklist-close").click();
-  // the back arrow asks before it abandons the game
+  // Version 11 (agreed test edit, Phase 2j Q15): the back arrow keeps the game, with no question; the
+  // tabs show on the start screen with the game kept, and only the start screen's confirmed New game
+  // abandons it (it used to ask "Go back to the start screen? This game will be lost.")
   await expect(page.locator("#game-back")).toHaveAttribute("aria-label", "Back to the start screen");
+  const before = await page.evaluate((k) => localStorage.getItem(k), GAME_KEY);
   await page.locator("#game-back").click();
-  await expect(page.locator("#confirm-text")).toHaveText("Go back to the start screen? This game will be lost.");
-  await expect(page.locator("#confirm-yes")).toHaveText("Yes, go back");
-  await expect(tabs(page)).toBeHidden();
-  await page.locator("#confirm-no").click();
-  await screenIs(page, "game");
-  expect(await page.evaluate((k) => localStorage.getItem(k), GAME_KEY)).not.toBeNull();
+  await expect(page.locator("#confirm-text")).toBeHidden();
+  await screenIs(page, "setup");
+  await expect(tabs(page)).toBeVisible();
+  await expect(page.locator("#kept-game")).toBeVisible();
+  expect(await page.evaluate((k) => localStorage.getItem(k), GAME_KEY)).toBe(before);
   // a reload still opens the game, never the start screen
   await page.reload();
   await expect(page.locator("body")).toHaveAttribute("data-engine", "ready", { timeout: 20_000 });
   await screenIs(page, "game");
   await expect(tabs(page)).toBeHidden();
   await page.locator("#game-back").click();
-  await page.locator("#confirm-yes").click();
-  await screenIs(page, "setup");
-  await expect(tabs(page)).toBeVisible();
-  expect(await page.evaluate((k) => localStorage.getItem(k), GAME_KEY)).toBeNull();
+  await page.locator("#start").click();
+  await expect(page.locator("#kept-confirm-text")).toHaveText("Start a new game? The game you left will be lost.");
+  // "Yes, new game" ignores presses for 400 ms after the question appears (agreed edit after the
+  // Phase 2j re-check)
+  await page.waitForTimeout(500);
+  await page.locator("#kept-yes").click();
+  await screenIs(page, "game");
+  await expect(tabs(page)).toBeHidden();
+  expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), GAME_KEY)).moves).not.toEqual(JSON.parse(before).moves);
   await expect(page.locator("#last-game")).toBeHidden(); // an abandoned game is not a "last game"
 });
 

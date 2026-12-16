@@ -11,6 +11,7 @@ import {
 import { PUZZLES, fill } from "./review-text.js";
 import { today } from "./coach.js";
 import { loadPuzzleRecord, savePuzzleRecord } from "./storage.js";
+import { showOnBoard } from "./board-show.js";
 
 const PAUSE_MS = 500;
 const $ = (id) => document.getElementById(id);
@@ -152,7 +153,8 @@ export function createPuzzlesScreen({ board, engine, engineFailed, storage, onBa
     const judged = await judgePuzzleMove({ engine, puzzle: p, state, uci, engineOk: !engineFailed() });
     if (my !== token) return;
     if (judged.verdict === "wrong" || judged.verdict === "unchecked") {
-      await board.setPosition(before.fen, false);
+      // Phase 2j: the wrong move glides back, and the drawing is checked (board-show.js)
+      await showOnBoard(board, before.fen, { animated: true, still: () => my === token });
       if (my !== token) return;
       if (judged.verdict === "unchecked") {
         result = "unchecked";

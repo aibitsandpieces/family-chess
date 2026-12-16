@@ -10,6 +10,7 @@ import { isMateMove } from "./review.js";
 import { uciOf } from "./patterns.js";
 import { answerMate, chooseDefence, fenAfter, firstMoveFor, makeLine, mateSentence, replySentence, stepSentence, switchSentence } from "./mate-line.js";
 import { MATE_LINE } from "./review-text.js";
+import { showOnBoard } from "./board-show.js";
 
 const PAUSE_MS = 600;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -108,9 +109,9 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     const afterFirstFen = fenAfter(m.fenBefore, first);
     board.removeArrows();
     if (placement(board.getPosition()) !== placement(afterFirstFen)) {
-      await board.setPosition(m.fenBefore, false);
+      await showOnBoard(board, m.fenBefore, { still: () => !gone(my) });
       if (gone(my)) return;
-      await board.setPosition(afterFirstFen, true);
+      await showOnBoard(board, afterFirstFen, { animated: true, still: () => !gone(my) });
       if (gone(my)) return;
     }
     board.addArrow(ARROW_TYPE.success, first.slice(0, 2), first.slice(2, 4));
@@ -123,7 +124,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     await wait(PAUSE_MS);
     if (gone(my)) return;
     afterReply = fenAfter(afterFirstFen, chosen.reply);
-    await board.setPosition(afterReply, true);
+    await showOnBoard(board, afterReply, { animated: true, still: () => !gone(my) });
     if (gone(my)) return;
     board.addArrow(ARROW_TYPE.info, chosen.reply.slice(0, 2), chosen.reply.slice(2, 4));
     defence = chosen.reply;
@@ -185,7 +186,7 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
       // a promotion shows its queen; set once the board has finished taking the move
       await Promise.resolve();
       if (gone(my)) return;
-      await board.setPosition(fenAfter(afterReply, uci), false);
+      await showOnBoard(board, fenAfter(afterReply, uci), { still: () => !gone(my) });
       if (gone(my)) return;
       lineReady = Boolean(line);
       draw();
@@ -193,9 +194,8 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     }
     tries++;
     draw();
-    await wait(PAUSE_MS);
-    if (gone(my)) return;
-    await board.setPosition(afterReply, false);
+    // Phase 2j: the wrong try glides back at once (it used to snap back after a 600 ms pause)
+    await showOnBoard(board, afterReply, { animated: true, still: () => !gone(my) });
     if (gone(my)) return;
     if (tries < 2) {
       waitForMate();
@@ -214,10 +214,10 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     line = makeLine(line.fens[0], line.moves[0], line.moves[1], answer.move);
     feedback.textContent = `${lead} ${mateSentence(afterReply, answer.move)}`;
     draw();
-    await board.setPosition(afterReply, false);
+    await showOnBoard(board, afterReply, { animated: true, still: () => !gone(my) });
     if (gone(my)) return;
     board.addArrow(ARROW_TYPE.success, answer.move.slice(0, 2), answer.move.slice(2, 4));
-    await board.setPosition(fenAfter(afterReply, answer.move), true);
+    await showOnBoard(board, fenAfter(afterReply, answer.move), { animated: true, still: () => !gone(my) });
     if (gone(my)) return;
     lineReady = Boolean(line);
     draw();
@@ -242,11 +242,11 @@ export function createMateLine({ board, root, feedback, button, setInput, engine
     const step = lineStep === 0 || lineStep === 3 ? 1 : lineStep + 1;
     board.removeArrows();
     feedback.textContent = stepSentence(line, step);
-    await board.setPosition(line.fens[step - 1], false);
+    await showOnBoard(board, line.fens[step - 1], { still: () => !gone(my) });
     if (gone(my)) return;
     const uci = line.moves[step - 1];
     board.addArrow(step === 2 ? ARROW_TYPE.info : ARROW_TYPE.success, uci.slice(0, 2), uci.slice(2, 4));
-    await board.setPosition(line.fens[step], true);
+    await showOnBoard(board, line.fens[step], { animated: true, still: () => !gone(my) });
     if (gone(my)) return;
     lineStep = step;
     busy = false;

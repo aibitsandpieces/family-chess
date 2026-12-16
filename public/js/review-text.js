@@ -144,8 +144,10 @@ export const COACH = {
 
 // The start screen's offers.
 export const START = {
-  offerOne: "You have 1 mistake to practise.",
-  offerMany: "You have {count} mistakes to practise.",
+  // Version 11 (the owner): no number, only an invitation; one card due reads as one (decided after
+  // the Phase 2j fresh review)
+  offer: "Some of your mistakes are ready to practise.",
+  oneReady: "A mistake is ready to practise.",
   practise: "Practise",
   puzzles: "Puzzles",
   mates: "Checkmate practice",
@@ -171,7 +173,7 @@ export const PRACTICE = {
   warningExplain: "That left your {lostPiece} on {lostSquare} where it could be taken. A better move was your {betterPiece} from {betterFrom} to {betterTo}, which kept it safe.",
   doneHeading: "Well done",
   done: "That is all your practice for now. These mistakes will come back on another day, so you can check you remember.",
-  moreWaiting: "More mistakes are waiting. Press Back, then Practise, to do the next ones.",
+  moreWaiting: "There are more when you want them: press Back, then Practise.",
   noneDue: "No mistakes to practise today.",
 };
 
@@ -293,6 +295,17 @@ export const HOME = {
   schedule: "A mistake comes back after 1, 3, 7 and 14 days. A wrong first try starts it again at 1 day.",
   startPractising: "Start practising",
   startOf: "Start position {n} of {count}",
+  // Version 11 (the owner): the back arrow keeps a game in progress
+  start: "Start",
+  newGame: "New game",
+  // which game is kept, by its level and colour (after the Phase 2j fresh review)
+  keptText: "Your {level} game as {colour} is saved.",
+  colours: { white: "White", black: "Black" },
+  continue: "Continue your game",
+  keptPrompt: "Press Continue your game, or choose your colour and level for a new game.",
+  keptConfirm: "Start a new game? The game you left will be lost.",
+  keptYes: "Yes, new game",
+  keptNo: "No, keep it",
 };
 
 // The game screen: its title, the two name bars and the button row.
@@ -311,8 +324,6 @@ export const BOARD_BARS = {
   checklist: "Checklist",
   more: "More",
   close: "Close",
-  backConfirm: "Go back to the start screen? This game will be lost.",
-  backYes: "Yes, go back",
   // after a move that takes a piece (until the next move)
   youTook: "You took the computer's {piece} on {square}.",
   computerTook: "The computer took your {piece} on {square}.",

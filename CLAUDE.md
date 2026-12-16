@@ -26,7 +26,9 @@ start of the app. Phase 2g keeps the board in one size and place on every screen
 (worked out from the screen size only), adds three board colours, a version number the owner can see,
 all-time numbers on Progress, a button that copies the last games as text, and the owner's three
 wording fixes for the mate words. Phase 2h (Version 9) gives it a new home-screen icon: our own cream
-knight on the felt green, drawn as a pair with family-solitaire's icon. Version 10 names the app "Chess". The game must never use
+knight on the felt green, drawn as a pair with family-solitaire's icon. Version 10 names the app "Chess". Version 11
+(Phase 2j) makes a wrong try always go back on the screen, takes the number out of the practice offer, and
+lets the back arrow keep a game in progress for "Continue your game". The game must never use
 Chess.com's name or feature names.
 
 Out of scope until a later phase says otherwise: AI calls, server functions, sign-in, databases,
@@ -48,6 +50,8 @@ online play, an APK or Play Store package, push notifications, background sync.
   - `public/js/review.js`: the after-game analysis, its settings, moments, lesson and tries.
   - `public/js/review-text.js`: every word of the lesson screen. One file only.
   - `public/js/review-screen.js`: the lesson screen.
+  - `public/js/board-show.js`: how the try boards (lesson, practice cards, the mate line, puzzles)
+    set a position and make sure the pieces drawn match it (Phase 2j).
   - `public/js/timers.js`: timeouts and a stopwatch that count only while the page is visible.
   - `public/js/coach.js`: the coach's checks during play (engine confirmed), its settings, the
     record, the warning budget and the mistakes kept for practice.
@@ -106,6 +110,10 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   (@fontsource/inter and @fontsource/fraunces 5.3.1) are exact-pinned devDependencies too, and
   `npm run vendor` copies only the latin woff2 files used (Inter 400, 600, 700; Fraunces 600) and
   their licences into `public/vendor/<font>@<version>/`; `test/unit/fonts.test.mjs` checks them.
+  Added 2026-12-15 (Phase 2j, agreed at the clarify gate): `public/js/board-show.js` uses internals of
+  the vendored cm-chessboard 8.15.8 (`view.redrawPieces()`, `view.piecesGroup`, the drawn pieces'
+  `data-square` and `data-piece`, `positionAnimationsQueue`); `test/unit/board-show.test.mjs` fails if
+  a new version no longer has them, so a bump cannot break the redraw guard silently.
 - 2026-12-04: **Stockfish is vendored by hand** (the npm package is 161 MB because it bundles
   the full nets, so it is not installed). Dependabot will not offer updates. To update:
   1. `npm pack stockfish@<new version>` in an empty temporary folder, and check the tarball's
@@ -315,7 +323,9 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   search are untouched). Exact rules: `docs/phases/phase-2b-clarify.md`.
   - Engines: the coach has two engines of its own (two more copies of the same engine file, each
     in its own Web Worker), started only while a game with the coach on is in progress and shut
-    down when it ends (never for a finished game or the lesson). Its background work runs on
+    down when it ends (never for a finished game or the lesson). Changed 2026-12-15 (Version 11,
+    Phase 2j): also shut down while the game is kept on the start screen, and started again on
+    "Continue your game". Its background work runs on
     the first, its check after a move on both side by side; the game's engine stays free for the
     computer and the lesson. One that fails is dropped; with none, the coach uses the game's
     engine. Which engine makes a search never changes its answer (node counts, a clean memory).
@@ -408,7 +418,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     and "How you are doing". They open sections of `index.html` that reuse `#board` and the game's
     one engine (the lesson's engine wrapper: node-limited searches, a clean memory, every search
     racing the engine failing and a visible-time limit). Only from the setup screen, never in a
-    game. On a phone held upright under 760 px tall, when the start screen also shows the offer or
+    game. (Changed 2026-12-15, Version 11: also while a game in progress is kept on the start
+    screen; they never read or write the saved game. See "Version 11" below.) On a phone held upright under 760 px tall, when the start screen also shows the offer or
     a suggestion, the picture of the starting board is left out there to make room. (Moot since
     Phase 2d: the start screen shows no board at all, and the buttons became the tab bar.)
   - Practice cards: every moment of type a, b or c that a finished lesson shows (at most 3 a game,
@@ -528,6 +539,9 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     the tab screens too, has a back control in the same place at the top left.
   - A game in progress always shows the game screen and never the tabs. Its back arrow asks "Go
     back to the start screen? This game will be lost." and then abandons the game like New game.
+    (Changed 2026-12-15 by the owner, Version 11: the back arrow keeps the game, with no question,
+    and the start screen offers "Continue your game"; the tabs show there. The game's own screen
+    still never shows the tabs. See "Version 11" below.)
   - After a game ends, the back arrow and New game go to the start screen without a question and
     keep the finished game and its lesson until Start (so "a new game deletes it" still holds); the
     start screen then shows "Last game: ..." with "See your lesson", which opens the finished game's
@@ -665,7 +679,8 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
     closed app gets the new version from the browser itself (a saved game in progress then goes on
     in the new version; see Saving), and a page that loads again with a version waiting switches at
     once, as soon as the game's engine has loaded (or failed), only when no game is in progress and
-    nothing else is open. Found during the build: Chrome holds a new version back while the old one
+    nothing else is open (since Version 11 a game in progress kept on the start screen counts as in
+    progress: no offer, no switch, no reload). Found during the build: Chrome holds a new version back while the old one
     is still answering the engine's own file requests, and in about 1 in 15 starts with two browsers
     busy it never let it in; waiting for the engine made 60 of 60 runs pass.
   - Saved data in localStorage is never read or written by the update code or the worker. In the
@@ -828,6 +843,149 @@ Do not re-argue these. Change one only with the owner's agreement, and date the 
   test's number. `test/browser/z-offline-v8.spec.mjs` is replaced by `z-offline-v9.spec.mjs`, the same
   steps from Version 9's own files (31b75c0) to Version 10, which also checks the new name, the same id
   and start URL, and the unchanged knight icons. Version 10, 15 December 2026.
+
+- 2026-12-15: **Version 11 (Phase 2j, the owner's report after playing Version 10 on his Pixel).**
+  Rules agreed at the clarify gate: `docs/phases/phase-2j-clarify.md`. Version 11, 16 December 2026.
+  - A wrong try is taken back on the screen. The owner (412x915, tapping the piece, then the square):
+    after a wrong try the board still showed it when the second try was asked for and under the
+    answer. Not reproduced in headless Chromium; cm-chessboard's `setPosition` compares its model, not
+    its drawing, so a drawing behind the model is never repaired, which fits his report (the words had
+    changed, the piece had not). `public/js/board-show.js` (`showOnBoard`) sets every position on the
+    try boards (the lesson, practice cards, the mate line, and puzzles' take-back, flagged): it waits
+    for a microtask (a try is judged inside the board's own move handler, before the board moves the
+    piece; it waited one task until the CI fix of 2026-12-16 below),
+    does nothing for a screen, moment or card that has gone, sets the position, and once the board is
+    idle (or its drawing has not finished within the animation plus 1 s) compares the pieces drawn
+    with the model and draws them again with `view.redrawPieces()` if they differ (changed 2026-12-16
+    after the fresh review: where each piece is really drawn, and always when not finished in time;
+    see below); it writes `#board`
+    `data-board` every time. The wrong try glides back (the board's 150 ms) as soon as it is judged
+    (the 600 ms pause and the snap went); the words for the next try come with the board back. Before
+    the answer, the board glides back too; a try whose search fails is taken back before the answer's
+    arrows. Tests read the board's drawn SVG, on a 412x915 touch screen with taps and on a computer
+    with a drag (`test/browser/try-board.spec.mjs`); the redraw guard is proved by a broken copy of the
+    vendored board whose `setPosition` draws nothing (`docs/phases/phase-2j-fail-first.mjs`, G01, G02).
+  - The practice offer has no number (one card due: see the fresh review below): "Some of your mistakes are ready to practise." with "Practise"
+    (`START.offer`, also the Practise screen's card); the gold count badge is gone (`.badge` stays in
+    the stylesheet only because a Phase 2d contrast test checks its colour); the end of a session
+    with more due: "Well done. There are more when you want them: press Back, then Practise.". The
+    session heading "Your mistakes: {n} of {count}" stays. `data-due` and `data-count` stay as hooks.
+  - The back arrow keeps a game in progress (the owner: "why is it that if I go back to the main
+    screen, the game is lost? That's the only way to change the board colour"). No question; the game
+    is kept exactly as saved (`view` "home" with a game in progress). The start screen shows "Your
+    game is saved." with "Continue your game" (`HOME`; changed 2026-12-16 after the fresh review: the
+    row comes first and names the game, see below), its form's button reads "New game" (otherwise
+    "Start"), and pressing it asks "Start a new game? The game you left will be lost." with "Yes, new
+    game" and "No, keep it" in its place; choosing a colour, level or the Coach switch alone changes
+    nothing; Yes abandons the kept game as New game does. "Yes, new game" is now one template
+    (`HOME.keptYes`) for both questions (the template test forbids repeating it). While kept: the tabs,
+    practice cards, puzzles, checkmate practice, Progress and Board colours work and never read or
+    write the saved game; the computer's and the coach's searches stop; the coach's engines are shut
+    down and start again on Continue, and its turn check runs again (remembered results, node-limited,
+    a clean memory: the same answers); the player's move time and the hint's 3-second pause stop
+    counting (`hold`/`release` on `visibleStopwatch` and `visibleTimer`). Continue opens the game as it
+    was (coach counts, budgets, the hint or warning showing); if it was the computer's turn it
+    searches again (a time limit, so its reply may differ; nothing saved changes); a warning check
+    still running when the player left is dropped, as after a reload. A reload with a game kept opens
+    the game screen. Updates: a kept game counts as in progress (no "Use it now", no switch or reload).
+  - Hooks: `#kept-game`, `#kept-game-text`, `#kept-continue`, `#kept-confirm`, `#kept-confirm-text`,
+    `#kept-yes`, `#kept-no`; `#start`'s words; `#board` `data-board` after every try board change;
+    `#practice-offer-count` went.
+  - Agreed test edits: the offer's words in `practice.spec.mjs` (two) and `practice-fixes.spec.mjs`
+    (the offer and the end of a session); the badge's id out of `look-text.test.mjs`; `tabs.spec.mjs`
+    C5 (the back arrow keeps the game; abandoning moves to the start screen's question); the version
+    pinned in `release.test.mjs` and `look-2g.spec.mjs`; `z-offline-v9.spec.mjs` replaced by
+    `z-offline-v10.spec.mjs` (Version 10's own files, 95b8461, to Version 11, which also checks the
+    offer's words and a kept game offline); review.spec C7's `data-board` check now proves something
+    (`data-board` is updated after a try; the test itself is unchanged).
+  - Known, left as it is (flagged): checkmate practice takes moves as soon as it says "Your move.",
+    which can be while the board is still turning back from a puzzle (Phase 2c behaviour); the
+    puzzles' take-back now glides, so that moment is about 150 ms longer. A test moves only once the
+    board has turned and is drawn.
+  - 2026-12-16, after CI failed on pull request #11 (review.spec C7, "lesson timing 2": `data-try`
+    stayed "waiting" after Try again and the better move). Root cause: Try again and a moment opening
+    switch the board's input on at once, but `showOnBoard` set the position in the board's model one
+    task later (a timer). Chrome handles a press before a waiting timer, so a press that came first
+    found the answer's position (or the final position) on the board: no piece on the square, the
+    move dropped, and the position then set under it. A player tapping at once on a slow phone could
+    lose a move the same way. Fix: `showOnBoard` sets the position in a microtask, which runs once the
+    event's code has finished (the board's own move in a move handler included) and before the
+    browser handles anything else, so the model always holds the position a try is judged on before
+    the next press; the drawing follows in the next frame and is checked as before. Reproduced by
+    making Try again's timer come 150 ms late in a byte-identical copy of review.spec (C7 failed 3 of
+    3 with CI's error; passes with the fix); not reproduced by CPU throttling or a busy machine.
+    New test `test/browser/try-board-race.spec.mjs` (Playwright's clock paused from just before the
+    button is pressed until the move is made, so the press comes before any timer), on a 412x915
+    touch screen and a computer; fail-first R01 and R02 in `docs/phases/phase-2j-fail-first.mjs`
+    (B05's text follows the change; `PW_PORT` runs the copy on another port). Record:
+    `docs/phases/phase-2j-ci-fix.log`. C7 is unchanged.
+  - 2026-12-16, after the Phase 2j fresh review ("merge after fixes"; the overseer's list):
+    * The redraw guard read a piece's `data-square`, which the board changes only when a move's
+      animation ends (it moves the piece by its transform), so a tapped wrong try whose animation
+      never ended stayed drawn on a3 under "Not quite." (the owner's report). It now reads where each
+      piece is drawn (its transform against `view.squareToPoint` and the square's size; a piece faded
+      right out is not drawn, one part faded never matches), and when the board has not finished
+      drawing in time it draws again from the model without comparing. The vendor test checks
+      `squareToPoint`, `squareWidth`, `squareHeight`, the pieces' transform and opacity. The
+      try-board tests read the pieces' screen position (never `data-square`) and also read the
+      drawing every frame; a new test serves the vendored animation file with one line added (test
+      only) so the tapped wrong try's animation never ends, the reviewer's forced case. Fail-first
+      S01 to S06 (S01 and S06 proof runs).
+    * On "Continue your game" the coach draws its marks again: the hint's circle (step 2 on) and
+      arrow (step 3), and a named warning's circle (the start screen and Progress take them away).
+    * Words: one card due reads "A mistake is ready to practise." (`START.oneReady`), two or more
+      "Some of your mistakes are ready to practise."; the end of a session with more due says "There
+      are more when you want them: press Back, then Practise." ("Well done" is the heading only).
+    * The start screen with a game kept: its row comes first, above the form, says which game ("Your
+      {level} game as {colour} is saved.", `HOME.keptText` and `HOME.colours`), with "Continue your
+      game" as the large main button; the form's "New game" is the second button and still asks
+      first. While that question shows, its answers stand in for Continue (hidden until "No, keep
+      it"), so it fits at 320x568, 360x640, 360x740, 412x915 and 1280x800 with 44 px targets.
+    * Tests for the reviewer's surviving mutations: the move time is held while kept
+      (`z-coach-kept.spec.mjs`), an answer for a moment that has gone is never set over the next one
+      (Show me, then Next at once; `try-board.spec.mjs`), and a version that takes over late never
+      reloads a kept game (`z-offline-update.spec.mjs`). Fail-first M01 to M04, W05 to W07, K21 to
+      K24.
+    * Agreed test edits: the offer for one card in `practice.spec.mjs` (C2 "another move is judged")
+      and `practice-fixes.spec.mjs` (C8 "one bad card") and `z-offline-v10.spec.mjs` (one card kept
+      across the update, and its header comment); the end of a session in
+      `practice-fixes.spec.mjs` (N3) and its comment; the kept row's words in `kept-game.spec.mjs` (the
+      first kept-game test) and 360x740 added to its fit sizes; `offer-words.test.mjs`'s words and the
+      code it reads; the Phase 2j `board-show.test.mjs` and `try-board.spec.mjs` read pieces by where
+      they are drawn.
+    * Test hooks: tests may serve a changed copy of a vendored file with `page.route` (the forced
+      animation case only), and may pause Playwright's clock (`page.clock.pauseAt`, the race test).
+    * Record: `docs/phases/phase-2j-ci-fix.log` (the reproduction, the repeated runs, every project
+      and the unit tests) and `docs/phases/phase-2j-fail-first-2.log` (every mutation of the script,
+      run again after these fixes).
+  - 2026-12-16, after the Phase 2j re-check ("merge after fixes"; the overseer's decisions):
+    * A quick second tap on the start screen's New game, with a game kept, could abandon it: the
+      question opens with Continue hidden, the form moves up, and "Yes, new game" lay under the second
+      tap (412x915: New game y 506 to 558, Yes y 490 to 534); focus also went to Yes, so Enter confirmed
+      the loss. Flagged, a change from the agreed order (Q9: "Yes, new game" and "No, keep it"): the
+      question now shows "No, keep it" first, as the main (green) button, wider (3 to 2) so it lies
+      under the middle of the New game it replaces, and focused; "Yes, new game" ignores presses for
+      400 ms after the question appears (`KEPT_YES_WAIT_MS`; an ignored press puts the focus back on
+      No); and the form itself (New game again, Enter on a choice) only ever opens the question, so
+      only Yes abandons a kept game. Fits with 44 px targets at 320x568, 360x640, 360x740, 412x915 and
+      1280x800 (the fit test). On a phone under 760 px high New game shares a row with the Coach switch,
+      so a second tap at its middle lands on the question's words (nothing happens). Tests: two real
+      touchscreen taps at New game's centre and at (119, 518), at 412x915 and 360x640, and Enter twice
+      at once, in `kept-game.spec.mjs`. Agreed test edits: the two tests that press Yes
+      (`kept-game.spec.mjs` "asks first" and `tabs.spec.mjs` C5) wait 500 ms first. Fail-first Q01 to
+      Q05.
+    * A dragged wrong try with the board's drawing stuck left a picture of the piece where it was let
+      go: the board draws a dragged piece as its own picture on the page (`.cm-chessboard-draggable-piece`,
+      outside its pieces) and takes it away only once the move is drawn. A forced redraw (not finished
+      in time) now also removes such a picture, never one the player is dragging now
+      (`clearLeftoverDrag`; it uses `view.visualMoveInput`, `isDragging()` and `draggablePiece`, which
+      the vendor test checks). Test: the forced-stuck route with drags (`try-board.spec.mjs`).
+      Fail-first D01, D02.
+    * Known, left as they are (the reviewer's notes 3 and 4): a cosmetic drawing note that was not
+      reproduced; and `#board` `data-board` is not written after a right try (a test hook only; the
+      board itself is right).
+    * Record: `docs/phases/phase-2j-recheck.log`. NO_GUARD (G02, G03) and K04 in the fail-first script
+      follow the changed code.
 
 ## Conventions
 
