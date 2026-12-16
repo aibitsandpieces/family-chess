@@ -49,6 +49,7 @@ const C1 = {
   behind: "2j C1 board-show: a drawing behind the model is drawn again; a drawing that matches is left alone; a board drawing something is busy",
   neverEnds: "2j C1 lesson (fresh review): a tapped wrong try whose animation never ends is still taken back on the screen when the next try is asked for",
   drawnWhere: "2j C1 board-show (fresh review): a piece is read where it is drawn, not where its data-square says; a fading or off-board piece never matches",
+  ghost: "2j C1 lesson (re-check): a dragged wrong try leaves no picture of the piece behind when the board's drawing is stuck",
   gone: "2j C1 lesson (fresh review): Show me, then Next at once: the next moment's position stays on the board",
   race: (w) => `2j C1 lesson (CI fix): a try made straight after a moment opens, or straight after Try again, counts (${w})`,
 };
@@ -75,6 +76,8 @@ const C3 = {
   marksWarning: "2j C3 kept game (fresh review): a warning's circle after Show me is drawn again on Continue, after the start screen and Progress",
   moveTime: "2j C3 kept game (fresh review): the player's move time stops counting while the game is kept",
   above: "2j C3 kept game (fresh review): the kept game's row is above the form, names the game, and Continue is the main button",
+  taps: (where, size) => `2j C3 kept game (re-check): two quick taps at ${where} never lose the kept game (${size})`,
+  enter: "2j C3 kept game (re-check): Enter on New game, then Enter again at once, keeps the game; the question's safe answer comes first and is focused",
   late: "2j C3 kept game (fresh review): when Chrome lets the new version in only after a game has been started and kept on the start screen, the page is never loaded again",
   watch: "2j C3 timers: the move time stops counting while held and goes on after release, also across the page being hidden",
   pause: "2j C3 timers: the hint's pause does not run out while held, and runs out after the time left once released",
@@ -172,6 +175,19 @@ const MUTATIONS = [
   { id: "K22", what: "The form's New game stays a main button while a game is kept", edits: [{ file: APP, find: '  ui.start.classList.toggle("primary", !keeping);\n', replace: "" }], run: browser("kept-game.spec.mjs", "above the form"), fails: [C3.above] },
   { id: "K23", what: "The kept game's row does not say which game", edits: [{ file: WORDS, find: '  keptText: "Your {level} game as {colour} is saved.",', replace: '  keptText: "Your game is saved.",' }], run: browser("kept-game.spec.mjs", "above the form|keeps a game in progress"), fails: [C3.above, C3.back] },
   { id: "K24", what: "Continue stays while the question shows (no room on a short phone)", edits: [{ file: APP, find: "  ui.keptContinue.hidden = keptAsk;\n", replace: "" }], run: browser("kept-game.spec.mjs", "above the form|fits"), fails: [C3.above, C3.fits("320x568"), C3.fits("360x640")] },
+  // After the Phase 2j re-check (16 December 2026)
+  { id: "Q01", what: "The question as before the re-check: Yes first, Yes focused, no wait, and the form starts the game once asked", edits: [
+    { file: "public/index.html", find: '<div class="kept-buttons"><button type="button" id="kept-no" class="primary"></button><button type="button" id="kept-yes"></button></div>', replace: '<div class="kept-buttons"><button type="button" id="kept-yes" class="primary"></button><button type="button" id="kept-no"></button></div>' },
+    { file: "public/css/app.css", find: ".kept-buttons #kept-no { flex-grow: 3; }\n.kept-buttons #kept-yes { flex-grow: 2; }", replace: "" },
+    { file: APP, find: "      ui.keptNo.focus();\n    }\n    return;\n  }\n  newFromForm();", replace: "      ui.keptYes.focus();\n      return;\n    }\n  }\n  newFromForm();" },
+    { file: APP, find: "  if (performance.now() - keptAskedAt < KEPT_YES_WAIT_MS) {", replace: "  if (false) {" },
+  ], run: browser("kept-game.spec.mjs", "re-check"), fails: [C3.taps("the reviewer's point (119, 518)", "412x915"), C3.enter] },
+  { id: "Q02", what: "Yes does not wait its 400 ms", edits: [{ file: APP, find: "  if (performance.now() - keptAskedAt < KEPT_YES_WAIT_MS) {", replace: "  if (false) {" }], run: browser("kept-game.spec.mjs", "re-check"), fails: [C3.enter] },
+  { id: "Q03", what: "Yes focused when the question opens", edits: [{ file: APP, find: "      ui.keptNo.focus();\n    }\n    return;", replace: "      ui.keptYes.focus();\n    }\n    return;" }], run: browser("kept-game.spec.mjs", "re-check"), fails: [C3.enter] },
+  { id: "Q04", what: "Yes first again (the wait kept)", edits: [{ file: "public/index.html", find: '<div class="kept-buttons"><button type="button" id="kept-no" class="primary"></button><button type="button" id="kept-yes"></button></div>', replace: '<div class="kept-buttons"><button type="button" id="kept-yes"></button><button type="button" id="kept-no" class="primary"></button></div>' }], run: browser("kept-game.spec.mjs", "re-check"), fails: [C3.enter] },
+  { id: "Q05", what: "The form starts the new game once the question shows (Enter on a choice)", edits: [{ file: APP, find: "      ui.keptNo.focus();\n    }\n    return;\n  }\n  newFromForm();", replace: "      ui.keptNo.focus();\n      return;\n    }\n  }\n  newFromForm();" }], run: browser("kept-game.spec.mjs", "re-check"), fails: [C3.enter] },
+  { id: "D01", what: "A forced redraw leaves a dragged piece behind", edits: [{ file: SHOW, find: "  if (force) clearLeftoverDrag(board);\n", replace: "" }], run: browser("try-board.spec.mjs", "re-check"), fails: [C1.ghost] },
+  { id: "D02", what: "A new cm-chessboard whose dragged piece is made differently (unit)", edits: [{ file: "public/vendor/cm-chessboard@8.15.8/src/view/VisualMoveInput.js", find: '        this.draggablePiece.classList.add("cm-chessboard-draggable-piece")', replace: '        this.draggablePiece.classList.add("cm-chessboard-dragged")' }], run: unit("board-show.test.mjs"), fails: [C1.vendor] },
   { id: "W04", what: "The count badge is back", edits: [{ file: "public/index.html", find: '<div id="practice-offer" class="offer" data-due="0" hidden>', replace: '<div id="practice-offer" class="offer" data-due="0" hidden><span id="practice-offer-count" class="badge" aria-hidden="true"></span>' }], run: unit("offer-words.test.mjs"), fails: [C2.badge] },
   // C3: the kept game
   { id: "K01", what: "The back arrow abandons a game in progress (as Version 10, without the question)", edits: [{ file: APP, find: "ui.gameBack.addEventListener(\"click\", goHome);", replace: "ui.gameBack.addEventListener(\"click\", () => (inProgress() ? showSetup() : goHome()));" }], run: browser("kept-game.spec.mjs tabs.spec.mjs", "kept game|unfinished game"), fails: [...KEPT_ALL, C3.tabs] },
