@@ -27,6 +27,7 @@ const drawn = (page) => page.evaluate(() => {
     if (g.getAttribute("visibility") === "hidden") continue;
     const p = g.dataset.piece;
     let letter = p[0] === "w" ? p[1].toUpperCase() : p[1];
+    if (g.style.opacity !== "" && Number(g.style.opacity) <= 0) continue;
     if (g.style.opacity !== "" && Number(g.style.opacity) < 1) letter = `~${letter}`;
     const m = g.getScreenCTM();
     const x = m.e + squares[0][1].width / 2;

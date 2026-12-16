@@ -7,6 +7,7 @@
 // end the drawing must be the answer's position. In the lesson, on a practice card and in a mate
 // line's second half; on a 412x915 touch screen with taps and on a computer with a drag.
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { Chess } from "../../public/vendor/chess.js@1.4.0/dist/esm/chess.js";
 import { addCard, cardFromMoment, emptyCards } from "../../public/js/practice.js";
 import { centre, drag, openSaved } from "./helpers.mjs";
@@ -51,6 +52,7 @@ const DRAWN = () => {
         if (g.getAttribute("visibility") === "hidden") continue;
         const p = g.dataset.piece;
         let letter = p[0] === "w" ? p[1].toUpperCase() : p[1];
+        if (g.style.opacity !== "" && Number(g.style.opacity) <= 0) continue;
         if (g.style.opacity !== "" && Number(g.style.opacity) < 1) letter = `~${letter}`;
         const m = g.getScreenCTM();
         const size = squares[0][1];
@@ -89,7 +91,7 @@ async function watch(page, feedbackSelector) {
     new MutationObserver(() => {
       const d = window.__drawn();
       if (window.__seq.at(-1) !== d) window.__seq.push(d);
-    }).observe(document.querySelector("#board .pieces"), { childList: true, subtree: true, attributes: true, attributeFilter: ["visibility"] });
+    }).observe(document.querySelector("#board .pieces"), { childList: true, subtree: true, attributes: true, attributeFilter: ["visibility", "transform", "style"] });
     const el = document.querySelector(sel);
     new MutationObserver(() => window.__words.push([el.textContent, window.__drawn()])).observe(el, { childList: true, characterData: true, subtree: true });
   }, feedbackSelector);
@@ -208,6 +210,43 @@ test("2j C1 lesson: when a try cannot be checked (the engine stops answering), t
   await drag(page, "h2", "h3");
   await expect(page.locator("#review")).toHaveAttribute("data-try", "failed", { timeout: 30_000 });
   await expect(page.locator(".arrow-success")).toHaveCount(1);
+  expect(await drawn(page)).toBe(placement(fen));
+  await expect(page.locator("#board")).toHaveAttribute("data-board", placement(fen));
+});
+
+// After the Phase 2j fresh review: the reviewer's forced case. The board moves a piece by its
+// transform and changes its data-square only when the animation ends; here the animation of the
+// tapped wrong try never ends (the vendored animation file is served with one line added, for this
+// test only: once the page sets window.__stick, the next animation that takes time stops before its
+// end and the board's queue never draws again). The pawn is then drawn on a3 while it still says a2,
+// so a guard that read data-square saw nothing wrong. The board must be back where it was when the
+// words for the next try appear, and stay there.
+test("2j C1 lesson (fresh review): a tapped wrong try whose animation never ends is still taken back on the screen when the next try is asked for", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 412, height: 915 });
+  const file = new URL("../../public/vendor/cm-chessboard@8.15.8/src/view/PositionAnimationsQueue.js", import.meta.url);
+  const needle = "            cancelAnimationFrame(this.frameHandle)\n";
+  const source = readFileSync(file, "utf8");
+  expect(source.split(needle).length).toBe(2);
+  const body = source.replace(needle, `${needle}            if (window.__stick && this.duration > 0) { window.__stick = false; window.__stuck = true; return }\n`);
+  await page.route("**/cm-chessboard@8.15.8/src/view/PositionAnimationsQueue.js", (route) => route.fulfill({ body, contentType: "text/javascript" }));
+  await openSaved(page, { moves: QUEEN_LOST, resigned: true });
+  await expect(page.locator("#review")).toHaveAttribute("data-review", "ready", { timeout: 30_000 });
+  await page.locator("#see-lesson").click();
+  await page.locator("#lesson-next").click();
+  await expect(page.locator("#review")).toHaveAttribute("data-try", "waiting");
+  const fen = await page.locator("#review").getAttribute("data-fen");
+  await expect.poll(() => drawn(page)).toBe(placement(fen));
+  await watch(page, "#try-feedback");
+  await page.evaluate(() => (window.__stick = true));
+  // tapping the piece, then the square: the board animates this move itself
+  for (const square of ["a2", "a3"]) {
+    const p = await centre(page, square);
+    await page.mouse.click(p.x, p.y);
+  }
+  expect(await drawnWhenSaid(page, "Not quite. Have one more go.")).toBe(placement(fen));
+  expect(await page.evaluate(() => window.__stuck)).toBe(true);
+  await page.waitForTimeout(2500);
   expect(await drawn(page)).toBe(placement(fen));
   await expect(page.locator("#board")).toHaveAttribute("data-board", placement(fen));
 });

@@ -84,6 +84,7 @@ test("2j C1 board-show (fresh review): a piece is read where it is drawn, not wh
   assert.equal(drawnPlacement(half), "8/8/8/8/8/8/P7/8");
   assert.equal(drawnPlacement(standIn("", [["a2", "wp", false, "a2", "0.4"]])), "8/8/8/8/8/8/(~P)7/8");
   assert.equal(drawnPlacement(standIn("", [["a2", "wp", false, "a2", "1"]])), "8/8/8/8/8/8/P7/8");
+  assert.equal(drawnPlacement(standIn("", [["a2", "wp", false, "a2", "0"]])), "8/8/8/8/8/8/8/8", "faded out: not seen");
   assert.equal(drawnPlacement(standIn("", [["a2", "wp", false, "off"]])), "8/8/8/8/8/8/8/8 off P");
   const stuck = standIn("4k3/8/8/8/8/8/P7/4K3", [["e1", "wk"], ["e8", "bk"], ["a2", "wp", false, "a3"]]);
   assert.equal(redrawIfBehind(stuck), true, "drawn on a3, the model has a2: drawn again");
